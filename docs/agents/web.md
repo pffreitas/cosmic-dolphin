@@ -14,7 +14,9 @@ For marketing, read [product positioning](../../PRODUCT.md) and the Landing sect
 Use existing Radix primitives and semantic tokens, not screen-specific replacements. Change
 `docs/design-system/tokens.json`, then `bun run tokens` and `bun run tokens:check`.
 The retired migration recipe is not a current setup procedure. Signal is the web direction;
-mobile Plum overrides are scoped separately. Serif for content; sans for controls.
+mobile Plum overrides are scoped separately. Unoverridden base tokens still flow into mobile:
+follow [the cross-platform token procedure](../design-system/README.md#mobile-scope-and-token-overrides)
+and inspect both generated diffs for a web-only change. Serif for content; sans for controls.
 
 Lists/async surfaces require loading, empty, error and processing states. Keep keyboard focus,
 contrast, touch targets and reduced motion. Public cards use public-slug contracts, never owner caches.

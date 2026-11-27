@@ -7,8 +7,13 @@
 | Observation | 2026-11-27; reconciled against local git baseline `671e2781e2f6`, not live services |
 | Approval | Historical task-specific grants retained in history; no new implementation/release grant |
 | Execution | complete |
+| Candidate | `520c9d28ddac019494ba3d758e8117d80b92c0d5`; recorded implementation source, not a live production head |
+| Implementation | complete; implementation is present in the recorded merge |
+| Merge | complete; local git establishes the recorded merge, not current service state |
+| Deployment | unknown; no current live verification in this documentation task |
+| Acceptance | pending; recorded operational/physical/session proof is not established by merge |
 | Outcome | Merged in PR #256 as `520c9d2`. The archived delivery table still says Waiting; local git history establishes the merge. |
-| Owner | Future task coordinator / release operator within current user scope |
+| Owner | Paulo Freitas — recorded task sponsor; future execution remains unassigned until scoped |
 | Next action | No implementation action. Later native repair is tracked separately. |
 | Blocker / uncertainty | Production mobile build/submission/availability is not established by this merge or stale PR table. |
 | Requirements | [Approved Home amendment](../2026-11-12-unified-timeline.md). |

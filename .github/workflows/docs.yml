@@ -4,6 +4,11 @@ on:
     paths:
       - '**/*.md'
       - '**/package.json'
+      - '**/tsconfig*.json'
+      - '**/*.ts'
+      - '**/*.tsx'
+      - '**/*.mts'
+      - '**/*.cts'
       - 'docs/**'
       - 'scripts/check-docs.mjs'
       - 'scripts/__tests__/check-docs.test.mjs'

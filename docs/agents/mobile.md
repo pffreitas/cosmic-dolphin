@@ -27,3 +27,19 @@ XCTest/build/runtime checks; [the architecture guide](../../apps/mobile/IMPLEMEN
 A simulator, local fixture, signed capability inspection, physical/session proof and live spoken
 accessibility result are distinct. Report missing evidence; never carry an old beta exception into new work.
 Build/sign/submit only within current scope and follow the [release runbook](../runbooks/backend-and-testflight-release.md).
+
+## Capture and account-isolation entry points
+
+Read only the boundary you are changing. Reproduce failures against existing tests before adding
+another implementation of the same protection.
+
+| Boundary | Source | Existing proof |
+| --- | --- | --- |
+| Save form, route prefill and confirmation | [Save screen](../../apps/mobile/app/save.tsx); capture tab redirects here | [Durable screen/provider/transport integration](../../apps/mobile/app/__tests__/save-durable.test.tsx) holds create/PATCH acknowledgement and switches accounts |
+| Capture lifetime, owner filtering and replay | [CaptureProvider](../../apps/mobile/contexts/CaptureContext.tsx) | [Provider tests](../../apps/mobile/contexts/__tests__/CaptureContext.test.tsx) |
+| Durable intent and serialized storage | [Save queue](../../apps/mobile/lib/save-queue.ts) | [Queue tests](../../apps/mobile/lib/__tests__/save-queue.test.ts) |
+| Capture request/acknowledgement transport | [API adapter](../../apps/mobile/lib/api.ts) and [generated-client configuration](../../apps/mobile/lib/mobile-api.ts) | Durable integration suite above; extend API contracts only through TypeSpec |
+
+For held confirmations or A→B switches start with the durable integration suite, not a new isolated
+mock of the screen. Reset A's private UI immediately while retaining A-owned queued intent and
+fencing stale completions; [regression triggers](regressions.md) define the behavior to prove.

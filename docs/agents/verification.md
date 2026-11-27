@@ -7,8 +7,8 @@ Read workspace manifests and workflow files when changing their commands; they a
 
 | Check | Coverage / setup / side effects |
 | --- | --- |
-| `bun run docs:check` | Dependency-free documentation metadata, routing, links, declared code/command references and task-state consistency. No external services. |
-| `bun run docs:test` | Positive/negative fixtures for the documentation checker; no external services. |
+| `bun run docs:check` | Dependency-free documentation metadata, routing, links, declared code/command references and task-table structure. Discovers TS workspace script/config presence; does not execute compilers or prove prose/evidence true. No external services. |
+| `bun run docs:test` | Positive/negative parser and real-repository fixtures, including environment drift, workspace discovery, generated README and task-state boundaries; no external services. |
 | `bun run apispec` | TypeSpec compile → generator → client build. Requires Java; writes generated client source/build output. Required for TypeSpec/template changes. |
 | `bun run typecheck` | Turbo runs explicit scripts for shared, API, worker, web, mobile and api-client. Builds dependency workspaces first; does not typecheck tests excluded by each tsconfig or TypeSpec itself. Before this context cleanup only web exposed this script. |
 | `bun run build` | Workspace build tasks; native signed apps are not produced. |

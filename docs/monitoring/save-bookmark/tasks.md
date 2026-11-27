@@ -7,8 +7,13 @@
 | Observation | 2026-11-27; reconciled against local git baseline `671e2781e2f6`, not live services |
 | Approval | Historical task-specific grants retained in history; no new implementation/release grant |
 | Execution | complete |
+| Candidate | `08bef9224c8cbdedf4f14ca75c866eb04c62b94a`; recorded implementation source, not a live production head |
+| Implementation | complete; implementation is present in the recorded merge |
+| Merge | complete; local git establishes the recorded merge, not current service state |
+| Deployment | unknown; no current live verification in this documentation task |
+| Acceptance | pending; recorded operational/physical/session proof is not established by merge |
 | Outcome | Monitoring merged in PR #260 (`08bef92`). Production activation, firing and recovery delivery were recorded on 2026-11-25. |
-| Owner | Future task coordinator / release operator within current user scope |
+| Owner | Paulo Freitas — recorded task sponsor; future execution remains unassigned until scoped |
 | Next action | Use the runbook for authorized incident work; see [repair state](repair-tasks.md) for the separately merged worker fix. |
 | Blocker / uncertainty | Historical backlog counts are dated observations, not current queue state. Worker recovery after #264 needs live evidence. |
 | Requirements | [Monitoring runbook](../../runbooks/save-bookmark-monitoring.md). |

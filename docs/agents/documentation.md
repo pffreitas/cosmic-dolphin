@@ -33,12 +33,28 @@ scoped requirements or dated evidence; `historical` is an old baseline/ledger/re
 
 Run `bun run docs:check` and `bun run docs:test`. The dependency-free checker validates lifecycle
 coverage/banners, local Markdown targets/heading anchors, declared code paths and Bun script names,
-active-to-superseded links, summary size and structured execution states. A dedicated PR workflow
+active-to-superseded links, summary size and task-table requirements. Task records need a valid
+observation date, source SHA (or explicit unassigned reason before implementation), named
+person/task role with responsibility, and separate implementation/merge/deployment/acceptance
+states with reasons. Completed implementation requires a source SHA. These are structural checks,
+not verification of the identity, owner authority, evidence or truth of the claims. A dedicated PR workflow
 runs both without install, database or credentials.
 
 The context map declares known critical environment/coverage facts too: the checker compares
-API port and mobile environment guidance with source, and verifies explicit typecheck scripts
-for all TypeScript workspaces. Generated client reference must use the maintained README template;
+API port and mobile environment guidance with source. Typecheck coverage is discovered from root
+`package.json` workspace patterns and git's tracked/unignored inventory: a workspace with
+`tsconfig.json` or `.ts`/`.tsx`/`.mts`/`.cts` source (excluding declarations) requires a tsconfig
+and a nonempty typecheck script. TypeSpec-only workspaces stay separate. Literal paths, `*`
+and `**` segments are supported; unsupported patterns fail explicitly. Any exception belongs in
+`typecheckExceptions` with a specific reason; stale exceptions fail. There is no hand-maintained
+coverage list. This proves script/config presence, **not that an arbitrary script typechecks**;
+actual compiler runs and the verification guide establish execution coverage. Ignored-only projects
+and nonstandard source/config layouts need explicit policy review rather than implicit coverage.
+
+Repository-level fixtures run the real `checkRepository` entry point in temporary Git repositories,
+without dependencies/network/data. They mutate environment guidance, workspace coverage and generated
+README inputs as well as testing valid cases. The PR workflow triggers on TypeScript/config changes
+so a new typed source cannot silently miss these checks. Generated client reference must use the maintained README template;
 its source docs are excluded from context loading and lifecycle inventory.
 
 These checks do not prove arbitrary prose correct, current production state, test success or

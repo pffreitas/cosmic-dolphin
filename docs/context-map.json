@@ -1,13 +1,5 @@
 {
   "version": 1,
-  "typecheckWorkspaces": [
-    "packages/api-client",
-    "packages/shared",
-    "apps/api",
-    "apps/worker",
-    "apps/web",
-    "apps/mobile"
-  ],
   "documents": {
     "AGENTS.md": {
       "status": "active",
@@ -250,6 +242,16 @@
           "cwd": "apps/mobile",
           "script": "typecheck"
         }
+      ],
+      "code": [
+        "apps/mobile/app/save.tsx",
+        "apps/mobile/contexts/CaptureContext.tsx",
+        "apps/mobile/lib/save-queue.ts",
+        "apps/mobile/lib/api.ts",
+        "apps/mobile/lib/mobile-api.ts",
+        "apps/mobile/app/__tests__/save-durable.test.tsx",
+        "apps/mobile/contexts/__tests__/CaptureContext.test.tsx",
+        "apps/mobile/lib/__tests__/save-queue.test.ts"
       ]
     },
     "docs/agents/regressions.md": {
@@ -646,6 +648,13 @@
     "docs/agent-context/evaluation-round-1.md": {
       "status": "reference",
       "purpose": "Independent isolated evaluation of c3d9e60, subjective ratings, proof limits and proposed next round."
+    },
+    "docs/agent-context/round-2.md": {
+      "status": "active",
+      "purpose": "Authorized second context-improvement round and isolated evaluation state.",
+      "task": true,
+      "maxBytes": 6000
     }
-  }
+  },
+  "typecheckExceptions": {}
 }

@@ -7,8 +7,13 @@
 | Observation | 2026-11-27; reconciled against local git baseline `671e2781e2f6`, not live services |
 | Approval | Historical task-specific grants retained in history; no new implementation/release grant |
 | Execution | complete |
+| Candidate | `cc298e98293cd9093fa51c559ea930434e7ad61d`; recorded implementation source, not a live production head |
+| Implementation | complete; implementation is present in the recorded merge |
+| Merge | complete; local git establishes the recorded merge, not current service state |
+| Deployment | unknown; no current live verification in this documentation task |
+| Acceptance | pending; recorded operational/physical/session proof is not established by merge |
 | Outcome | Logging PRs #261–263 merged. Native API/worker/web and scheduled save snapshots were recorded live on 2026-11-25. |
-| Owner | Future task coordinator / release operator within current user scope |
+| Owner | Paulo Freitas — recorded task sponsor; future execution remains unassigned until scoped |
 | Next action | No pending action for accepted logging scope; incidents use the runbook. |
 | Blocker / uncertainty | Full scheduled stdout/stderr forwarding is outside the accepted snapshot fallback. Worker queue repair is separate and now merged, with production recovery unverified here. |
 | Requirements | [Log search runbook](../../runbooks/digitalocean-logs.md). |

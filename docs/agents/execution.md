@@ -18,6 +18,11 @@ and user grants remain evidence; they do not start a new workflow or authorize n
 4. Keep approval status separate from execution. Use `in-progress`, `blocked`, `complete` or
    `historical` execution state, a dated observation, one owner and one next action. If a ledger
    cannot be reconciled from durable evidence, mark uncertainty instead of guessing a pass.
+   Use the [task-table format](task-template.md): valid observation date, explicit source candidate,
+   named person/task role with responsibility, and separate Implementation/Merge/Deployment/Acceptance
+   rows. Record unassigned owners/candidates with a reason rather than inventing attribution.
+   A completed implementation is not a deployment/acceptance pass; a task explicitly scoped to
+   delivery stays in progress until its requested delivery is complete.
 5. If bounded review is required, keep one ledger across feature and release fixes. Record candidate,
    base, rounds/cap, findings and verdict. Never reset the budget. Review/model requirements belong
    to the current task; check tool availability before depending on them.

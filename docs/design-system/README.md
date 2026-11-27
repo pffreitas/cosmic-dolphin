@@ -15,6 +15,13 @@ For shipped mobile behavior and the approved Plum direction, read [Save + Today'
 
 Mobile colors come from `tokens.json` → `color.mobile.light/dark` overrides; the generator merges them into the native theme. Change the JSON and regenerate, never hand-edit either client's theme. Mobile work should preserve web colors unless its task explicitly changes the web direction. Serif-for-content, sans-for-controls and accessibility requirements remain shared.
 
+Base `color.light/dark` values also flow into mobile wherever `color.mobile.light/dark` does not
+override them. A web-only change is not automatically isolated from mobile. For either platform:
+identify the canonical token and any aliases/overrides, inspect the generator's resolution, run
+`bun run tokens`, then inspect **both** generated diffs against the requested scope. If the other
+platform changes unexpectedly, resolve the scope/token design before proceeding; do not add an
+override automatically. Run `bun run tokens:check` and affected platform/contrast checks.
+
 ## Reference map — read only what the task needs
 
 | Document | What it settles |
