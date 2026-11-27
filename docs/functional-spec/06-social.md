@@ -1,5 +1,10 @@
 # 06 · Social
 
+> Context: **reference** — Original revamp behavior requirements; new/exists labels are historical baseline, not implementation inventory.
+
+> Baseline labels (`new`, `exists`, “today”) refer to the original revamp, not this checkout.
+> Check contracts/migrations/source before implementing; see [scope and amendments](../README.md).
+
 Visible but secondary. Social affordances appear on every feed item and every public bookmark, and
 nowhere in the Library.
 

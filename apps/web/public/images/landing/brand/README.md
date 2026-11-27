@@ -1,5 +1,7 @@
 # Landing-page identity
 
+> Context: **reference** — Scoped reference; read only for the affected task.
+
 Derived from the approved original-artwork refinement in
 `docs/design-system/prototypes/original-logo-refinement/`.
 

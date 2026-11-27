@@ -1,5 +1,7 @@
 # Prototypes
 
+> Context: **reference** — Scoped reference; read only for the affected task.
+
 `index.html` is a single self-contained file — no build step. Open it directly:
 
 ```bash

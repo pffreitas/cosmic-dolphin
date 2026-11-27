@@ -1,5 +1,7 @@
 # Cosmic Dolphin Header Design
 
+> Context: **historical** — Historical plan/spec at its named date; current scope comes from the task router, not required skills below. Current guidance: [README.md](../../README.md).
+
 ## Goal
 
 Update the public desktop header to match the provided Craft-style screenshots while using Cosmic Dolphin branding. The header should read as a floating, rounded, translucent navigation bar with the brand on the left, navigation links centered, and authentication actions on the right.

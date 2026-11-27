@@ -1,5 +1,7 @@
 # Cosmic Dolphin mobile
 
+> Context: **active** — Maintained task entry or operational guidance; scope via the documentation router.
+
 Expo 54 / React Native client using generated design tokens, the approved mobile Plum palette and Supabase authentication. [Save + Today's 5](../../docs/specs/mobile-reading-app/2026-11-09-save-and-todays-5.md) and its [prototype](../../docs/specs/mobile-reading-app/2026-11-09-save-and-todays-5/prototype.html) define the shipped scope. [IMPLEMENTATION.md](./IMPLEMENTATION.md) describes connected behavior and proof limits; older prototypes remain exploration records.
 
 ## Development
@@ -55,4 +57,6 @@ If a build was created but automatic submission failed, configure the missing su
 
 Follow the [backend/TestFlight runbook](../../docs/runbooks/backend-and-testflight-release.md) before release. A mobile scheduling job or EAS upload alone does not prove TestFlight availability: verify the deployed backend head, production STORE build, submission, Apple processing/compliance and intended beta-group assignment. Committed native projects can ignore `app.json` declarations, so verify the signed host configuration too.
 
-Last verified release (2026-11-12): **1.0.0 (15)** at `10e8ad56de7643fb404ca655c52a7cbab257e819`, available to the existing internal Beta group. Backend [43137645677](https://github.com/pffreitas/cosmic-dolphin/actions/runs/43137645677) and production mobile [43139079920](https://github.com/pffreitas/cosmic-dolphin/actions/runs/43139079920) succeeded. Apple reported VALID / IN_BETA_TESTING after the existing encryption declaration was applied. This historical result does not grant future releases or certify the outstanding beta validations. See the [retrospective](../../docs/retrospectives/2026-11-12-save-and-todays-5.md).
+Historical build-15 delivery and remaining beta proof live in [the task summary](../../docs/specs/mobile-reading-app/2026-11-09-save-and-todays-5/tasks.md).
+Later Home and native changes are indexed in [the feature map](../../docs/README.md#mobile-feature-map).
+These dated receipts do not establish the currently installed or available TestFlight build.

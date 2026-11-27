@@ -1,5 +1,7 @@
 # Smart Home Brief Design
 
+> Context: **historical** — Historical plan/spec at its named date; current scope comes from the task router, not required skills below. Current guidance: [README.md](../../README.md).
+
 ## Goal
 
 Turn the signed-in home dashboard into a fast personalized digest derived only from the user's saved bookmarks. The first version shows up to three source-backed cards: one synthesized insight, one exact attributed quote, and one rediscovered item.

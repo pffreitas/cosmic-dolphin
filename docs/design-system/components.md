@@ -1,5 +1,7 @@
 # Components
 
+> Context: **reference** — Scoped reference; read only for the affected task.
+
 Primitives. Each one is built once in `apps/web/components/ui/` and restyled from there — a screen
 never gets its own button. Composite patterns built *out* of these live in
 [patterns.md](./patterns.md).

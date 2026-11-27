@@ -1,5 +1,7 @@
 # Cosmic Dolphin mobile prototype
 
+> Context: **exploratory** — Proposal or visual exploration; not authority for shipped behavior.
+
 Open [index.html](./index.html) in a browser. It is a self-contained, offline HTML prototype with embedded Inter and Source Serif 4 fonts, inline icons and illustrative content. No build, account, environment variables or backend are required.
 
 The screen picker explores twelve destinations; **All screens** compares them side by side. **Dark mode** changes the phone surfaces. The state selector demonstrates ready, loading, empty, error, processing and offline states for Home, Library, topic collections, Search and bookmark detail.

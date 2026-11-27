@@ -1,5 +1,7 @@
 # Session Loading Flag Implementation Plan
 
+> Context: **historical** — Earlier baseline, execution history or migration recipe; not current execution instructions.
+
 ## Overview
 
 Implementation of an `isLoading` flag for Session objects in the realtime slice that automatically manages loading state based on event activity, with a 30-second timeout mechanism to handle inactive sessions.

@@ -1,5 +1,10 @@
 # 03 · AI pipeline
 
+> Context: **reference** — Original revamp behavior requirements; new/exists labels are historical baseline, not implementation inventory.
+
+> Baseline labels (`new`, `exists`, “today”) refer to the original revamp, not this checkout.
+> Check contracts/migrations/source before implementing; see [scope and amendments](../README.md).
+
 What happens between a URL being saved and a bookmark being useful. Runs in `apps/worker` off pgmq;
 all model calls live in `packages/shared/src/ai`.
 

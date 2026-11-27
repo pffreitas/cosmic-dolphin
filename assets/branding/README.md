@@ -1,5 +1,7 @@
 # Cosmic Dolphin — Plum shadow production assets
 
+> Context: **reference** — Scoped reference; read only for the affected task.
+
 The selected teal dolphin, luminous violet orbit, and guiding star sit on a
 purple-black gradient in **both** application themes. The wordmark is white
 Inter. This selection supersedes the earlier light recoloring and flat navy

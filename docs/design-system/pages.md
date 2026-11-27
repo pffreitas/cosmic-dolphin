@@ -1,5 +1,7 @@
 # Pages
 
+> Context: **reference** — Scoped reference; read only for the affected task.
+
 Route-by-route composition. Patterns are fixed; how a page arranges them is not — this document is
 the intended arrangement, not a cage. Every page must ship all of its listed states.
 

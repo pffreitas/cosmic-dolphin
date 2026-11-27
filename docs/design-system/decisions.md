@@ -1,5 +1,7 @@
 # Design System — Decision Record
 
+> Context: **reference** — Scoped reference; read only for the affected task.
+
 The 20 product decisions the Cosmic Dolphin design system is derived from, captured during the
 design-direction interview. These are the *why* behind every rule in `README.md` and every token in
 `tokens/`. Revisit this file before proposing a change to the system — if a proposal contradicts a

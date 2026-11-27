@@ -1,5 +1,7 @@
 # Save pipeline backend: fix, simplify, speed up
 
+> Context: **historical** — Earlier baseline, execution history or migration recipe; not current execution instructions.
+
 Written 2026-11-15 from a read-through of the save API and the queue consumer at `0d4ee5e`.
 Nothing here was reproduced by running code; every finding cites the lines it was read from.
 Scope: `POST /bookmarks` and its siblings (reprocess, paste content, reshare), the pgmq

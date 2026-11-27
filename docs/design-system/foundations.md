@@ -1,5 +1,7 @@
 # Foundations
 
+> Context: **reference** — Scoped reference; read only for the affected task.
+
 Adopted direction: **Signal**. Canonical values live in [`tokens.json`](./tokens.json) and are
 compiled by `scripts/generate-tokens.mjs` into both clients at once:
 
@@ -120,7 +122,7 @@ never a topic, a state or a rank, and never a fill for anything the user operate
 ### Header capsule (retired on web)
 
 `--cd-nav-glass`, `--cd-nav-edge`, `--cd-nav-sheen`, `--cd-nav-pill`, `--cd-nav-shadow`. Specified
-in [patterns.md](./patterns.md#header-capsule); they belong to that one component and must not be
+in [patterns.md](./patterns.md#app-shell); they belong to that one component and must not be
 borrowed.
 
 

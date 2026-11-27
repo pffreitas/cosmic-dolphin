@@ -1,5 +1,7 @@
 # Production bookmark queue diagnosis, 2026-11-25
 
+> Context: **reference** — Scoped reference; read only for the affected task.
+
 The strongest supported cause is a missing wake-up in the worker dispatcher. The bug reproduces with the production queue order and concurrency. DigitalOcean access and Grafana log forwarding are now available; current worker ACTIVE/startup evidence supports the configured queue order, while the missing wake-up itself is demonstrated by the dispatcher reproduction. The user has now authorized the repair: implementation and release evidence are tracked in [repair tasks](repair-tasks.md). Production repair remains pending; no manual bookmark/queue mutation was performed.
 
 ## Current observability

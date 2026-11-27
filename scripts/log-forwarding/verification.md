@@ -1,5 +1,7 @@
 # Receiver implementation evidence
 
+> Context: **reference** — Scoped reference; read only for the affected task.
+
 - Owner: receiver delegate; parent owns native DigitalOcean/Grafana configuration,
   app-spec overlays, workflows, docs/dashboard and live checks.
 - Starting branch: `activate-save-monitoring`.

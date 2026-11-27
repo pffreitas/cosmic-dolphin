@@ -1,6 +1,10 @@
 # 🐬 Cosmic Dolphin
 
+> Context: **active** — Maintained task entry or operational guidance; scope via the documentation router.
+
 A full-stack TypeScript monorepo featuring a Next.js webapp, React Native mobile app, Fastify REST API, and NestJS background worker with AI integration capabilities.
+
+For coding tasks start with [AGENTS.md](AGENTS.md) and the [documentation router](docs/README.md).
 
 ## 🏗️ Monorepo Structure
 
@@ -204,7 +208,8 @@ bun run apispec
 | `bun run build` | Build all packages and apps |
 | `bun run test` | Run all tests |
 | `bun run lint` | Lint all packages |
-| `bun run typecheck` | Type-check all packages |
+| `bun run typecheck` | Type-check all six TypeScript workspaces; builds dependencies first |
+| `bun run docs:check` | Check documentation lifecycle, routes, commands and code references |
 | `bun run apispec` | Regenerate API client from TypeSpec |
 
 ### Database Commands
@@ -267,16 +272,16 @@ packages/shared (@cosmic-dolphin/shared)
 
 ## 🌍 Environment Variables
 
-Each app has its own environment file:
+Backend dev scripts load root `.env`; clients use their public environment files:
 
 ```
 cosmic-dolphin/
 ├── .env                      # Shared (DATABASE_URL, etc.)
 ├── apps/
-│   ├── api/.env              # API_PORT, JWT_SECRET
+│   ├── api/                  # Dev script reads root .env (PORT, auth configuration)
 │   ├── web/.env.local        # NEXT_PUBLIC_* variables
-│   ├── worker/.env           # Queue config, AI keys
-│   └── mobile/.env           # API_URL for mobile
+│   ├── worker/               # Dev script reads root .env (queue config, AI keys)
+│   └── mobile/.env           # EXPO_PUBLIC_API_URL and public Supabase config
 ```
 
 ### Example Configurations
@@ -315,7 +320,7 @@ For frontend-only development against remote APIs:
 NEXT_PUBLIC_API_URL=https://api.cosmic-dolphin.com
 
 # apps/mobile/.env
-API_URL=https://api.cosmic-dolphin.com
+EXPO_PUBLIC_API_URL=https://api.cosmic-dolphin.com
 ```
 
 ---
@@ -327,7 +332,7 @@ API_URL=https://api.cosmic-dolphin.com
 | App | Framework | Port | Description |
 |-----|-----------|------|-------------|
 | `apps/api` | Fastify 4.x | 3000 | REST API with JWT auth |
-| `apps/web` | Next.js 14+ | 3001 | React webapp with App Router |
+| `apps/web` | Next.js 16 | 3001 | React webapp with App Router |
 | `apps/worker` | NestJS 10.x | - | Background job processor |
 | `apps/mobile` | React Native + Expo | - | iOS/Android mobile app |
 
@@ -471,7 +476,7 @@ cd apps/api && bun --inspect run dev
 
 1. Create a feature branch: `git checkout -b feature/amazing-feature`
 2. Make your changes
-3. Run tests: `bun run test`
+3. Run the [checks appropriate to your change](docs/agents/verification.md); backend tests need explicit local setup and serial execution
 4. Run linting: `bun run lint`
 5. Commit: `git commit -m 'Add amazing feature'`
 6. Push: `git push origin feature/amazing-feature`

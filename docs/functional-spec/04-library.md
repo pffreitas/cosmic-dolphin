@@ -1,5 +1,10 @@
 # 04 · Library
 
+> Context: **reference** — Original revamp behavior requirements; new/exists labels are historical baseline, not implementation inventory.
+
+> Baseline labels (`new`, `exists`, “today”) refer to the original revamp, not this checkout.
+> Check contracts/migrations/source before implementing; see [scope and amendments](../README.md).
+
 The personal archive. Saved-link first, chronological by default, AI-organised, private.
 
 No likes, no comments, no counts, no social context anywhere on this surface. A user's Library is

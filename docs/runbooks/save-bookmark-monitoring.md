@@ -1,5 +1,7 @@
 # Activate and operate save-bookmark monitoring
 
+> Context: **active** — Maintained task entry or operational guidance; scope via the documentation router.
+
 This collector observes server-accepted saves. Client-only captures, offline intents that have not reached the server, and rejected API attempts are unseen. API health does not prove save acceptance. Empty traffic does not prove a working save journey.
 
 The independent DigitalOcean job runs every 15 minutes. It performs a bounded read-only database snapshot and sends fewer than 50 fixed gauge series through OTLP/HTTP JSON. Grafana evaluates eight alerts every minute. No public endpoint, application process, queue mutation, or automatic remediation is involved.

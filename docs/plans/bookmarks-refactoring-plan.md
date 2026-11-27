@@ -1,5 +1,7 @@
 # Bookmarks API Refactoring Plan
 
+> Context: **historical** — Earlier baseline, execution history or migration recipe; not current execution instructions.
+
 ## Overview
 Refactor `packages/api/src/routes/bookmarks.ts` to improve code organization, type safety, and maintainability by extracting services and using shared types.
 

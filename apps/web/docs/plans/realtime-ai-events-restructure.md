@@ -1,5 +1,7 @@
 # Realtime AI Events Data Structure Restructure
 
+> Context: **historical** — Earlier baseline, execution history or migration recipe; not current execution instructions.
+
 ## Overview
 
 Restructure the frontend realtime slice to properly handle AI session events from the backend, implementing a hierarchical Session -> Message -> Part structure that matches the backend AI processing pipeline.

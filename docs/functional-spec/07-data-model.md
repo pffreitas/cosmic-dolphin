@@ -1,5 +1,10 @@
 # 07 · Data model
 
+> Context: **reference** — Original revamp behavior requirements; new/exists labels are historical baseline, not implementation inventory.
+
+> Baseline labels (`new`, `exists`, “today”) refer to the original revamp, not this checkout.
+> Check contracts/migrations/source before implementing; see [scope and amendments](../README.md).
+
 What exists in `supabase/migrations/`, and what this revamp adds. Migrations run in the backend
 deploy pipeline before new containers start — see `.github/workflows/deploy-backend.yml`.
 

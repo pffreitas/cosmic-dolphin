@@ -1,5 +1,7 @@
 # Save-bookmark checker selection
 
+> Context: **reference** — Scoped reference; read only for the affected task.
+
 The parent and independent cross-judge selected the stateless Opus checker. It returns exact counts beyond each threshold. One threshold object controls both SQL and reports. Its tests exercise the full migration set, and its runtime needs no persistent state.
 
 The Sol checker contributes strict URL validation, bounded health reads, and fixed failure reports. Its persistent orphan observation file is omitted. A scheduled job starts without that prior file, and a visible orphan backlog already produces a queue alert.

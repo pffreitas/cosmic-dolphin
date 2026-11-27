@@ -1,5 +1,7 @@
 # Cosmic Dolphin Design System Conversation Transcript
 
+> Context: **historical** — Earlier baseline, execution history or migration recipe; not current execution instructions.
+
 Date: 2026-08-25
 
 Scope: visible user and assistant conversation about creating a design system for Cosmic Dolphin, plus the prototype delivery summary. System/developer instructions and raw tool output are omitted.

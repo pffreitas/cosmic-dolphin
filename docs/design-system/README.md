@@ -1,8 +1,10 @@
 # Cosmic Dolphin — Design System
 
+> Context: **active** — Maintained task entry or operational guidance; scope via the documentation router.
+
 **Adopted direction: Signal.** This directory is the specification for the UI revamp. It is written
-to be read by coding agents as well as people: when implementing or refactoring any Cosmic Dolphin
-interface, read these documents first and treat them as binding.
+to be read by coding agents as well as people: when implementing or refactoring a Cosmic Dolphin
+interface, read this overview and the affected sections via [the task router](../README.md).
 
 Product behaviour lives next door in [`docs/functional-spec/`](../functional-spec/). The revamp
 touches both; neither document alone is enough to build a screen.
@@ -13,22 +15,22 @@ For shipped mobile behavior and the approved Plum direction, read [Save + Today'
 
 Mobile colors come from `tokens.json` → `color.mobile.light/dark` overrides; the generator merges them into the native theme. Change the JSON and regenerate, never hand-edit either client's theme. Mobile work should preserve web colors unless its task explicitly changes the web direction. Serif-for-content, sans-for-controls and accessibility requirements remain shared.
 
-## Read in this order
+## Reference map — read only what the task needs
 
 | Document | What it settles |
 | --- | --- |
-| [decisions.md](./decisions.md) | The 20 product decisions everything else derives from. Read first; it explains *why*. |
+| [decisions.md](./decisions.md) | Decision history and amendments. Read when proposing a design-direction change. |
 | [foundations.md](./foundations.md) | Colour, type, shape, space, elevation, motion, accessibility, icons, imagery, voice. |
 | [components.md](./components.md) | Primitives — button, input, tag, avatar, segmented control, skeleton, dialog, palette. |
 | [patterns.md](./patterns.md) | The seven composite patterns that carry the product's identity. |
 | [pages.md](./pages.md) | Route-by-route composition and required states. |
-| [implementation.md](./implementation.md) | How to land it in `apps/web` and `apps/mobile`, phase by phase. |
+| [implementation.md](./implementation.md) | Current token/component workflow; original phased migration is archived. |
 | [audit.md](./audit.md) | The accessibility gate: what enforces rule ten, what the D20 audit found, and the one accepted deviation. |
 
 | Artifact | What it is |
 | --- | --- |
 | [tokens.json](./tokens.json) | Canonical Signal tokens. The source of truth for every value. |
-| [tokens.css](./tokens.css) | Generated from the JSON. Drop into `apps/web/app/`, import from `globals.css`. |
+| [tokens.css](./tokens.css) | Historical reference stylesheet. App output is generated directly; do not copy this snapshot. |
 | `scripts/generate-tokens.mjs` | Compiles the JSON into `apps/web/app/tokens.css` and `apps/mobile/constants/theme.ts`. `bun run tokens` writes both; `bun run tokens:check` fails when either is stale. |
 | [prototypes/index.html](./prototypes/index.html) | The visual reference. Open it beside the code. |
 

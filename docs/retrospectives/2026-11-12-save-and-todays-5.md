@@ -1,5 +1,7 @@
 # Save + Today's 5: release proof needed to start earlier
 
+> Context: **reference** — Scoped reference; read only for the affected task.
+
 Retrospective written 2026-11-12 for [Redesign Link Discovery App](t3-thread://v2/4718b5fe-85e1-4755-8df6-92d7be5488df/7257fd1a-d584-49c6-8d70-91941055b26c). Evidence comes from its recorded outcomes, the [approved spec](../specs/mobile-reading-app/2026-11-09-save-and-todays-5.md), [task/review ledger](../specs/mobile-reading-app/2026-11-09-save-and-todays-5/tasks.md), committed fixes and linked workflow results. This is a historical assessment, not permission for future releases.
 
 ## Result

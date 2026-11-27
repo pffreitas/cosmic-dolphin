@@ -1,5 +1,7 @@
 # Accessibility audit — D20
 
+> Context: **reference** — Scoped reference; read only for the affected task.
+
 The last deliverable of the Signal revamp. Its job was not to add a surface; it was to make the
 sentence at the foot of [README.md](./README.md) true:
 
