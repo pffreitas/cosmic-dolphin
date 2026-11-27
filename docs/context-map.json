@@ -642,6 +642,10 @@
       "purpose": "Current documentation cleanup and isolated evaluation state.",
       "task": true,
       "maxBytes": 6000
+    },
+    "docs/agent-context/evaluation-round-1.md": {
+      "status": "reference",
+      "purpose": "Independent isolated evaluation of c3d9e60, subjective ratings, proof limits and proposed next round."
     }
   }
 }
