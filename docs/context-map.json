@@ -654,6 +654,10 @@
       "purpose": "Authorized second context-improvement round and isolated evaluation state.",
       "task": true,
       "maxBytes": 6000
+    },
+    "docs/agent-context/evaluation-round-2.md": {
+      "status": "reference",
+      "purpose": "Fresh isolated evaluation of 3627529 / e9fc019: 8.9 subjective score, four observed planning outcomes, remaining nonblocking findings."
     }
   },
   "typecheckExceptions": {}
