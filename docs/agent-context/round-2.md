@@ -5,18 +5,18 @@
 | Current state | Recorded result |
 | --- | --- |
 | Observation | 2026-11-27; branch `agent-context-optimization` clean at baseline `6c246ca2144084198162b64e0a73fbb9ba134f3b` |
-| Candidate | `6c246ca2144084198162b64e0a73fbb9ba134f3b`; starting source for the current uncommitted round-2 implementation |
+| Candidate | `e9fc0198622df6658366aca3a110a45a59a4914c`; committed round-2 implementation, with later task-state bookkeeping separate |
 | Approval | Paulo Freitas replied “go ahead” to the six-item round-2 proposal and repeat isolated evaluation |
 | Execution | in-progress |
-| Implementation | pending; six scoped documentation/checker improvements underway |
+| Implementation | complete; all six scoped improvements committed and verified |
 | Merge | not-applicable; no PR or target merge requested |
 | Deployment | not-applicable; no product deployment in scope |
 | Acceptance | pending; dependency-free checks and isolated four-task evaluation |
 | Outcome | Expose rollout gates, explain token inheritance, test repository assertions, discover TS workspaces, link mobile boundaries and validate task state |
 | Owner | Round-2 coordinator — current coding agent owns implementation, checks and evaluation handback |
-| Next action | Verify changed checker behavior, commit candidate and run one isolated evaluator |
+| Next action | Run the fresh isolated evaluator on this committed implementation plus task-state bookkeeping |
 | Blocker / uncertainty | No blocker; historical deployment/acceptance evidence remains unverified |
-| Review | One fresh isolated evaluator requested after implementation; no product review loop |
+| Review | One fresh isolated evaluator pending; no product review loop |
 | Evidence | 47 checker tests passed; 94-document consistency check and JS syntax/whitespace checks passed. Discovered six TS workspaces match executable Turbo dry-run tasks; TypeSpec is separate. No TS/contract/token sources changed, so prior full compiler/generation proof is historical, not rerun |
 
 ## Scope
