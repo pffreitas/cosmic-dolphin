@@ -1,0 +1,536 @@
+import * as React from "react";
+import type { AnchorHTMLAttributes, ReactNode } from "react";
+import { renderToString } from "react-dom/server";
+import { createRoot, hydrateRoot, type Root } from "react-dom/client";
+import { act } from "react-dom/test-utils";
+import { fireEvent as domEvent, screen, waitFor, within } from "@testing-library/dom";
+import { Provider } from "react-redux";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { FeedItemFromJSON, FeedScope, type FeedItem } from "@cosmic-dolphin/api-client";
+
+import cases from "../../../../mobile/dev/home-row-cases.json";
+import { makeStore, type AppStore } from "@/lib/store";
+import { ToastProvider } from "@/components/ui/toast";
+import { HomeView, type HomeViewProps } from "../home-view";
+import { toHomeEntries, type HomeEntry } from "../home-data";
+import { nextHomeSequence } from "@/lib/store/slices/homeSlice";
+
+/**
+ * Home through its real parts — docs/specs/2026-11-27-headline-brief-home.md.
+ *
+ * The real HomeView, rows, root Redux store and generated API client. The
+ * network edge (`fetch`) and the Supabase session are the only stand-ins, so
+ * what is asserted is what a reader sees and what the server receives.
+ */
+
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+
+const mounted: { root: Root; container: HTMLElement }[] = [];
+
+/** The app's React 18, mounted for real; every event is flushed inside `act`. */
+function render(element: React.ReactElement) {
+  const container = document.body.appendChild(document.createElement("div"));
+  const root = createRoot(container);
+  act(() => root.render(element));
+  const handle = { root, container };
+  mounted.push(handle);
+  return {
+    container,
+    rerender: (next: React.ReactElement) => act(() => root.render(next)),
+    unmount: () => {
+      act(() => root.unmount());
+      container.remove();
+      mounted.splice(mounted.indexOf(handle), 1);
+    },
+  };
+}
+
+function cleanup() {
+  for (const { root, container } of mounted.splice(0)) {
+    act(() => root.unmount());
+    container.remove();
+  }
+}
+
+const fireEvent = {
+  click: (element: Element) => act(() => void domEvent.click(element)),
+};
+
+const router = { push: vi.fn(), refresh: vi.fn(), replace: vi.fn(), prefetch: vi.fn() };
+vi.mock("next/navigation", () => ({ useRouter: () => router, usePathname: () => "/my/dashboard" }));
+vi.mock("next/link", () => ({
+  default: ({ href, children, ...props }: AnchorHTMLAttributes<HTMLAnchorElement> & { href: string; children: ReactNode }) => (
+    <a href={href} {...props}>
+      {children}
+    </a>
+  ),
+}));
+
+let session: { user: { id: string }; access_token: string } | null = null;
+let sessionGate: Promise<void> = Promise.resolve();
+vi.mock("@/utils/supabase/client", () => ({
+  createClient: () => ({
+    auth: {
+      getSession: async () => {
+        await sessionGate;
+        return { data: { session } };
+      },
+    },
+  }),
+}));
+
+interface Sent {
+  method: string;
+  url: string;
+  auth?: string;
+  resolve: (status: number, body?: unknown) => void;
+}
+let sent: Sent[] = [];
+
+function respond(status: number, body?: unknown): Response {
+  return new Response(body === undefined ? null : JSON.stringify(body), {
+    status,
+    headers: { "Content-Type": "application/json" },
+  });
+}
+
+beforeEach(() => {
+  process.env.NEXT_PUBLIC_API_URL = "https://api.test";
+  session = { user: { id: "reader-a" }, access_token: "token-a" };
+  sessionGate = Promise.resolve();
+  sent = [];
+  vi.stubGlobal(
+    "fetch",
+    vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
+      return new Promise<Response>((resolve) => {
+        const headers = new Headers(init?.headers);
+        sent.push({
+          method: init?.method ?? "GET",
+          url: String(input),
+          auth: headers.get("Authorization") ?? undefined,
+          resolve: (status, body) => resolve(respond(status, body)),
+        });
+      });
+    })
+  );
+  vi.stubGlobal(
+    "IntersectionObserver",
+    class {
+      observe() {}
+      disconnect() {}
+    }
+  );
+  Object.assign(navigator, { clipboard: { writeText: vi.fn(async () => undefined) } });
+  router.push.mockClear();
+});
+
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
+
+const NOW = new Date(cases.now);
+
+function entriesFor(items: unknown[], readSeq?: number): HomeEntry[] {
+  return toHomeEntries(items.map((item) => FeedItemFromJSON(item) as FeedItem), NOW, readSeq);
+}
+
+const ALL_ROWS = entriesFor([...cases.rows.map((row) => row.item), cases.digest.item]);
+
+function view(props: Partial<HomeViewProps> = {}): React.ReactElement {
+  return (
+    <HomeView
+      scope={FeedScope.ForYou}
+      viewerId="reader-a"
+      entries={ALL_ROWS}
+      computedAt={NOW}
+      newUser={false}
+      rail={{ continueReading: [], topics: [], people: [] }}
+      {...props}
+    />
+  );
+}
+
+function mount(store: AppStore, element: React.ReactElement) {
+  return render(
+    <Provider store={store}>
+      <ToastProvider>{element}</ToastProvider>
+    </Provider>
+  );
+}
+
+/** Text a reader hears: decorative `aria-hidden` content removed, spaces collapsed. */
+function spoken(element: Element): string {
+  const copy = element.cloneNode(true) as Element;
+  copy.querySelectorAll("[aria-hidden='true']").forEach((node) => node.remove());
+  return (copy.textContent ?? "").replace(/\s+/g, " ").trim();
+}
+
+function rowFor(key: string): HTMLElement {
+  const row = document.querySelector<HTMLElement>(`[data-home-row="${key}"]`);
+  if (!row) throw new Error(`No Home row ${key}`);
+  return row;
+}
+
+const CONTROL = {
+  expand: (el: HTMLElement) => /^(Expand|Collapse) (brief|page description): /.test(el.getAttribute("aria-label") ?? ""),
+  like: (el: HTMLElement) => /^Like on |^Likes unavailable$/.test(el.getAttribute("aria-label") ?? ""),
+  comment: (el: HTMLElement) => (el.getAttribute("aria-label") ?? "").startsWith("Comments on "),
+  save: (el: HTMLElement) => /^(Save|Saved)$/.test(el.textContent ?? ""),
+  share: (el: HTMLElement) => (el.getAttribute("aria-label") ?? "").startsWith("Share on "),
+  more: (el: HTMLElement) => (el.getAttribute("aria-label") ?? "").startsWith("More actions for "),
+} as const;
+
+function controlsOf(row: HTMLElement): string[] {
+  return [...row.querySelectorAll<HTMLElement>("button")].flatMap((button) => {
+    const name = (Object.keys(CONTROL) as (keyof typeof CONTROL)[]).find((key) => CONTROL[key](button));
+    return name ? [name] : [];
+  });
+}
+
+describe("every Home row case", () => {
+  it.each(cases.rows)("$name", ({ item, expect: want }) => {
+    mount(makeStore(), view());
+    const row = rowFor(`bookmark:${item.bookmark!.id}`);
+    const scope = within(row);
+
+    const heading = scope.getByRole("heading", { level: 3 });
+    expect(heading.textContent).toBe(want.headline);
+    const headline = heading.querySelector("a");
+    if (want.opens === "owner") expect(headline?.getAttribute("href")).toBe(`/bookmarks/${item.bookmark!.id}`);
+    if (want.opens === "public") expect(headline?.getAttribute("href")).toBe(want.webHref ?? `/s/${want.slug}`);
+    if (want.opens === "unavailable") expect(headline).toBeNull();
+
+    // Source and age first, one each, above the headline.
+    const source = want.sourceUrl
+      ? scope.getByRole("link", { name: `Open original source: ${want.source}` })
+      : scope.getByText(want.source);
+    if (want.sourceUrl) {
+      expect(source.getAttribute("href")).toBe(want.sourceUrl);
+      expect(source.getAttribute("target")).toBe("_blank");
+      expect(source.getAttribute("rel")).toContain("noopener");
+    }
+    expect(source.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(scope.getAllByText(want.age)).toHaveLength(1);
+    expect(row.textContent!.split(want.source).length - 1).toBe(want.headline.includes(want.source) ? 2 : 1);
+
+    if (want.text.kind === "cosmic" || want.text.kind === "publisher") {
+      const brief = scope.getByText((_, el) => el?.tagName === "P" && (el.textContent ?? "").endsWith(want.text.shown!));
+      expect(heading.compareDocumentPosition(brief) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      if (want.text.kind === "publisher") expect(brief.textContent).toBe(`${want.text.label} · ${want.text.shown}`);
+    }
+    if (want.text.kind === "failed") {
+      expect(scope.getByText("Cosmic couldn't read this page.")).toBeTruthy();
+      expect(scope.getByRole("link", { name: "Open original" }).getAttribute("href")).toBe(want.sourceUrl);
+    }
+    if (want.text.kind === "private") expect(row.textContent).toContain("Private link. Cosmic couldn't read this page. Your title is shown.");
+    for (const text of want.absent ?? []) expect(row.textContent).not.toContain(text);
+
+    if (want.attribution) {
+      const attribution = scope.getByText((_, el) => el?.tagName === "P" && spoken(el) === want.attribution);
+      expect(heading.compareDocumentPosition(attribution) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    }
+
+    expect(controlsOf(row)).toEqual(want.controls);
+    const like = [...row.querySelectorAll<HTMLButtonElement>("button")].find(CONTROL.like);
+    if (want.like.known === false) {
+      expect(like?.getAttribute("aria-label")).toBe("Likes unavailable");
+      expect(like?.disabled).toBe(true);
+    } else if (like) {
+      expect(like.getAttribute("aria-pressed")).toBe(String(want.like.liked));
+      expect(like.textContent).toBe(want.like.count ? String(want.like.count) : "");
+    }
+
+    // FR-6/FR-7: no images, tags, reading time, ranking reason or own-save labels.
+    expect(row.querySelectorAll("img")).toHaveLength(0);
+    for (const removed of ["you saved this", "Why this appeared", "In your library", "min read", "urbanism", "You saved this and haven't opened it yet."]) {
+      expect(row.textContent).not.toContain(removed);
+    }
+  });
+
+  it("renders one list: no lead, no More for you, digest in place after the promoted bookmark", () => {
+    mount(makeStore(), view({ entries: entriesFor(cases.order.items) }));
+    expect(screen.queryByText("More for you")).toBeNull();
+    expect([...document.querySelectorAll("[data-home-row]")].map((el) => el.getAttribute("data-home-row"))).toEqual(cases.order.expect);
+    expect(document.querySelectorAll("h2 [data-home-row], h2 a")).toHaveLength(0);
+  });
+
+  it("keeps a digest's text, key points, all six sources and only its Like", () => {
+    mount(makeStore(), view());
+    const digest = rowFor("digest:dg-six");
+    const scope = within(digest);
+    const heading = scope.getByRole("heading", { level: 3 });
+    expect(heading.textContent).toBe(cases.digest.expect.heading);
+    expect(heading.querySelector("a")).toBeNull();
+    expect(digest.textContent).toContain(cases.digest.expect.summary);
+    for (const point of cases.digest.expect.keyPoints) expect(digest.textContent).toContain(point);
+    const sources = scope.getAllByRole("link", { name: /^Open digest source: / });
+    expect(sources.map((link) => link.getAttribute("href"))).toEqual(cases.digest.expect.sources.map((id) => `/bookmarks/${id}`));
+    expect(sources.map((link) => link.getAttribute("title"))).toEqual([1, 2, 3, 4, 5, 6].map((n) => `Source title ${n}`));
+    expect(digest.textContent).not.toContain("more");
+    expect(controlsOf(digest)).toEqual(["like"]);
+  });
+});
+
+describe("Expand", () => {
+  const KEY = "bookmark:own-multi";
+  const FULL = cases.rows[0].expect.text.full!;
+  const FIRST = cases.rows[0].expect.text.shown;
+
+  function brief() {
+    return within(rowFor(KEY)).getByText((_, el) => el?.tagName === "P" && (el.textContent === FULL || el.textContent === FIRST));
+  }
+
+  it("reveals the rest of the brief in place, with no request, storage write or navigation", () => {
+    const setItem = vi.spyOn(Storage.prototype, "setItem");
+    mount(makeStore(), view());
+    const button = within(rowFor(KEY)).getByRole("button", { name: /^Expand brief: / });
+    expect(button.getAttribute("aria-expanded")).toBe("false");
+    expect(button.getAttribute("aria-controls")).toBe(brief().id);
+    expect(brief().textContent).toBe(FIRST);
+
+    button.focus();
+    fireEvent.click(button);
+
+    expect(brief().textContent).toBe(FULL);
+    const collapse = within(rowFor(KEY)).getByRole("button", { name: /^Collapse brief: / });
+    expect(collapse.getAttribute("aria-expanded")).toBe("true");
+    expect(document.activeElement).toBe(collapse);
+    expect(rowFor(KEY).textContent).not.toContain("Publisher text that must not show.");
+    expect(sent).toHaveLength(0);
+    expect(setItem).not.toHaveBeenCalled();
+    expect(router.push).not.toHaveBeenCalled();
+
+    fireEvent.click(collapse);
+    expect(brief().textContent).toBe(FIRST);
+    setItem.mockRestore();
+  });
+
+  it("labels a publisher description's control as such", () => {
+    mount(makeStore(), view());
+    expect(within(rowFor("bookmark:publisher")).getByRole("button", { name: /^Expand page description: / })).toBeTruthy();
+  });
+
+  it("survives leaving Home and coming back, and a fresh read of the same entry", () => {
+    const store = makeStore();
+    const first = mount(store, view());
+    fireEvent.click(within(rowFor(KEY)).getByRole("button", { name: /^Expand brief: / }));
+    first.unmount();
+
+    const back = mount(store, view({ entries: entriesFor([...cases.rows.map((row) => row.item)], nextHomeSequence()) }));
+    expect(brief().textContent).toBe(FULL);
+    back.rerender(
+      <Provider store={store}>
+        <ToastProvider>{view({ entries: entriesFor([cases.rows[3].item, cases.rows[0].item]) })}</ToastProvider>
+      </Provider>
+    );
+    expect(brief().textContent).toBe(FULL);
+  });
+
+  it("clears on a scope change, and does not come back with the first scope", () => {
+    const store = makeStore();
+    const forYou = mount(store, view());
+    fireEvent.click(within(rowFor(KEY)).getByRole("button", { name: /^Expand brief: / }));
+    forYou.unmount();
+
+    const following = mount(store, view({ scope: FeedScope.Following }));
+    expect(brief().textContent).toBe(FIRST);
+    following.unmount();
+
+    mount(store, view({ scope: FeedScope.ForYou }));
+    expect(brief().textContent).toBe(FIRST);
+  });
+
+  it("clears for another account in the same render, and stays cleared on A → B → A", () => {
+    const store = makeStore();
+    const a = mount(store, view());
+    fireEvent.click(within(rowFor(KEY)).getByRole("button", { name: /^Expand brief: / }));
+    expect(brief().textContent).toBe(FULL);
+
+    const rerender = (viewerId: string) =>
+      a.rerender(
+        <Provider store={store}>
+          <ToastProvider>{view({ viewerId })}</ToastProvider>
+        </Provider>
+      );
+    rerender("reader-b");
+    expect(brief().textContent).toBe(FIRST);
+    rerender("reader-a");
+    expect(brief().textContent).toBe(FIRST);
+  });
+
+  it("hydrates collapsed from the server render, then restores browser memory", async () => {
+    const store = makeStore();
+    const client = mount(store, view());
+    fireEvent.click(within(rowFor(KEY)).getByRole("button", { name: /^Expand brief: / }));
+    client.unmount();
+
+    const tree = (s: AppStore) => (
+      <Provider store={s}>
+        <ToastProvider>{view()}</ToastProvider>
+      </Provider>
+    );
+    const html = renderToString(tree(makeStore()));
+    expect(html).toContain(FIRST);
+    expect(html).not.toContain(FULL);
+
+    const container = document.createElement("div");
+    container.innerHTML = html;
+    document.body.appendChild(container);
+    const errors = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    let root: Root | undefined;
+    try {
+      await act(async () => {
+        root = hydrateRoot(container, tree(store));
+      });
+      expect(errors).not.toHaveBeenCalled();
+      await waitFor(() =>
+        expect(within(container.querySelector<HTMLElement>(`[data-home-row="${KEY}"]`)!).getByText(FULL)).toBeTruthy()
+      );
+    } finally {
+      errors.mockRestore();
+      act(() => root?.unmount());
+      container.remove();
+    }
+  });
+});
+
+describe("source links", () => {
+  it("open the original without marking the bookmark read or opening the bookmark", () => {
+    mount(makeStore(), view());
+    const link = within(rowFor("bookmark:own-multi")).getByRole("link", { name: /^Open original source: / });
+    fireEvent.click(link);
+    expect(sent).toHaveLength(0);
+    expect(router.push).not.toHaveBeenCalled();
+    expect(link.getAttribute("href")).not.toBe(rowFor("bookmark:own-multi").querySelector("h3 a")?.getAttribute("href"));
+  });
+});
+
+describe("hearts", () => {
+  const KEY = "bookmark:followed-single";
+  const heart = () =>
+    [...rowFor(KEY).querySelectorAll<HTMLButtonElement>("button")].find(CONTROL.like)!;
+
+  it("starts from viewer truth, holds one write, and reconciles to the reply", async () => {
+    mount(makeStore(), view());
+    expect(heart().getAttribute("aria-pressed")).toBe("false");
+    expect(heart().textContent).toBe("14");
+
+    fireEvent.click(heart());
+    expect(heart().getAttribute("aria-pressed")).toBe("true");
+    expect(heart().textContent).toBe("15");
+    expect(heart().disabled).toBe(true);
+    fireEvent.click(heart());
+
+    await waitFor(() => expect(sent).toHaveLength(1));
+    expect(sent[0]).toMatchObject({ method: "PUT", url: "https://api.test/bookmarks/followed-single/like", auth: "Bearer token-a" });
+
+    await act(async () => sent[0].resolve(200, { likeCount: 21, isLikedByCurrentUser: true }));
+    expect(heart().getAttribute("aria-pressed")).toBe("true");
+    expect(heart().textContent).toBe("21");
+    expect(heart().disabled).toBe(false);
+    expect(sent).toHaveLength(1);
+  });
+
+  it("rolls back to confirmed truth and says so when the write fails", async () => {
+    mount(makeStore(), view());
+    fireEvent.click(heart());
+    await waitFor(() => expect(sent).toHaveLength(1));
+    await act(async () => sent[0].resolve(500, { error: "nope" }));
+    expect(heart().getAttribute("aria-pressed")).toBe("false");
+    expect(heart().textContent).toBe("14");
+    expect(await screen.findByText("Couldn't update that like.")).toBeTruthy();
+  });
+
+  it("keeps a pending write through leaving Home, and an older read cannot overwrite the reply", async () => {
+    const store = makeStore();
+    const first = mount(store, view());
+    fireEvent.click(heart());
+    await waitFor(() => expect(sent).toHaveLength(1));
+    first.unmount();
+
+    // Open-return with the same (older) server payload while the write is held.
+    const back = mount(store, view());
+    expect(heart().getAttribute("aria-pressed")).toBe("true");
+    expect(heart().disabled).toBe(true);
+    await act(async () => sent[0].resolve(200, { likeCount: 15, isLikedByCurrentUser: true }));
+    expect(heart().textContent).toBe("15");
+    back.unmount();
+
+    // A cached payload from before the write: the reply still wins.
+    mount(store, view());
+    expect(heart().getAttribute("aria-pressed")).toBe("true");
+    expect(heart().textContent).toBe("15");
+    cleanup();
+
+    // A read issued after the reply is newer truth and replaces it.
+    const later = entriesFor(cases.rows.map((row) => row.item), nextHomeSequence()).map((entry) =>
+      entry.key === KEY ? { ...entry, like: { known: true as const, liked: false, count: 12 } } : entry
+    );
+    mount(store, view({ entries: later }));
+    expect(heart().getAttribute("aria-pressed")).toBe("false");
+    expect(heart().textContent).toBe("12");
+  });
+
+  it("likes a digest through its own endpoint", async () => {
+    mount(makeStore(), view());
+    const like = [...rowFor("digest:dg-six").querySelectorAll<HTMLButtonElement>("button")].find(CONTROL.like)!;
+    fireEvent.click(like);
+    await waitFor(() => expect(sent).toHaveLength(1));
+    expect(sent[0]).toMatchObject({ method: "PUT", url: "https://api.test/digests/dg-six/like", auth: "Bearer token-a" });
+    await act(async () => sent[0].resolve(200, { likeCount: 4, isLikedByCurrentUser: true }));
+    expect(like.getAttribute("aria-pressed")).toBe("true");
+    expect(like.textContent).toBe("4");
+  });
+
+  it("never sends A's write with B's credentials", async () => {
+    let release!: () => void;
+    sessionGate = new Promise((resolve) => (release = resolve));
+    mount(makeStore(), view());
+    fireEvent.click(heart());
+    session = { user: { id: "reader-b" }, access_token: "token-b" };
+    await act(async () => release());
+    await act(async () => undefined);
+    expect(sent).toHaveLength(0);
+  });
+
+  it("drops a completion that lands after A → B and after A → B → A, without a toast", async () => {
+    const store = makeStore();
+    const a = mount(store, view());
+    fireEvent.click(heart());
+    await waitFor(() => expect(sent).toHaveLength(1));
+    const rerender = (viewerId: string) =>
+      a.rerender(
+        <Provider store={store}>
+          <ToastProvider>{view({ viewerId })}</ToastProvider>
+        </Provider>
+      );
+
+    rerender("reader-b");
+    expect(heart().getAttribute("aria-pressed")).toBe("false");
+    expect(heart().disabled).toBe(false);
+    rerender("reader-a");
+    expect(heart().getAttribute("aria-pressed")).toBe("false");
+    expect(heart().textContent).toBe("14");
+
+    await act(async () => sent[0].resolve(500));
+    expect(heart().getAttribute("aria-pressed")).toBe("false");
+    expect(heart().textContent).toBe("14");
+    expect(screen.queryByText("Couldn't update that like.")).toBeNull();
+  });
+});
+
+describe("Save and Share", () => {
+  it("reshares as the captured owner and copies only an existing public link", async () => {
+    mount(makeStore(), view());
+    const row = within(rowFor("bookmark:followed-single"));
+    fireEvent.click(row.getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(sent).toHaveLength(1));
+    expect(sent[0]).toMatchObject({ method: "POST", url: "https://api.test/bookmarks/followed-single/reshare", auth: "Bearer token-a" });
+
+    fireEvent.click(row.getByRole("button", { name: /^Share on / }));
+    await waitFor(() => expect(navigator.clipboard.writeText).toHaveBeenCalledTimes(1));
+    expect((navigator.clipboard.writeText as ReturnType<typeof vi.fn>).mock.calls[0][0]).toMatch(/\/s\/bakery01$/);
+    expect(sent).toHaveLength(1);
+  });
+});

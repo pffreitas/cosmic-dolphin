@@ -1,0 +1,1151 @@
+{
+ "now": "2026-11-27T12:00:00.000Z",
+ "sentences": [
+  {
+   "name": "single sentence stays whole",
+   "text": "Small bakeries are reopening on high streets, helped by shorter leases and a morning trade that supermarkets can’t match.",
+   "first": "Small bakeries are reopening on high streets, helped by shorter leases and a morning trade that supermarkets can’t match.",
+   "more": false
+  },
+  {
+   "name": "multiple sentences preview the first",
+   "text": "Walking and cycling streets gained shoppers in 11 of 14 studied locations. Short, frequent visits mattered more than the number of parked cars.",
+   "first": "Walking and cycling streets gained shoppers in 11 of 14 studied locations.",
+   "more": true
+  },
+  {
+   "name": "decimal is not a boundary",
+   "text": "Prices rose 3.5 percent in March. Rents fell.",
+   "first": "Prices rose 3.5 percent in March.",
+   "more": true
+  },
+  {
+   "name": "version number is not a boundary",
+   "text": "Version 2.0 shipped today. Upgrade now.",
+   "first": "Version 2.0 shipped today.",
+   "more": true
+  },
+  {
+   "name": "domain is not a boundary",
+   "text": "Read it on example.com before Friday. It is short.",
+   "first": "Read it on example.com before Friday.",
+   "more": true
+  },
+  {
+   "name": "URL is not a boundary",
+   "text": "The paper at https://arxiv.org/abs/2401.01234 argues retrieval wins. Longer context loses.",
+   "first": "The paper at https://arxiv.org/abs/2401.01234 argues retrieval wins.",
+   "more": true
+  },
+  {
+   "name": "currency token ends a sentence",
+   "text": "It costs $5. That is all.",
+   "first": "It costs $5.",
+   "more": true
+  },
+  {
+   "name": "question and exclamation cluster",
+   "text": "Wait, what?! The model forgot everything. Again.",
+   "first": "Wait, what?!",
+   "more": true
+  },
+  {
+   "name": "exclamation before lowercase",
+   "text": "Wow! it works now.",
+   "first": "Wow!",
+   "more": true
+  },
+  {
+   "name": "ellipsis ends a sentence",
+   "text": "It worked... mostly. Then it broke.",
+   "first": "It worked...",
+   "more": true
+  },
+  {
+   "name": "closing curly quote stays with the sentence",
+   "text": "“Memory is the product.” Then retrieval follows.",
+   "first": "“Memory is the product.”",
+   "more": true
+  },
+  {
+   "name": "closing straight quote stays with the sentence",
+   "text": "She wrote \"ship it.\" Nobody argued.",
+   "first": "She wrote \"ship it.\"",
+   "more": true
+  },
+  {
+   "name": "closing bracket stays with the sentence",
+   "text": "Use the whole eval set (all of it.) Ship after.",
+   "first": "Use the whole eval set (all of it.)",
+   "more": true
+  },
+  {
+   "name": "trailing quote only stays whole",
+   "text": "He said “stop.”",
+   "first": "He said “stop.”",
+   "more": false
+  },
+  {
+   "name": "CJK full stop needs no whitespace",
+   "text": "检索胜过更长的上下文。成本只有十分之一。",
+   "first": "检索胜过更长的上下文。",
+   "more": true
+  },
+  {
+   "name": "CJK exclamation",
+   "text": "太好了！我们继续。",
+   "first": "太好了！",
+   "more": true
+  },
+  {
+   "name": "CJK before Latin text",
+   "text": "東京は晴れ。Then rain arrives.",
+   "first": "東京は晴れ。",
+   "more": true
+  },
+  {
+   "name": "fullwidth Latin full stop is not a terminal",
+   "text": "Ａ．Ｂ is a label not a sentence",
+   "first": "Ａ．Ｂ is a label not a sentence",
+   "more": false
+  },
+  {
+   "name": "newline after a sentence",
+   "text": "First line ends here.\nSecond line follows.",
+   "first": "First line ends here.",
+   "more": true
+  },
+  {
+   "name": "Dr. abbreviation shows whole",
+   "text": "Dr. Emily Chen compares how two neighbourhoods record street changes. She finds repeated visits more useful than one snapshot.",
+   "first": "Dr. Emily Chen compares how two neighbourhoods record street changes. She finds repeated visits more useful than one snapshot.",
+   "more": false
+  },
+  {
+   "name": "Mr. abbreviation shows whole",
+   "text": "Mr. Smith left early. He returned later.",
+   "first": "Mr. Smith left early. He returned later.",
+   "more": false
+  },
+  {
+   "name": "dotted abbreviation e.g. shows whole",
+   "text": "Some tools, e.g. linters, catch it. Others do not.",
+   "first": "Some tools, e.g. linters, catch it. Others do not.",
+   "more": false
+  },
+  {
+   "name": "dotted abbreviation U.S. shows whole",
+   "text": "The U.S. market grew. Europe did not.",
+   "first": "The U.S. market grew. Europe did not.",
+   "more": false
+  },
+  {
+   "name": "short uppercase token at the end shows whole",
+   "text": "It ships first in the EU. Then elsewhere.",
+   "first": "It ships first in the EU. Then elsewhere.",
+   "more": false
+  },
+  {
+   "name": "lowercase short word in a multiword sentence is a boundary",
+   "text": "The build is fast now. It used to be slow.",
+   "first": "The build is fast now.",
+   "more": true
+  },
+  {
+   "name": "lone short first segment shows whole",
+   "text": "Yes. The rest follows.",
+   "first": "Yes. The rest follows.",
+   "more": false
+  },
+  {
+   "name": "lone long first segment is a boundary",
+   "text": "Absolutely. The rest follows.",
+   "first": "Absolutely.",
+   "more": true
+  },
+  {
+   "name": "number-prefixed token is a boundary",
+   "text": "No.1 seed won. Again.",
+   "first": "No.1 seed won.",
+   "more": true
+  },
+  {
+   "name": "accented short uppercase token shows whole",
+   "text": "The meeting moved to Élan. Bring notes.",
+   "first": "The meeting moved to Élan. Bring notes.",
+   "more": false
+  },
+  {
+   "name": "no terminal punctuation stays whole",
+   "text": "A brief with no ending punctuation at all",
+   "first": "A brief with no ending punctuation at all",
+   "more": false
+  },
+  {
+   "name": "outer whitespace is trimmed",
+   "text": "   One sentence only.   ",
+   "first": "One sentence only.",
+   "more": false
+  },
+  {
+   "name": "empty field",
+   "text": "   ",
+   "first": "",
+   "more": false
+  },
+  {
+   "name": "long first sentence stays whole as the preview",
+   "text": "The field notes trace a decade of small changes to one neighbourhood street, following the shop owners who worried about losing parking, the delivery drivers who adjusted their routes, the schoolchildren whose journeys grew safer, and the residents who began stopping outside more often once they had somewhere to sit. The first year looked different from the fifth.",
+   "first": "The field notes trace a decade of small changes to one neighbourhood street, following the shop owners who worried about losing parking, the delivery drivers who adjusted their routes, the schoolchildren whose journeys grew safer, and the residents who began stopping outside more often once they had somewhere to sit.",
+   "more": true
+  }
+ ],
+ "rows": [
+  {
+   "name": "own save with a multi-sentence brief and image metadata",
+   "item": {
+    "type": "own_save",
+    "rankingReason": "You saved this and haven't opened it yet.",
+    "bookmark": {
+     "id": "own-multi",
+     "userId": "reader",
+     "title": "Main streets that banished cars didn’t lose shoppers. Most gained them.",
+     "sourceUrl": "https://own-multi.example/articles/own-multi",
+     "createdAt": "2026-11-06T12:00:00.000Z",
+     "updatedAt": "2026-11-25T12:00:00.000Z",
+     "processingStatus": "completed",
+     "likeCount": 3,
+     "commentCount": 0,
+     "isLikedByCurrentUser": true,
+     "cosmicBriefSummary": "Walking and cycling streets gained shoppers in 11 of 14 studied locations. Short, frequent visits mattered more than the number of parked cars.",
+     "cosmicTags": [
+      "urbanism",
+      "retail"
+     ],
+     "metadata": {
+      "readingTime": 9,
+      "openGraph": {
+       "image": "https://own-multi.example/hero.jpg",
+       "description": "Publisher text that must not show."
+      }
+     },
+     "cosmicImages": [
+      "https://own-multi.example/inline.jpg"
+     ]
+    }
+   },
+   "expect": {
+    "source": "own-multi.example",
+    "sourceUrl": "https://own-multi.example/articles/own-multi",
+    "age": "3w ago",
+    "headline": "Main streets that banished cars didn’t lose shoppers. Most gained them.",
+    "opens": "owner",
+    "text": {
+     "kind": "cosmic",
+     "shown": "Walking and cycling streets gained shoppers in 11 of 14 studied locations.",
+     "full": "Walking and cycling streets gained shoppers in 11 of 14 studied locations. Short, frequent visits mattered more than the number of parked cars.",
+     "expandable": true
+    },
+    "attribution": null,
+    "like": {
+     "known": true,
+     "liked": true,
+     "count": 3
+    },
+    "controls": [
+     "expand",
+     "like",
+     "comment",
+     "more"
+    ]
+   }
+  },
+  {
+   "name": "followed public save with a single-sentence brief",
+   "item": {
+    "type": "followed_save",
+    "actor": {
+     "id": "maya",
+     "handle": "maya",
+     "name": "Maya Okafor"
+    },
+    "bookmark": {
+     "id": "followed-single",
+     "userId": "maya",
+     "title": "The quiet return of the neighbourhood bakery",
+     "sourceUrl": "https://followed-single.example/articles/followed-single",
+     "createdAt": "2026-11-25T12:00:00.000Z",
+     "updatedAt": "2026-11-25T12:00:00.000Z",
+     "processingStatus": "completed",
+     "likeCount": 14,
+     "commentCount": 3,
+     "isLikedByCurrentUser": false,
+     "cosmicBriefSummary": "Small bakeries are reopening on high streets, helped by shorter leases and a morning trade that supermarkets can’t match.",
+     "isPublic": true,
+     "shareSlug": "bakery01"
+    }
+   },
+   "expect": {
+    "source": "followed-single.example",
+    "sourceUrl": "https://followed-single.example/articles/followed-single",
+    "age": "2d ago",
+    "headline": "The quiet return of the neighbourhood bakery",
+    "opens": "public",
+    "slug": "bakery01",
+    "text": {
+     "kind": "cosmic",
+     "shown": "Small bakeries are reopening on high streets, helped by shorter leases and a morning trade that supermarkets can’t match.",
+     "expandable": false
+    },
+    "attribution": "Maya Okafor shared",
+    "like": {
+     "known": true,
+     "liked": false,
+     "count": 14
+    },
+    "controls": [
+     "like",
+     "comment",
+     "save",
+     "share",
+     "more"
+    ]
+   }
+  },
+  {
+   "name": "reshare keeps its own verb",
+   "item": {
+    "type": "reshare",
+    "actor": {
+     "id": "jon",
+     "handle": "jon",
+     "name": "Jon Park"
+    },
+    "bookmark": {
+     "id": "reshared",
+     "userId": "jon",
+     "title": "A field guide to fixing old film cameras",
+     "sourceUrl": "https://reshared.example/articles/reshared",
+     "createdAt": "2026-11-27T07:00:00.000Z",
+     "updatedAt": "2026-11-25T12:00:00.000Z",
+     "processingStatus": "completed",
+     "likeCount": 22,
+     "commentCount": 5,
+     "isLikedByCurrentUser": false,
+     "cosmicBriefSummary": "Most dead mechanical cameras need new light seals and a cleaned shutter. Both are one-evening jobs.",
+     "isPublic": true,
+     "shareSlug": "camera01"
+    }
+   },
+   "expect": {
+    "source": "reshared.example",
+    "sourceUrl": "https://reshared.example/articles/reshared",
+    "age": "5h ago",
+    "headline": "A field guide to fixing old film cameras",
+    "opens": "public",
+    "slug": "camera01",
+    "text": {
+     "kind": "cosmic",
+     "shown": "Most dead mechanical cameras need new light seals and a cleaned shutter.",
+     "expandable": true
+    },
+    "attribution": "Jon Park reshared",
+    "like": {
+     "known": true,
+     "liked": false,
+     "count": 22
+    },
+    "controls": [
+     "expand",
+     "like",
+     "comment",
+     "save",
+     "share",
+     "more"
+    ]
+   }
+  },
+  {
+   "name": "own public save offers Share and opens the owner route",
+   "item": {
+    "type": "own_save",
+    "bookmark": {
+     "id": "own-public",
+     "userId": "reader",
+     "title": "Why protected bike lanes are cheaper than they look",
+     "sourceUrl": "https://own-public.example/articles/own-public",
+     "createdAt": "2026-11-25T12:00:00.000Z",
+     "updatedAt": "2026-11-25T12:00:00.000Z",
+     "processingStatus": "completed",
+     "likeCount": 0,
+     "commentCount": 0,
+     "isLikedByCurrentUser": false,
+     "cosmicBriefSummary": "Counting avoided crashes and road wear, protected lanes paid for themselves within six to nine years.",
+     "isPublic": true,
+     "shareSlug": "bikes001"
+    }
+   },
+   "expect": {
+    "source": "own-public.example",
+    "sourceUrl": "https://own-public.example/articles/own-public",
+    "age": "2d ago",
+    "headline": "Why protected bike lanes are cheaper than they look",
+    "opens": "owner",
+    "text": {
+     "kind": "cosmic",
+     "shown": "Counting avoided crashes and road wear, protected lanes paid for themselves within six to nine years.",
+     "expandable": false
+    },
+    "attribution": null,
+    "like": {
+     "known": true,
+     "liked": false,
+     "count": 0
+    },
+    "controls": [
+     "like",
+     "comment",
+     "share",
+     "more"
+    ]
+   }
+  },
+  {
+   "name": "own save with a stale slug is not shareable",
+   "item": {
+    "type": "own_save",
+    "bookmark": {
+     "id": "own-private-slug",
+     "userId": "reader",
+     "title": "Notes kept to myself",
+     "sourceUrl": "https://own-private-slug.example/articles/own-private-slug",
+     "createdAt": "2026-11-25T12:00:00.000Z",
+     "updatedAt": "2026-11-25T12:00:00.000Z",
+     "processingStatus": "completed",
+     "likeCount": 0,
+     "commentCount": 0,
+     "isLikedByCurrentUser": false,
+     "cosmicBriefSummary": "A save that was once shared and then made private again.",
+     "isPublic": false,
+     "shareSlug": "stale001"
+    }
+   },
+   "expect": {
+    "source": "own-private-slug.example",
+    "sourceUrl": "https://own-private-slug.example/articles/own-private-slug",
+    "age": "2d ago",
+    "headline": "Notes kept to myself",
+    "opens": "owner",
+    "text": {
+     "kind": "cosmic",
+     "shown": "A save that was once shared and then made private again.",
+     "expandable": false
+    },
+    "attribution": null,
+    "like": {
+     "known": true,
+     "liked": false,
+     "count": 0
+    },
+    "controls": [
+     "like",
+     "comment",
+     "more"
+    ]
+   }
+  },
+  {
+   "name": "publisher description is labelled and expandable",
+   "item": {
+    "type": "followed_save",
+    "actor": {
+     "id": "jon",
+     "handle": "jon",
+     "name": "Jon Park"
+    },
+    "bookmark": {
+     "id": "publisher",
+     "userId": "jon",
+     "title": "Every city map is lying to you, a little",
+     "sourceUrl": "https://publisher.example/articles/publisher",
+     "createdAt": "2026-11-25T12:00:00.000Z",
+     "updatedAt": "2026-11-25T12:00:00.000Z",
+     "processingStatus": "completed",
+     "likeCount": 6,
+     "commentCount": 0,
+     "isLikedByCurrentUser": false,
+     "metadata": {
+      "openGraph": {
+       "description": "Mapmakers simplify, exaggerate and leave things out on purpose. A cartographer explains the choices behind the subway diagram you trust every morning."
+      }
+     },
+     "isPublic": true,
+     "shareSlug": "maps0001"
+    }
+   },
+   "expect": {
+    "source": "publisher.example",
+    "sourceUrl": "https://publisher.example/articles/publisher",
+    "age": "2d ago",
+    "headline": "Every city map is lying to you, a little",
+    "opens": "public",
+    "slug": "maps0001",
+    "text": {
+     "kind": "publisher",
+     "label": "Page description",
+     "shown": "Mapmakers simplify, exaggerate and leave things out on purpose.",
+     "expandable": true
+    },
+    "attribution": "Jon Park shared",
+    "like": {
+     "known": true,
+     "liked": false,
+     "count": 6
+    },
+    "controls": [
+     "expand",
+     "like",
+     "comment",
+     "save",
+     "share",
+     "more"
+    ]
+   }
+  },
+  {
+   "name": "headline only when there is no text",
+   "item": {
+    "type": "own_save",
+    "bookmark": {
+     "id": "no-text",
+     "userId": "reader",
+     "title": "Ridership tables, 2019–2024 (PDF)",
+     "sourceUrl": "https://no-text.example/articles/no-text",
+     "createdAt": "2025-11-20T12:00:00.000Z",
+     "updatedAt": "2026-11-25T12:00:00.000Z",
+     "processingStatus": "completed",
+     "likeCount": 0,
+     "commentCount": 0,
+     "isLikedByCurrentUser": false
+    }
+   },
+   "expect": {
+    "source": "no-text.example",
+    "sourceUrl": "https://no-text.example/articles/no-text",
+    "age": "1y ago",
+    "headline": "Ridership tables, 2019–2024 (PDF)",
+    "opens": "owner",
+    "text": {
+     "kind": "none"
+    },
+    "attribution": null,
+    "like": {
+     "known": true,
+     "liked": false,
+     "count": 0
+    },
+    "controls": [
+     "like",
+     "comment",
+     "more"
+    ]
+   }
+  },
+  {
+   "name": "failed extraction never borrows publisher text",
+   "item": {
+    "type": "own_save",
+    "bookmark": {
+     "id": "failed",
+     "userId": "reader",
+     "title": "Inside a members-only engineering notebook",
+     "sourceUrl": "https://failed.example/articles/failed",
+     "createdAt": "2026-11-25T12:00:00.000Z",
+     "updatedAt": "2026-11-25T12:00:00.000Z",
+     "processingStatus": "failed",
+     "likeCount": 0,
+     "commentCount": 0,
+     "isLikedByCurrentUser": false,
+     "processingFailureCode": "auth",
+     "cosmicBriefSummary": "",
+     "metadata": {
+      "openGraph": {
+       "description": "This text must never appear on a failed row.",
+       "image": "https://failed.example/og.jpg"
+      }
+     }
+    }
+   },
+   "expect": {
+    "source": "failed.example",
+    "sourceUrl": "https://failed.example/articles/failed",
+    "age": "2d ago",
+    "headline": "Inside a members-only engineering notebook",
+    "opens": "owner",
+    "text": {
+     "kind": "failed"
+    },
+    "attribution": null,
+    "like": {
+     "known": true,
+     "liked": false,
+     "count": 0
+    },
+    "controls": [
+     "more"
+    ],
+    "absent": [
+     "This text must never appear on a failed row."
+    ]
+   }
+  },
+  {
+   "name": "private link is honest about what is shown",
+   "item": {
+    "type": "own_save",
+    "bookmark": {
+     "id": "private",
+     "userId": "reader",
+     "title": "My notes for the neighbourhood transport meeting",
+     "sourceUrl": "https://private.example/articles/private",
+     "createdAt": "2026-11-27T11:59:40.000Z",
+     "updatedAt": "2026-11-25T12:00:00.000Z",
+     "processingStatus": "completed",
+     "likeCount": 0,
+     "commentCount": 0,
+     "isLikedByCurrentUser": false,
+     "isPrivateLink": true,
+     "metadata": {
+      "openGraph": {
+       "description": "This text must never appear on a private row."
+      }
+     }
+    }
+   },
+   "expect": {
+    "source": "private.example",
+    "sourceUrl": "https://private.example/articles/private",
+    "age": "just now",
+    "headline": "My notes for the neighbourhood transport meeting",
+    "opens": "owner",
+    "text": {
+     "kind": "private"
+    },
+    "attribution": null,
+    "like": {
+     "known": true,
+     "liked": false,
+     "count": 0
+    },
+    "controls": [
+     "more"
+    ],
+    "absent": [
+     "This text must never appear on a private row.",
+     "notes are shown"
+    ]
+   }
+  },
+  {
+   "name": "long legacy brief previews its long first sentence",
+   "item": {
+    "type": "own_save",
+    "bookmark": {
+     "id": "legacy",
+     "userId": "reader",
+     "title": "What ten years of field notes taught us about the street outside our front door",
+     "sourceUrl": "https://legacy.example/articles/legacy",
+     "createdAt": "2026-11-25T12:00:00.000Z",
+     "updatedAt": "2026-11-25T12:00:00.000Z",
+     "processingStatus": "completed",
+     "likeCount": 0,
+     "commentCount": 0,
+     "isLikedByCurrentUser": false,
+     "cosmicBriefSummary": "The field notes trace a decade of small changes to one neighbourhood street, following the shop owners who worried about losing parking, the delivery drivers who adjusted their routes, the schoolchildren whose journeys grew safer, and the residents who began stopping outside more often once they had somewhere to sit. The first year looked different from the fifth."
+    }
+   },
+   "expect": {
+    "source": "legacy.example",
+    "sourceUrl": "https://legacy.example/articles/legacy",
+    "age": "2d ago",
+    "headline": "What ten years of field notes taught us about the street outside our front door",
+    "opens": "owner",
+    "text": {
+     "kind": "cosmic",
+     "shown": "The field notes trace a decade of small changes to one neighbourhood street, following the shop owners who worried about losing parking, the delivery drivers who adjusted their routes, the schoolchildren whose journeys grew safer, and the residents who began stopping outside more often once they had somewhere to sit.",
+     "expandable": true
+    },
+    "attribution": null,
+    "like": {
+     "known": true,
+     "liked": false,
+     "count": 0
+    },
+    "controls": [
+     "expand",
+     "like",
+     "comment",
+     "more"
+    ]
+   }
+  },
+  {
+   "name": "an uncertain abbreviation shows the whole brief",
+   "item": {
+    "type": "own_save",
+    "bookmark": {
+     "id": "uncertain",
+     "userId": "reader",
+     "title": "Returning to the same street with the same questions",
+     "sourceUrl": "https://uncertain.example/articles/uncertain",
+     "createdAt": "2026-11-25T12:00:00.000Z",
+     "updatedAt": "2026-11-25T12:00:00.000Z",
+     "processingStatus": "completed",
+     "likeCount": 0,
+     "commentCount": 0,
+     "isLikedByCurrentUser": false,
+     "cosmicBriefSummary": "Dr. Emily Chen compares how two neighbourhoods record street changes. She finds repeated visits more useful than one snapshot."
+    }
+   },
+   "expect": {
+    "source": "uncertain.example",
+    "sourceUrl": "https://uncertain.example/articles/uncertain",
+    "age": "2d ago",
+    "headline": "Returning to the same street with the same questions",
+    "opens": "owner",
+    "text": {
+     "kind": "cosmic",
+     "shown": "Dr. Emily Chen compares how two neighbourhoods record street changes. She finds repeated visits more useful than one snapshot.",
+     "expandable": false
+    },
+    "attribution": null,
+    "like": {
+     "known": true,
+     "liked": false,
+     "count": 0
+    },
+    "controls": [
+     "like",
+     "comment",
+     "more"
+    ]
+   }
+  },
+  {
+   "name": "a 300-character headline renders whole",
+   "item": {
+    "type": "own_save",
+    "bookmark": {
+     "id": "long-title",
+     "userId": "reader",
+     "title": "A neighbourhood is more than its traffic count: following the cafés, school journeys, delivery routes, quiet corners, evening gatherings and ordinary errands that changed after one long street became a place where people could stop, talk and stay, through every season and every hard decision",
+     "sourceUrl": "https://a-very-long-subdomain-name-for-testing.neighbourhood-observatory-and-field-notes.example.org/articles/long-title",
+     "createdAt": "2026-11-25T12:00:00.000Z",
+     "updatedAt": "2026-11-25T12:00:00.000Z",
+     "processingStatus": "completed",
+     "likeCount": 0,
+     "commentCount": 0,
+     "isLikedByCurrentUser": false,
+     "cosmicBriefSummary": "The same street was observed every season for a decade. Its busiest moments changed more than its total footfall."
+    }
+   },
+   "expect": {
+    "source": "a-very-long-subdomain-name-for-testing.neighbourhood-observatory-and-field-notes.example.org",
+    "sourceUrl": "https://a-very-long-subdomain-name-for-testing.neighbourhood-observatory-and-field-notes.example.org/articles/long-title",
+    "age": "2d ago",
+    "headline": "A neighbourhood is more than its traffic count: following the cafés, school journeys, delivery routes, quiet corners, evening gatherings and ordinary errands that changed after one long street became a place where people could stop, talk and stay, through every season and every hard decision",
+    "opens": "owner",
+    "text": {
+     "kind": "cosmic",
+     "shown": "The same street was observed every season for a decade.",
+     "expandable": true
+    },
+    "attribution": null,
+    "like": {
+     "known": true,
+     "liked": false,
+     "count": 0
+    },
+    "controls": [
+     "expand",
+     "like",
+     "comment",
+     "more"
+    ]
+   }
+  },
+  {
+   "name": "a public save without a slug has nothing public to open",
+   "item": {
+    "type": "followed_save",
+    "actor": {
+     "id": "maya",
+     "handle": "maya",
+     "name": "Maya Okafor"
+    },
+    "bookmark": {
+     "id": "no-slug",
+     "userId": "maya",
+     "title": "A public save without an available share link",
+     "sourceUrl": "https://no-slug.example/articles/no-slug",
+     "createdAt": "2026-11-25T12:00:00.000Z",
+     "updatedAt": "2026-11-25T12:00:00.000Z",
+     "processingStatus": "completed",
+     "likeCount": 0,
+     "commentCount": 0,
+     "isLikedByCurrentUser": false,
+     "cosmicBriefSummary": "The public page for this save is not available.",
+     "isPublic": true
+    }
+   },
+   "expect": {
+    "source": "no-slug.example",
+    "sourceUrl": "https://no-slug.example/articles/no-slug",
+    "age": "2d ago",
+    "headline": "A public save without an available share link",
+    "opens": "unavailable",
+    "text": {
+     "kind": "cosmic",
+     "shown": "The public page for this save is not available.",
+     "expandable": false
+    },
+    "attribution": "Maya Okafor shared",
+    "like": {
+     "known": true,
+     "liked": false,
+     "count": 0
+    },
+    "controls": [
+     "like",
+     "comment",
+     "save",
+     "more"
+    ]
+   }
+  },
+  {
+   "name": "an encoded slug never becomes a path",
+   "item": {
+    "type": "followed_save",
+    "actor": {
+     "id": "maya",
+     "handle": "maya",
+     "name": "Maya Okafor"
+    },
+    "bookmark": {
+     "id": "odd-slug",
+     "userId": "maya",
+     "title": "A slug that needs encoding",
+     "sourceUrl": "https://odd-slug.example/articles/odd-slug",
+     "createdAt": "2026-11-25T12:00:00.000Z",
+     "updatedAt": "2026-11-25T12:00:00.000Z",
+     "processingStatus": "completed",
+     "likeCount": 0,
+     "commentCount": 0,
+     "isLikedByCurrentUser": false,
+     "cosmicBriefSummary": "Slugs are opaque.",
+     "isPublic": true,
+     "shareSlug": "x/y?z"
+    }
+   },
+   "expect": {
+    "source": "odd-slug.example",
+    "sourceUrl": "https://odd-slug.example/articles/odd-slug",
+    "age": "2d ago",
+    "headline": "A slug that needs encoding",
+    "opens": "public",
+    "slug": "x/y?z",
+    "webHref": "/s/x%2Fy%3Fz",
+    "text": {
+     "kind": "cosmic",
+     "shown": "Slugs are opaque.",
+     "expandable": false
+    },
+    "attribution": "Maya Okafor shared",
+    "like": {
+     "known": true,
+     "liked": false,
+     "count": 0
+    },
+    "controls": [
+     "like",
+     "comment",
+     "save",
+     "share",
+     "more"
+    ]
+   }
+  },
+  {
+   "name": "a payload without viewer like state shows hearts as unavailable",
+   "item": {
+    "type": "own_save",
+    "bookmark": {
+     "id": "unknown-like",
+     "userId": "reader",
+     "title": "Rolled out before the viewer field",
+     "sourceUrl": "https://unknown-like.example/articles/unknown-like",
+     "createdAt": "2026-11-25T12:00:00.000Z",
+     "updatedAt": "2026-11-25T12:00:00.000Z",
+     "processingStatus": "completed",
+     "likeCount": 4,
+     "commentCount": 0,
+     "cosmicBriefSummary": "An older API omitted viewer like state."
+    }
+   },
+   "expect": {
+    "source": "unknown-like.example",
+    "sourceUrl": "https://unknown-like.example/articles/unknown-like",
+    "age": "2d ago",
+    "headline": "Rolled out before the viewer field",
+    "opens": "owner",
+    "text": {
+     "kind": "cosmic",
+     "shown": "An older API omitted viewer like state.",
+     "expandable": false
+    },
+    "attribution": null,
+    "like": {
+     "known": false,
+     "count": 4
+    },
+    "controls": [
+     "like",
+     "comment",
+     "more"
+    ]
+   }
+  },
+  {
+   "name": "a non-web source scheme is not a link",
+   "item": {
+    "type": "own_save",
+    "bookmark": {
+     "id": "unsafe",
+     "userId": "reader",
+     "title": "Saved from an app link",
+     "sourceUrl": "javascript:alert(1)",
+     "createdAt": "2026-11-25T12:00:00.000Z",
+     "updatedAt": "2026-11-25T12:00:00.000Z",
+     "processingStatus": "completed",
+     "likeCount": 0,
+     "commentCount": 0,
+     "isLikedByCurrentUser": false,
+     "cosmicBriefSummary": "The source is not a web page."
+    }
+   },
+   "expect": {
+    "source": "javascript:alert(1)",
+    "sourceUrl": null,
+    "age": "2d ago",
+    "headline": "Saved from an app link",
+    "opens": "owner",
+    "text": {
+     "kind": "cosmic",
+     "shown": "The source is not a web page.",
+     "expandable": false
+    },
+    "attribution": null,
+    "like": {
+     "known": true,
+     "liked": false,
+     "count": 0
+    },
+    "controls": [
+     "like",
+     "comment",
+     "more"
+    ]
+   }
+  }
+ ],
+ "digest": {
+  "item": {
+   "type": "digest",
+   "rankingReason": "Built from your saves.",
+   "digest": {
+    "id": "dg-six",
+    "title": "Six of your saves make the same case about shipping with models",
+    "summary": "They agree that model behaviour drifts under you; each keeps a small evaluation set.",
+    "keyPoints": [
+     {
+      "term": "Measure drift.",
+      "text": "Two measure regressions on every change, not every release."
+     },
+     {
+      "text": "One argues retrieval beats a longer context for recall."
+     }
+    ],
+    "sources": [
+     {
+      "bookmarkId": "src-1",
+      "title": "Source title 1",
+      "url": "https://source-1.example/a",
+      "domain": "source-1.example"
+     },
+     {
+      "bookmarkId": "src-2",
+      "title": "Source title 2",
+      "url": "https://source-2.example/a",
+      "domain": "source-2.example"
+     },
+     {
+      "bookmarkId": "src-3",
+      "title": "Source title 3",
+      "url": "https://source-3.example/a",
+      "domain": "source-3.example"
+     },
+     {
+      "bookmarkId": "src-4",
+      "title": "Source title 4",
+      "url": "https://source-4.example/a",
+      "domain": "source-4.example"
+     },
+     {
+      "bookmarkId": "src-5",
+      "title": "Source title 5",
+      "url": "https://source-5.example/a",
+      "domain": "source-5.example"
+     },
+     {
+      "bookmarkId": "src-6",
+      "title": "Source title 6",
+      "url": "https://source-6.example/a",
+      "domain": "source-6.example"
+     }
+    ],
+    "coherence": 0.9,
+    "createdAt": "2026-11-27T00:00:00.000Z",
+    "likeCount": 3,
+    "isLikedByCurrentUser": false,
+    "isPublic": true,
+    "shareUrl": "https://cosmicdolphin.com/s/d/abc"
+   }
+  },
+  "expect": {
+   "heading": "Six of your saves make the same case about shipping with models",
+   "summary": "They agree that model behaviour drifts under you; each keeps a small evaluation set.",
+   "keyPoints": [
+    "Measure drift. Two measure regressions on every change, not every release.",
+    "One argues retrieval beats a longer context for recall."
+   ],
+   "sources": [
+    "src-1",
+    "src-2",
+    "src-3",
+    "src-4",
+    "src-5",
+    "src-6"
+   ],
+   "controls": [
+    "like"
+   ],
+   "like": {
+    "known": true,
+    "liked": false,
+    "count": 3
+   }
+  }
+ },
+ "order": {
+  "items": [
+   {
+    "type": "digest",
+    "rankingReason": "Built from your saves.",
+    "digest": {
+     "id": "dg-six",
+     "title": "Six of your saves make the same case about shipping with models",
+     "summary": "They agree that model behaviour drifts under you; each keeps a small evaluation set.",
+     "keyPoints": [
+      {
+       "term": "Measure drift.",
+       "text": "Two measure regressions on every change, not every release."
+      },
+      {
+       "text": "One argues retrieval beats a longer context for recall."
+      }
+     ],
+     "sources": [
+      {
+       "bookmarkId": "src-1",
+       "title": "Source title 1",
+       "url": "https://source-1.example/a",
+       "domain": "source-1.example"
+      },
+      {
+       "bookmarkId": "src-2",
+       "title": "Source title 2",
+       "url": "https://source-2.example/a",
+       "domain": "source-2.example"
+      },
+      {
+       "bookmarkId": "src-3",
+       "title": "Source title 3",
+       "url": "https://source-3.example/a",
+       "domain": "source-3.example"
+      },
+      {
+       "bookmarkId": "src-4",
+       "title": "Source title 4",
+       "url": "https://source-4.example/a",
+       "domain": "source-4.example"
+      },
+      {
+       "bookmarkId": "src-5",
+       "title": "Source title 5",
+       "url": "https://source-5.example/a",
+       "domain": "source-5.example"
+      },
+      {
+       "bookmarkId": "src-6",
+       "title": "Source title 6",
+       "url": "https://source-6.example/a",
+       "domain": "source-6.example"
+      }
+     ],
+     "coherence": 0.9,
+     "createdAt": "2026-11-27T00:00:00.000Z",
+     "likeCount": 3,
+     "isLikedByCurrentUser": false,
+     "isPublic": true,
+     "shareUrl": "https://cosmicdolphin.com/s/d/abc"
+    }
+   },
+   {
+    "type": "own_save",
+    "bookmark": {
+     "id": "order-b",
+     "userId": "reader",
+     "title": "Bookmark B",
+     "sourceUrl": "https://order-b.example/articles/order-b",
+     "createdAt": "2026-11-25T12:00:00.000Z",
+     "updatedAt": "2026-11-25T12:00:00.000Z",
+     "processingStatus": "completed",
+     "likeCount": 0,
+     "commentCount": 0,
+     "isLikedByCurrentUser": false
+    }
+   },
+   {
+    "type": "own_save",
+    "bookmark": {
+     "id": "order-c",
+     "userId": "reader",
+     "title": "Bookmark C",
+     "sourceUrl": "https://order-c.example/articles/order-c",
+     "createdAt": "2026-11-25T12:00:00.000Z",
+     "updatedAt": "2026-11-25T12:00:00.000Z",
+     "processingStatus": "completed",
+     "likeCount": 0,
+     "commentCount": 0,
+     "isLikedByCurrentUser": false
+    }
+   }
+  ],
+  "expect": [
+   "bookmark:order-b",
+   "digest:dg-six",
+   "bookmark:order-c"
+  ]
+ }
+}

@@ -43,6 +43,8 @@ export interface ProvenanceSource {
   faviconUrl?: string | null;
   /** Makes the source a link. A digest's sources link to their bookmarks. */
   href?: string;
+  /** The linked bookmark's title, for its accessible name and tooltip. */
+  title?: string;
 }
 
 export interface ProvenanceActor {
@@ -109,6 +111,8 @@ function SourceSegment({ source }: { source: ProvenanceSource }) {
     return (
       <Link
         href={source.href}
+        title={source.title}
+        aria-label={source.title ? `Open digest source: ${source.title}` : undefined}
         className={cn(
           "flex min-w-0 items-center gap-[7px] rounded-xs",
           "transition-colors duration-cd-fast ease-cd hover:text-fg",

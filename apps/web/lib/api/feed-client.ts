@@ -1,13 +1,15 @@
 import {
   BookmarksApi,
+  DigestsApi,
   FeedApi,
   FeedFeedbackKind,
   FeedFeedbackResponse,
   FeedResponse,
   FeedScope,
+  LikeResponse,
 } from "@cosmic-dolphin/api-client";
 
-import { getConfiguration } from "@/lib/api/bookmarks-client";
+import { configurationFor, getConfiguration } from "@/lib/api/bookmarks-client";
 
 /**
  * Feed feedback, from an item's overflow menu —
@@ -57,6 +59,24 @@ export namespace FeedClientAPI {
     limit?: number;
   }): Promise<FeedResponse> {
     return await new BookmarksApi(await getConfiguration()).bookmarksFeed(query);
+  }
+
+  /**
+   * Home's heart, for a bookmark or a digest, sent as the captured owner.
+   * The reply is the server's truth and the caller reconciles to it exactly.
+   */
+  export async function setLike(
+    ownerId: string,
+    subject: { type: "bookmark" | "digest"; id: string },
+    liked: boolean
+  ): Promise<LikeResponse> {
+    const configuration = await configurationFor(ownerId);
+    if (subject.type === "digest") {
+      const digests = new DigestsApi(configuration);
+      return liked ? digests.digestsLike({ id: subject.id }) : digests.digestsUnlike({ id: subject.id });
+    }
+    const bookmarks = new BookmarksApi(configuration);
+    return liked ? bookmarks.bookmarksLike({ id: subject.id }) : bookmarks.bookmarksUnlike({ id: subject.id });
   }
 
   async function send(request: {

@@ -37,6 +37,8 @@ export interface UseReshareOptions {
   offline?: boolean;
   /** What `offline` should pretend the server said. */
   offlineOutcome?: "saved" | "alreadySaved";
+  /** Send as this account only; a reply after the row is gone says nothing. */
+  ownerId?: string;
 }
 
 export interface UseReshareResult {
@@ -51,9 +53,17 @@ export function useReshare({
   saved: savedFromServer = false,
   offline = false,
   offlineOutcome = "saved",
+  ownerId,
 }: UseReshareOptions): UseReshareResult {
   const toaster = useOptionalToast();
   const captureToast = useCaptureToast();
+  const alive = React.useRef(true);
+  React.useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+    };
+  }, []);
 
   const [saved, setSaved] = React.useState(savedFromServer);
   const [pending, setPending] = React.useState(false);
@@ -86,14 +96,16 @@ export function useReshare({
         return;
       }
 
-      BookmarksClientAPI.reshare(bookmarkId)
+      BookmarksClientAPI.reshare(bookmarkId, ownerId)
         .then((response) => {
+          if (!alive.current) return;
           finish({
             bookmarkId: response.bookmark.id,
             alreadySaved: response.alreadySaved === true,
           });
         })
         .catch((error: unknown) => {
+          if (!alive.current) return;
           // Back to "Save". The bookmark is not in the library, and the row
           // must not claim it is.
           setSaved(false);
@@ -120,6 +132,7 @@ export function useReshare({
       captureToast,
       offline,
       offlineOutcome,
+      ownerId,
       pending,
       saved,
       toaster,
