@@ -1,0 +1,63 @@
+$ jest --runInBand "--testPathPatterns=feed-like-state.repository"
+  console.log
+    Test database connected: 127.0.0.1:55433
+
+      at Object.<anonymous> (src/__tests__/setup.ts:35:11)
+
+FAIL src/__tests__/repositories/feed-like-state.repository.test.ts
+  FeedRepository.findPageLikeState
+    ✕ returns live counts and the viewer's own membership in one query, omitting deleted subjects (64 ms)
+  warm feed pages and acknowledged likes
+    ✕ omits an unshared subject from warm heads and cursors while retaining the owner's private truth (46 ms)
+    ✓ serves current membership and counts from a cached head, a new instance and another viewer (78 ms)
+
+  ● FeedRepository.findPageLikeState › returns live counts and the viewer's own membership in one query, omitting deleted subjects
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      93 |       expect(queries).toHaveLength(2);
+      94 |       const theirsById = new Map(theirs.map((state) => [`${state.type}:${state.id}`, state]));
+    > 95 |       expect(theirsById.has(`bookmark:${own.id}`)).toBe(false);
+         |                                                    ^
+      96 |       expect(theirsById.get(`bookmark:${published.id}`)).toMatchObject({ likeCount: 2, isLikedByCurrentUser: true });
+      97 |       expect(theirsById.get(`digest:${digest.id}`)).toMatchObject({ likeCount: 1, isLikedByCurrentUser: false });
+      98 |
+
+      at Object.<anonymous> (src/__tests__/repositories/feed-like-state.repository.test.ts:95:52)
+
+  ● warm feed pages and acknowledged likes › omits an unshared subject from warm heads and cursors while retaining the owner's private truth
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 8
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "id": "3bcd0d5a-06a7-45e1-97f2-bbec41396ed3",
+    +     "isLikedByCurrentUser": false,
+    +     "likeCount": 73,
+    +     "type": "bookmark",
+    +   },
+    + ]
+
+      126 |     await db.updateTable("bookmarks").set({ is_public: false, like_count: 73 }).where("id", "=", revokedId).execute();
+      127 |
+    > 128 |     expect(await repository.findPageLikeState(viewer, [{ type: "bookmark", id: revokedId }])).toEqual([]);
+          |                                                                                               ^
+      129 |     expect(await repository.findPageLikeState(author, [{ type: "bookmark", id: revokedId }])).toEqual([
+      130 |       { type: "bookmark", id: revokedId, likeCount: 73, isLikedByCurrentUser: false },
+      131 |     ]);
+
+      at Object.<anonymous> (src/__tests__/repositories/feed-like-state.repository.test.ts:128:95)
+
+Test Suites: 1 failed, 1 total
+Tests:       2 failed, 1 passed, 3 total
+Snapshots:   0 total
+Time:        1.071 s, estimated 2 s
+Ran all test suites matching feed-like-state.repository.
+error: script "test" exited with code 1

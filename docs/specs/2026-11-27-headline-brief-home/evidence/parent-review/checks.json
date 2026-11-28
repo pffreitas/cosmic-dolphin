@@ -78,5 +78,44 @@
     "S2": "production unsequenced refresh had no fresh read; now issues owned read before await, fences owner/scope/input versions, preserves newer acknowledgments and retries server errors with loaded rows intact",
     "extra_cases": "older refresh replies, expansion retention, offline resume, failed-read Retry and server error retention"
   },
-  "review_pending": "round2; current public-access/count concern to assess"
+  "review_pending": "round3 access predicate recheck",
+  "backend_proof_current_source": "b903fbf71fec336ecb61fc59e8d5aa354001c37c",
+  "backend_shared_tests": 576,
+  "backend_worker_tests": 48,
+  "backend_api_tests": 425,
+  "backend_api_expectations": 3785,
+  "backend_current_inputs": "fresh frozen Bun1.3.11 + full apispec/client/shared/API/worker build; actual AMD64 Dockerfiles built from separate clean git archive; API native ARM64 Bun1.3.11 tests with retained Linux JS dependencies, current source/client/shared/OpenAPI; host shared/worker Bun1.3.13 tests serial on owned disposable Postgres55433/internal5433; fictional SDK keys/URLs",
+  "backend_previous_proof": "Historical 8ddf3f65 equivalent to rebased455e6099 only before S3; current proof replaces it for changed inputs",
+  "review_round2": {
+    "S1": "resolved",
+    "S2": "resolved, reviewer reran56DOM tests",
+    "S3": "bounded query now owner-or-current-public; measured private count73 leak before fix, warm head/cursor omission and owner private truth pass after fix"
+  },
+  "current_browser_proof": {
+    "image": "sha256:2addb0793cabf22ce0e421d7d3c513fc4e4a53a3366a090db58cd84c64bf1f44",
+    "source": "b903fbf7",
+    "memory_bytes": 536870912,
+    "nano_cpus": 1000000000,
+    "state": {
+      "Status": "exited",
+      "Running": false,
+      "Paused": false,
+      "Restarting": false,
+      "OOMKilled": false,
+      "Dead": false,
+      "Pid": 0,
+      "ExitCode": 0,
+      "Error": "",
+      "StartedAt": "2026-11-28T19:05:14.711640603Z",
+      "FinishedAt": "2026-11-28T19:05:25.285680483Z"
+    },
+    "assertion_groups": 8,
+    "platform": "AMD64 translated in owned Rosetta VZ guest, not native cloud performance",
+    "script_sha256": "3d605d3d6633287442d549ef37135e74473e9b85a47303263fede008bb49595d",
+    "log": "s3-browser-512.log"
+  },
+  "current_images": {
+    "api": "sha256:7846867f73cc0b44db8b10840855b621b4ac283702deea808ceaf66abffe5ec0",
+    "worker": "sha256:2addb0793cabf22ce0e421d7d3c513fc4e4a53a3366a090db58cd84c64bf1f44"
+  }
 }

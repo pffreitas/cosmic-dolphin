@@ -1,0 +1,16 @@
+$ bun dist/main.js
+Lightpanda browser ready (1.0.2)
+[Nest] 11  - 11/28/2026, 7:04:58 PM     LOG [NestFactory] Starting Nest application...
+[Nest] 11  - 11/28/2026, 7:04:58 PM     LOG [InstanceLoader] AppModule dependencies initialized +103ms
+[Nest] 11  - 11/28/2026, 7:04:58 PM     LOG [InstanceLoader] ConfigHostModule dependencies initialized +0ms
+[Nest] 11  - 11/28/2026, 7:04:58 PM     LOG [InstanceLoader] DiscoveryModule dependencies initialized +1ms
+[Nest] 11  - 11/28/2026, 7:04:58 PM     LOG [InstanceLoader] ConfigModule dependencies initialized +0ms
+[Nest] 11  - 11/28/2026, 7:04:58 PM     LOG [InstanceLoader] ConfigModule dependencies initialized +0ms
+[Nest] 11  - 11/28/2026, 7:04:58 PM     LOG [InstanceLoader] ScheduleModule dependencies initialized +6ms
+[Nest] 11  - 11/28/2026, 7:04:58 PM     LOG [InstanceLoader] QueueModule dependencies initialized +7ms
+[Nest] 11  - 11/28/2026, 7:04:58 PM     LOG [RoutesResolver] AppController {/}: +21ms
+[Nest] 11  - 11/28/2026, 7:04:58 PM     LOG [RouterExplorer] Mapped {/health, GET} route +8ms
+[Nest] 11  - 11/28/2026, 7:04:58 PM     LOG [QueueProcessor] Starting queue processor with 1 queues, concurrency=5
+[Nest] 11  - 11/28/2026, 7:04:58 PM     LOG [QueueProcessor] Starting to process queue: bookmarks
+[Nest] 11  - 11/28/2026, 7:04:58 PM     LOG [NestApplication] Nest application successfully started +67ms
+Worker application is running on: http://[::1]:3002

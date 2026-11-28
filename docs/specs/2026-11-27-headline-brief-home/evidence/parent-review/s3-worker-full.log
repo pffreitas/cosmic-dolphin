@@ -1,0 +1,63 @@
+$ bun test src
+bun test v1.3.13 (bf2e2cec)
+
+src/app.module.spec.ts:
+(pass) worker framework compatibility > boots a Nest application context with scheduling enabled [7.01ms]
+
+src/app.setup.spec.ts:
+(pass) app setup > app setup enables shutdown hooks [0.22ms]
+
+src/queue/queue.dispatcher.spec.ts:
+(pass) dispatcher > empty reads release capacity to a waiting bookmark queue [5.22ms]
+(pass) dispatcher > failed reads release capacity to a waiting bookmark queue [3.91ms]
+(pass) dispatcher > a first batch of 2 shares the five-slot limit with a second queue [4.88ms]
+(pass) dispatcher > a first batch of 5 shares the five-slot limit with a second queue [6.41ms]
+(pass) dispatcher > reads only as many messages as free slots [5.27ms]
+(pass) dispatcher > starts a new message when a slot frees [3.92ms]
+(pass) dispatcher > an idle queue polls every second by default
+(pass) dispositions > success deletes [0.01ms]
+(pass) dispositions > an acknowledged message (handler returns) is deleted
+(pass) dispositions > a terminal failure archives [0.28ms]
+(pass) dispositions > backoff by delivery count [0.06ms]
+(pass) dispositions > a retryable failure on the final attempt archives
+(pass) dispositions > a disposal made inside the terminal transaction is not repeated on success [0.12ms]
+(pass) dispositions > a disposal made inside the terminal transaction is not repeated after a terminal failure
+(pass) dispositions > a final failure that did not report a committed terminal state keeps the message
+(pass) dispositions > a disposal that ran but whose transaction failed to commit keeps the message [0.18ms]
+(pass) dispositions > an unconfirmed terminal state with attempts left is still delayed [0.03ms]
+(pass) dispositions > the handler is told when this is the final attempt [0.07ms]
+(pass) shutdown > a disposal after the message was released is refused [25.57ms]
+(pass) shutdown > shutdown waits for a terminal transaction that has begun disposing instead of releasing its message [63.23ms]
+(pass) shutdown > a disposing message whose transaction fails is released after it [64.53ms]
+(pass) shutdown > a second consumer cannot take a message whose disposal is in flight, and a released message cannot start disposal [63.41ms]
+(pass) shutdown > a read that completes during the grace period is released, not started [3.39ms]
+(pass) shutdown > a read that completes after the grace period is released, not started [25.49ms]
+(pass) shutdown > shutdown returns unfinished messages to the queue [27.94ms]
+(pass) shutdown > shutdown after the grace period aborts in-flight runs [24.78ms]
+(pass) shutdown > a run that finishes within the grace period is not aborted [3.54ms]
+
+src/queue/queue.infrastructure.spec.ts:
+(pass) queue configuration > does not start when QUEUE_AUTO_START is the string false
+(pass) queue configuration > coerces numeric settings and removes empty queue names [0.08ms]
+(pass) terminal message failures > leaves transient extraction failures available for bounded pgmq retry [0.31ms]
+(pass) terminal message failures > resumes the bookmark timeline on redelivery [0.37ms]
+(pass) terminal message failures > archives a durably failed bookmark without queue redelivery [0.17ms]
+(pass) terminal message failures > uses pgmq read count to exhaust retries across worker restarts [0.04ms]
+(pass) exhausted deliveries > exhausted delivery is failed and archived without running [2.93ms]
+(pass) exhausted deliveries > an exhausted delivery archived inside the handler's transaction is not archived again [0.18ms]
+(pass) exhausted deliveries > exhausted delivery with an unreadable payload is still archived [0.01ms]
+(pass) exhausted deliveries > exhausted delivery with malformed identifiers is archived without failing anything
+(pass) exhausted deliveries > exhausted delivery for a missing bookmark is still archived
+(pass) exhausted deliveries > a failure to record exhaustion keeps the message for redelivery, which then archives it
+(pass) exhausted deliveries > the bookmark handler leaves an unreadable payload alone and propagates persistence failures [1.96ms]
+(pass) exhausted deliveries > the final allowed delivery still runs
+(pass) a bookmark that no longer exists > a deleted bookmark acknowledges the message [0.03ms]
+(pass) a bookmark that no longer exists > other errors still retry [0.22ms]
+(pass) graceful shutdown > stopProcessing leaves no pending timer once in-flight work settles [0.16ms]
+(pass) pgmq over the database connection > sends a JSON object and reads it back as an object [2.63ms]
+(pass) pgmq over the database connection > archives a message and setVisibility(0) makes one readable at once [4.93ms]
+
+ 48 pass
+ 0 fail
+ 131 expect() calls
+Ran 48 tests across 4 files. [819.00ms]

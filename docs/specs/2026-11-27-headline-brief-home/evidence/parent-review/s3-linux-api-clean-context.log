@@ -1,0 +1,57 @@
+#0 building with "colima-headline-brief-proof-20261128" instance using docker driver
+
+#1 [ 1/14] FROM docker.io/oven/bun:1.2-alpine@sha256:0841c588f6304300baf1d395ae339ce09a6e18c4b6a7cdd4fddcbdb87a2f096a
+#1 resolve docker.io/oven/bun:1.2-alpine@sha256:0841c588f6304300baf1d395ae339ce09a6e18c4b6a7cdd4fddcbdb87a2f096a done
+#1 DONE 0.0s
+
+#2 [ 7/14] RUN bun install --ignore-scripts
+#2 CACHED
+
+#3 [ 8/14] COPY packages/shared ./packages/shared
+#3 DONE 0.0s
+
+#4 [ 9/14] COPY tsconfig.json ./
+#4 DONE 0.0s
+
+#5 [10/14] RUN bun run --cwd packages/shared build
+#5 0.150 $ bun run tsc
+#5 DONE 35.5s
+
+#6 [11/14] COPY packages/api-client ./packages/api-client
+#6 DONE 0.0s
+
+#7 [12/14] RUN bun run --cwd packages/api-client build
+#7 0.084 $ tsc && tsc -p tsconfig.esm.json
+#7 DONE 33.6s
+
+#8 [13/14] COPY apps/api ./apps/api
+#8 DONE 0.0s
+
+#9 [internal] load build definition from Dockerfile
+#9 transferring dockerfile: 1.07kB done
+#9 DONE 0.0s
+
+#10 [internal] load metadata for docker.io/oven/bun:1.2-alpine
+#10 DONE 0.0s
+
+#11 [internal] load .dockerignore
+#11 transferring context: 732B done
+#11 DONE 0.0s
+
+#12 [internal] load build context
+#12 transferring context: 3.43MB 0.0s done
+#12 DONE 0.0s
+
+#13 [14/14] RUN bun run --cwd apps/api build
+#13 0.093 $ bun run tsc
+#13 DONE 30.6s
+
+#14 exporting to image
+#14 exporting layers 0.1s done
+#14 exporting manifest sha256:01b747729a652fee492783029317e71d0ace977192491dfbbf8dc7e1b2def6a9 done
+#14 exporting config sha256:18599b8dba8fc44e38459ce379d0f3e308d691e8db8e399cd920336d36ce4ce9 done
+#14 exporting attestation manifest sha256:6799339435c866f01669ba0264b01247b91f04662d4971446b5db55b184f14f0
+#14 exporting attestation manifest sha256:6799339435c866f01669ba0264b01247b91f04662d4971446b5db55b184f14f0 done
+#14 exporting manifest list sha256:4395d331ca32e190afb157720dcc8e1d68021d037e1df39f89d016d9c5fef3e9 done
+#14 naming to docker.io/library/headline-brief-parent-api:b903fbf7 done
+#14 DONE 0.1s

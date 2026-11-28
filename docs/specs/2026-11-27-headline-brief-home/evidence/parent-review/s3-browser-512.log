@@ -1,0 +1,8 @@
+PASS: asynchronous article hydration, cleanup and redirect resolution
+PASS: target X post, author and media without timeline/reply/quote contamination
+PASS: server-rendered X markup without legacy test IDs or time elements
+PASS: player metadata, caption retrieval and caption hostname validation
+PASS: authentication, missing page and rate-limit classification
+PASS: stalled JavaScript is killed and browser capacity recovers
+PASS: production browser blocks private-network requests
+PASS: public HTTPS extraction with the production certificate trust store

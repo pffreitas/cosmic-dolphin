@@ -3,11 +3,11 @@
 | | Current state, 2026-11-28 |
 |---|---|
 | Outcome | Web/native implementation committed locally. All required local gates pass, including fresh inputs, serial DB suites, actual AMD64 images/startups and the exact packaged-browser script at 512 MiB/one CPU. Independent whole-feature review and delivery remain parent-owned. |
-| Next gate | Parent Sol round2 on S1/S2 fixes and the remaining public-access/count concern. No push/PR/release yet. |
+| Next gate | Parent Sol round3 on the bounded public-access fix; S1/S2 resolved. No push/PR/release yet. |
 | Owner / blocker | Implementation: Sol 6.1 through Codex, xhigh. Parent owns review/delivery. No local implementation, proof or quota blocker. Emulated execution and synthetic native sessions have the limits below. |
 | Checkout / branch | /Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb — headline-brief-home |
 | Base | Rebased onto origin/main f134c2afd8e14a399f7e6eb097a912a5cc028f38; original proof base738681fd retained below. |
-| Implementation head | 87a875a0a93dc01c7ada6dd9e9d9c07f0c036169; the following evidence-only commit contains this record. No push or PR. |
+| Implementation head | b903fbf71fec336ecb61fc59e8d5aa354001c37c; evidence-only commits follow. No push or PR. |
 | Authorization | Paulo approved revision 4, said “Approved. Go ahead,” and selected Sol/Codex xhigh for this saved checkout. Child scope: implementation, local commits and proof. No delegation, production migration, deployment or TestFlight action. |
 | Inputs | [Approved revision 4](../2026-11-27-headline-brief-home.md), [prototype](./prototype.html), [approval](./approval.html). Accepted design hashes remain 30194439435e16ce216e4f64c30086eb60c57fc4c97b02b1435b22cfe633887e and d0209bdda855bc1006d7ee2dac014e9466c1d67fb66255a6f43635643ea973a8. No design edits. |
 | Durable evidence | [Gates](./evidence/gates.json), [decision trail](./evidence/decisions.tsv), [failed runs](./evidence/failed-runs.txt), [renders and limits](./evidence/README.md) |
@@ -28,7 +28,7 @@ The read principles shaped concrete decisions: **Fix root causes** preserved ass
 
 | Ref | Actual evidence |
 |---|---|
-| W | [Web Home DOM integration](../../../apps/web/components/feed/__tests__/home-view.dom.test.tsx), 48 tests: real React/Redux/Home/generated-client transport, mocked session/network edges |
+| W | [Web Home DOM integration](../../../apps/web/components/feed/__tests__/home-view.dom.test.tsx), 56 tests: real React/Redux/Home/generated-client transport, mocked session/network edges |
 | A | [Web adapter/sentence tests](../../../apps/web/components/feed/__tests__/home-data.test.ts), including byte-identical native algorithm |
 | N | [Native Home integration](../../../apps/mobile/app/__tests__/home-rows.test.tsx): real Home/Auth/Preferences/Capture/MobileAPI/generated client, mocked session/network/browser edges |
 | E | Native [edition](../../../apps/mobile/app/__tests__/home-edition.test.tsx), [navigation](../../../apps/mobile/app/__tests__/home-navigation.test.tsx), [owner transitions](../../../apps/mobile/app/__tests__/home-owner.test.tsx) |
@@ -37,7 +37,7 @@ The read principles shaped concrete decisions: **Fix root causes** preserved ass
 | C | Native [capture provider](../../../apps/mobile/contexts/__tests__/CaptureContext.test.tsx), [durable save queue](../../../apps/mobile/lib/__tests__/save-queue.test.ts), web [capture state](../../../apps/web/lib/store/slices/bookmarksSlice.test.ts) |
 | U | Native [reading-action controller](../../../apps/mobile/lib/__tests__/bookmark-actions.test.ts), E owner tests and P reading tests |
 | V | [Browser layout/keyboard](./evidence/web-layout.json), [native token contrast](./evidence/native-token-contrast.json), [simulator renders](./evidence/README.md) |
-| F | [Shared fixture](../../../apps/mobile/dev/home-row-cases.json): 33 sentence cases, 18 bookmark cases and a six-source digest |
+| F | [Shared fixture](../../../apps/mobile/dev/home-row-cases.json): 33 sentence cases, 20 bookmark cases and a six-source digest |
 
 ### Functional requirements
 
@@ -63,7 +63,7 @@ The read principles shaped concrete decisions: **Fix root causes** preserved ass
 | NFR-1 | W asserts zero expansion fetch/storage/navigation. N clears its spy only after awaited feed-cache bootstrap, then asserts zero expansion requests/writes. |
 | NFR-2 | R counts one SQL UNION ALL query for typed subjects, zero for empty subjects, one service lookup after the final bounded page. ≤50 is the existing page contract. Deleted subjects omitted; cached objects/content/order/cursors preserved. |
 | NFR-3 | W/N held read/write/credentials; E commit audit for private fields/open sheet; W SDK hides old rows before new server props and rejects stale bootstrap. Batched native A→B→A success/failure completions and active web comment/first-save drafts covered. W proves pending capture removal after B feed/A return, ignored held success/failure and same-owner acknowledgment retention. |
-| NFR-4 | F's 33 sentence and 18 row cases match both clients. W SSR/hydration starts collapsed then restores memory without mismatch. V: 36 combinations, zero page errors/content-image requests. Native real-component gallery uses the same inputs; separate from API proof. |
+| NFR-4 | F's 33 sentence and 20 row cases match both clients. W SSR/hydration starts collapsed then restores memory without mismatch. V: 36 combinations, zero page errors/content-image requests. Native real-component gallery uses the same inputs; separate from API proof. |
 | NFR-5 | V checks text ≥4.5:1, controls ≥3:1, target width/height, no clipping/overlap, source alignment, footer order, keyboard rings and Enter/Space at 100/200% equivalent zoom. Native palette 40 pairs pass (minimum 4.859), a live source rect measures 44×44pt, and fresh-launch iOS accessibility-large retains complete digest summary/provenance. Native targets have no overlapping hit slop. No spoken VoiceOver/physical-device claim. |
 
 ### Acceptance criteria
@@ -177,4 +177,6 @@ Main branding/share-sheet changes were integrated by a clean rebase. Original13 
 
 Round1 reviewed dab3729f against f134c2af and requested changes: S1 unbroken brief overflow; S2 confirmed hearts masking later unsequenced server refreshes. Client fix b1c42356 wraps both text sources and uses an existing owner-bound client page read stamped before awaiting; request leases fence owner/scope/input revisions. Pending writes and newer acknowledgments retain precedence; failed server reads retain loaded rows and Retry refreshes the feed rather than paging. No endpoint/provider/storage/summary change. Offline refresh waits for connectivity. Two long-token cases join the shared fixtures.
 
-[Parent checks](./evidence/parent-review/checks.json) record web536 tests, native411 plus one existing skip, both lint/types, web build, and36browser layouts with20rows each, zero geometry/page/image failures. [Layout](./evidence/parent-review/layout.json) and red/green logs retain actual assertions. The root closed only its own browser/server. Independent Sol round2 remains pending; no approval or PR has been fabricated.
+[Parent checks](./evidence/parent-review/checks.json) record web536 tests, native411 plus one existing skip, both lint/types, web build, and36browser layouts with20rows each, zero geometry/page/image failures. [Layout](./evidence/parent-review/layout.json) and red/green logs retain actual assertions. The root closed only its own browser/server. Round2 resolved S1/S2 and identified S3, current private like data disclosed after Unshare through a cached followed subject. Fix b903fbf7 adds owner-or-current-public access to the same bounded SQL query. A measured red fixture returned private count73; the corrected warm head and cursor omit that subject while the owner still receives private truth. No additional query, endpoint or cache rewrite. Public archive eligibility is unchanged because archive does not revoke the public detail contract. Parent round3 is pending.
+
+Fresh backend proof at b903fbf7 passes frozen Bun1.3.11 installation, full contract/client/shared/API/worker compilation, serial shared576/worker48/API425 tests, both actual AMD64 images and startup/health200, and all8packaged-browser groups at512MiB/oneCPU with no OOM in the owned Rosetta VM. Generated client comparison is identical. API tests use native ARM64 Bun1.3.11 with retained Linux dependency cache and current source/generated inputs; the exact-loopback fixture database is isolated in its container namespace. Current receipts are in [parent checks](./evidence/parent-review/checks.json). A first reset and smoke probe preceded actual readiness, and the first new test slug exceeded its12-character contract; corrected fixtures pass without assertion or timeout changes.
