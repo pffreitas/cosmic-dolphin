@@ -2,9 +2,9 @@
 
 | | Current state, 2026-11-28 |
 |---|---|
-| Outcome | Web/native implementation committed locally. All required local gates pass, including fresh inputs, serial DB suites, actual AMD64 images/startups and the exact packaged-browser script at 512 MiB/one CPU. Independent Sol review approved all behavior after3rounds. [PR270](https://github.com/pffreitas/cosmic-dolphin/pull/270) is published ready for review; CI and release are separate gates. |
-| Next gate | Production release authorized by Paulo. Independent shipping runtime verification precedes guarded merge; then exact-SHA web/backend deployment and production iOS/TestFlight verification. |
-| Owner / blocker | Implementation: Sol 6.1 through Codex, xhigh. Parent owns review/delivery. No local implementation, proof or quota blocker. Emulated execution and synthetic native sessions have the limits below. |
+| Outcome | Web/native implementation committed locally. All required local gates pass, including fresh inputs, serial DB suites, actual AMD64 images/startups and the exact packaged-browser script at 512 MiB/one CPU. Independent Sol review approved all behavior after3rounds. [PR270](https://github.com/pffreitas/cosmic-dolphin/pull/270) is merged; [production continuation](./production-release.md) owns current web/backend/TestFlight state. |
+| Next gate | Complete the bounded web image follow-up and Apple32 processing/group verification. Backendd70 is ACTIVE; see production-release.md. |
+| Owner / blocker | Implementation: Sol 6.1 through Codex, xhigh. Parent owns review/delivery. Product implementation is approved. Expo cloud quota is exhausted; verified local production32 submission has finished. Web packaging fix is proven, pending integration/deployment. Fixture and release limits remain explicit. |
 | Checkout / branch | /Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb — headline-brief-home |
 | Base | Rebased onto origin/main f134c2afd8e14a399f7e6eb097a912a5cc028f38; original proof base738681fd retained below. |
 | Implementation head | b903fbf71fec336ecb61fc59e8d5aa354001c37c; reviewed behavior4ced725f, published feature head8b0dbdbc. Evidence-only delivery status commits follow in [PR270](https://github.com/pffreitas/cosmic-dolphin/pull/270). |

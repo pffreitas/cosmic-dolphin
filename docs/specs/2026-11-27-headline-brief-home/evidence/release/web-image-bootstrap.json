@@ -1,0 +1,19 @@
+{
+  "surface": "actual production Linux image public bootstrap, fictional API/auth config",
+  "results": [
+    {
+      "width": 1280,
+      "status": 200,
+      "title": "Cosmic Dolphin | Bookmark Manager with Summaries and Search",
+      "fonts": "loaded"
+    },
+    {
+      "width": 390,
+      "status": 200,
+      "title": "Cosmic Dolphin | Bookmark Manager with Summaries and Search",
+      "fonts": "loaded"
+    }
+  ],
+  "errors": [],
+  "limitation": "Authenticated Home source unchanged and separately verified; no production-session claim"
+}
