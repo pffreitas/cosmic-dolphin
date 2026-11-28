@@ -3,6 +3,8 @@
 import * as React from "react";
 import { useSearchParams } from "next/navigation";
 import { AppShell } from "@/components/shell/app-shell";
+import { Provider } from "react-redux";
+import { makeStore } from "@/lib/store";
 import comparison from "../../../../mobile/dev/home-fixture.json";
 import rowCases from "../../../../mobile/dev/home-row-cases.json";
 import { FeedItemFromJSON, FeedScope, type FeedItem } from "@cosmic-dolphin/api-client";
@@ -85,6 +87,7 @@ const STATES: { value: StateKey; label: string }[] = [
  * control, the inline error panel, and the persistent offline strip.
  */
 export function HomeStates() {
+  const [fixtureStore] = React.useState(makeStore);
   const params = useSearchParams();
   const initial = (STATES.find((option) => option.value === params.get("state"))?.value ?? "populated") as StateKey;
   const [state, setState] = React.useState<StateKey>(initial);
@@ -95,7 +98,7 @@ export function HomeStates() {
     const scope = params.get("scope") === "following" ? FeedScope.Following : params.get("scope") === "unread" ? FeedScope.Unread : FeedScope.ForYou;
     const items = params.get("state") === "full" ? entries(comparison.fullItems, comparison.now) : params.get("state") === "row-cases" ? ROW_CASES : POPULATED;
     return (
-      <AppShell
+      <Provider store={fixtureStore}><AppShell
         currentPath="/my/dashboard"
         collections={params.get("nav") === "populated" ? comparison.navigation.collections : []}
         counts={params.get("nav") === "populated" ? comparison.navigation.counts : comparison.counts}
@@ -111,12 +114,12 @@ export function HomeStates() {
           newUser={newUser}
           offline
         />
-      </AppShell>
+      </AppShell></Provider>
     );
   }
 
   return (
-    <DevShell title="Home states" currentPath="/my/dashboard" states={STATES} state={state} onStateChange={setState}>
+    <Provider store={fixtureStore}><DevShell title="Home states" currentPath="/my/dashboard" states={STATES} state={state} onStateChange={setState}>
       {state === "loading" ? (
         <HomeFallback scope={FeedScope.ForYou} readerName="Paulo Freitas" />
       ) : (
@@ -137,6 +140,6 @@ export function HomeStates() {
           readerName="Paulo Freitas"
         />
       )}
-    </DevShell>
+    </DevShell></Provider>
   );
 }

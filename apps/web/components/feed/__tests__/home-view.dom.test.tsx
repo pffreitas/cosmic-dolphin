@@ -13,6 +13,8 @@ import { makeStore, type AppStore } from "@/lib/store";
 import { ToastProvider } from "@/components/ui/toast";
 import { HomeView, type HomeViewProps } from "../home-view";
 import { toHomeEntries, type HomeEntry } from "../home-data";
+import { FeedClientAPI } from "@/lib/api/feed-client";
+import { AccountObserver } from "@/components/providers/account-observer";
 import { nextHomeSequence } from "@/lib/store/slices/homeSlice";
 
 /**
@@ -67,13 +69,17 @@ vi.mock("next/link", () => ({
 }));
 
 let session: { user: { id: string }; access_token: string } | null = null;
+let bootstrapSnapshot: { session: { user: { id: string }; access_token: string } | null } | undefined;
+let authListener: ((event: string, next: { user: { id: string }; access_token: string } | null) => void) | undefined;
 let sessionGate: Promise<void> = Promise.resolve();
 vi.mock("@/utils/supabase/client", () => ({
   createClient: () => ({
     auth: {
+      onAuthStateChange: (listener: NonNullable<typeof authListener>) => { authListener = listener; return { data: { subscription: { unsubscribe: vi.fn() } } }; },
       getSession: async () => {
+        const snapshot = bootstrapSnapshot;
         await sessionGate;
-        return { data: { session } };
+        return { data: { session: snapshot ? snapshot.session : session } };
       },
     },
   }),
@@ -98,6 +104,8 @@ beforeEach(() => {
   process.env.NEXT_PUBLIC_API_URL = "https://api.test";
   session = { user: { id: "reader-a" }, access_token: "token-a" };
   sessionGate = Promise.resolve();
+  authListener = undefined;
+  bootstrapSnapshot = undefined;
   sent = [];
   vi.stubGlobal(
     "fetch",
@@ -402,6 +410,94 @@ describe("Expand", () => {
       act(() => root?.unmount());
       container.remove();
     }
+  });
+});
+
+describe("root account observation", () => {
+  it("purges Home state during A → B → A away from Home", async () => {
+    const store = makeStore();
+    const root = (showHome: boolean) => <Provider store={store}><ToastProvider><AccountObserver ownerId="reader-a" />{showHome ? view() : <p>Library destination</p>}</ToastProvider></Provider>;
+    const mounted = render(root(true));
+    await act(async () => undefined);
+    fireEvent.click(within(rowFor("bookmark:own-multi")).getByRole("button", { name: /^Expand brief:/ }));
+    mounted.rerender(root(false));
+    await act(async () => { session = { user: { id: "reader-b" }, access_token: "token-b" }; authListener?.("SIGNED_IN", session); });
+    await act(async () => { session = { user: { id: "reader-a" }, access_token: "token-a" }; authListener?.("SIGNED_IN", session); });
+    mounted.rerender(root(true));
+    expect(within(rowFor("bookmark:own-multi")).getByRole("button", { name: /^Expand brief:/ })).toBeTruthy();
+  });
+
+  it("rereads the session when server owner props change without an auth event", async () => {
+    const store = makeStore();
+    const root = (ownerId: string | null, showHome: boolean) => <Provider store={store}><ToastProvider><AccountObserver ownerId={ownerId} />{showHome ? view() : <p>Signed out destination</p>}</ToastProvider></Provider>;
+    const mounted = render(root("reader-a", true));
+    await act(async () => undefined);
+    fireEvent.click(within(rowFor("bookmark:own-multi")).getByRole("button", { name: /^Expand brief:/ }));
+    session = null;
+    await act(async () => mounted.rerender(root(null, false)));
+    session = { user: { id: "reader-a" }, access_token: "token-a" };
+    await act(async () => mounted.rerender(root("reader-a", true)));
+    expect(within(rowFor("bookmark:own-multi")).getByRole("button", { name: /^Expand brief:/ })).toBeTruthy();
+  });
+
+  it("binds feedback to the captured owner before its auth lookup finishes", async () => {
+    let release!: () => void;
+    sessionGate = new Promise(resolve => { release = resolve; });
+    const write = FeedClientAPI.notInterested("own-multi", "reader-a").catch(() => "owner changed");
+    session = { user: { id: "reader-b" }, access_token: "token-b" };
+    await act(async () => release());
+    expect(await write).toBe("owner changed");
+    expect(sent).toHaveLength(0);
+  });
+
+  it("drops a Share completion after the auth owner changes", async () => {
+    let release!: () => void;
+    const copied = new Promise<void>(resolve => { release = resolve; });
+    Object.assign(navigator, { clipboard: { writeText: vi.fn(() => copied) } });
+    render(<Provider store={makeStore()}><ToastProvider><AccountObserver ownerId="reader-a" />{view()}</ToastProvider></Provider>);
+    await act(async () => undefined);
+    fireEvent.click(within(rowFor("bookmark:followed-single")).getByRole("button", { name: /^Share on / }));
+    await act(async () => { session = { user: { id: "reader-b" }, access_token: "token-b" }; authListener?.("SIGNED_IN", session); });
+    await act(async () => release());
+    expect(screen.queryByText("Link copied")).toBeNull();
+  });
+
+  it("clears an active comment form and never posts its text as another owner", async () => {
+    const store = makeStore();
+    render(<Provider store={store}><ToastProvider><AccountObserver ownerId="reader-a" />{view()}</ToastProvider></Provider>);
+    await act(async () => undefined);
+    fireEvent.click(within(rowFor("bookmark:own-multi")).getByRole("button", { name: /^Comments on / }));
+    await waitFor(() => expect(sent).toHaveLength(1));
+    await act(async () => sent[0].resolve(200, { comments: [], commentCount: 0 }));
+    const field = screen.getByRole("textbox", { name: "Add a comment" });
+    act(() => void domEvent.input(field, { target: { value: "Private draft for A" } }));
+    let release!: () => void;
+    sessionGate = new Promise(resolve => { release = resolve; });
+    fireEvent.click(screen.getByRole("button", { name: "Comment" }));
+    await act(async () => { session = { user: { id: "reader-b" }, access_token: "token-b" }; authListener?.("SIGNED_IN", session); });
+    await act(async () => release());
+    expect(sent.filter(request => request.method === "POST")).toHaveLength(0);
+    await act(async () => { session = { user: { id: "reader-a" }, access_token: "token-a" }; authListener?.("SIGNED_IN", session); });
+    expect(screen.queryByRole("textbox", { name: "Add a comment" })).toBeNull();
+  });
+
+  it("rejects an initial session read that finishes after a newer auth event", async () => {
+    let release!: () => void;
+    sessionGate = new Promise(resolve => { release = resolve; });
+    bootstrapSnapshot = { session };
+    render(<Provider store={makeStore()}><ToastProvider><AccountObserver ownerId="reader-a" />{view()}</ToastProvider></Provider>);
+    await act(async () => { session = { user: { id: "reader-b" }, access_token: "token-b" }; authListener?.("SIGNED_IN", session); });
+    await act(async () => release());
+    expect(screen.queryByText(cases.rows[0].expect.headline)).toBeNull();
+  });
+
+  it("hides the old account's rows on the auth event before new server props arrive", async () => {
+    const store = makeStore();
+    render(<Provider store={store}><ToastProvider><AccountObserver ownerId="reader-a" />{view()}</ToastProvider></Provider>);
+    await act(async () => undefined);
+    expect(screen.getByText(cases.rows[0].expect.headline)).toBeTruthy();
+    await act(async () => { session = { user: { id: "reader-b" }, access_token: "token-b" }; authListener?.("SIGNED_IN", session); });
+    expect(screen.queryByText(cases.rows[0].expect.headline)).toBeNull();
   });
 });
 

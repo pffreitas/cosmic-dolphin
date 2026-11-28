@@ -34,6 +34,7 @@ import { CommentThread } from "./comment-thread";
 
 export interface CommentDrawerProps {
   bookmarkId: string;
+  ownerId?: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   /** The item being discussed, so the drawer can say what it is attached to. */
@@ -48,6 +49,7 @@ export interface CommentDrawerProps {
 
 export function CommentDrawer({
   bookmarkId,
+  ownerId,
   open,
   onOpenChange,
   title,
@@ -93,6 +95,7 @@ export function CommentDrawer({
         {open ? (
           <CommentThread
             bookmarkId={bookmarkId}
+            ownerId={ownerId}
             initialCount={commentCount}
             onCountChange={onCountChange}
             offline={offline}

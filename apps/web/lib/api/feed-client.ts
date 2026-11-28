@@ -22,24 +22,26 @@ import { configurationFor, getConfiguration } from "@/lib/api/bookmarks-client";
  * so out loud.
  */
 export namespace FeedClientAPI {
-  async function api(): Promise<FeedApi> {
-    return new FeedApi(await getConfiguration());
+  async function api(ownerId?: string): Promise<FeedApi> {
+    return new FeedApi(await (ownerId ? configurationFor(ownerId) : getConfiguration()));
   }
 
   export function notInterested(
-    bookmarkId: string
+    bookmarkId: string,
+    ownerId?: string
   ): Promise<FeedFeedbackResponse> {
-    return send({ kind: FeedFeedbackKind.NotInterested, bookmarkId });
+    return send({ kind: FeedFeedbackKind.NotInterested, bookmarkId }, ownerId);
   }
 
   export function fewerFromDomain(
-    domain: string
+    domain: string,
+    ownerId?: string
   ): Promise<FeedFeedbackResponse> {
-    return send({ kind: FeedFeedbackKind.FewerDomain, domain });
+    return send({ kind: FeedFeedbackKind.FewerDomain, domain }, ownerId);
   }
 
-  export function muteTopic(topic: string): Promise<FeedFeedbackResponse> {
-    return send({ kind: FeedFeedbackKind.MuteTopic, topic });
+  export function muteTopic(topic: string, ownerId?: string): Promise<FeedFeedbackResponse> {
+    return send({ kind: FeedFeedbackKind.MuteTopic, topic }, ownerId);
   }
 
   /**
@@ -84,9 +86,9 @@ export namespace FeedClientAPI {
     bookmarkId?: string;
     domain?: string;
     topic?: string;
-  }): Promise<FeedFeedbackResponse> {
+  }, ownerId?: string): Promise<FeedFeedbackResponse> {
     return await (
-      await api()
+      await api(ownerId)
     ).feedFeedback({ feedFeedbackRequest: request });
   }
 }

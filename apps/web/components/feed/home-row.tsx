@@ -194,11 +194,15 @@ export function HeartButton({
 
 function ShareButton({ url, title, offline }: { url: string; title: string; offline: boolean }) {
   const toast = useOptionalToast();
+  const alive = React.useRef(true);
+  React.useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
   const share = async () => {
     try {
       await navigator.clipboard.writeText(url);
+      if (!alive.current) return;
       toast?.toast({ title: "Link copied", description: url });
     } catch {
+      if (!alive.current) return;
       toast?.toast({ title: "Couldn't copy the link", description: url, variant: "danger" });
     }
   };

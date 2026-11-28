@@ -27,6 +27,7 @@ export interface HomeLikeRecord {
 
 export interface HomeState {
   ownerId: string | null;
+  authority: "render" | "session";
   ownerEpoch: number;
   scope: FeedScope | null;
   scopeGeneration: number;
@@ -34,7 +35,7 @@ export interface HomeState {
   likes: Record<string, HomeLikeRecord>;
 }
 
-const initialState: HomeState = { ownerId: null, ownerEpoch: 0, scope: null, scopeGeneration: 0, expansion: null, likes: {} };
+const initialState: HomeState = { ownerId: null, authority: "render", ownerEpoch: 0, scope: null, scopeGeneration: 0, expansion: null, likes: {} };
 
 let sequence = 0;
 /** One clock for reads issued and replies received, so their order is comparable. */
@@ -42,22 +43,30 @@ export function nextHomeSequence(): number {
   return ++sequence;
 }
 
+function observeOwner(state: HomeState, ownerId: string | null) {
+  if (state.ownerId === ownerId) return;
+  state.ownerId = ownerId;
+  state.ownerEpoch += 1;
+  state.scope = null;
+  state.scopeGeneration += 1;
+  state.expansion = null;
+  state.likes = {};
+}
+
 const homeSlice = createSlice({
   name: "home",
   initialState,
   reducers: {
-    accountObserved(state, action: PayloadAction<string | null>) {
-      if (state.ownerId === action.payload) return;
-      state.ownerId = action.payload;
-      state.ownerEpoch += 1;
-      state.scope = null;
-      state.scopeGeneration += 1;
-      state.expansion = null;
-      state.likes = {};
+    accountRendered(state, action: PayloadAction<string | null>) {
+      if (state.authority === "render") observeOwner(state, action.payload);
     },
-    homeScopeEntered(state, action: PayloadAction<FeedScope>) {
-      if (state.scope === action.payload) return;
-      state.scope = action.payload;
+    accountObserved(state, action: PayloadAction<string | null>) {
+      state.authority = "session";
+      observeOwner(state, action.payload);
+    },
+    homeScopeEntered(state, action: PayloadAction<{ ownerId: string; scope: FeedScope }>) {
+      if (state.ownerId !== action.payload.ownerId || state.scope === action.payload.scope) return;
+      state.scope = action.payload.scope;
       state.scopeGeneration += 1;
       state.expansion = null;
       for (const [key, record] of Object.entries(state.likes)) {
@@ -104,7 +113,7 @@ const homeSlice = createSlice({
   },
 });
 
-export const { accountObserved, homeScopeEntered, expansionToggled } = homeSlice.actions;
+export const { accountRendered, accountObserved, homeScopeEntered, expansionToggled } = homeSlice.actions;
 export default homeSlice.reducer;
 
 type RootLike = { home: HomeState };

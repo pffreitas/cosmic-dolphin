@@ -35,7 +35,7 @@ import { FeedClientAPI } from "@/lib/api/feed-client";
 import { useAppDispatch, useAppSelector } from "@/lib/store/hooks";
 import { saveCapture } from "@/lib/store/slices/bookmarksSlice";
 import {
-  accountObserved,
+  accountRendered,
   expansionToggled,
   homeScopeEntered,
   nextHomeSequence,
@@ -494,7 +494,8 @@ function useHydrated(): boolean {
 const useIsomorphicLayoutEffect = typeof window === "undefined" ? React.useEffect : React.useLayoutEffect;
 
 export function HomeView(props: HomeViewProps) {
-  return <HomeEdition key={`${props.viewerId}:${props.scope}`} {...props} />;
+  const epoch = useAppSelector(state => state.home.ownerEpoch);
+  return <HomeEdition key={`${props.viewerId}:${props.scope}:${epoch}`} {...props} />;
 }
 
 function HomeEdition({
@@ -511,6 +512,8 @@ function HomeEdition({
   forceOffline = false,
 }: HomeViewProps) {
   const router = useRouter();
+  const alive = React.useRef(true);
+  React.useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
   const { toast } = useToast();
   const dispatch = useAppDispatch();
   const hydrated = useHydrated();
@@ -518,8 +521,8 @@ function HomeEdition({
   // Root Redux outlives this page; whose state it holds and for which scope
   // is settled before the first paint, and selectors refuse anything else.
   useIsomorphicLayoutEffect(() => {
-    dispatch(accountObserved(viewerId));
-    dispatch(homeScopeEntered(scope));
+    dispatch(accountRendered(viewerId));
+    dispatch(homeScopeEntered({ ownerId: viewerId, scope }));
   }, [dispatch, viewerId, scope]);
   const expandedKeys = useAppSelector((state) => selectExpandedKeys(state, viewerId, scope));
   const homeState = useAppSelector((state) => state.home);
@@ -668,11 +671,13 @@ function HomeEdition({
 
       try {
         await options.send();
+        if (!alive.current) return;
         toast({ title: options.title });
         // The rail's counts and the next ranking both move; refreshing the
         // route is how the server-rendered half catches up with the click.
         router.refresh();
       } catch {
+        if (!alive.current) return;
         setEntries(snapshot);
         toast({
           title: "That didn't reach the ranker",
@@ -689,7 +694,7 @@ function HomeEdition({
       matches: (candidate) =>
         candidate.kind === "bookmark" &&
         candidate.bookmarkId === entry.bookmarkId,
-      send: () => FeedClientAPI.notInterested(entry.bookmarkId),
+      send: () => FeedClientAPI.notInterested(entry.bookmarkId, viewerId),
       title: "You won't see that again",
     });
 
@@ -702,7 +707,7 @@ function HomeEdition({
       // true and completely useless.
       matches: (candidate) =>
         candidate.kind === "bookmark" && candidate.domain === domain,
-      send: () => FeedClientAPI.fewerFromDomain(domain),
+      send: () => FeedClientAPI.fewerFromDomain(domain, viewerId),
       title: `Fewer from ${domain}`,
     });
   };
@@ -715,10 +720,12 @@ function HomeEdition({
       matches: (candidate) =>
         candidate.kind === "bookmark" &&
         candidate.tags.some((tag) => tag.toLowerCase() === lowered),
-      send: () => FeedClientAPI.muteTopic(topic),
+      send: () => FeedClientAPI.muteTopic(topic, viewerId),
       title: `Muted “${topic}”`,
     });
   };
+
+  if (hydrated && homeState.ownerId !== viewerId) return <HomeFallback scope={scope} />;
 
   // A reader with no saves at all gets the hero and no rail. An empty *scope*
   // is a different thing and keeps both the control and the rail.
@@ -902,6 +909,7 @@ function HomeEdition({
         twenty times is twenty focus traps.
       */}
       <CommentDrawer
+        ownerId={viewerId}
         bookmarkId={commentsFor?.bookmarkId ?? ""}
         title={commentsFor?.title}
         commentCount={commentsFor?.commentCount ?? 0}
