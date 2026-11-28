@@ -92,7 +92,7 @@ describe("FeedRepository.findPageLikeState", () => {
       const theirs = await repository.findPageLikeState(other, subjects);
       expect(queries).toHaveLength(2);
       const theirsById = new Map(theirs.map((state) => [`${state.type}:${state.id}`, state]));
-      expect(theirsById.get(`bookmark:${own.id}`)).toMatchObject({ likeCount: 1, isLikedByCurrentUser: true });
+      expect(theirsById.has(`bookmark:${own.id}`)).toBe(false);
       expect(theirsById.get(`bookmark:${published.id}`)).toMatchObject({ likeCount: 2, isLikedByCurrentUser: true });
       expect(theirsById.get(`digest:${digest.id}`)).toMatchObject({ likeCount: 1, isLikedByCurrentUser: false });
 
@@ -109,6 +109,38 @@ describe("FeedRepository.findPageLikeState", () => {
 });
 
 describe("warm feed pages and acknowledged likes", () => {
+  it("omits an unshared subject from warm heads and cursors while retaining the owner's private truth", async () => {
+    const db = getTestDatabase();
+    const viewer = await account(db, "viewer");
+    const author = await account(db, "author");
+    await db.insertInto("follows").values({ follower_id: viewer, following_id: author }).execute();
+    await save(db, author, { source_url: "https://public.example/first", is_public: true, share_slug: crypto.randomUUID().slice(0, 12) });
+    await save(db, author, { source_url: "https://public.example/second", is_public: true, share_slug: crypto.randomUUID().slice(0, 12) });
+    const repository = new FeedRepositoryImpl(db);
+    const feed = new FeedRankingServiceImpl(repository, new SocialServiceImpl(new SocialRepositoryImpl(db)), "test");
+    const cold = await feed.getFeed(viewer, { scope: "following", limit: 20 });
+    expect(cold.items).toHaveLength(2);
+    const revokedId = cold.items[1].bookmark!.id;
+    const first = await feed.getFeed(viewer, { scope: "following", limit: 1 });
+    expect(first.nextCursor).not.toBeNull();
+    await db.updateTable("bookmarks").set({ is_public: false, like_count: 73 }).where("id", "=", revokedId).execute();
+
+    expect(await repository.findPageLikeState(viewer, [{ type: "bookmark", id: revokedId }])).toEqual([]);
+    expect(await repository.findPageLikeState(author, [{ type: "bookmark", id: revokedId }])).toEqual([
+      { type: "bookmark", id: revokedId, likeCount: 73, isLikedByCurrentUser: false },
+    ]);
+    const warm = await feed.getFeed(viewer, { scope: "following", limit: 20 });
+    expect(warm.metrics.cacheHit).toBe(true);
+    expect(warm.computedAt).toEqual(cold.computedAt);
+    expect(warm.items.map((item) => item.bookmark!.id)).toEqual(cold.items.slice(0, 1).map((item) => item.bookmark!.id));
+    const cursorPage = await feed.getFeed(viewer, { scope: "following", limit: 1, cursor: first.nextCursor! });
+    expect(cursorPage.metrics.cacheHit).toBe(true);
+    expect(cursorPage.items).toEqual([]);
+    expect(cursorPage.nextCursor).toBeNull();
+    const mine = await feed.getFeed(author, { scope: "for_you", limit: 20 });
+    expect(mine.items.find((item) => item.bookmark?.id === revokedId)?.bookmark).toMatchObject({ likeCount: 73, isPublic: false });
+  });
+
   it("serves current membership and counts from a cached head, a new instance and another viewer", async () => {
     const db = getTestDatabase();
     const viewer = await account(db, "viewer");

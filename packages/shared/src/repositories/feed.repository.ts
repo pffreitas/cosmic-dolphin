@@ -378,7 +378,8 @@ export class FeedRepositoryImpl
             )
             .as("liked"),
         ])
-        .where((eb) => (bookmarkIds.length ? eb("b.id", "in", bookmarkIds) : eb.lit(false)));
+        .where((eb) => (bookmarkIds.length ? eb("b.id", "in", bookmarkIds) : eb.lit(false)))
+        .where((eb) => eb.or([eb("b.user_id", "=", viewerId), eb("b.is_public", "=", true)]));
       const digests = this.db
         .selectFrom("feed_digests as d")
         .select((eb) => [
