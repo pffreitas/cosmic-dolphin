@@ -16,8 +16,8 @@ The Earthrise thumbnail is NASA's public Apollo 8 image `as08-14-2383`, download
 
 The native gate covers the exact static logo asset in each appearance, held preview/capture independence, stale completion after Close, metadata parsing, thumbnail downsampling, existing capture transport, offline queue, VoiceOver and 1.5-second auto-close. Safari preprocessor tests and token consistency passed during implementation. No API contract, backend or database code changed; database-backed native API fixtures are excluded from this focused UI gate.
 
-Current verification: 24 native tests pass, a fresh Release extension build passes, and packaged resources contain the two approved logo marks with no animation atlas. Final light/dark simulator fixture captures use the static mark.
+Current verification: 25 focused native tests pass, a fresh Release extension build passes, and independent controller/metadata probes preserve capture and Close. Packaged resources contain the two approved logo marks with no animation atlas. Final light/dark simulator fixture captures use the static mark.
 
 Animation exploration is deferred outside the candidate under `/Users/paulo.freitas/.cache/cosmic-rich-share-deferred-animation`. It retains the Meshy sources, packed Blender files and generation scripts for a future explicitly scoped continuation. The app project, runtime bundle and current preview have no animation references. `tasks.md` keeps the design history and current check receipts.
 
-Source changes are local. No PR, merge, backend deployment or TestFlight release was requested or performed. Android's share screen is unchanged.
+PR [#268](https://github.com/pffreitas/cosmic-dolphin/pull/268) merged the independently reviewed implementation into `main`. Production iOS/TestFlight delivery is authorized; [tasks.md](tasks.md) records each release stage and remaining proof. Android's share screen is unchanged.
