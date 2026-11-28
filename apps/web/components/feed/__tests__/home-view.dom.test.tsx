@@ -56,6 +56,7 @@ function cleanup() {
 
 const fireEvent = {
   click: (element: Element) => act(() => void domEvent.click(element)),
+  submit: (element: Element) => act(() => void domEvent.submit(element)),
 };
 
 const router = { push: vi.fn(), refresh: vi.fn(), replace: vi.fn(), prefetch: vi.fn() };
@@ -414,6 +415,68 @@ describe("Expand", () => {
 });
 
 describe("root account observation", () => {
+  it("never submits the first-save form with the next owner's credentials", async () => {
+    const store = makeStore();
+    render(<Provider store={store}><ToastProvider><AccountObserver ownerId="reader-a" />{view({ entries: [], newUser: true })}</ToastProvider></Provider>);
+    await act(async () => undefined);
+    const field = screen.getByRole("textbox", { name: "Link to save" });
+    act(() => void domEvent.input(field, { target: { value: "https://private-a.example/paste" } }));
+    let release!: () => void;
+    sessionGate = new Promise(resolve => { release = resolve; });
+    fireEvent.submit(field.closest("form")!);
+    await act(async () => { session = { user: { id: "reader-b" }, access_token: "token-b" }; authListener?.("SIGNED_IN", session); });
+    await act(async () => release());
+    expect(sent).toHaveLength(0);
+    expect(store.getState().bookmarks.captures).toHaveLength(0);
+    expect(screen.queryByText("Couldn't save that")).toBeNull();
+  });
+
+  it.each([200, 500])("drops A's pending capture and late completion after B's feed and A's return, status=%s", async status => {
+    const store = makeStore();
+    const root = (ownerId: string, newUser: boolean) => <Provider store={store}><ToastProvider><AccountObserver ownerId={ownerId} />{view({ viewerId: ownerId, entries: [], newUser })}</ToastProvider></Provider>;
+    const mounted = render(root("reader-a", true));
+    await act(async () => undefined);
+    const field = screen.getByRole("textbox", { name: "Link to save" });
+    act(() => void domEvent.input(field, { target: { value: "https://private-a.example/paste" } }));
+    fireEvent.submit(field.closest("form")!);
+    await waitFor(() => expect(sent).toHaveLength(2));
+    mounted.rerender(root("reader-a", false));
+    expect(document.querySelector('a[href="https://private-a.example/paste"]')).toBeTruthy();
+    await act(async () => { session = { user: { id: "reader-b" }, access_token: "token-b" }; authListener?.("SIGNED_IN", session); });
+    mounted.rerender(root("reader-b", false));
+    expect(document.querySelector('a[href="https://private-a.example/paste"]')).toBeNull();
+    await act(async () => { session = { user: { id: "reader-a" }, access_token: "token-a" }; authListener?.("SIGNED_IN", session); });
+    mounted.rerender(root("reader-a", false));
+    expect(document.querySelector('a[href="https://private-a.example/paste"]')).toBeNull();
+    await act(async () => {
+      sent.find(request => request.url.endsWith("/preview"))!.resolve(200, { metadata: { title: "Private A preview" } });
+      sent.find(request => !request.url.endsWith("/preview"))!.resolve(status, status === 200 ? { bookmark: { ...cases.rows[0].item.bookmark, id: "captured-a", title: "Accepted A capture" }, message: "Created", alreadySaved: false } : { error: "Private A error" });
+    });
+    expect(store.getState().bookmarks.captures).toHaveLength(0);
+    expect(store.getState().bookmarks.createError).toBeNull();
+    expect(screen.queryByText("Private A preview")).toBeNull();
+    expect(screen.queryByText("Accepted A capture")).toBeNull();
+    expect(screen.queryByText("Saved")).toBeNull();
+    expect(screen.queryByText("Couldn't save that")).toBeNull();
+  });
+
+  it("retains a pending capture and its acknowledgment on same-owner token refresh", async () => {
+    const store = makeStore();
+    const root = (newUser: boolean) => <Provider store={store}><ToastProvider><AccountObserver ownerId="reader-a" />{view({ entries: [], newUser })}</ToastProvider></Provider>;
+    const mounted = render(root(true));
+    await act(async () => undefined);
+    const field = screen.getByRole("textbox", { name: "Link to save" });
+    act(() => void domEvent.input(field, { target: { value: "https://private-a.example/paste" } }));
+    fireEvent.submit(field.closest("form")!);
+    await waitFor(() => expect(sent).toHaveLength(2));
+    mounted.rerender(root(false));
+    await act(async () => { session = { user: { id: "reader-a" }, access_token: "refreshed-token-a" }; authListener?.("TOKEN_REFRESHED", session); });
+    expect(document.querySelector('a[href="https://private-a.example/paste"]')).toBeTruthy();
+    expect(store.getState().bookmarks.createLoading).toBe(true);
+    await act(async () => sent.find(request => !request.url.endsWith("/preview"))!.resolve(200, { bookmark: { ...cases.rows[0].item.bookmark, id: "captured-a", title: "Accepted A capture" }, message: "Created", alreadySaved: false }));
+    expect(store.getState().bookmarks.captures[0]).toMatchObject({ status: "saved", bookmarkId: "captured-a", title: "Accepted A capture" });
+  });
+
   it("purges Home state during A → B → A away from Home", async () => {
     const store = makeStore();
     const root = (showHome: boolean) => <Provider store={store}><ToastProvider><AccountObserver ownerId="reader-a" />{showHome ? view() : <p>Library destination</p>}</ToastProvider></Provider>;

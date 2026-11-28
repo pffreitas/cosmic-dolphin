@@ -197,9 +197,10 @@ export namespace BookmarksClientAPI {
    * `alreadySaved` to decide between "Saved" and "Already in your library".
    */
   export async function create(
-    bookmarkData: CreateBookmarkRequest
+    bookmarkData: CreateBookmarkRequest,
+    ownerId?: string
   ): Promise<CreateBookmarkResponse> {
-    const bookmarksApi = await getApiInstance();
+    const bookmarksApi = ownerId ? new BookmarksApi(await configurationFor(ownerId)) : await getApiInstance();
 
     try {
       const response = await bookmarksApi.bookmarksCreate({ createBookmarkRequest: bookmarkData });
@@ -303,9 +304,10 @@ export namespace BookmarksClientAPI {
    */
   export async function reprocess(
     id: string,
-    phase?: BookmarkProcessingPhase
+    phase?: BookmarkProcessingPhase,
+    ownerId?: string
   ): Promise<ReprocessBookmarkResponse> {
-    const bookmarksApi = await getApiInstance();
+    const bookmarksApi = ownerId ? new BookmarksApi(await configurationFor(ownerId)) : await getApiInstance();
 
     return bookmarksApi.bookmarksReprocess({
       id,
@@ -413,8 +415,8 @@ export namespace BookmarksClientAPI {
     }
   }
 
-  export async function preview(url: string): Promise<PreviewResponse> {
-    const bookmarksApi = await getApiInstance();
+  export async function preview(url: string, ownerId?: string): Promise<PreviewResponse> {
+    const bookmarksApi = ownerId ? new BookmarksApi(await configurationFor(ownerId)) : await getApiInstance();
     try {
       return await bookmarksApi.bookmarksPreview({
         previewRequest: { url },

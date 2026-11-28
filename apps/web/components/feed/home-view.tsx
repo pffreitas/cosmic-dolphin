@@ -279,8 +279,9 @@ function FeedbackMenu({
  * reader watched appear, and it carries the Retry and Dismiss the feed row
  * does not.
  */
-function SavingNowStrip({ pending }: { pending: HomeBookmarkEntry[] }) {
-  const captures = useAppSelector((state) => state.bookmarks.captures);
+function SavingNowStrip({ pending, ownerId }: { pending: HomeBookmarkEntry[]; ownerId: string }) {
+  const allCaptures = useAppSelector((state) => state.bookmarks.captures);
+  const captures = allCaptures.filter(capture => capture.ownerId === ownerId);
   const captured = new Set(
     captures.map((capture) => capture.bookmarkId).filter(Boolean),
   );
@@ -326,10 +327,12 @@ const SUGGESTED_SOURCES = [
  * no topics, and nobody followed, and three empty sections next to "Save your
  * first link" would be a page apologising three times.
  */
-function NewUserHero({ offline }: { offline: boolean }) {
+function NewUserHero({ offline, ownerId }: { offline: boolean; ownerId: string }) {
   const dispatch = useAppDispatch();
   const announce = useCaptureToast();
   const { toast } = useToast();
+  const alive = React.useRef(true);
+  React.useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
 
   const [url, setUrl] = React.useState("");
   const [invalid, setInvalid] = React.useState(false);
@@ -347,7 +350,8 @@ function NewUserHero({ offline }: { offline: boolean }) {
     }
 
     setUrl("");
-    const result = await dispatch(saveCapture({ url: candidate }));
+    const result = await dispatch(saveCapture({ url: candidate, ownerId }));
+    if (!alive.current) return;
     if (saveCapture.fulfilled.match(result)) {
       announce(result.payload);
       return;
@@ -733,7 +737,7 @@ function HomeEdition({
     return (
       <div className="px-6 py-6 max-[640px]:px-0">
         <div className="mx-auto w-full max-w-[1100px]">
-          <NewUserHero offline={offline || isOffline} />
+          <NewUserHero offline={offline || isOffline} ownerId={viewerId} />
         </div>
       </div>
     );
@@ -813,7 +817,7 @@ function HomeEdition({
           updated={updatedLabel}
         />
 
-        <SavingNowStrip pending={saving} />
+        <SavingNowStrip pending={saving} ownerId={viewerId} />
 
         <PickUp entries={rail.continueReading} />
 
