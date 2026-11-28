@@ -6,6 +6,15 @@ import { cn } from "@/lib/utils";
 import { focusRing } from "@/components/ui/focus-ring";
 import styles from "./logo.module.css";
 
+/** Identity-kit signature for navigation: flat master, proportional art, optical name alignment. */
+export function NavigationBrandmark({ href = "/" }: { href?: string }) {
+  return <Link href={href} aria-label="Cosmic Dolphin home" className={cn(styles.navigation, "min-h-11", focusRing)}>
+    <Image src="/brand/navigation-mark-charcoal.svg" width={859} height={695} unoptimized alt="" aria-hidden="true" className={cn(styles.navigationArt, "dark:hidden")} />
+    <Image src="/brand/navigation-mark-white.svg" width={859} height={695} unoptimized alt="" aria-hidden="true" className={cn(styles.navigationArt, "hidden dark:block")} />
+    <span className={styles.navigationName}>Cosmic Dolphin</span>
+  </Link>;
+}
+
 /** The approved artwork stays luminous on a permanent Plum shadow surface. */
 function LogoArt({ className }: { className?: string }) {
   return (

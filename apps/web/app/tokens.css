@@ -41,6 +41,16 @@
   --cd-duration-fast: 150ms;
   --cd-duration: 220ms;
 
+  /* -------- Identity-kit navigation lockup -------- */
+  --cd-brand-nav-symbol-width: 40px;
+  --cd-brand-nav-symbol-aspect-ratio: 1.2359712230215827;
+  --cd-brand-nav-name-gap: 8px;
+  --cd-brand-nav-name-size: 15px;
+  --cd-brand-nav-name-line: 20px;
+  --cd-brand-nav-name-weight: 600;
+  --cd-brand-nav-name-tracking: -0.015em;
+  --cd-brand-nav-name-optical-offset: -0.084716796875em;
+
   /* -------- Colour · light -------- */
   /* Star-field header */
   --cd-sky-bg: #080710;

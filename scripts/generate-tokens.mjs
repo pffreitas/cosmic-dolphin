@@ -221,6 +221,14 @@ export function renderCss(tokens) {
   }
   push("");
 
+  if (tokens.identity?.navigation) {
+    push("  /* -------- Identity-kit navigation lockup -------- */");
+    for (const [name, value] of Object.entries(tokens.identity.navigation)) {
+      decl(`brand-nav-${name}`, value);
+    }
+    push("");
+  }
+
   push("  /* -------- Colour · light -------- */");
   renderCssColorSections(tokens, "light", push, decl);
 
@@ -416,6 +424,18 @@ export function renderMobileTheme(tokens) {
   }
   push("} as const;");
   push("");
+
+  if (tokens.identity?.navigation) {
+    push("/** Approved identity-kit lockup; em offsets scale with the name's rendered font. */");
+    push("export const navigationBrand = {");
+    for (const [name, value] of Object.entries(tokens.identity.navigation)) {
+      const em = typeof value === "string" && value.endsWith("em");
+      const key = camel(name) + (em ? "Em" : "");
+      push(`  ${key}: ${typeof value === "number" ? value : Number.parseFloat(value)},`);
+    }
+    push("} as const;");
+    push("");
+  }
 
   push("/** The raw CSS stacks. `constants/fonts.ts` maps them to platform families. */");
   push("export const fontStacks = {");

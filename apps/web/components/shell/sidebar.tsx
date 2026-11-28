@@ -26,7 +26,7 @@ import type {
 
 import { cn } from "@/lib/utils";
 import { signOutAction } from "@/app/actions";
-import { Brandmark } from "@/components/brand/logo";
+import { NavigationBrandmark } from "@/components/brand/logo";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -136,7 +136,7 @@ export function Sidebar({
   return (
     <div className={cn("flex h-full min-h-0 flex-col", className)}>
       <div className="flex h-14 shrink-0 items-center px-5">
-        <Brandmark href="/my/dashboard" />
+        <NavigationBrandmark href="/my/dashboard" />
       </div>
 
       <div className="scrollbar-quiet flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-3 pb-6 pt-2">

@@ -1,0 +1,14 @@
+{
+  "charcoal": {
+    "masterSHA256": "ebb4710028f86fdf3aac4c3ddb4fcc6f379317126de74260c01712e37c2cadef",
+    "nativeSHA256": "553bff54b39ca9265f6497169126cfc7eda469051f7d42abd0c0fdb5614952eb",
+    "nativeWidth": 192,
+    "aspectRatio": 1.2359712230215827
+  },
+  "white": {
+    "masterSHA256": "2d07dbf5d52dbf3932a9e83c773ce8c784293d8e7662f6140c063e601a6aaa9d",
+    "nativeSHA256": "3671e0ac72f9cea308ffb108de64978398e1c514e0d80d10457671cc25ad8e23",
+    "nativeWidth": 192,
+    "aspectRatio": 1.2359712230215827
+  }
+}

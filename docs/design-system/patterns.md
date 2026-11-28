@@ -382,3 +382,11 @@ Cards: md/panel/border, padding 14 vertical / 16 horizontal, column gap 14, titl
 meter/time row gap 10, metadata 12.5px line 1. Desktop auto-fit columns min(min(240px,100%),1fr),
 12px gap. At ≤640: 78%-width snap columns, margin -16, padding/scroll padding 16, scrollbar hidden.
 Meter uses direct percentage width, no transition; don't substitute the generic Progress primitive.
+
+### Navigation-sheet signature
+
+Web Sidebar and native HomeSidebar use the same identity-kit lockup: proportional flat master,
+Inter Semibold name, visible-ink vertical centering and at least D/8 clear space from the tips.
+Use the one-colour charcoal/white masters on the sheet's own ground. The name stays live text,
+with the native 1.3x cap, and the home link has a 44px touch target. The geometry comes from
+`identity.navigation` tokens; preserve its optical name offset when resizing the name.

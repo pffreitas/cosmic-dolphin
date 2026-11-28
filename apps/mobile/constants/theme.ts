@@ -312,6 +312,18 @@ export const space = {
   s8: 64,
 } as const;
 
+/** Approved identity-kit lockup; em offsets scale with the name's rendered font. */
+export const navigationBrand = {
+  symbolWidth: 40,
+  symbolAspectRatio: 1.2359712230215827,
+  nameGap: 8,
+  nameSize: 15,
+  nameLine: 20,
+  nameWeight: 600,
+  nameTrackingEm: -0.015,
+  nameOpticalOffsetEm: -0.084716796875,
+} as const;
+
 /** The raw CSS stacks. `constants/fonts.ts` maps them to platform families. */
 export const fontStacks = {
   sans: "\"Inter\",system-ui,-apple-system,\"Segoe UI\",sans-serif",

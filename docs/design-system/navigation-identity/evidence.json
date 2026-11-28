@@ -1,0 +1,182 @@
+{
+  "startingSHA": "9aa23ebff17f810fa89dbc7e10b6aa540dd2a05a",
+  "identityKit": "docs/design-system/logo-study/Cosmic-Dolphin-v0-Identity-Kit.zip",
+  "nativeFontMatchesKit": true,
+  "masterArtboard": [
+    859,
+    695
+  ],
+  "outerRingDiameter": 591.4,
+  "minimumClearSpaceAt40px": 3.4423748544819555,
+  "assets": {
+    "charcoal": {
+      "masterSHA256": "ebb4710028f86fdf3aac4c3ddb4fcc6f379317126de74260c01712e37c2cadef",
+      "nativeSHA256": "553bff54b39ca9265f6497169126cfc7eda469051f7d42abd0c0fdb5614952eb"
+    },
+    "white": {
+      "masterSHA256": "2d07dbf5d52dbf3932a9e83c773ce8c784293d8e7662f6140c063e601a6aaa9d",
+      "nativeSHA256": "3671e0ac72f9cea308ffb108de64978398e1c514e0d80d10457671cc25ad8e23"
+    }
+  },
+  "fontSHA256": "e7a1aaf7eda9f2fad4131725fa556265ec75ca7b2d756260173a040363e8d4f7",
+  "checks": {
+    "nativeTests": 340,
+    "webTests": 421,
+    "tokenTests": 11,
+    "nativeTypecheck": "pass",
+    "webTypecheck": "pass",
+    "nativeLint": "pass,12 existing warnings",
+    "webLint": "pass,111 existing warnings",
+    "productionWebBuild": "pass",
+    "nativeFocusedAccessibility": "pass"
+  },
+  "renderProof": {
+    "web": {
+      "light": {
+        "source": "/brand/navigation-mark-charcoal.svg",
+        "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "weight": "600",
+        "size": "15px",
+        "line": "20px",
+        "shift": "matrix(1, 0, 0, 1, 0, -1.27075)",
+        "art": {
+          "x": 20,
+          "y": 11.8125,
+          "width": 40,
+          "height": 32.359375,
+          "top": 11.8125,
+          "right": 60,
+          "bottom": 44.171875,
+          "left": 20
+        },
+        "name": {
+          "x": 68,
+          "y": 16.729248046875,
+          "width": 110.75,
+          "height": 20,
+          "top": 16.729248046875,
+          "right": 178.75,
+          "bottom": 36.729248046875,
+          "left": 68
+        },
+        "visibleCenterDelta": 0.04894151866007235,
+        "tipToName": 9.897315934595326,
+        "requiredClearSpace": 3.4423748544819555
+      },
+      "dark": {
+        "source": "/brand/navigation-mark-white.svg",
+        "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "weight": "600",
+        "size": "15px",
+        "line": "20px",
+        "shift": "matrix(1, 0, 0, 1, 0, -1.27075)",
+        "art": {
+          "x": 20,
+          "y": 11.8125,
+          "width": 40,
+          "height": 32.359375,
+          "top": 11.8125,
+          "right": 60,
+          "bottom": 44.171875,
+          "left": 20
+        },
+        "name": {
+          "x": 68,
+          "y": 16.729248046875,
+          "width": 110.75,
+          "height": 20,
+          "top": 16.729248046875,
+          "right": 178.75,
+          "bottom": 36.729248046875,
+          "left": 68
+        },
+        "visibleCenterDelta": 0.04894151866007235,
+        "tipToName": 9.897315934595326,
+        "requiredClearSpace": 3.4423748544819555
+      },
+      "large": {
+        "source": "/brand/navigation-mark-white.svg",
+        "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+        "weight": "600",
+        "size": "19.5px",
+        "line": "26px",
+        "shift": "matrix(1, 0, 0, 1, 0, -1.65198)",
+        "art": {
+          "x": 20,
+          "y": 11.8125,
+          "width": 40,
+          "height": 32.359375,
+          "top": 11.8125,
+          "right": 60,
+          "bottom": 44.171875,
+          "left": 20
+        },
+        "name": {
+          "x": 68,
+          "y": 13.3480224609375,
+          "width": 143.984375,
+          "height": 26,
+          "top": 13.3480224609375,
+          "right": 211.984375,
+          "bottom": 39.3480224609375,
+          "left": 68
+        },
+        "visibleCenterDelta": -0.08802137196492765,
+        "tipToName": 10.124252274927358,
+        "requiredClearSpace": 3.4423748544819555
+      }
+    },
+    "native": {
+      "light": {
+        "symbolInkBounds": [
+          24,
+          75,
+          57,
+          105
+        ],
+        "nameInkBounds": [
+          69,
+          83,
+          178,
+          97
+        ],
+        "visibleCenterDelta": 0.0,
+        "strongInkGap": 12
+      },
+      "dark": {
+        "symbolInkBounds": [
+          24,
+          75,
+          57,
+          105
+        ],
+        "nameInkBounds": [
+          69,
+          83,
+          178,
+          97
+        ],
+        "visibleCenterDelta": 0.0,
+        "strongInkGap": 12
+      },
+      "dark-large": {
+        "symbolInkBounds": [
+          24,
+          75,
+          57,
+          105
+        ],
+        "nameInkBounds": [
+          69,
+          80,
+          211,
+          100
+        ],
+        "visibleCenterDelta": 0.0,
+        "strongInkGap": 12
+      }
+    },
+    "nativeRenderer": "current Metro JS/assets in existing iOS Debug simulator host",
+    "physicalSignedSessionOrSpokenAccessibility": false
+  }
+}

@@ -1,10 +1,9 @@
-import { BrandMark } from "@/components/BrandMark";
+import { NavigationBrandSignature } from "@/components/BrandMark";
 import React, { useContext, useEffect, useRef, useState } from "react";
 import {
   Animated,
   Easing,
   Image,
-  PixelRatio,
   Pressable,
   ScrollView,
   Text,
@@ -197,30 +196,19 @@ function SidebarContent({
           style={[
             {
               alignSelf: "flex-start",
+              minHeight: 44,
               flexDirection: "row",
               alignItems: "center",
-              gap: 8,
               paddingVertical: 4,
+              paddingHorizontal: 4,
+              marginHorizontal: -4,
               maxWidth: "100%",
             },
             brandFocusStyle,
             { outlineColor: colors.focus },
           ]}
         >
-          <BrandMark size={40} />
-          <Copy
-            role="label"
-            maxFontSizeMultiplier={1.3}
-            lines={1}
-            style={{
-              fontSize: 15,
-              lineHeight: 15,
-              letterSpacing: -0.225 * Math.min(PixelRatio.getFontScale(), 1.3),
-              color: colors.fg,
-            }}
-          >
-            Cosmic Dolphin
-          </Copy>
+          <NavigationBrandSignature />
         </Pressable>
       </View>
       <View style={{ position: "absolute", top: insets.top + 12, right: 12 }}>

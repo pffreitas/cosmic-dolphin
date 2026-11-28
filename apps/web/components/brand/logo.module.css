@@ -1,4 +1,34 @@
-/* A permanent Plum shadow surface; application theme does not recolor the logo. */
+/* Identity-kit lockup. Clear space is measured from visible tips, not the image frame. */
+.navigation {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cd-brand-nav-name-gap);
+  max-width: 100%;
+  padding-block: var(--cd-space-1);
+  padding-inline: var(--cd-space-1);
+  margin-inline: calc(-1 * var(--cd-space-1));
+  color: var(--cd-fg);
+  font-family: var(--cd-font-sans);
+  white-space: nowrap;
+}
+.navigationArt {
+  flex-shrink: 0;
+  width: var(--cd-brand-nav-symbol-width);
+  height: auto;
+  aspect-ratio: var(--cd-brand-nav-symbol-aspect-ratio);
+}
+.navigationName {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: var(--cd-brand-nav-name-size);
+  line-height: var(--cd-brand-nav-name-line);
+  font-weight: var(--cd-brand-nav-name-weight);
+  letter-spacing: var(--cd-brand-nav-name-tracking);
+  transform: translateY(var(--cd-brand-nav-name-optical-offset));
+}
+
+/* Other placements retain their existing Plum shadow surface. */
 .surface {
   background: var(--cd-brand-gradient);
   border: 1px solid var(--cd-brand-edge);
