@@ -255,6 +255,27 @@ describe("Expand on native", () => {
     expect(shown()).toBe(FIRST);
   });
 
+  it("retains expansion when the same owner refreshes their token", async () => {
+    await home([cases.rows[0].item]);
+    await screen.findByTestId(`feed-card-${ID}`);
+    expand();
+    await act(async () => { mockSession = { ...session("reader"), access_token: "refreshed-token-reader" }; mockAuthChange("TOKEN_REFRESHED", mockSession); });
+    await screen.findByTestId(`feed-card-${ID}`);
+    expect(shown()).toBe(FULL);
+  });
+
+  it("clears even when A → B → A auth callbacks are batched into one render", async () => {
+    await home([cases.rows[0].item]);
+    await screen.findByTestId(`feed-card-${ID}`);
+    expand();
+    await act(async () => {
+      mockSession = session("other"); mockAuthChange("SIGNED_IN", mockSession);
+      mockSession = session("reader"); mockAuthChange("SIGNED_IN", mockSession);
+    });
+    await screen.findByTestId(`feed-card-${ID}`);
+    expect(shown()).toBe(FIRST);
+  });
+
   it("clears on an account change, including A → B → A", async () => {
     await home([cases.rows[0].item]);
     await screen.findByTestId(`feed-card-${ID}`);
@@ -357,6 +378,23 @@ describe("hearts on native", () => {
     await screen.findByTestId(`feed-card-${ID}`);
     await act(async () => likes()[0].resolve(json(500, { error: "late" })));
     expect(heart().props.accessibilityState).toMatchObject({ selected: false, disabled: false });
+    expect(screen.queryByText("Couldn't update that like.")).toBeNull();
+  });
+
+  it.each([200, 500])("drops a held Like completion after batched A → B → A, status=%s", async status => {
+    holdWrites = true;
+    await home([cases.rows[1].item]);
+    await screen.findByTestId(`feed-card-${ID}`);
+    fireEvent.press(heart());
+    await waitFor(() => expect(likes()).toHaveLength(1));
+    await act(async () => {
+      mockSession = session("other"); mockAuthChange("SIGNED_IN", mockSession);
+      mockSession = session("reader"); mockAuthChange("SIGNED_IN", mockSession);
+    });
+    await screen.findByTestId(`feed-card-${ID}`);
+    await act(async () => likes()[0].resolve(status === 200 ? json(200, { likeCount: 21, isLikedByCurrentUser: true }) : json(500, { error: "late" })));
+    expect(heart().props.accessibilityState).toMatchObject({ selected: false, disabled: false });
+    expect(within(heart()).getByText("14")).toBeTruthy();
     expect(screen.queryByText("Couldn't update that like.")).toBeNull();
   });
 

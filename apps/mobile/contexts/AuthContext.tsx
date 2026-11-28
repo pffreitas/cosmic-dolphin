@@ -16,6 +16,7 @@ WebBrowser.maybeCompleteAuthSession();
 type AuthContextType = {
   session: Session | null;
   user: User | null;
+  ownerEpoch: number;
   isLoading: boolean;
   signInWithGoogle: () => Promise<void>;
   signInWithEmail: (email: string, password: string) => Promise<void>;
@@ -40,6 +41,17 @@ export function AuthProvider({ children, shareKeys = defaultShareKeys }: { child
   const [session, setSession] = useState<Session | null>(null);
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [ownerEpoch, setOwnerEpoch] = useState(0);
+  const owner = useRef<string | null>(null);
+  const observeSession = React.useCallback((next: Session | null) => {
+    const id = next?.user.id ?? null;
+    if (owner.current !== id) {
+      owner.current = id;
+      setOwnerEpoch(epoch => epoch + 1);
+    }
+    setSession(next);
+    setUser(next?.user ?? null);
+  }, []);
 
   useEffect(() => {
     if (user) {
@@ -134,8 +146,7 @@ export function AuthProvider({ children, shareKeys = defaultShareKeys }: { child
         userEmail: session?.user?.email,
         error: error?.message 
       });
-      setSession(session);
-      setUser(session?.user ?? null);
+      observeSession(session);
       setIsLoading(false);
     }).catch((error) => {
       console.error('🔐 AuthProvider: Error getting session', error);
@@ -152,8 +163,7 @@ export function AuthProvider({ children, shareKeys = defaultShareKeys }: { child
           hasSession: !!session,
           userEmail: session?.user?.email 
         });
-        setSession(session);
-        setUser(session?.user ?? null);
+        observeSession(session);
         setIsLoading(false);
       }
     );
@@ -162,7 +172,7 @@ export function AuthProvider({ children, shareKeys = defaultShareKeys }: { child
       mounted = false;
       subscription.unsubscribe();
     };
-  }, []);
+  }, [observeSession]);
 
   // Sign in with Google OAuth
   const signInWithGoogle = async () => {
@@ -244,8 +254,7 @@ export function AuthProvider({ children, shareKeys = defaultShareKeys }: { child
     const pending = shareKeys.signOut(signedInUserId, async () => {
       const { error } = await supabase.auth.signOut();
       if (error) throw error;
-      setSession(null);
-      setUser(null);
+      observeSession(null);
       await clearBookmarkCache(signedInUserId);
     }).catch(() => {
       setSignOutError('Connect to finish signing out');
@@ -283,6 +292,7 @@ export function AuthProvider({ children, shareKeys = defaultShareKeys }: { child
   const value: AuthContextType = {
     session,
     user,
+    ownerEpoch,
     isLoading,
     signInWithGoogle,
     signInWithEmail,

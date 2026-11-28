@@ -26,8 +26,8 @@ import { useWebTheme, webText } from "@/components/web-home/theme";
 
 /** Key every private field/request/confirmation by owner before the next paint. */
 export default function HomeScreen() {
-  const { user } = useAuth();
-  return <HomeEdition key={user?.id ?? "signed-out"} />;
+  const { user, ownerEpoch } = useAuth();
+  return <HomeEdition key={`${user?.id ?? "signed-out"}:${ownerEpoch}`} />;
 }
 function HomeEdition() {
   const { user } = useAuth();
