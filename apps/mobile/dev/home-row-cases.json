@@ -1016,6 +1016,65 @@
      "more"
     ]
    }
+  },
+  {
+   "name": "a short source domain keeps the full touch target",
+   "item": {
+    "type": "own_save",
+    "rankingReason": "You saved this and haven't opened it yet.",
+    "bookmark": {
+     "id": "short-source",
+     "userId": "reader",
+     "title": "A short source remains easy to tap",
+     "sourceUrl": "https://ft.com/content/source",
+     "createdAt": "2026-11-06T12:00:00.000Z",
+     "updatedAt": "2026-11-25T12:00:00.000Z",
+     "processingStatus": "completed",
+     "likeCount": 3,
+     "commentCount": 0,
+     "isLikedByCurrentUser": true,
+     "cosmicBriefSummary": "Short domains need the same targets as long ones. The save age stays beside the source.",
+     "cosmicTags": [
+      "urbanism",
+      "retail"
+     ],
+     "metadata": {
+      "readingTime": 9,
+      "openGraph": {
+       "image": "https://own-multi.example/hero.jpg",
+       "description": "Publisher text that must not show."
+      }
+     },
+     "cosmicImages": [
+      "https://own-multi.example/inline.jpg"
+     ]
+    }
+   },
+   "expect": {
+    "source": "ft.com",
+    "sourceUrl": "https://ft.com/content/source",
+    "age": "3w ago",
+    "headline": "A short source remains easy to tap",
+    "opens": "owner",
+    "text": {
+     "kind": "cosmic",
+     "shown": "Short domains need the same targets as long ones.",
+     "full": "Short domains need the same targets as long ones. The save age stays beside the source.",
+     "expandable": true
+    },
+    "attribution": null,
+    "like": {
+     "known": true,
+     "liked": true,
+     "count": 3
+    },
+    "controls": [
+     "expand",
+     "like",
+     "comment",
+     "more"
+    ]
+   }
   }
  ],
  "digest": {

@@ -51,9 +51,9 @@ function SourceLine({ entry }: { entry: HomeBookmarkEntry }) {
           aria-label={`Open original source: ${label}`}
           className={cn(
             text,
-            "-mt-2 inline-flex min-h-8 min-w-0 items-center rounded-xs pt-2 hover:underline hover:underline-offset-[3px]",
-            "max-[640px]:-mt-3 max-[640px]:min-h-11 max-[640px]:pt-3",
-            "[@media(pointer:coarse)]:-mt-3 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:pt-3",
+            "-mt-2 inline-flex min-h-8 min-w-8 items-center rounded-xs pt-2 hover:underline hover:underline-offset-[3px]",
+            "max-[640px]:-mt-3 max-[640px]:min-h-11 max-[640px]:min-w-11 max-[640px]:pt-3",
+            "[@media(pointer:coarse)]:-mt-3 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 [@media(pointer:coarse)]:pt-3",
             focusRing,
           )}
         >
