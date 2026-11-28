@@ -22,5 +22,11 @@
     "3451eeee2651",
     "fe677701dcea"
   ],
-  "shared_result": "same eight IDs running before and after parent proof"
+  "shared_result": "same eight IDs running before and after parent proof",
+  "removed_scratch": [
+    "/tmp/headline-brief-parent-source-b903fbf7",
+    "/tmp/headline-brief-parent-docker-b903fbf7",
+    "source-b903fbf7.tar",
+    "worker-b903fbf7.tar"
+  ]
 }
