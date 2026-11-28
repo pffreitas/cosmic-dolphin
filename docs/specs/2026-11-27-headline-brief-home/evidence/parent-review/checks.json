@@ -78,7 +78,7 @@
     "S2": "production unsequenced refresh had no fresh read; now issues owned read before await, fences owner/scope/input versions, preserves newer acknowledgments and retries server errors with loaded rows intact",
     "extra_cases": "older refresh replies, expansion retention, offline resume, failed-read Retry and server error retention"
   },
-  "review_pending": "round3 access predicate recheck",
+  "review_pending": null,
   "backend_proof_current_source": "b903fbf71fec336ecb61fc59e8d5aa354001c37c",
   "backend_shared_tests": 576,
   "backend_worker_tests": 48,
@@ -117,5 +117,23 @@
   "current_images": {
     "api": "sha256:7846867f73cc0b44db8b10840855b621b4ac283702deea808ceaf66abffe5ec0",
     "worker": "sha256:2addb0793cabf22ce0e421d7d3c513fc4e4a53a3366a090db58cd84c64bf1f44"
+  },
+  "sol_review": {
+    "verdict": "APPROVE",
+    "rounds": 3,
+    "cap": 3,
+    "model": "gpt-6.1-sol",
+    "provider": "codex",
+    "effort": "high inherited",
+    "reviewed_head": "4ced725fede8d045ea800c2983830b45b0647123",
+    "base": "f134c2afd8e14a399f7e6eb097a912a5cc028f38",
+    "resolved": [
+      "S1",
+      "S2",
+      "S3"
+    ],
+    "usage": "not exposed",
+    "code_diff": "53 files,5166 insertions,881 deletions",
+    "round2_before_S3": "53 files,5133 insertions,881 deletions"
   }
 }
