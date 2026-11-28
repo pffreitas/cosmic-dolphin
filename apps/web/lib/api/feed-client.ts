@@ -54,13 +54,14 @@ export namespace FeedClientAPI {
    *
    * Hand `nextCursor` back verbatim — the cursor carries the ranking session it
    * was produced under, and the set is re-ranked between requests.
+   * Without a cursor, reads the first page; an owner binds its credentials.
    */
   export async function page(query: {
     scope: FeedScope;
-    cursor: string;
+    cursor?: string;
     limit?: number;
-  }): Promise<FeedResponse> {
-    return await new BookmarksApi(await getConfiguration()).bookmarksFeed(query);
+  }, ownerId?: string): Promise<FeedResponse> {
+    return await new BookmarksApi(await (ownerId ? configurationFor(ownerId) : getConfiguration())).bookmarksFeed(query);
   }
 
   /**

@@ -645,6 +645,125 @@ describe("hearts", () => {
     expect(heart().textContent).toBe("12");
   });
 
+  it("refetches real server refreshes with an issued read boundary after an acknowledgment", async () => {
+    const store = makeStore();
+    const mounted = mount(store, view());
+    const expand = [...rowFor("bookmark:own-multi").querySelectorAll<HTMLElement>("button")].find(CONTROL.expand)!;
+    fireEvent.click(expand);
+    expect(sent).toHaveLength(0);
+    fireEvent.click(heart());
+    await waitFor(() => expect(sent).toHaveLength(1));
+    await act(async () => sent[0].resolve(200, { likeCount: 15, isLikedByCurrentUser: true }));
+    const serverItems = (liked: boolean, count: number) => [...cases.rows.map(row => row.item), cases.digest.item].map(item =>
+      "bookmark" in item && item.bookmark.id === "followed-single"
+        ? { ...item, bookmark: { ...item.bookmark, likeCount: count, isLikedByCurrentUser: liked } }
+        : item
+    );
+    const refresh = (items: ReturnType<typeof serverItems>) => mounted.rerender(
+      <Provider store={store}><ToastProvider>{view({ entries: entriesFor(items) })}</ToastProvider></Provider>
+    );
+    const newer = serverItems(true, 16);
+    refresh(newer);
+    await waitFor(() => expect(sent.filter(request => request.method === "GET")).toHaveLength(1));
+    const read = sent.find(request => request.method === "GET")!;
+    expect(read).toMatchObject({ auth: "Bearer token-a" });
+    expect(read.url).toContain("/bookmarks/feed");
+    expect(heart().textContent).toBe("15");
+    await act(async () => read.resolve(200, { items: newer, computedAt: NOW.toISOString() }));
+    expect(heart().textContent).toBe("16");
+    expect([...rowFor("bookmark:own-multi").querySelectorAll<HTMLElement>("button")].find(CONTROL.expand)?.getAttribute("aria-expanded")).toBe("true");
+    expect(heart().getAttribute("aria-pressed")).toBe("true");
+    const unliked = serverItems(false, 12);
+    refresh(unliked);
+    await waitFor(() => expect(sent.filter(request => request.method === "GET")).toHaveLength(2));
+    const second = sent.filter(request => request.method === "GET")[1];
+    await act(async () => second.resolve(200, { items: unliked, computedAt: NOW.toISOString() }));
+    expect(heart().textContent).toBe("12");
+    expect(heart().getAttribute("aria-pressed")).toBe("false");
+  });
+
+  it("rejects an earlier client refresh when newer server inputs have already been read", async () => {
+    const store = makeStore();
+    const mounted = mount(store, view());
+    fireEvent.click(heart());
+    await waitFor(() => expect(sent).toHaveLength(1));
+    await act(async () => sent[0].resolve(200, { likeCount: 15, isLikedByCurrentUser: true }));
+    const items = [...cases.rows.map(row => row.item), cases.digest.item];
+    const refresh = () => mounted.rerender(<Provider store={store}><ToastProvider>{view({ entries: entriesFor(items) })}</ToastProvider></Provider>);
+    refresh();
+    await waitFor(() => expect(sent.filter(request => request.method === "GET")).toHaveLength(1));
+    refresh();
+    await waitFor(() => expect(sent.filter(request => request.method === "GET")).toHaveLength(2));
+    const reads = sent.filter(request => request.method === "GET");
+    const reply = (count: number) => ({ items: items.map(item => "bookmark" in item && item.bookmark.id === "followed-single" ? { ...item, bookmark: { ...item.bookmark, likeCount: count, isLikedByCurrentUser: true } } : item) });
+    await act(async () => reads[1].resolve(200, reply(17)));
+    await act(async () => reads[0].resolve(200, reply(16)));
+    expect(heart().textContent).toBe("17");
+  });
+
+  it("defers the owned refresh while offline and reads when connectivity returns", async () => {
+    const store = makeStore();
+    const first = mount(store, view());
+    fireEvent.click(heart());
+    await waitFor(() => expect(sent).toHaveLength(1));
+    await act(async () => sent[0].resolve(200, { likeCount: 15, isLikedByCurrentUser: true }));
+    first.unmount();
+    const online = vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+    try {
+      mount(store, view());
+      await act(async () => undefined);
+      expect(sent.filter(request => request.method === "GET")).toHaveLength(0);
+      online.mockReturnValue(true);
+      act(() => void window.dispatchEvent(new Event("online")));
+      await waitFor(() => expect(sent.filter(request => request.method === "GET")).toHaveLength(1));
+      const items = [...cases.rows.map(row => row.item), cases.digest.item];
+      await act(async () => sent.find(request => request.method === "GET")!.resolve(200, { items }));
+      expect(heart().textContent).toBe("14");
+    } finally {
+      online.mockRestore();
+    }
+  });
+
+  it("keeps loaded rows when the server refresh returns an error", () => {
+    const store = makeStore();
+    const mounted = mount(store, view());
+    mounted.rerender(<Provider store={store}><ToastProvider>{view({ entries: [], error: "The feed could not be loaded." })}</ToastProvider></Provider>);
+    expect(rowFor(KEY)).toBeTruthy();
+    expect(screen.getByText("The feed could not be loaded.")).toBeTruthy();
+  });
+
+  it("keeps rows after a refreshed feed fails and retries the feed rather than its next page", async () => {
+    const store = makeStore();
+    const mounted = mount(store, view());
+    fireEvent.click(heart());
+    await waitFor(() => expect(sent).toHaveLength(1));
+    await act(async () => sent[0].resolve(200, { likeCount: 15, isLikedByCurrentUser: true }));
+    mounted.rerender(<Provider store={store}><ToastProvider>{view({ entries: entriesFor(cases.rows.map(row => row.item)), nextCursor: "next-page" })}</ToastProvider></Provider>);
+    await waitFor(() => expect(sent.filter(request => request.method === "GET")).toHaveLength(1));
+    await act(async () => sent.find(request => request.method === "GET")!.resolve(503));
+    expect(screen.getByText("The feed couldn't be refreshed.")).toBeTruthy();
+    expect(rowFor(KEY)).toBeTruthy();
+    const calls = router.refresh.mock.calls.length;
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+    expect(router.refresh).toHaveBeenCalledTimes(calls + 1);
+    expect(sent.filter(request => request.method === "GET")).toHaveLength(1);
+  });
+
+  it("keeps a newer acknowledgment over a refresh read issued while the write was pending", async () => {
+    const store = makeStore();
+    const mounted = mount(store, view());
+    fireEvent.click(heart());
+    await waitFor(() => expect(sent).toHaveLength(1));
+    const items = [...cases.rows.map(row => row.item), cases.digest.item];
+    mounted.rerender(<Provider store={store}><ToastProvider>{view({ entries: entriesFor(items) })}</ToastProvider></Provider>);
+    await waitFor(() => expect(sent.filter(request => request.method === "GET")).toHaveLength(1));
+    const read = sent.find(request => request.method === "GET")!;
+    await act(async () => sent[0].resolve(200, { likeCount: 21, isLikedByCurrentUser: true }));
+    await act(async () => read.resolve(200, { items, computedAt: NOW.toISOString() }));
+    expect(heart().textContent).toBe("21");
+    expect(heart().getAttribute("aria-pressed")).toBe("true");
+  });
+
   it("likes a digest through its own endpoint", async () => {
     mount(makeStore(), view());
     const like = [...rowFor("digest:dg-six").querySelectorAll<HTMLButtonElement>("button")].find(CONTROL.like)!;

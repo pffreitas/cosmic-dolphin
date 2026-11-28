@@ -1075,6 +1075,125 @@
      "more"
     ]
    }
+  },
+  {
+   "name": "unbroken cosmic text wraps without hiding words",
+   "item": {
+    "type": "own_save",
+    "rankingReason": "You saved this and haven't opened it yet.",
+    "bookmark": {
+     "id": "unbroken-cosmic",
+     "userId": "reader",
+     "title": "An unbroken Cosmic Brief",
+     "sourceUrl": "https://unbroken-cosmic.example/article",
+     "createdAt": "2026-11-06T12:00:00.000Z",
+     "updatedAt": "2026-11-25T12:00:00.000Z",
+     "processingStatus": "completed",
+     "likeCount": 3,
+     "commentCount": 0,
+     "isLikedByCurrentUser": true,
+     "cosmicBriefSummary": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa. Next sentence.",
+     "cosmicTags": [
+      "urbanism",
+      "retail"
+     ],
+     "metadata": {
+      "readingTime": 9,
+      "openGraph": {
+       "image": "https://own-multi.example/hero.jpg",
+       "description": "Publisher text that must not show."
+      }
+     },
+     "cosmicImages": [
+      "https://own-multi.example/inline.jpg"
+     ]
+    }
+   },
+   "expect": {
+    "source": "unbroken-cosmic.example",
+    "sourceUrl": "https://unbroken-cosmic.example/article",
+    "age": "3w ago",
+    "headline": "An unbroken Cosmic Brief",
+    "opens": "owner",
+    "text": {
+     "kind": "cosmic",
+     "shown": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.",
+     "full": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa. Next sentence.",
+     "expandable": true
+    },
+    "attribution": null,
+    "like": {
+     "known": true,
+     "liked": true,
+     "count": 3
+    },
+    "controls": [
+     "expand",
+     "like",
+     "comment",
+     "more"
+    ]
+   }
+  },
+  {
+   "name": "unbroken publisher text wraps without hiding words",
+   "item": {
+    "type": "own_save",
+    "rankingReason": "You saved this and haven't opened it yet.",
+    "bookmark": {
+     "id": "unbroken-publisher",
+     "userId": "reader",
+     "title": "An unbroken page description",
+     "sourceUrl": "https://unbroken-publisher.example/article",
+     "createdAt": "2026-11-06T12:00:00.000Z",
+     "updatedAt": "2026-11-25T12:00:00.000Z",
+     "processingStatus": "completed",
+     "likeCount": 3,
+     "commentCount": 0,
+     "isLikedByCurrentUser": true,
+     "cosmicBriefSummary": null,
+     "cosmicTags": [
+      "urbanism",
+      "retail"
+     ],
+     "metadata": {
+      "readingTime": 9,
+      "openGraph": {
+       "image": "https://own-multi.example/hero.jpg",
+       "description": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb. Next sentence."
+      }
+     },
+     "cosmicImages": [
+      "https://own-multi.example/inline.jpg"
+     ]
+    }
+   },
+   "expect": {
+    "source": "unbroken-publisher.example",
+    "sourceUrl": "https://unbroken-publisher.example/article",
+    "age": "3w ago",
+    "headline": "An unbroken page description",
+    "opens": "owner",
+    "text": {
+     "kind": "publisher",
+     "shown": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.",
+     "full": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb. Next sentence.",
+     "expandable": true,
+     "label": "Page description"
+    },
+    "attribution": null,
+    "like": {
+     "known": true,
+     "liked": true,
+     "count": 3
+    },
+    "controls": [
+     "expand",
+     "like",
+     "comment",
+     "more"
+    ]
+   }
   }
  ],
  "digest": {

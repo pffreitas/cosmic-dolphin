@@ -14,6 +14,7 @@ import {
   WifiOff,
 } from "lucide-react";
 import { FeedScope } from "@cosmic-dolphin/api-client";
+import { useStore } from "react-redux";
 
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -33,6 +34,7 @@ import { CommentDrawer } from "@/components/social/comment-drawer";
 import { isCaptureUrl } from "@/lib/capture";
 import { FeedClientAPI } from "@/lib/api/feed-client";
 import { useAppDispatch, useAppSelector } from "@/lib/store/hooks";
+import type { RootState } from "@/lib/store";
 import { saveCapture } from "@/lib/store/slices/bookmarksSlice";
 import {
   accountRendered,
@@ -502,6 +504,9 @@ export function HomeView(props: HomeViewProps) {
   return <HomeEdition key={`${props.viewerId}:${props.scope}:${epoch}`} {...props} />;
 }
 
+type HomeReadLease = { inputsVersion: number; ownerEpoch: number; scopeGeneration: number };
+type HomeReadError = { kind: "server" | "page"; message: string };
+
 function HomeEdition({
   scope,
   viewerId,
@@ -520,6 +525,7 @@ function HomeEdition({
   React.useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
   const { toast } = useToast();
   const dispatch = useAppDispatch();
+  const store = useStore<RootState>();
   const hydrated = useHydrated();
 
   useIsomorphicLayoutEffect(() => {
@@ -536,14 +542,26 @@ function HomeEdition({
   const [entries, setEntries] = React.useState<HomeEntry[]>(initialEntries);
   const [cursor, setCursor] = React.useState<string | undefined>(initialCursor);
   const [loadingMore, setLoadingMore] = React.useState(false);
-  const [pageError, setPageError] = React.useState<string | undefined>(error);
+  const [pageError, setPageError] = React.useState<HomeReadError | undefined>(error ? { kind: "server", message: error } : undefined);
   const [commentsFor, setCommentsFor] =
     React.useState<HomeBookmarkEntry | null>(null);
+  const inputsVersion = React.useRef(0);
+  const [serverRead, setServerRead] = React.useState<HomeReadLease | null>(null);
+  useIsomorphicLayoutEffect(() => { inputsVersion.current += 1; }, [initialEntries]);
+  const acceptsRead = React.useCallback((lease: HomeReadLease) => {
+    const current = store.getState().home;
+    return alive.current && inputsVersion.current === lease.inputsVersion && current.ownerId === viewerId &&
+      current.ownerEpoch === lease.ownerEpoch && current.scopeGeneration === lease.scopeGeneration;
+  }, [store, viewerId]);
   if (acceptedEntries !== initialEntries) {
     setAcceptedEntries(initialEntries);
-    setEntries(initialEntries);
-    setCursor(initialCursor);
-    setPageError(error);
+    if (!error) {
+      setEntries(initialEntries);
+      setCursor(initialCursor);
+    }
+    setPageError(error ? { kind: "server", message: error } : undefined);
+    setLoadingMore(false);
+    setServerRead(null);
   }
 
 
@@ -572,6 +590,27 @@ function HomeEdition({
 
   const isOffline = forceOffline || (mounted && browserOffline);
 
+  React.useEffect(() => {
+    const current = store.getState().home;
+    const needsRead = initialEntries.some(entry => entry.readSeq === undefined && current.likes[entry.key]?.ownerEpoch === current.ownerEpoch);
+    if (!hydrated || offline || isOffline || !navigator.onLine || current.ownerId !== viewerId || !needsRead) return;
+    const lease = { inputsVersion: inputsVersion.current, ownerEpoch: current.ownerEpoch, scopeGeneration: current.scopeGeneration };
+    const readSeq = nextHomeSequence();
+    let active = true;
+    setServerRead(lease);
+    void FeedClientAPI.page({ scope, limit: PAGE_SIZE }, viewerId).then(page => {
+      if (!active || !acceptsRead(lease)) return;
+      setEntries(toHomeEntries(page.items ?? [], new Date(), readSeq));
+      setCursor(page.nextCursor);
+      setPageError(undefined);
+    }, () => {
+      if (active && acceptsRead(lease)) setPageError({ kind: "server", message: "The feed couldn't be refreshed." });
+    }).finally(() => {
+      if (active && acceptsRead(lease)) setServerRead(null);
+    });
+    return () => { active = false; };
+  }, [initialEntries, hydrated, offline, isOffline, scope, viewerId, store, acceptsRead]);
+
   // Recomputed on a timer as well as on a render, so a tab left open does not
   // keep claiming the ranking is one minute old an hour later.
   const [tick, setTick] = React.useState(0);
@@ -598,7 +637,10 @@ function HomeEdition({
   const sentinelRef = React.useRef<HTMLDivElement | null>(null);
 
   const loadMore = React.useCallback(async () => {
-    if (!cursor || loadingMore || offline || isOffline) return;
+    if (!cursor || loadingMore || serverRead || offline || isOffline) return;
+    const current = store.getState().home;
+    if (current.ownerId !== viewerId) return;
+    const lease = { inputsVersion: inputsVersion.current, ownerEpoch: current.ownerEpoch, scopeGeneration: current.scopeGeneration };
     setLoadingMore(true);
     try {
       const readSeq = nextHomeSequence();
@@ -606,7 +648,8 @@ function HomeEdition({
         scope,
         cursor,
         limit: PAGE_SIZE,
-      });
+      }, viewerId);
+      if (!acceptsRead(lease)) return;
       const next = toHomeEntries(page.items ?? [], new Date(), readSeq);
       setEntries((current) => dedupeHomeEntries([...current, ...next]));
       setCursor(page.nextCursor);
@@ -614,11 +657,11 @@ function HomeEdition({
     } catch {
       // Inline, under the items that are already on screen. The page the
       // reader has does not go away because the page after it did not arrive.
-      setPageError("The next page didn't arrive.");
+      if (acceptsRead(lease)) setPageError({ kind: "page", message: "The next page didn't arrive." });
     } finally {
-      setLoadingMore(false);
+      if (acceptsRead(lease)) setLoadingMore(false);
     }
-  }, [cursor, loadingMore, offline, isOffline, scope]);
+  }, [cursor, loadingMore, serverRead, offline, isOffline, scope, viewerId, store, acceptsRead]);
 
   /**
    * Infinite scroll — a skeleton item as the sentinel, and no pagination
@@ -857,7 +900,7 @@ function HomeEdition({
             {pageError ? (
               <div className="mt-4 rounded-md border border-line bg-bg-subtle p-5">
                 <p className="m-0 font-sans text-[13.5px] leading-[1.55] text-fg">
-                  {pageError}
+                  {pageError.message}
                 </p>
                 {/* Only true when there *is* something above. */}
                 {entries.length > 0 ? (
@@ -868,10 +911,10 @@ function HomeEdition({
                 <div className="pt-3">
                   <Button
                     size="sm"
-                    loading={loadingMore}
+                    loading={loadingMore || serverRead !== null}
                     onClick={() => {
                       setPageError(undefined);
-                      if (cursor) void loadMore();
+                      if (pageError.kind === "page" && cursor) void loadMore();
                       else router.refresh();
                     }}
                   >

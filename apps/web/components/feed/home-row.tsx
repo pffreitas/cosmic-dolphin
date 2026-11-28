@@ -102,13 +102,13 @@ function BriefText({ entry, expanded, id }: { entry: HomeBookmarkEntry; expanded
   switch (text.kind) {
     case "cosmic":
       return (
-        <p id={id} className="m-0 max-w-[66ch] font-sans text-[15px] leading-[1.65] text-fg [text-wrap:pretty]">
+        <p id={id} className="m-0 max-w-[66ch] font-sans text-[15px] leading-[1.65] text-fg [text-wrap:pretty] [overflow-wrap:anywhere]">
           {expanded ? text.preview.full : text.preview.first}
         </p>
       );
     case "publisher":
       return (
-        <p id={id} className="m-0 max-w-[66ch] font-sans text-[15px] leading-[1.65] text-fg-secondary [text-wrap:pretty]">
+        <p id={id} className="m-0 max-w-[66ch] font-sans text-[15px] leading-[1.65] text-fg-secondary [text-wrap:pretty] [overflow-wrap:anywhere]">
           <span className="text-[12.5px] font-medium text-fg-tertiary">Page description · </span>
           {expanded ? text.preview.full : text.preview.first}
         </p>
