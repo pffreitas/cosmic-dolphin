@@ -48,6 +48,14 @@
 		F48FD3A311904684B312D4AA /* Inter-400.ttf in Resources */ = {isa = PBXBuildFile; fileRef = A919085575DC48E597DEE932 /* Inter-400.ttf */; };
 		AB5000000000000000000001 /* SourceSerif4-600.ttf in Resources */ = {isa = PBXBuildFile; fileRef = AB5000000000000000000003 /* SourceSerif4-600.ttf */; };
 		AB5000000000000000000002 /* SourceSerif4-600.ttf in Resources */ = {isa = PBXBuildFile; fileRef = AB5000000000000000000003 /* SourceSerif4-600.ttf */; };
+		125D9ED83E45B5BB1FF71ED1 /* SharePreview.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4BD74A85DA7665E92ADBA618 /* SharePreview.swift */; };
+		CE562E97EF598A5F92BE16C4 /* SharePreview.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4BD74A85DA7665E92ADBA618 /* SharePreview.swift */; };
+		60670CCA64475131BF6C3093 /* navigation-mark-charcoal.png in Resources */ = {isa = PBXBuildFile; fileRef = 6404653AB85D8FAECC696069 /* navigation-mark-charcoal.png */; };
+		A661F0C096CEEAD8B8966098 /* navigation-mark-charcoal.png in Resources */ = {isa = PBXBuildFile; fileRef = 6404653AB85D8FAECC696069 /* navigation-mark-charcoal.png */; };
+		B0567728640C6D545168832D /* navigation-mark-white.png in Resources */ = {isa = PBXBuildFile; fileRef = BA343F8B3DA4747D91ADCA8E /* navigation-mark-white.png */; };
+		0FE56DBFBC19A25653580451 /* navigation-mark-white.png in Resources */ = {isa = PBXBuildFile; fileRef = BA343F8B3DA4747D91ADCA8E /* navigation-mark-white.png */; };
+		10EBA08B8EC7E1C43407063E /* Inter-600.ttf in Resources */ = {isa = PBXBuildFile; fileRef = BA92BAC0EB60D129FEC405E5 /* Inter-600.ttf */; };
+		EA6B093CC89EF74F87056FA1 /* Inter-600.ttf in Resources */ = {isa = PBXBuildFile; fileRef = BA92BAC0EB60D129FEC405E5 /* Inter-600.ttf */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -118,6 +126,10 @@
 		F7F7BE73845B5A1FAC9031D0 /* ShareQueueTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ShareQueueTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		FFADA73D1A024043B5D1CB4E /* ShareCapture.swift */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 4; includeInIndex = 0; lastKnownFileType = sourcecode.swift; name = ShareCapture.swift; path = "../modules/share-queue/ios/ShareCapture.swift"; sourceTree = "<group>"; };
 		AB5000000000000000000003 /* SourceSerif4-600.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = "SourceSerif4-600.ttf"; path = "../assets/fonts/SourceSerif4-600.ttf"; sourceTree = "<group>"; };
+		4BD74A85DA7665E92ADBA618 /* SharePreview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharePreview.swift; sourceTree = "<group>"; };
+		6404653AB85D8FAECC696069 /* navigation-mark-charcoal.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; name = navigation-mark-charcoal.png; path = ../assets/images/navigation-mark-charcoal.png; sourceTree = "<group>"; };
+		BA343F8B3DA4747D91ADCA8E /* navigation-mark-white.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; name = navigation-mark-white.png; path = ../assets/images/navigation-mark-white.png; sourceTree = "<group>"; };
+		BA92BAC0EB60D129FEC405E5 /* Inter-600.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = Inter-600.ttf; path = ../assets/fonts/Inter-600.ttf; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -255,6 +267,9 @@
 		AEDD747A54E63B07A4934C45 /* SharedShareKey */ = {
 			isa = PBXGroup;
 			children = (
+				BA92BAC0EB60D129FEC405E5 /* Inter-600.ttf */,
+				BA343F8B3DA4747D91ADCA8E /* navigation-mark-white.png */,
+				6404653AB85D8FAECC696069 /* navigation-mark-charcoal.png */,
 				2E34D34F09DEE73492FEE8E2 /* SharedShareKey.swift */,
 				FFADA73D1A024043B5D1CB4E /* ShareCapture.swift */,
 				51C82F7990B248E995412DE1 /* PendingShares.swift */,
@@ -280,6 +295,7 @@
 		B7E9B19C01B54AEDB3368A6F /* ShareExtension */ = {
 			isa = PBXGroup;
 			children = (
+				4BD74A85DA7665E92ADBA618 /* SharePreview.swift */,
 				0733BFEA3FC341FB8C361C47 /* ShareViewController.swift */,
 				B32108FAC0C94D8B90405ED6 /* MainInterface.storyboard */,
 				0C614BA9ACAF4163BBAF8CA4 /* ShareExtensionPreprocessor.js */,
@@ -443,6 +459,9 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				10EBA08B8EC7E1C43407063E /* Inter-600.ttf in Resources */,
+				B0567728640C6D545168832D /* navigation-mark-white.png in Resources */,
+				60670CCA64475131BF6C3093 /* navigation-mark-charcoal.png in Resources */,
 				170A27CBCC514512B76A407F /* MainInterface.storyboard in Resources */,
 				189D110077514013A67AEFC3 /* ShareExtensionPreprocessor.js in Resources */,
 				2FB1EB61E4534D1FB369A595 /* PrivacyInfo.xcprivacy in Resources */,
@@ -457,6 +476,9 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				EA6B093CC89EF74F87056FA1 /* Inter-600.ttf in Resources */,
+				0FE56DBFBC19A25653580451 /* navigation-mark-white.png in Resources */,
+				A661F0C096CEEAD8B8966098 /* navigation-mark-charcoal.png in Resources */,
 				8AA5F868E0C6492A96C633CD /* tokens.json in Resources */,
 				7C5BF934F6F34E8AA33E97E7 /* Inter-400.ttf in Resources */,
 				9962588542DB417CBA3B0A35 /* SourceSerif4-400.ttf in Resources */,
@@ -613,6 +635,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				125D9ED83E45B5BB1FF71ED1 /* SharePreview.swift in Sources */,
 				637BB715D95B458FA6D3CC15 /* ShareViewController.swift in Sources */,
 				E1406F2B9E98FDF2D5560ECF /* SharedShareKey.swift in Sources */,
 				41E1899BBBD7401FA0D0B73F /* ShareCapture.swift in Sources */,
@@ -625,6 +648,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				CE562E97EF598A5F92BE16C4 /* SharePreview.swift in Sources */,
 				AD6000000000000000000002 /* SceneLaunchOptions.swift in Sources */,
 				AD6000000000000000000007 /* SceneRootHost.swift in Sources */,
 				AD6000000000000000000003 /* SceneLaunchOptionsTests.swift in Sources */,
