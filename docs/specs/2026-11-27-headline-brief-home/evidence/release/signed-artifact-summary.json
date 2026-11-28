@@ -1,0 +1,44 @@
+{
+  "source": "d70f739067a4951a50256e50a1b9a4c1ecb63565",
+  "targets": {
+    "host": {
+      "bundle": "com.cosmicdolphin.app",
+      "version": "1.0.0",
+      "build": "32",
+      "app_groups": [
+        "group.com.cosmicdolphin.app"
+      ],
+      "keychain_groups": [
+        "DVYXX2PWV5.com.cosmicdolphin.shared"
+      ],
+      "get_task_allow": false,
+      "store_profile": true,
+      "nonexempt_encryption": false
+    },
+    "extension": {
+      "bundle": "com.cosmicdolphin.app.share-extension",
+      "version": "1.0.0",
+      "build": "32",
+      "app_groups": [
+        "group.com.cosmicdolphin.app"
+      ],
+      "keychain_groups": [
+        "DVYXX2PWV5.com.cosmicdolphin.shared"
+      ],
+      "get_task_allow": false,
+      "store_profile": true,
+      "nonexempt_encryption": null
+    }
+  },
+  "api_root_present": true,
+  "issuer_present": true,
+  "ipa_sha256": "3013fa6066de6fd531e9d211e39db8b50b285abf71a83c429b1b3b9b5d462002",
+  "font_files_verified": 35,
+  "cosmic_fonts_verified": 29,
+  "signatures_verified": true,
+  "font_method": "Expo assets rename files; compare bytes by content hash across actual packaged font paths",
+  "consumed_source_comparison": {
+    "matched_files": 338,
+    "mismatches": []
+  }
+}
