@@ -31,7 +31,7 @@ import type { HomeBookmarkEntry, HomeDigestEntry } from "./home-data";
 const TOUCH =
   "max-[640px]:min-h-11 max-[640px]:min-w-11 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11";
 
-const ACTION = cn("gap-1.5 px-2 font-medium text-fg-tertiary [&_svg]:size-[15px] nums", TOUCH);
+const ACTION = cn("gap-1.5 px-2 font-medium text-fg-tertiary [&_svg]:size-[15px] nums disabled:opacity-100", TOUCH);
 
 const ROW = cn(
   "-mx-3 flex flex-col gap-1 border-b border-line px-3 pb-1 pt-3 first:pt-0",

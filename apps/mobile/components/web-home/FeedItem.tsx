@@ -40,9 +40,9 @@ function SourceLine({ row }: { row: HomeRow }) {
   return <View style={{ minHeight: 24, marginBottom: -4, flexDirection: "row", alignItems: "center", gap: 8 }}>
     {row.source.url ? <Pressable accessibilityRole="link" accessibilityLabel={`Open original source: ${row.source.label}`} onPress={() => openOriginal(row.source.url!)}
       style={{ flexShrink: 1, minHeight: 44, marginTop: -12, paddingTop: 12, justifyContent: "center" }}>
-      <Text style={label}>{row.source.label}</Text>
-    </Pressable> : <Text style={[label, { flexShrink: 1 }]}>{row.source.label}</Text>}
-    {row.age ? <><Dot /><Text numberOfLines={1} style={[webText("meta"), { flexShrink: 0, lineHeight: 24, color: colors.fgTertiary }]}>{row.age}</Text></> : null}
+      <Text maxFontSizeMultiplier={32 / 24} style={label}>{row.source.label}</Text>
+    </Pressable> : <Text maxFontSizeMultiplier={32 / 24} style={[label, { flexShrink: 1 }]}>{row.source.label}</Text>}
+    {row.age ? <><Dot /><Text numberOfLines={1} maxFontSizeMultiplier={32 / 24} style={[webText("meta"), { flexShrink: 0, lineHeight: 24, color: colors.fgTertiary }]}>{row.age}</Text></> : null}
   </View>;
 }
 
