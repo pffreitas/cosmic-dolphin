@@ -1,13 +1,7 @@
-# Landing-page identity
+# Web identity
 
-Derived from the approved original-artwork refinement in
-`docs/design-system/prototypes/original-logo-refinement/`.
-
-- `compact.webp`: 128px version of the compact dolphin artwork, for the header, footer and the
-  closing lockup.
-- `wordmark-dark.webp`: transparent raster export of the Avenir Next Demi Bold wordmark with light
-  lettering. It is only ever shown on `--cd-brand-ground`.
-
-Regenerate with `python3 docs/design-system/prototypes/original-logo-refinement/prepare-landing.py`
-from the repository root (Pillow and the macOS Avenir Next font required).
-The font itself is not bundled. The original mobile icon remains the source artwork.
+All web placements use the approved Gargantua v0 kit, via `components/brand/logo.tsx`.
+The legacy compact bitmap and Avenir raster wordmark are retired. Names use live Inter Semibold.
+Charcoal/white SVG masters live in `public/brand`; browser and Apple icons use the same geometry.
+Run `node scripts/generate-web-brand-assets.mjs` from the root for web-only generation.
+The root brand generator delegates its web output to that same script.

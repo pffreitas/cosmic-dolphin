@@ -1,8 +1,8 @@
 # Side-sheet identity placement · 2026-11-28
 
-**Current outcome:** identity-kit lockup implemented in native and web side sheets.
-**Active gate:** local checks/rendered placement proof pass; source push and production delivery next.
-**Next gate / owner:** final checks and existing production delivery path / release agent.
+**Current outcome:** identity-kit lockup live on web and iOS 1.0.0 (30) available in the existing internal TestFlight Beta group; source `738681fd` pushed.
+**Active gate:** production delivery complete; signed assets/font, exact web source and Apple/Beta membership verified.
+**Next gate / owner:** physical signed-session/spoken accessibility acceptance remains separate / device QA or user.
 **Blocker:** none.
 
 User: “Check the logo placement on the menu side sheet ... Make sure both logo and name follow
@@ -42,3 +42,25 @@ root theme in the fixture and recaptured. Two native captures caught a system ap
 transition / Metro Refreshing banner; rejected and retained in history, then recaptured settled
 frames. No app warning suppression or theme/provider behavior changed. Native proof is current
 JavaScript/assets in the existing Debug host, separate from a new signed build or physical QA.
+
+## Production delivery
+
+Source `738681fde4e81154d0508f794629b50e2234b024` is pushed. Web workflow 46150505074 succeeded;
+deployment `21d10862-ea8f-4fa5-ae8d-b935cc71da45` is ACTIVE at that exact tag. Public SVG bytes
+match both kit masters, and served CSS contains the identity geometry/type tokens.
+
+Signed app/extension **1.0.0 (30)** passed signature/profile/shared-entitlement/API/issuer/font
+inspection. Both new PNGs and the exact kit Inter-600.ttf are verified in the actual IPA.
+IPA SHA-256 `29c4c8ff2811fff9cb860a38ba8c8682ae1d4f034cf71d15bf510e0f5aef1bf7`.
+A single submission `3e40a0ad-a283-4a2f-8d88-442e3cf1bfdb` FINISHED at 13:44:41Z on November 28.
+Apple is VALID / IN_BETA_TESTING / unexpired; actual membership of build `1db633a0-da68-49b4-9cde-ce1535948d08`
+in the existing internal Beta group is verified. No audience expansion, duplicate upload or
+backend deployment. [TestFlight](https://appstoreconnect.apple.com/apps/6758127357/testflight/ios) ·
+[final receipt](release-evidence.json). Automatic preview jobs failed only on the existing cloud
+credit limit; mobile quality passed and the local production build succeeded.
+
+Temporary signing credentials/build workspace removed; signed IPA/restricted raw receipts retained.
+Original system appearance/text-size restored, own device claim released, all task servers/browser
+closed. Shared Git config and environment/hooks preserved. Source is pushed; this final receipt
+and task completion are local documentation. Simulator/asset/signed capability proof remains
+separate from physical/session/spoken-accessibility acceptance.

@@ -1,0 +1,25 @@
+{
+  "startingSHA": "738681fde4e81154d0508f794629b50e2234b024",
+  "scope": "web-only",
+  "nativeFilesChanged": false,
+  "renderCases": [
+    "app-light",
+    "app-dark",
+    "app-desktop",
+    "landing-mobile",
+    "landing-desktop",
+    "auth-light",
+    "auth-dark"
+  ],
+  "checks": {
+    "webTests": 421,
+    "webTypecheck": "pass",
+    "webLint": "pass,111 existing warnings",
+    "webBuild": "pass"
+  },
+  "icons": {
+    "apps/web/app/icon.svg": "8a6acf2af073a77728dfaed39c9ba87345bc295039115846008809712a16ac9c",
+    "apps/web/app/apple-icon.png": "7bca65657512ecfbef59c80a335cac3dafe605140f6b7a02b6fe9b4a1da8d05c",
+    "apps/web/public/reading/bookmark-manager-v0.jpg": "b3af0710262559515df90d129489c676e5a28ecb65f1cfacd530fea83387e8bc"
+  }
+}

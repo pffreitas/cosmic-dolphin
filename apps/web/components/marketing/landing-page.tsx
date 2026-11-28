@@ -33,10 +33,8 @@ export function LandingPage() {
       <a href="#main" className={`landing-skip ${focusRing}`}>
         Skip to content
       </a>
-      {/* Header and footer sit on the logo's own ground, so they take the dark
-          token set (`dark`) while the page between them stays light. */}
       <PublicHeader
-        className="landing-header dark"
+        className="landing-header"
         brand={<LandingBrand />}
         action={
           <>

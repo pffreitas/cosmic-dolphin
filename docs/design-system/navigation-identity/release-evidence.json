@@ -1,0 +1,116 @@
+{
+  "ipaSHA256": "29c4c8ff2811fff9cb860a38ba8c8682ae1d4f034cf71d15bf510e0f5aef1bf7",
+  "sourceSHA": "738681fde4e81154d0508f794629b50e2234b024",
+  "targets": [
+    {
+      "bundle": "com.cosmicdolphin.app",
+      "version": "1.0.0",
+      "build": "30",
+      "minimumOSVersion": "15.1",
+      "signatureVerified": true,
+      "appGroup": [
+        "group.com.cosmicdolphin.app"
+      ],
+      "keychainGroup": [
+        "DVYXX2PWV5.com.cosmicdolphin.shared"
+      ],
+      "getTaskAllow": false,
+      "profileExpiration": "2027-01-22 02:02:31"
+    },
+    {
+      "bundle": "com.cosmicdolphin.app.share-extension",
+      "version": "1.0.0",
+      "build": "30",
+      "minimumOSVersion": "15.1",
+      "signatureVerified": true,
+      "appGroup": [
+        "group.com.cosmicdolphin.app"
+      ],
+      "keychainGroup": [
+        "DVYXX2PWV5.com.cosmicdolphin.shared"
+      ],
+      "getTaskAllow": false,
+      "profileExpiration": "2027-01-22 02:02:31"
+    }
+  ],
+  "exportComplianceFalse": true,
+  "productionAPI": "https://api.cosmic-dolphin.com",
+  "productionIssuer": "https://qsqbcqkpqmkuywunxbut.supabase.co",
+  "fixtureEnvironmentExcluded": true,
+  "floatingContrastPaletteVerified": true,
+  "serifFontsVerified": 29,
+  "starfieldAssetSHA256": "bc96545416577de450b05b71761d54dd185bdd0701257cee32d867434383b6c6",
+  "starfieldAssetVerified": true,
+  "identityAssetsVerified": {
+    "apps/mobile/assets/images/navigation-mark-charcoal.png": "553bff54b39ca9265f6497169126cfc7eda469051f7d42abd0c0fdb5614952eb",
+    "apps/mobile/assets/images/navigation-mark-white.png": "3671e0ac72f9cea308ffb108de64978398e1c514e0d80d10457671cc25ad8e23",
+    "apps/mobile/assets/fonts/Inter-600.ttf": "e7a1aaf7eda9f2fad4131725fa556265ec75ca7b2d756260173a040363e8d4f7"
+  },
+  "sourcePushed": true,
+  "productionBuild": "FINISHED",
+  "distribution": "STORE",
+  "submissionId": "3e40a0ad-a283-4a2f-8d88-442e3cf1bfdb",
+  "submission": "FINISHED",
+  "submissionCompletedAt": "2026-11-28T13:44:41.144Z",
+  "appleBuild": {
+    "id": "1db633a0-da68-49b4-9cde-ce1535948d08",
+    "appVersion": "1.0.0",
+    "buildNumber": "30",
+    "processingState": "VALID",
+    "internalState": "IN_BETA_TESTING",
+    "externalState": "READY_FOR_BETA_SUBMISSION",
+    "uploadedDate": "2026-11-28T05:45:54-08:00",
+    "expired": false
+  },
+  "betaMembership": "VERIFIED",
+  "betaGroup": {
+    "id": "2cec83b6-864f-41ef-9434-652ba953e18c",
+    "name": "Beta",
+    "isInternalGroup": true,
+    "hasAccessToAllBuilds": true
+  },
+  "web": {
+    "deploymentId": "21d10862-ea8f-4fa5-ae8d-b935cc71da45",
+    "phase": "ACTIVE",
+    "imageTag": "738681fde4e81154d0508f794629b50e2234b024",
+    "assets": {
+      "charcoal": {
+        "httpStatus": 200,
+        "sha256": "ebb4710028f86fdf3aac4c3ddb4fcc6f379317126de74260c01712e37c2cadef"
+      },
+      "white": {
+        "httpStatus": 200,
+        "sha256": "2d07dbf5d52dbf3932a9e83c773ce8c784293d8e7662f6140c063e601a6aaa9d"
+      }
+    },
+    "servedIdentityTokens": {
+      "symbol-width": "40px",
+      "symbol-aspect-ratio": "1.23597",
+      "name-gap": "8px",
+      "name-size": "15px",
+      "name-line": "20px",
+      "name-weight": "600",
+      "name-tracking": "-.015em",
+      "name-optical-offset": "-.0847168em"
+    }
+  },
+  "webWorkflowId": 46150505074,
+  "mobilePreview": {
+    "workflowId": 46150505055,
+    "quality": "success",
+    "ios": "failure",
+    "android": "failure",
+    "reason": "EAS cloud credits exhausted until December 1; local production iOS build succeeded"
+  },
+  "physicalSessionAndSpokenAccessibilityProof": false,
+  "audienceExpansion": false,
+  "verifiedAt": "2026-11-28T13:56:53.473026+00:00",
+  "cleanup": {
+    "buildWorkspaceRemoved": true,
+    "temporarySigningCredentialsRemoved": true,
+    "serversAndBrowserStopped": true,
+    "deviceClaimReleasedWithoutShutdown": true,
+    "originalAppearanceAndTextSizeRestored": true,
+    "sharedGitIgnorecaseUnchanged": true
+  }
+}

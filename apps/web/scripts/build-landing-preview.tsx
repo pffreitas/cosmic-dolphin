@@ -5,12 +5,28 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { createRequire } from "node:module";
+import { plugin } from "bun";
 import postcss from "postcss";
 import tailwind from "tailwindcss";
 import config from "../tailwind.config";
 
 async function main() {
   process.chdir(resolve(import.meta.dirname, ".."));
+  // Outside Next, Bun returns a CSS path rather than the module's class map.
+  // Reuse the real logo stylesheet with a scoped map for the standalone artifact.
+  let brandCSS = "";
+  plugin({ name: "standalone-brand-css", setup(build) {
+    build.onLoad({ filter: /logo\.module\.css$/ }, async ({ path }) => {
+      const parsed = postcss.parse(await readFile(path, "utf8"));
+      const classes: Record<string, string> = {};
+      parsed.walkRules(rule => { rule.selector = rule.selector.replace(/\.([A-Za-z_][\w-]*)/g, (_, name: string) => {
+        classes[name] = `preview-brand-${name}`;
+        return `.${classes[name]}`;
+      }); });
+      brandCSS = parsed.toString();
+      return { contents: `export default ${JSON.stringify(classes)}`, loader: "js" };
+    });
+  } });
   // Bun runs outside Next's bundler; pin React to the web workspace rather than
   // resolving the mobile app's hoisted React 19 from dependencies such as Next.
   const require = createRequire(import.meta.url);
@@ -40,11 +56,11 @@ async function main() {
       `data:image/webp;base64,${image.toString("base64")}`,
     );
   }
-  for (const name of ["compact", "wordmark-dark"]) {
-    const image = await readFile(`public/images/landing/brand/${name}.webp`);
+  for (const name of ["navigation-mark-charcoal", "navigation-mark-white"]) {
+    const image = await readFile(`public/brand/${name}.svg`);
     markup = markup.replaceAll(
-      `/images/landing/brand/${name}.webp`,
-      `data:image/webp;base64,${image.toString("base64")}`,
+      `/brand/${name}.svg`,
+      `data:image/svg+xml;base64,${image.toString("base64")}`,
     );
   }
   const css = await postcss([
@@ -98,14 +114,14 @@ async function main() {
   const html = `<!doctype html>
 <!-- Generated from LandingPage and Signal components. Run bun scripts/build-landing-preview.tsx in apps/web. -->
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><meta name="description" content="Save any article, video or post. Get the key ideas in a short, sourced brief, and the best of your saves back every morning."><link rel="icon" href="data:image/svg+xml,${encodeURIComponent(await read("app/icon.svg"))}"><title>Cosmic Dolphin · Landing page</title>
-<style>${embeddedFonts}\n${tokens}\n${css.css}\n:root { --cd-font-sans: 'Inter', sans-serif; --cd-font-serif: 'Source Serif 4', serif; }\n${landing}</style></head>
+<style>${embeddedFonts}\n${tokens}\n${css.css}\n:root { --cd-font-sans: 'Inter', sans-serif; --cd-font-serif: 'Source Serif 4', serif; }\n${landing}\n${brandCSS}</style></head>
 <body>${markup}
 <script>
 document.querySelectorAll('a[href="/sign-up"],a[href="/sign-in"],a[href="/"]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();document.getElementById('preview-note').showModal()}));
 </script>
 <dialog id="preview-note" style="background:var(--cd-bg);color:var(--cd-fg);border:1px solid var(--cd-border);border-radius:var(--cd-radius-md);padding:24px;max-width:360px;margin:auto;font-family:var(--cd-font-sans)"><p>This is the standalone design preview. Account links connect to the real sign-up and sign-in routes in the Next.js app.</p><form method="dialog"><button style="margin-top:16px;padding:10px 16px;border:1px solid var(--cd-border-strong);border-radius:var(--cd-radius-sm)">Back to preview</button></form></dialog>
 </body></html>`;
-  const output = "../../docs/design-system/prototypes/landing-page.html";
+  const output = process.argv.find(arg => arg.startsWith("--output="))?.slice(9) ?? "../../docs/design-system/prototypes/landing-page.html";
   await writeFile(output, html);
   console.log(
     `Generated ${output} (${Math.round(Buffer.byteLength(html) / 1024)} KB, self-contained)`,

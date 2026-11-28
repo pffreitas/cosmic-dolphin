@@ -9,14 +9,12 @@ const require = createRequire(path.join(root, 'apps/mobile/package.json'));
 const sharp = require('sharp');
 const brand = path.join(root, 'assets/branding');
 const mobile = path.join(root, 'apps/mobile');
-const web = path.join(root, 'apps/web');
 const master = path.join(brand, 'cosmic-dolphin-master.png');
 const tokens = JSON.parse(await readFile(path.join(root, 'docs/design-system/tokens.json'), 'utf8'));
 const palette = tokens.color.light;
 const foreground = palette['brand-fg'];
 const fontfile = path.join(mobile, 'assets/fonts/Inter-600.ttf');
 const transparent = { r: 0, g: 0, b: 0, alpha: 0 };
-await mkdir(path.join(web, 'public/brand'), { recursive: true });
 async function save(file, data) { await mkdir(path.dirname(file), { recursive: true }); await writeFile(file, data); }
 async function canvas(width, height, layers, background = transparent) {
   return sharp({ create: { width, height, channels: 4, background } }).composite(layers).png().toBuffer();
@@ -56,17 +54,9 @@ await save(path.join(brand,'splash-plaque.png'),plaque);
 await save(path.join(mobile,'assets/images/brand-gradient.png'),await sharp(gradient(1024,256)).removeAlpha().png().toBuffer());
 await save(path.join(brand,'adaptive-background.png'),iconBackground);
 await save(path.join(mobile,'assets/images/splash-brand.png'),plaque);
-await save(path.join(web,'public/brand/header-capsule.png'),header);
-await save(path.join(web,'public/brand/tile.png'),tile);
-for(const size of [128,256]) {
-  const image=await sharp(master).resize(size).webp({quality:92,alphaQuality:100}).toBuffer();
-  await save(path.join(web,`public/brand/mark-${size}.webp`),image);
-  for(const theme of ['light','dark']) await save(path.join(web,`public/brand/mark-${theme}-${size}.webp`),image);
-}
 for(const theme of ['light','dark']) {
   await save(path.join(brand,`icon-${theme}.png`),icon);
   await save(path.join(brand,`header-${theme}.png`),header);
-  await save(path.join(web,`public/brand/header-${theme}.png`),header);
   await save(path.join(brand,`splash-brand-${theme}.png`),plaque);
   await save(path.join(mobile,`assets/images/splash-brand-${theme}.png`),plaque);
   const splash=await canvas(1290,2796,[{input:plaque,left:245,top:968}],tokens.color[theme].bg);
@@ -80,7 +70,5 @@ await import('../apps/mobile/scripts/generate-launcher-icons.mjs');
 await import('../apps/mobile/scripts/generate-launch-art.mjs');
 const faviconImage=await sharp(icon).resize(64).png().toBuffer();
 await save(path.join(brand,'favicon.png'),faviconImage);
-await sharp(icon).resize(180).png().toFile(path.join(web,'app/apple-icon.png'));
-const favicon=(await sharp(icon).resize(64).png().toBuffer()).toString('base64');
-await save(path.join(web,'app/icon.svg'),`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><image width="64" height="64" href="data:image/png;base64,${favicon}"/></svg>\n`);
-console.log('Plum shadow production assets generated for both themes and all platforms.');
+await import('./generate-web-brand-assets.mjs');
+console.log('Native assets and current web identity generated.');

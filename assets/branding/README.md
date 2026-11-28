@@ -1,4 +1,10 @@
-# Cosmic Dolphin — Plum shadow production assets
+# Cosmic Dolphin — production assets
+
+Web now uses the Gargantua v0 kit through the shared Brandmark/LogoMark components, with
+live Inter Semibold names and page-background headers. Run
+`node scripts/generate-web-brand-assets.mjs` for web-only generation; the root generator
+delegates its web outputs there. Native keeps its existing artwork/header behavior.
+The older production-asset history below is retained for its native/research outputs.
 
 The selected teal dolphin, luminous violet orbit, and guiding star sit on a
 purple-black gradient in **both** application themes. The wordmark is white

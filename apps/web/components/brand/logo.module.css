@@ -1,23 +1,27 @@
-/* Identity-kit lockup. Clear space is measured from visible tips, not the image frame. */
-.navigation {
+/* The identity-kit lockup measures clear space from the outermost visible tips. */
+.signature {
   display: inline-flex;
+  width: fit-content;
   align-items: center;
   gap: var(--cd-brand-nav-name-gap);
   max-width: 100%;
-  padding-block: var(--cd-space-1);
-  padding-inline: var(--cd-space-1);
-  margin-inline: calc(-1 * var(--cd-space-1));
+  padding: var(--cd-space-1);
   color: var(--cd-fg);
   font-family: var(--cd-font-sans);
   white-space: nowrap;
 }
-.navigationArt {
+.navigationOffset {
+  margin-inline: calc(-1 * var(--cd-space-1));
+}
+.art {
   flex-shrink: 0;
   width: var(--cd-brand-nav-symbol-width);
   height: auto;
   aspect-ratio: var(--cd-brand-nav-symbol-aspect-ratio);
 }
-.navigationName {
+/* 88% leaves at least D/8 around the visible tips, including transparent margins. */
+.compactArt { width: 88%; }
+.name {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -27,24 +31,12 @@
   letter-spacing: var(--cd-brand-nav-name-tracking);
   transform: translateY(var(--cd-brand-nav-name-optical-offset));
 }
-
-/* Other placements retain their existing Plum shadow surface. */
-.surface {
-  background: var(--cd-brand-gradient);
-  border: 1px solid var(--cd-brand-edge);
-  color: var(--cd-brand-fg);
-}
-.tile {
-  align-items: center;
+.compact {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  gap: 0;
   justify-content: center;
-  border-radius: 25%;
-}
-.capsule {
-  align-items: center;
-  gap: var(--cd-space-2);
-  padding: var(--cd-space-1) var(--cd-space-3) var(--cd-space-1)
-    var(--cd-space-1);
-  border-radius: var(--cd-radius-pill);
 }
 @media (max-width: 639px) {
   .responsive {
@@ -52,14 +44,8 @@
     height: 44px;
     padding: 0;
     gap: 0;
-    border-radius: 25%;
     justify-content: center;
   }
-  .responsive > img {
-    width: 92%;
-    height: 92%;
-  }
-  .responsive > span {
-    display: none;
-  }
+  .responsive > img { width: 88%; }
+  .responsive > span { display: none; }
 }

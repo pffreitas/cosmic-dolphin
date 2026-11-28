@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowUp } from "lucide-react";
-import { LogoMark } from "@/components/brand/logo";
+import { Brandmark } from "@/components/brand/logo";
 import { focusRing } from "@/components/ui/focus-ring";
 import { LandingSignupButton } from "./landing-analytics";
 import styles from "./landing-frame.module.css";
@@ -15,15 +15,15 @@ function ChapterLinks() {
   return chapters.map(({ href, label }) => <a key={href} className={focusRing} href={href}>{label}</a>);
 }
 
-function Signature() {
-  return <Link href="#top" aria-label="Cosmic Dolphin home" className={`${styles.signature} ${focusRing}`}><LogoMark className={styles.mark} />Cosmic Dolphin</Link>;
+function Signature({ compactOnMobile = false }: { compactOnMobile?: boolean }) {
+  return <Brandmark href="#top" compactOnMobile={compactOnMobile} className={styles.signature} />;
 }
 
 export function LandingHeader() {
   return (
     <header className={styles.header}>
       <div className={styles.bar}>
-        <Signature />
+        <Signature compactOnMobile />
         <nav className={styles.account} aria-label="Account">
           <Link href="/sign-in" className={`${styles.signin} ${focusRing}`}>Sign in</Link>
           <LandingSignupButton placement="header" className={styles.signup} />
@@ -35,7 +35,7 @@ export function LandingHeader() {
 
 export function LandingFooter() {
   return (
-    <footer className={styles.footer}>
+    <footer className={`${styles.footer} dark`}>
       <div className={styles.inner}>
         <div className={styles.columns}>
           <div className={styles.identity}><Signature /><p>A private library for the links you save.</p></div>
