@@ -14,6 +14,7 @@ enum ShareTheme {
   static func space(_ index: Int) -> CGFloat { number(((tokens["space"] as! [String: Any])["scale"] as! [String: Any])["s-\(index)"]) }
   static let touchTarget: CGFloat = 44 // Signal's binding minimum for native touch controls.
   static let radius = number(((tokens["shape"] as! [String: Any])["radius"] as! [String: Any])["r-sm"])
+  static let panelRadius = number(((tokens["shape"] as! [String: Any])["radius"] as! [String: Any])["r-md"])
   static func color(_ name: String) -> UIColor {
     UIColor { traits in
       let mode = traits.userInterfaceStyle == .dark ? "dark" : "light"
@@ -39,7 +40,7 @@ enum ShareTheme {
   }
   private static let fonts: [String: String] = {
     var result: [String: String] = [:]
-    for (family, file) in [("sans-400", "Inter-400"), ("serif-400", "SourceSerif4-400"), ("serif-600", "SourceSerif4-600")] {
+    for (family, file) in [("sans-400", "Inter-400"), ("sans-600", "Inter-600"), ("serif-400", "SourceSerif4-400"), ("serif-600", "SourceSerif4-600")] {
       let url = bundle.url(forResource: file, withExtension: "ttf")!
       CTFontManagerRegisterFontsForURL(url as CFURL, .process, nil)
       let descriptors = CTFontManagerCreateFontDescriptorsFromURL(url as CFURL) as! [CTFontDescriptor]
@@ -47,6 +48,12 @@ enum ShareTheme {
     }
     return result
   }()
+  static func brandFont() -> UIFont {
+    let identity = tokens["identity"] as! [String: Any]
+    let navigation = identity["navigation"] as! [String: Any]
+    let base = UIFont(name: fonts["sans-\(navigation["name-weight"]!)"]!, size: number(navigation["name-size"]))!
+    return UIFontMetrics(forTextStyle: .body).scaledFont(for: base, maximumPointSize: base.pointSize * 1.3)
+  }
   static func font(_ name: String, style: UIFont.TextStyle = .body, maximumScale: CGFloat? = nil, compatibleWith traits: UITraitCollection? = nil) -> UIFont {
     let type = tokens["typography"] as! [String: Any]
     let scale = type["scale"] as! [String: [String: Any]]
