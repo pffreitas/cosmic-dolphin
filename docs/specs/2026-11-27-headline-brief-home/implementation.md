@@ -3,10 +3,10 @@
 | | Current state, 2026-11-28 |
 |---|---|
 | Outcome | Web/native implementation committed locally. All required local gates pass, including fresh inputs, serial DB suites, actual AMD64 images/startups and the exact packaged-browser script at 512 MiB/one CPU. Independent whole-feature review and delivery remain parent-owned. |
-| Next gate | Parent's independent whole-feature Sol review of the complete branch. Parent owns later PR/delivery; this child has no release action. |
+| Next gate | Parent Sol round2 on S1/S2 fixes and the remaining public-access/count concern. No push/PR/release yet. |
 | Owner / blocker | Implementation: Sol 6.1 through Codex, xhigh. Parent owns review/delivery. No local implementation, proof or quota blocker. Emulated execution and synthetic native sessions have the limits below. |
 | Checkout / branch | /Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb — headline-brief-home |
-| Base | origin/main at 738681fde4e81154d0508f794629b50e2234b024 |
+| Base | Rebased onto origin/main f134c2afd8e14a399f7e6eb097a912a5cc028f38; original proof base738681fd retained below. |
 | Implementation head | 87a875a0a93dc01c7ada6dd9e9d9c07f0c036169; the following evidence-only commit contains this record. No push or PR. |
 | Authorization | Paulo approved revision 4, said “Approved. Go ahead,” and selected Sol/Codex xhigh for this saved checkout. Child scope: implementation, local commits and proof. No delegation, production migration, deployment or TestFlight action. |
 | Inputs | [Approved revision 4](../2026-11-27-headline-brief-home.md), [prototype](./prototype.html), [approval](./approval.html). Accepted design hashes remain 30194439435e16ce216e4f64c30086eb60c57fc4c97b02b1435b22cfe633887e and d0209bdda855bc1006d7ee2dac014e9466c1d67fb66255a6f43635643ea973a8. No design edits. |
@@ -170,3 +170,11 @@ Native UI implementation was inherited before its real-provider suite; it was re
 Continuation began at edae9228 plus dirty native files and retained that work. The earlier Opus owner stopped on quota while diagnosing clock/storage failures. Paulo selected Sol/Codex xhigh on 2026-11-28; scope, authorization and review ownership did not reset. Parent landing branch 775674e and dirty files were untouched. Unknown .Jules/sentinel.md remains untracked/unstaged; ownership was not established, so it was neither removed nor included.
 
 No new reviewer/council/tasks record was created. Trail claims were audited against this run's tool receipts; no workspace transcript was exposed. Parent's independent whole-feature/trail review remains pending under the no-spawn instruction. No user confirmation was requested.
+
+## Parent review and rebase
+
+Main branding/share-sheet changes were integrated by a clean rebase. Original13 units map unchanged to reachable commits; backend proof source8ddf3f65 is equivalent to455e6099 for backend/contracts/client/lock/manifest inputs. Later backend edits remove narration comments only; emitted code identity passed for all14 touched files. Existing image/DB evidence remains historical and is not claimed as a new execution.
+
+Round1 reviewed dab3729f against f134c2af and requested changes: S1 unbroken brief overflow; S2 confirmed hearts masking later unsequenced server refreshes. Client fix b1c42356 wraps both text sources and uses an existing owner-bound client page read stamped before awaiting; request leases fence owner/scope/input revisions. Pending writes and newer acknowledgments retain precedence; failed server reads retain loaded rows and Retry refreshes the feed rather than paging. No endpoint/provider/storage/summary change. Offline refresh waits for connectivity. Two long-token cases join the shared fixtures.
+
+[Parent checks](./evidence/parent-review/checks.json) record web536 tests, native411 plus one existing skip, both lint/types, web build, and36browser layouts with20rows each, zero geometry/page/image failures. [Layout](./evidence/parent-review/layout.json) and red/green logs retain actual assertions. The root closed only its own browser/server. Independent Sol round2 remains pending; no approval or PR has been fabricated.

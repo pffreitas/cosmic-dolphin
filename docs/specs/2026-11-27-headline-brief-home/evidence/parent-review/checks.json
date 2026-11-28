@@ -1,0 +1,82 @@
+{
+  "base": "f134c2afd8e14a399f7e6eb097a912a5cc028f38",
+  "implementation_commit": "b1c4235616310a74fa9791f6b47348f9aa08e8f6",
+  "web_tests": 536,
+  "native_tests": 411,
+  "native_existing_skip": 1,
+  "web_checks": [
+    {
+      "check": "types",
+      "command": [
+        "bun",
+        "run",
+        "typecheck"
+      ],
+      "exit": 0
+    },
+    {
+      "check": "lint",
+      "command": [
+        "bun",
+        "run",
+        "lint"
+      ],
+      "exit": 0
+    },
+    {
+      "check": "build",
+      "command": [
+        "bun",
+        "run",
+        "build"
+      ],
+      "exit": 0
+    }
+  ],
+  "native_checks": [
+    {
+      "check": "tests",
+      "command": [
+        "bun",
+        "run",
+        "test",
+        "--",
+        "--runInBand"
+      ],
+      "exit": 0
+    },
+    {
+      "check": "types",
+      "command": [
+        "bun",
+        "x",
+        "tsc",
+        "--noEmit"
+      ],
+      "exit": 0
+    },
+    {
+      "check": "lint",
+      "command": [
+        "bun",
+        "run",
+        "lint"
+      ],
+      "exit": 0
+    }
+  ],
+  "browser_layouts": 36,
+  "rows_per_layout": 20,
+  "browser_failures": 0,
+  "page_errors": 0,
+  "content_image_requests": 0,
+  "backend_proof_original_source": "8ddf3f65",
+  "rebased_equivalent_source": "455e6099",
+  "backend_input_identity": "byte-identical between original proof source and reachable rebased source; later backend changes only comment removal with identical emitted code",
+  "review_round1": {
+    "S1": "unbroken Cosmic/publisher tokens overflowed all36layouts before wrap fix; zero afterward",
+    "S2": "production unsequenced refresh had no fresh read; now issues owned read before await, fences owner/scope/input versions, preserves newer acknowledgments and retries server errors with loaded rows intact",
+    "extra_cases": "older refresh replies, expansion retention, offline resume, failed-read Retry and server error retention"
+  },
+  "review_pending": "round2; current public-access/count concern to assess"
+}
