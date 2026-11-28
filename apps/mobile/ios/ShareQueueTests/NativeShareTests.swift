@@ -24,6 +24,20 @@ final class ShareHTTPFixture: URLProtocol {
 
 final class NativeShareTests: XCTestCase {
   @MainActor
+  func testExtensionHostBackgroundCancelsOnlyOptionalPreview() throws {
+    let controller = ShareViewController()
+    let preview = HeldSharePreview()
+    controller.previewLoader = preview
+    controller.loadViewIfNeeded()
+    XCTAssertFalse(preview.cancelled)
+    NotificationCenter.default.post(name: .NSExtensionHostDidEnterBackground, object: nil)
+    XCTAssertTrue(preview.cancelled)
+    func descendants(_ view: UIView) -> [UIView] { view.subviews.flatMap { [$0] + descendants($0) } }
+    let status = try XCTUnwrap(descendants(controller.view).first { $0.accessibilityIdentifier == "share-status" } as? UILabel)
+    XCTAssertEqual(status.text, "Saving…")
+  }
+
+  @MainActor
   func testShareUsesApprovedStaticLogoInBothAppearances() throws {
     func descendants(_ view: UIView) -> [UIView] { view.subviews.flatMap { [$0] + descendants($0) } }
     for (style, name) in [(UIUserInterfaceStyle.light, "navigation-mark-charcoal"), (.dark, "navigation-mark-white")] {

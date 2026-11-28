@@ -141,6 +141,7 @@ final class ShareViewController: UIViewController {
     NotificationCenter.default.addObserver(self, selector: #selector(accessibilityChanged), name: UIAccessibility.reduceMotionStatusDidChangeNotification, object: nil)
     NotificationCenter.default.addObserver(self, selector: #selector(accessibilityChanged), name: UIAccessibility.voiceOverStatusDidChangeNotification, object: nil)
     NotificationCenter.default.addObserver(self, selector: #selector(stopPresentation), name: UIApplication.didEnterBackgroundNotification, object: nil)
+    NotificationCenter.default.addObserver(self, selector: #selector(stopPresentation), name: .NSExtensionHostDidEnterBackground, object: nil)
     accessibilityChanged()
     previewCard.layer.borderColor = ShareTheme.color("border").resolvedColor(with: traitCollection).cgColor
   }
