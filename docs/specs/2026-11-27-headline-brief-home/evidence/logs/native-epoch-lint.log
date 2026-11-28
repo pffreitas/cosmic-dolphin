@@ -1,0 +1,33 @@
+$ expo lint && bun run lint:tokens && bun run tokens:check
+
+/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/mobile/app/__tests__/bookmark-failure.test.tsx
+  39:5  warning  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+
+/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/mobile/app/__tests__/bookmark-reading.test.tsx
+   22:5   warning  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+  245:33  warning  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+  570:33  warning  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+  893:17  warning  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+
+/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/mobile/app/bookmark/__tests__/[id].test.tsx
+  21:5   warning  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+  59:17  warning  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+  60:20  warning  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+
+/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/mobile/components/AIResponseCard.tsx
+  4:10  warning  'Ionicons' is defined but never used  @typescript-eslint/no-unused-vars
+
+/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/mobile/components/CaptureStatus.tsx
+  15:29  warning  '/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/mobile/components/web-home/theme.ts' imported multiple times  import/no-duplicates
+  18:25  warning  '/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/mobile/components/web-home/theme.ts' imported multiple times  import/no-duplicates
+
+/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/mobile/components/__tests__/bookmark-actions.test.tsx
+  12:14  warning  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+
+✖ 12 problems (0 errors, 12 warnings)
+  0 errors and 1 warning potentially fixable with the `--fix` option.
+
+$ node scripts/lint-tokens.mjs
+lint:tokens — 103 files checked, no raw values.
+$ node ../../scripts/generate-tokens.mjs --check
+tokens:check — 3 generated file(s) match docs/design-system/tokens.json.

@@ -1,0 +1,25 @@
+{
+  "source": "8ddf3f65f6312f2dafc5e1c08b1c8f3da46fe627",
+  "clean_context": "git archive HEAD at that commit; no .env, node_modules or stale build output",
+  "images": [
+    {
+      "Id": "sha256:1cc6920779a325845ece69622fa03db9d32dad163cc5a88802e125d09a1be52a",
+      "RepoTags": [
+        "headline-brief-api:8ddf3f65"
+      ],
+      "Architecture": "amd64",
+      "Os": "linux",
+      "Created": "2026-11-28T10:20:38.022661786-05:00"
+    },
+    {
+      "Id": "sha256:7edb6da0232eb4999c98d3974f848c8d7699b07526389a68944dc87dd77f33c1",
+      "RepoTags": [
+        "headline-brief-worker:8ddf3f65"
+      ],
+      "Architecture": "amd64",
+      "Os": "linux",
+      "Created": "2026-11-28T10:24:41.310585155-05:00"
+    }
+  ],
+  "unchanged_backend_inputs_through": "87a875a0a93dc01c7ada6dd9e9d9c07f0c036169"
+}

@@ -1,0 +1,20 @@
+$ node --test scripts/__tests__/generate-tokens.test.mjs
+✔ canonical mobile overrides generate approved plum while other Signal values stay intact (2.949ms)
+✔ unknown mobile color keys reject in either mode instead of silently disappearing (0.577791ms)
+✔ mobile aliases resolve after merge, including inherited and chained aliases (0.625208ms)
+✔ invalid and circular mobile aliases reject with an actionable error (0.521417ms)
+✔ mobile overrides leave web CSS byte-identical and do not mutate canonical colors (2.305791ms)
+✔ web parity roles are separate from the shipped native compatibility scale (0.718834ms)
+✔ canonical typography edits reach parity exports without changing native compatibility (0.916ms)
+✔ compact overrides reject unknown roles rather than dropping a typo (0.471542ms)
+✔ reference CSS and runtime CSS are generated together (0.759042ms)
+✔ web parity palette resolves inherited aliases independently of native overrides (0.548417ms)
+✔ web parity typography preserves fractional tracking and line boxes (0.539083ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 92.991208

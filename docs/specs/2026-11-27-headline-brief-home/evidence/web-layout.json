@@ -1,0 +1,339 @@
+{
+  "proof": "Actual development Home components with shared synthetic inputs. Chromium device metrics use the reduced CSS viewport and pixel scale equivalent to browser zoom.",
+  "cases": 36,
+  "results": [
+    {
+      "width": 320,
+      "scale": 1,
+      "theme": "light",
+      "scope": "for_you",
+      "rows": 18,
+      "issues": []
+    },
+    {
+      "width": 320,
+      "scale": 1,
+      "theme": "light",
+      "scope": "following",
+      "rows": 18,
+      "issues": []
+    },
+    {
+      "width": 320,
+      "scale": 1,
+      "theme": "light",
+      "scope": "unread",
+      "rows": 18,
+      "issues": []
+    },
+    {
+      "width": 320,
+      "scale": 1,
+      "theme": "dark",
+      "scope": "for_you",
+      "rows": 18,
+      "issues": []
+    },
+    {
+      "width": 320,
+      "scale": 1,
+      "theme": "dark",
+      "scope": "following",
+      "rows": 18,
+      "issues": []
+    },
+    {
+      "width": 320,
+      "scale": 1,
+      "theme": "dark",
+      "scope": "unread",
+      "rows": 18,
+      "issues": []
+    },
+    {
+      "width": 320,
+      "scale": 2,
+      "theme": "light",
+      "scope": "for_you",
+      "rows": 18,
+      "issues": []
+    },
+    {
+      "width": 320,
+      "scale": 2,
+      "theme": "light",
+      "scope": "following",
+      "rows": 18,
+      "issues": []
+    },
+    {
+      "width": 320,
+      "scale": 2,
+      "theme": "light",
+      "scope": "unread",
+      "rows": 18,
+      "issues": []
+    },
+    {
+      "width": 320,
+      "scale": 2,
+      "theme": "dark",
+      "scope": "for_you",
+      "rows": 18,
+      "issues": []
+    },
+    {
+      "width": 320,
+      "scale": 2,
+      "theme": "dark",
+      "scope": "following",
+      "rows": 18,
+      "issues": []
+    },
+    {
+      "width": 320,
+      "scale": 2,
+      "theme": "dark",
+      "scope": "unread",
+      "rows": 18,
+      "issues": []
+    },
+    {
+      "width": 390,
+      "scale": 1,
+      "theme": "light",
+      "scope": "for_you",
+      "rows": 18,
+      "issues": []
+    },
+    {
+      "width": 390,
+      "scale": 1,
+      "theme": "light",
+      "scope": "following",
+      "rows": 18,
+      "issues": []
+    },
+    {
+      "width": 390,
+      "scale": 1,
+      "theme": "light",
+      "scope": "unread",
+      "rows": 18,
+      "issues": []
+    },
+    {
+      "width": 390,
+      "scale": 1,
+      "theme": "dark",
+      "scope": "for_you",
+      "rows": 18,
+      "issues": []
+    },
+    {
+      "width": 390,
+      "scale": 1,
+      "theme": "dark",
+      "scope": "following",
+      "rows": 18,
+      "issues": []
+    },
+    {
+      "width": 390,
+      "scale": 1,
+      "theme": "dark",
+      "scope": "unread",
+      "rows": 18,
+      "issues": []
+    },
+    {
+      "width": 390,
+      "scale": 2,
+      "theme": "light",
+      "scope": "for_you",
+      "rows": 18,
+      "issues": []
+    },
+    {
+      "width": 390,
+      "scale": 2,
+      "theme": "light",
+      "scope": "following",
+      "rows": 18,
+      "issues": []
+    },
+    {
+      "width": 390,
+      "scale": 2,
+      "theme": "light",
+      "scope": "unread",
+      "rows": 18,
+      "issues": []
+    },
+    {
+      "width": 390,
+      "scale": 2,
+      "theme": "dark",
+      "scope": "for_you",
+      "rows": 18,
+      "issues": []
+    },
+    {
+      "width": 390,
+      "scale": 2,
+      "theme": "dark",
+      "scope": "following",
+      "rows": 18,
+      "issues": []
+    },
+    {
+      "width": 390,
+      "scale": 2,
+      "theme": "dark",
+      "scope": "unread",
+      "rows": 18,
+      "issues": []
+    },
+    {
+      "width": 1280,
+      "scale": 1,
+      "theme": "light",
+      "scope": "for_you",
+      "rows": 18,
+      "issues": []
+    },
+    {
+      "width": 1280,
+      "scale": 1,
+      "theme": "light",
+      "scope": "following",
+      "rows": 18,
+      "issues": []
+    },
+    {
+      "width": 1280,
+      "scale": 1,
+      "theme": "light",
+      "scope": "unread",
+      "rows": 18,
+      "issues": []
+    },
+    {
+      "width": 1280,
+      "scale": 1,
+      "theme": "dark",
+      "scope": "for_you",
+      "rows": 18,
+      "issues": []
+    },
+    {
+      "width": 1280,
+      "scale": 1,
+      "theme": "dark",
+      "scope": "following",
+      "rows": 18,
+      "issues": []
+    },
+    {
+      "width": 1280,
+      "scale": 1,
+      "theme": "dark",
+      "scope": "unread",
+      "rows": 18,
+      "issues": []
+    },
+    {
+      "width": 1280,
+      "scale": 2,
+      "theme": "light",
+      "scope": "for_you",
+      "rows": 18,
+      "issues": []
+    },
+    {
+      "width": 1280,
+      "scale": 2,
+      "theme": "light",
+      "scope": "following",
+      "rows": 18,
+      "issues": []
+    },
+    {
+      "width": 1280,
+      "scale": 2,
+      "theme": "light",
+      "scope": "unread",
+      "rows": 18,
+      "issues": []
+    },
+    {
+      "width": 1280,
+      "scale": 2,
+      "theme": "dark",
+      "scope": "for_you",
+      "rows": 18,
+      "issues": []
+    },
+    {
+      "width": 1280,
+      "scale": 2,
+      "theme": "dark",
+      "scope": "following",
+      "rows": 18,
+      "issues": []
+    },
+    {
+      "width": 1280,
+      "scale": 2,
+      "theme": "dark",
+      "scope": "unread",
+      "rows": 18,
+      "issues": []
+    }
+  ],
+  "states": [
+    {
+      "state": "populated",
+      "rows": 2,
+      "issues": []
+    },
+    {
+      "state": "row-cases",
+      "rows": 18,
+      "issues": []
+    },
+    {
+      "state": "paging",
+      "rows": 2,
+      "issues": []
+    },
+    {
+      "state": "loading",
+      "rows": 0,
+      "issues": []
+    },
+    {
+      "state": "new-user",
+      "rows": 0,
+      "issues": []
+    },
+    {
+      "state": "empty-scope",
+      "rows": 0,
+      "issues": []
+    },
+    {
+      "state": "error",
+      "rows": 2,
+      "issues": []
+    },
+    {
+      "state": "offline",
+      "rows": 2,
+      "issues": []
+    }
+  ],
+  "failures": 0,
+  "errors": [],
+  "contentImageRequests": []
+}

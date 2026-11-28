@@ -1,0 +1,375 @@
+native-reproduce
+      114 |     expect(headlineAt).toBeGreaterThan(sourceAt);
+    > 115 |     expect(texts.filter(text => text === want.age)).toHaveLength(1);
+          |                                                     ^
+      116 |     expect(texts.filter(text => text === want.source)).toHaveLength(1);
+      117 |     if (want.sourceUrl) expect(row.getByRole("link", { name: `Open original source: ${want.source}` })).toBeTruthy();
+      118 |     else expect(row.queryByRole("link", { name: /^Open original source/ })).toBeNull();
+
+      at toHaveLength (app/__tests__/home-rows.test.tsx:115:53)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● every Home row case › a non-web source scheme is not a link
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 0
+    Received array:  []
+
+      113 |     expect(sourceAt).toBeGreaterThanOrEqual(0);
+      114 |     expect(headlineAt).toBeGreaterThan(sourceAt);
+    > 115 |     expect(texts.filter(text => text === want.age)).toHaveLength(1);
+          |                                                     ^
+      116 |     expect(texts.filter(text => text === want.source)).toHaveLength(1);
+      117 |     if (want.sourceUrl) expect(row.getByRole("link", { name: `Open original source: ${want.source}` })).toBeTruthy();
+      118 |     else expect(row.queryByRole("link", { name: /^Open original source/ })).toBeNull();
+
+      at toHaveLength (app/__tests__/home-rows.test.tsx:115:53)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● Expand on native › reveals the rest in place with no request or disk write, and survives refresh, paging and open-return
+
+    expect(jest.fn()).not.toHaveBeenCalled()
+
+    Expected number of calls: 0
+    Received number of calls: 20
+
+    1: "home-feed:v1:reader:for_you", "{\"userId\":\"reader\",\"scope\":\"for_you\",\"items\":[{\"type\":\"own_save\",\"bookmark\":{\"id\":\"own-multi\",\"sourceUrl\":\"https://own-multi.example/articles/own-multi\",\"createdAt\":\"2026-11-06T12:00:00.000Z\",\"updatedAt\":\"2026-11-25T12:00:00.000Z\",\"title\":\"Main streets that banished cars didn’t lose shoppers. Most gained them.\",\"cosmicImages\":[{}],\"cosmicBriefSummary\":\"Walking and cycling streets gained shoppers in 11 of 14 studied locations. Short, frequent visits mattered more than the number of parked cars.\",\"cosmicTags\":[\"urbanism\",\"retail\"],\"metadata\":{\"openGraph\":{\"description\":\"Publisher text that must not show.\",\"image\":\"https://own-multi.example/hero.jpg\"},\"readingTime\":9},\"userId\":\"reader\",\"likeCount\":3,\"isLikedByCurrentUser\":true,\"commentCount\":0,\"processingStatus\":\"completed\"},\"rankingReason\":\"You saved this and haven't opened it yet.\"}],\"resume\":[],\"counts\":{\"all\":9,\"inbox\":0,\"unread\":9,\"archived\":0,\"collections\":[]}}"
+    2: "home-feed:v1:reader:for_you", "{\"userId\":\"reader\",\"scope\":\"for_you\",\"items\":[{\"type\":\"followed_save\",\"bookmark\":{\"id\":\"followed-single\",\"sourceUrl\":\"https://followed-single.example/articles/followed-single\",\"createdAt\":\"2026-11-25T12:00:00.000Z\",\"updatedAt\":\"2026-11-25T12:00:00.000Z\",\"title\":\"The quiet return of the neighbourhood bakery\",\"cosmicBriefSummary\":\"Small bakeries are reopening on high streets, helped by shorter leases and a morning trade that supermarkets can’t match.\",\"userId\":\"maya\",\"likeCount\":14,\"isLikedByCurrentUser\":false,\"commentCount\":3,\"isPublic\":true,\"shareSlug\":\"bakery01\",\"processingStatus\":\"completed\"},\"actor\":{\"id\":\"maya\",\"handle\":\"maya\",\"name\":\"Maya Okafor\"}}],\"resume\":[],\"counts\":{\"all\":9,\"inbox\":0,\"unread\":9,\"archived\":0,\"collections\":[]}}"
+    3: "home-feed:v1:reader:for_you", "{\"userId\":\"reader\",\"scope\":\"for_you\",\"items\":[{\"type\":\"reshare\",\"bookmark\":{\"id\":\"reshared\",\"sourceUrl\":\"https://reshared.example/articles/reshared\",\"createdAt\":\"2026-11-27T07:00:00.000Z\",\"updatedAt\":\"2026-11-25T12:00:00.000Z\",\"title\":\"A field guide to fixing old film cameras\",\"cosmicBriefSummary\":\"Most dead mechanical cameras need new light seals and a cleaned shutter. Both are one-evening jobs.\",\"userId\":\"jon\",\"likeCount\":22,\"isLikedByCurrentUser\":false,\"commentCount\":5,\"isPublic\":true,\"shareSlug\":\"camera01\",\"processingStatus\":\"completed\"},\"actor\":{\"id\":\"jon\",\"handle\":\"jon\",\"name\":\"Jon Park\"}}],\"resume\":[],\"counts\":{\"all\":9,\"inbox\":0,\"unread\":9,\"archived\":0,\"collections\":[]}}"
+
+      201 |     expect(within(card(ID)).getByRole("button", { name: /^Collapse brief: / }).props.accessibilityState.expanded).toBe(true);
+      202 |     expect(jest.mocked(global.fetch).mock.calls.length).toBe(calls);
+    > 203 |     expect(writes).not.toHaveBeenCalled();
+          |                        ^
+      204 |     expect(route.getPathname()).toBe("/");
+      205 |
+      206 |     await act(async () => { fireEvent(screen.UNSAFE_getByType(RefreshControl), "refresh"); });
+
+      at Object.toHaveBeenCalled (app/__tests__/home-rows.test.tsx:203:24)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       15 failed, 43 passed, 58 total
+Snapshots:   0 total
+Time:        2.577 s
+Ran all test suites matching /home-rows/i.
+error: script "test" exited with code 1
+
+native-scope-red
+    ✓ own save with a multi-sentence brief and image metadata (193 ms)
+    ✓ followed public save with a single-sentence brief (54 ms)
+    ✓ reshare keeps its own verb (50 ms)
+    ✓ own public save offers Share and opens the owner route (56 ms)
+    ✓ own save with a stale slug is not shareable (54 ms)
+    ✓ publisher description is labelled and expandable (46 ms)
+    ✓ headline only when there is no text (39 ms)
+    ✓ failed extraction never borrows publisher text (34 ms)
+    ✓ private link is honest about what is shown (28 ms)
+    ✓ long legacy brief previews its long first sentence (33 ms)
+    ✓ an uncertain abbreviation shows the whole brief (28 ms)
+    ✓ a 300-character headline renders whole (31 ms)
+    ✓ a public save without a slug has nothing public to open (30 ms)
+    ✓ an encoded slug never becomes a path (32 ms)
+    ✓ a payload without viewer like state shows hearts as unavailable (31 ms)
+    ✓ a non-web source scheme is not a link (30 ms)
+    ✓ shows one list, the first finished bookmark first and the digest in place (22 ms)
+    ✓ keeps a digest's text, key points, every source in order, its reading target and only Like (28 ms)
+    ✓ opens the original source in the browser without a read write or navigation (18 ms)
+  Expand on native
+    ✓ reveals the rest in place with no request or disk write, and survives refresh, paging and open-return (51 ms)
+    ✓ clears on a scope change and stays cleared on return (40 ms)
+    ✓ clears on an account change, including A → B → A (41 ms)
+  hearts on native
+    ✓ starts from viewer truth, holds one write, reconciles, and an older read cannot overwrite it (56 ms)
+    ✓ rolls back a failed write and says so (48 ms)
+    ✕ clears scope-local optimism and rejects a held completion after For you → Following → For you (56 ms)
+    ✓ never sends A's write as B, and drops A's held completion after A → B → A (72 ms)
+
+  ● hearts on native › clears scope-local optimism and rejects a held completion after For you → Following → For you
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+        "disabled": true,
+    -   "selected": false,
+    +   "selected": true,
+      }
+
+      297 |     fireEvent.press(screen.getByRole("radio", { name: "Following" }));
+      298 |     await screen.findByTestId(`feed-card-${ID}`);
+    > 299 |     expect(heart().props.accessibilityState).toMatchObject({ selected: false, disabled: true });
+          |                                              ^
+      300 |     fireEvent.press(heart());
+      301 |     expect(likes()).toHaveLength(1);
+      302 |     fireEvent.press(screen.getByRole("radio", { name: "For you" }));
+
+      at Object.toMatchObject (app/__tests__/home-rows.test.tsx:299:46)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 58 passed, 59 total
+Snapshots:   0 total
+Time:        3.242 s
+Ran all test suites matching /home-rows/i.
+error: script "test" exited with code 1
+
+web-scope-red
+ ❯ |dom| components/feed/__tests__/home-view.dom.test.tsx (33 tests | 1 failed) 1331ms
+     ✓ 'own save with a multi-sentence brief …' 83ms
+     ✓ 'followed public save with a single-se…' 28ms
+     ✓ 'reshare keeps its own verb' 27ms
+     ✓ 'own public save offers Share and open…' 22ms
+     ✓ 'own save with a stale slug is not sha…' 25ms
+     ✓ 'publisher description is labelled and…' 34ms
+     ✓ 'headline only when there is no text' 18ms
+     ✓ 'failed extraction never borrows publi…' 19ms
+     ✓ 'private link is honest about what is …' 21ms
+     ✓ 'long legacy brief previews its long f…' 19ms
+     ✓ 'an uncertain abbreviation shows the w…' 20ms
+     ✓ 'a 300-character headline renders whole' 22ms
+     ✓ 'a public save without a slug has noth…' 19ms
+     ✓ 'an encoded slug never becomes a path' 22ms
+     ✓ 'a payload without viewer like state s…' 18ms
+     ✓ 'a non-web source scheme is not a link' 16ms
+     ✓ renders one list: no lead, no More for you, digest in place after the promoted bookmark 5ms
+     ✓ keeps a digest's text, key points, all six sources and only its Like 22ms
+     ✓ reveals the rest of the brief in place, with no request, storage write or navigation 35ms
+     ✓ labels a publisher description's control as such 21ms
+     ✓ survives leaving Home and coming back, and a fresh read of the same entry 36ms
+     ✓ clears on a scope change, and does not come back with the first scope 50ms
+     ✓ clears for another account in the same render, and stays cleared on A → B → A 40ms
+     ✓ hydrates collapsed from the server render, then restores browser memory 69ms
+     ✓ open the original without marking the bookmark read or opening the bookmark 17ms
+     ✓ starts from viewer truth, holds one write, and reconciles to the reply 81ms
+     ✓ rolls back to confirmed truth and says so when the write fails 81ms
+     ✓ keeps a pending write through leaving Home, and an older read cannot overwrite the reply 117ms
+     ✓ likes a digest through its own endpoint 76ms
+     × clears scope-local optimism and rejects a held reply after For you → Following → For you 77ms
+     ✓ never sends A's write with B's credentials 25ms
+     ✓ drops a completion that lands after A → B and after A → B → A, without a toast 87ms
+     ✓ reshares as the captured owner and copies only an existing public link 76ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |dom| components/feed/__tests__/home-view.dom.test.tsx > hearts > clears scope-local optimism and rejects a held reply after For you → Following → For you
+AssertionError: expected 'true' to be 'false' // Object.is equality
+
+Expected: "false"
+Received: "true"
+
+ ❯ components/feed/__tests__/home-view.dom.test.tsx:493:50
+    491|     const enter = (scope: FeedScope) => mounted.rerender(<Provider sto…
+    492|     enter(FeedScope.Following);
+    493|     expect(heart().getAttribute("aria-pressed")).toBe("false");
+       |                                                  ^
+    494|     expect(heart().disabled).toBe(true);
+    495|     fireEvent.click(heart());
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 32 passed (33)
+   Start at  10:05:07
+   Duration  2.37s (transform 413ms, setup 16ms, import 671ms, tests 1.33s, environment 259ms)
+
+error: script "test" exited with code 1
+
+web-refresh-red
+        [33mstroke-width[39m=[32m"2"[39m
+        [33mviewBox[39m=[32m"0 0 24 24"[39m
+        [33mwidth[39m=[32m"24"[39m
+        [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+      [36m>[39m
+        [36m<path[39m
+          [33md[39m=[32m"m18 15-6-6-6 6"[39m
+        [36m/>[39m
+      [36m</svg>[39m
+    [36m</button>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"flex min-w-0 flex-[1_1_auto] items-end gap-1"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"flex min-w-0 flex-1 flex-wrap items-center gap-0.5"[39m
+      [36m>[39m
+        [36m<button[39m
+          [33maria-label[39m=[32m"Like on Main streets that banished cars didn’t lose shoppers. Most gained them."[39m
+          [33maria-pressed[39m=[32m"true"[39m
+          [33mclass[39m=[32m"inline-flex shrink-0 items-center justify-center whitespace-nowrap font-sans transition-colors duration-cd-fast ease-cd disabled:cursor-not-allowed disabled:opacity-45 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:[stroke-width:1.7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--cd-focus)] focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--cd-bg)] rounded-sm border border-transparent bg-transparent hover:bg-bg-inset h-8 text-[12.5px] leading-none gap-1.5 px-2 font-medium [&_svg]:size-[15px] nums max-[640px]:min-h-11 max-[640px]:min-w-11 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 text-like hover:text-like [&_svg]:fill-current"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"lucide lucide-heart"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"24"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"24"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"[39m
+            [36m/>[39m
+          [36m</svg>[3...
+ ❯ Object.getElementError ../../node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ ../../node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ ../../node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ ../../node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ components/feed/__tests__/home-view.dom.test.tsx:368:49
+    366|     const changed = entriesFor(cases.rows.map(row => row.item)).map(en…
+    367|     mounted.rerender(<Provider store={store}><ToastProvider>{view({ en…
+    368|     expect(within(rowFor("bookmark:own-multi")).getByText("Refreshed c…
+       |                                                 ^
+    369|     expect(within(rowFor("bookmark:own-multi")).getByRole("button", { …
+    370|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 33 passed (34)
+   Start at  10:08:10
+   Duration  2.52s (transform 368ms, setup 15ms, import 621ms, tests 1.51s, environment 269ms)
+
+error: script "test" exited with code 1
+
+frozen-install
+bun install v1.3.11 (af24e281)
+error: lockfile had changes, but lockfile is frozen
+note: try re-running without --frozen-lockfile and commit the updated lockfile
+
+backend-port
+@cosmic-dolphin/api:test: 38 |   await utils.waitForConnection();
+@cosmic-dolphin/api:test: 39 |   expect(process.env.DATABASE_URL).toBe("postgres://postgres:postgres@127.0.0.1:5433/postgres");
+@cosmic-dolphin/api:test:                                         ^
+@cosmic-dolphin/api:test: error: expect(received).toBe(expected)
+@cosmic-dolphin/api:test:
+@cosmic-dolphin/api:test: Expected: "postgres://postgres:postgres@127.0.0.1:5433/postgres"
+@cosmic-dolphin/api:test: Received: "postgres://postgres:postgres@127.0.0.1:55433/postgres"
+@cosmic-dolphin/api:test:
+@cosmic-dolphin/api:test:       at <anonymous> (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/api/src/tests/save-todays-package.test.ts:39:36)
+@cosmic-dolphin/api:test: (fail) (unnamed) [8.65ms]
+@cosmic-dolphin/api:test:
+@cosmic-dolphin/api:test: src/tests/bookmark-content.test.ts:
+@cosmic-dolphin/api:test:
+@cosmic-dolphin/api:test: Expected: "postgres://postgres:postgres@127.0.0.1:5433/postgres"
+@cosmic-dolphin/api:test: Received: "postgres://postgres:postgres@127.0.0.1:55433/postgres"
+@cosmic-dolphin/api:test:
+@cosmic-dolphin/api:test:       at <anonymous> (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/api/src/tests/save-todays-package.test.ts:39:36)
+@cosmic-dolphin/api:test: (fail) (unnamed) [8.65ms]
+@cosmic-dolphin/api:test:
+@cosmic-dolphin/api:test: src/tests/bookmark-content.test.ts:
+@cosmic-dolphin/api:test: (pass) serves stored article blocks to the owner, separate from the brief, and keeps the explicit read action [45.81ms]
+@cosmic-dolphin/api:test: (pass) returns indistinguishable 404s for missing, other-owner, private and incomplete content [30.75ms]
+@cosmic-dolphin/api:test: (pass) uses the actual stored extraction provider for provenance and its update timestamp [34.29ms]
+@cosmic-dolphin/api:test: (pass) serves a deterministic 20,000-word owner article within the serialized size and HTTP p95 budgets [967.38ms]
+@cosmic-dolphin/api:test: error: expect(received).toBeDefined()
+@cosmic-dolphin/api:test:
+@cosmic-dolphin/api:test: Received: undefined
+@cosmic-dolphin/api:test:
+@cosmic-dolphin/api:test:       at <anonymous> (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/api/src/tests/native-fixture-lifecycle.test.ts:19:21)
+@cosmic-dolphin/api:test: (fail) native fixture shutdown removes its bookmarks and auth account while preserving other data [2633.68ms]
+@cosmic-dolphin/api:test:
+@cosmic-dolphin/api:test: src/tests/rate-limit.test.ts:
+@cosmic-dolphin/api:test: (pass) rate limiting > lets the allowance through and rejects the request after it [21.75ms]
+@cosmic-dolphin/api:test: (pass) rate limiting > answers 429 with a Retry-After the client can show as a wait [11.31ms]
+@cosmic-dolphin/api:test: (pass) rate limiting > shapes the 429 body like every other error in this API [11.76ms]
+@cosmic-dolphin/api:test: (pass) rate limiting > buckets per user — one heavy user does not lock everyone else out [8.92ms]
+@cosmic-dolphin/api:test: 12 | beforeAll(async () => {
+@cosmic-dolphin/api:test: 13 |   expect(process.env.DATABASE_URL).toBe("postgres://postgres:postgres@127.0.0.1:5433/postgres");
+@cosmic-dolphin/api:test:                                         ^
+@cosmic-dolphin/api:test: error: expect(received).toBe(expected)
+@cosmic-dolphin/api:test:
+@cosmic-dolphin/api:test: Expected: "postgres://postgres:postgres@127.0.0.1:5433/postgres"
+@cosmic-dolphin/api:test: Received: "postgres://postgres:postgres@127.0.0.1:55433/postgres"
+@cosmic-dolphin/api:test:
+@cosmic-dolphin/api:test:       at <anonymous> (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/api/src/tests/save-todays-metrics.test.ts:13:36)
+@cosmic-dolphin/api:test: (fail) (unnamed) [0.16ms]
+@cosmic-dolphin/api:test:
+@cosmic-dolphin/api:test: src/tests/digests.test.ts:
+@cosmic-dolphin/api:test:
+@cosmic-dolphin/api:test: Expected: "postgres://postgres:postgres@127.0.0.1:5433/postgres"
+@cosmic-dolphin/api:test: Received: "postgres://postgres:postgres@127.0.0.1:55433/postgres"
+@cosmic-dolphin/api:test:
+@cosmic-dolphin/api:test:       at <anonymous> (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/api/src/tests/save-todays-metrics.test.ts:13:36)
+@cosmic-dolphin/api:test: (fail) (unnamed) [0.16ms]
+@cosmic-dolphin/api:test:
+@cosmic-dolphin/api:test: src/tests/digests.test.ts:
+@cosmic-dolphin/api:test: (pass) a digest names every bookmark it was built from > writes every member of the cluster as a source [0.88ms]
+@cosmic-dolphin/api:test: (pass) a digest names every bookmark it was built from > never stores fewer sources than it was built from [0.15ms]
+@cosmic-dolphin/api:test: (pass) a digest names every bookmark it was built from > refuses to create a digest with fewer than three sources [0.12ms]
+@cosmic-dolphin/api:test: (pass) an incoherent cluster produces nothing > produces no digest, and never asks the model, when the geometry fails [0.07ms]
+@cosmic-dolphin/api:test: (pass) a private link and its duplicate keep their bodies and queue once [24.95ms]
+@cosmic-dolphin/api:test: (pass) an over-budget save stands idle with the budget message and queues nothing [28.07ms]
+@cosmic-dolphin/api:test: (pass) a failing queue send answers 500 and leaves no bookmark behind [25.09ms]
+@cosmic-dolphin/api:test:
+@cosmic-dolphin/api:test: 3 tests failed:
+@cosmic-dolphin/api:test: (fail) (unnamed) [8.65ms]
+@cosmic-dolphin/api:test: (fail) native fixture shutdown removes its bookmarks and auth account while preserving other data [2633.68ms]
+@cosmic-dolphin/api:test: (fail) (unnamed) [0.16ms]
+@cosmic-dolphin/api:test:
+@cosmic-dolphin/api:test:  413 pass
+@cosmic-dolphin/api:test:  3 fail
+@cosmic-dolphin/api:test:  2501 expect() calls
+@cosmic-dolphin/api:test: (pass) an over-budget save stands idle with the budget message and queues nothing [28.07ms]
+@cosmic-dolphin/api:test: (pass) a failing queue send answers 500 and leaves no bookmark behind [25.09ms]
+@cosmic-dolphin/api:test:
+@cosmic-dolphin/api:test: 3 tests failed:
+@cosmic-dolphin/api:test: (fail) (unnamed) [8.65ms]
+@cosmic-dolphin/api:test: (fail) native fixture shutdown removes its bookmarks and auth account while preserving other data [2633.68ms]
+@cosmic-dolphin/api:test: (fail) (unnamed) [0.16ms]
+@cosmic-dolphin/api:test:
+@cosmic-dolphin/api:test:  413 pass
+@cosmic-dolphin/api:test:  3 fail
+@cosmic-dolphin/api:test:  2501 expect() calls
+@cosmic-dolphin/api:test: Ran 416 tests across 31 files. [14.12s]
+@cosmic-dolphin/api:test: (pass) a failing queue send answers 500 and leaves no bookmark behind [25.09ms]
+@cosmic-dolphin/api:test:
+@cosmic-dolphin/api:test: 3 tests failed:
+@cosmic-dolphin/api:test: (fail) (unnamed) [8.65ms]
+@cosmic-dolphin/api:test: (fail) native fixture shutdown removes its bookmarks and auth account while preserving other data [2633.68ms]
+@cosmic-dolphin/api:test: (fail) (unnamed) [0.16ms]
+@cosmic-dolphin/api:test:
+@cosmic-dolphin/api:test:  413 pass
+@cosmic-dolphin/api:test:  3 fail
+@cosmic-dolphin/api:test:  2501 expect() calls
+@cosmic-dolphin/api:test: Ran 416 tests across 31 files. [14.12s]
+@cosmic-dolphin/api:test: error: script "test" exited with code 1
+
+bun-qemu
+============================================================
+[0m[2mBun v1.3.11 (af24e281) Linux x64
+Linux Kernel v6.0.0 | musl
+CPU: sse42 popcnt
+Args:
+Features: no_avx2 no_avx
+Elapsed: 6ms | User: 22ms | Sys: 8ms
+RSS:
+
+Final owner and platform proof history
+Root SDK owner tests reproduced old web rows until new props, stale bootstrap and retained expansion away from Home: logs/root-owner-red.log.
+Comment held-auth test reproduced A draft using B credentials: logs/comment-owner-red.log.
+Native batched A->B->A retained expansion and applied held Like replies: logs/native-batched-owner-red.log.
+Native ARM64 API full run initially lacked compiled OpenAPI after an interrupted copy used nonexistent dist-esm; corrected inputs passed 425 original tests.
+512 MiB AMD64 worker browser was OOMKilled before assertion output (137): worker-browser-oom.json. ARM64 fallback fails pinned Lightpanda GLIBC_2.38 on Bookworm 2.36: logs/linux-worker-native-build.log.
+Supplemental browser state harness first assumed Following existed in new-reader hero, then assumed a heading role for the DevShell label. Both selectors were invalid; actual Dev label is a span: logs/web-durable-layout.log, logs/web-final-state-layout.log. Final committed selector and all 8 states pass.
+Capture tests first used an unavailable submit helper and then matched a normalized provisional title against the verbatim URL; corrected the event helper and asserted the actual original link. Behavior reproduction sent 2 POSTs using B credentials and retained A link on B: logs/capture-owner-red-behavior.log. The positive response fixture omitted required message, causing the generated union parser to reject it; supplied the real contract field, preserving assertions: logs/capture-owner-green.log.
+
+Final target, font and memory dispositions
+Short-source red measurement: ft.com was 38.21875 by 44 px in the real 390px web view. Initial detached/zero geometry and incorrect uppercase clock selector were invalid probes; final attached measurement was taken after actual readiness. Both clients now keep full width. Native rect 44 by 44 and all 36 layouts pass with 18 shared rows.
+Live simulator text-size flip gave cached text boxes (digest summary height 45) with mismatched rendered glyphs. Fresh launch at accessibility-large showed complete summary and all six source links. Historical bad and final good screenshots/bounds retained; live resizing remains uncertified.
+The suspected web remount owner gap was disproved by the positive commit audit before production edit. Read useSyncExternalStore: true on client mounts. Removed the speculative guard; retained only the test. web-remount-red.log is a passing baseline, not a reproduced defect.
+Rosetta setup first lacked /app/scripts; copying its directory matched the workflow mount. Network-none then passed 7 groups and blocked required public HTTPS example.com. Final bridge network passed all 8 with identical script/image, 512 MiB, one CPU, no OOM and exit 0: worker-browser-pass.json. Earlier memory-unverified/native-AMD requirement is superseded by this real limited-container proof; native cloud performance still not claimed.

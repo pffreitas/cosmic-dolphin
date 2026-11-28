@@ -1,0 +1,372 @@
+{
+  "success": true,
+  "data": {
+    "nodes": [
+      {
+        "index": 0,
+        "type": "Application",
+        "role": "UIApplication",
+        "label": "Cosmic Dolphin",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 402,
+          "height": 874
+        },
+        "enabled": true,
+        "depth": 0,
+        "pid": 25729,
+        "hittable": false,
+        "ref": "e1",
+        "kind": "application"
+      },
+      {
+        "index": 1,
+        "parentIndex": 0,
+        "type": "TextField",
+        "role": "RCTUITextField",
+        "subrole": "UITextField",
+        "label": "Paste a link to save it, or search your library",
+        "value": "Paste a link or search",
+        "placeholder": "Paste a link or search",
+        "rect": {
+          "x": 91,
+          "y": 81,
+          "width": 294,
+          "height": 34
+        },
+        "enabled": true,
+        "depth": 1,
+        "password": false,
+        "editable": true,
+        "pid": 25729,
+        "hittable": true,
+        "ref": "e2",
+        "kind": "text-field"
+      },
+      {
+        "index": 2,
+        "parentIndex": 0,
+        "type": "ScrollView",
+        "role": "RCTEnhancedScrollView",
+        "subrole": "UIScrollView",
+        "rect": {
+          "x": 0,
+          "y": 162,
+          "width": 402,
+          "height": 650
+        },
+        "enabled": true,
+        "depth": 1,
+        "pid": 25729,
+        "hittable": true,
+        "hiddenContentAbove": true,
+        "hiddenContentBelow": true,
+        "ref": "e3",
+        "kind": "scroll-area"
+      },
+      {
+        "index": 3,
+        "parentIndex": 2,
+        "type": "Other",
+        "role": "RCTViewComponentView",
+        "subrole": "UIView",
+        "identifier": "feed-digest-dg-six",
+        "rect": {
+          "x": 16,
+          "y": 173.00016276041697,
+          "width": 370,
+          "height": 638.999837239583
+        },
+        "enabled": true,
+        "depth": 2,
+        "pid": 25729,
+        "hittable": true,
+        "ref": "e4",
+        "kind": "other"
+      },
+      {
+        "index": 4,
+        "parentIndex": 2,
+        "type": "StaticText",
+        "role": "RCTParagraphComponentView",
+        "subrole": "UIView",
+        "label": "This week in your library",
+        "rect": {
+          "x": 37,
+          "y": 194.00016276041697,
+          "width": 328,
+          "height": 17.66650390625
+        },
+        "enabled": true,
+        "depth": 2,
+        "pid": 25729,
+        "hittable": true,
+        "ref": "e5",
+        "kind": "text"
+      },
+      {
+        "index": 5,
+        "parentIndex": 2,
+        "type": "Button",
+        "role": "RCTViewComponentView",
+        "subrole": "UIView",
+        "label": "Open digest: Six of your saves make the same case about shipping with models",
+        "rect": {
+          "x": 37,
+          "y": 213.6668306986494,
+          "width": 328,
+          "height": 278.66650390625
+        },
+        "enabled": true,
+        "depth": 2,
+        "pid": 25729,
+        "hittable": true,
+        "ref": "e6",
+        "kind": "button"
+      },
+      {
+        "index": 6,
+        "parentIndex": 2,
+        "type": "StaticText",
+        "role": "RCTParagraphComponentView",
+        "subrole": "UIView",
+        "label": "They agree that model behaviour drifts under you; each keeps a small evaluation set.",
+        "rect": {
+          "x": 37,
+          "y": 496.33350626627634,
+          "width": 328,
+          "height": 45
+        },
+        "enabled": true,
+        "depth": 2,
+        "pid": 25729,
+        "hittable": true,
+        "ref": "e7",
+        "kind": "text"
+      },
+      {
+        "index": 7,
+        "parentIndex": 2,
+        "type": "StaticText",
+        "role": "RCTParagraphComponentView",
+        "subrole": "UIView",
+        "label": "Measure drift. Two measure regressions on every change, not every release.",
+        "rect": {
+          "x": 53,
+          "y": 553.3335062662763,
+          "width": 312,
+          "height": 43.6669921875
+        },
+        "enabled": true,
+        "depth": 2,
+        "pid": 25729,
+        "hittable": true,
+        "ref": "e8",
+        "kind": "text"
+      },
+      {
+        "index": 8,
+        "parentIndex": 2,
+        "type": "StaticText",
+        "role": "RCTParagraphComponentView",
+        "subrole": "UIView",
+        "label": "One argues retrieval beats a longer context for recall.",
+        "rect": {
+          "x": 53,
+          "y": 608.0001742045088,
+          "width": 312,
+          "height": 43.66650390625
+        },
+        "enabled": true,
+        "depth": 2,
+        "pid": 25729,
+        "hittable": true,
+        "ref": "e9",
+        "kind": "text"
+      },
+      {
+        "index": 9,
+        "parentIndex": 2,
+        "type": "Link",
+        "role": "RCTViewComponentView",
+        "subrole": "UIView",
+        "label": "Open digest source: Source title 1",
+        "rect": {
+          "x": 101,
+          "y": 682.6668192545576,
+          "width": 129.3333282470703,
+          "height": 44
+        },
+        "enabled": true,
+        "depth": 2,
+        "pid": 25729,
+        "hittable": true,
+        "ref": "e10",
+        "kind": "link"
+      },
+      {
+        "index": 10,
+        "parentIndex": 2,
+        "type": "StaticText",
+        "role": "RCTParagraphComponentView",
+        "subrole": "UIView",
+        "label": "Built from",
+        "rect": {
+          "x": 37,
+          "y": 695.6668192545576,
+          "width": 57,
+          "height": 17.66650390625
+        },
+        "enabled": true,
+        "depth": 2,
+        "pid": 25729,
+        "hittable": true,
+        "ref": "e11",
+        "kind": "text"
+      },
+      {
+        "index": 11,
+        "parentIndex": 2,
+        "type": "Link",
+        "role": "RCTViewComponentView",
+        "subrole": "UIView",
+        "label": "Open digest source: Source title 2",
+        "rect": {
+          "x": 47,
+          "y": 726.6668192545576,
+          "width": 131.3333282470703,
+          "height": 44
+        },
+        "enabled": true,
+        "depth": 2,
+        "pid": 25729,
+        "hittable": true,
+        "ref": "e12",
+        "kind": "link"
+      },
+      {
+        "index": 12,
+        "parentIndex": 2,
+        "type": "Link",
+        "role": "RCTViewComponentView",
+        "subrole": "UIView",
+        "label": "Open digest source: Source title 3",
+        "rect": {
+          "x": 195.3333282470703,
+          "y": 726.6668192545576,
+          "width": 131.6666717529297,
+          "height": 44
+        },
+        "enabled": true,
+        "depth": 2,
+        "pid": 25729,
+        "hittable": true,
+        "ref": "e13",
+        "kind": "link"
+      },
+      {
+        "index": 13,
+        "parentIndex": 2,
+        "type": "Link",
+        "role": "RCTViewComponentView",
+        "subrole": "UIView",
+        "label": "Open digest source: Source title 4",
+        "rect": {
+          "x": 47,
+          "y": 770.6668192545576,
+          "width": 132,
+          "height": 41.333180745442405
+        },
+        "enabled": true,
+        "depth": 2,
+        "pid": 25729,
+        "hittable": true,
+        "ref": "e14",
+        "kind": "link"
+      },
+      {
+        "index": 14,
+        "parentIndex": 2,
+        "type": "Link",
+        "role": "RCTViewComponentView",
+        "subrole": "UIView",
+        "label": "Open digest source: Source title 5",
+        "rect": {
+          "x": 196,
+          "y": 770.6668192545576,
+          "width": 131.33334350585938,
+          "height": 41.333180745442405
+        },
+        "enabled": true,
+        "depth": 2,
+        "pid": 25729,
+        "hittable": true,
+        "ref": "e15",
+        "kind": "link"
+      },
+      {
+        "index": 15,
+        "parentIndex": 0,
+        "type": "Button",
+        "role": "RCTViewComponentView",
+        "subrole": "UIView",
+        "label": "Open navigation",
+        "rect": {
+          "x": 16,
+          "y": 776,
+          "width": 48,
+          "height": 48
+        },
+        "enabled": true,
+        "depth": 1,
+        "pid": 25729,
+        "hittable": true,
+        "ref": "e16",
+        "kind": "button"
+      }
+    ],
+    "truncated": false,
+    "appName": "com.cosmicdolphin.app",
+    "appBundleId": "com.cosmicdolphin.app",
+    "visibility": {
+      "partial": true,
+      "visibleNodeCount": 16,
+      "totalNodeCount": 16,
+      "reasons": [
+        "scroll-hidden-above",
+        "scroll-hidden-below"
+      ]
+    },
+    "keyboard": {
+      "kind": "absent",
+      "treeBound": true
+    },
+    "viewport": {
+      "width": 402,
+      "height": 874
+    },
+    "presentedSurface": "absent",
+    "snapshotQualityNotes": [
+      {
+        "code": "regular-geometry-clipped",
+        "clippedNodeCount": 11,
+        "droppedNodeCount": 271
+      }
+    ],
+    "snapshotDiagnostics": {
+      "stats": {
+        "count": 15,
+        "p50Ms": 121,
+        "p95Ms": 149,
+        "maxMs": 149,
+        "slowThresholdMs": 1500,
+        "platform": "ios",
+        "backends": {
+          "simulator-ax-bridge": 15
+        }
+      }
+    },
+    "refsGeneration": 219499
+  }
+}

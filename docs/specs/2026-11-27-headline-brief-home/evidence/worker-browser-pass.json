@@ -1,0 +1,32 @@
+{
+  "source": "8ddf3f65f6312f2dafc5e1c08b1c8f3da46fe627",
+  "unchanged_backend_through": "87a875a0a93dc01c7ada6dd9e9d9c07f0c036169",
+  "image": "headline-brief-worker:8ddf3f65",
+  "image_id": "sha256:7edb6da0232eb4999c98d3974f848c8d7699b07526389a68944dc87dd77f33c1",
+  "platform": "AMD64 image translated with existing Rosetta support in an owned ARM64 VZ guest; not native cloud performance proof",
+  "context": "colima-headline-brief-rosetta-20261128",
+  "command": [
+    "bun",
+    "/app/scripts/test-lightpanda.mjs"
+  ],
+  "memory_bytes": 536870912,
+  "nano_cpus": 1000000000,
+  "network": "bridge",
+  "state": {
+    "Status": "exited",
+    "Running": false,
+    "Paused": false,
+    "Restarting": false,
+    "OOMKilled": false,
+    "Dead": false,
+    "Pid": 0,
+    "ExitCode": 0,
+    "Error": "",
+    "StartedAt": "2026-11-28T17:41:33.768864567Z",
+    "FinishedAt": "2026-11-28T17:41:44.24551429Z"
+  },
+  "script_sha256": "3d605d3d6633287442d549ef37135e74473e9b85a47303263fede008bb49595d",
+  "script_identical_to_checkout": true,
+  "assertion_groups": 8,
+  "log": "logs/worker-browser-workflow-final.log"
+}
