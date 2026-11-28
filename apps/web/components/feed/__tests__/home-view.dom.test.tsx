@@ -415,6 +415,24 @@ describe("Expand", () => {
 });
 
 describe("root account observation", () => {
+  it("never commits another owner's server rows while the known SDK owner is still A", async () => {
+    const store = makeStore();
+    const paints: { owner: string | null; privateB: boolean }[] = [];
+    function Audit() {
+      React.useLayoutEffect(() => { paints.push({ owner: store.getState().home.ownerId, privateB: document.body.textContent!.includes("Private B headline") }); });
+      return null;
+    }
+    const b = entriesFor([{ ...cases.rows[0].item, bookmark: { ...cases.rows[0].item.bookmark, id: "private-b", userId: "reader-b", title: "Private B headline" } }]);
+    const root = (ownerId: string) => <Provider store={store}><ToastProvider><AccountObserver ownerId={ownerId} />{view({ viewerId: ownerId, entries: ownerId === "reader-b" ? b : ALL_ROWS })}<Audit /></ToastProvider></Provider>;
+    const mounted = render(root("reader-a"));
+    await act(async () => undefined);
+    let release!: () => void;
+    sessionGate = new Promise(resolve => { release = resolve; });
+    mounted.rerender(root("reader-b"));
+    expect(paints.filter(paint => paint.owner === "reader-a").every(paint => !paint.privateB)).toBe(true);
+    await act(async () => release());
+  });
+
   it("never submits the first-save form with the next owner's credentials", async () => {
     const store = makeStore();
     render(<Provider store={store}><ToastProvider><AccountObserver ownerId="reader-a" />{view({ entries: [], newUser: true })}</ToastProvider></Provider>);
