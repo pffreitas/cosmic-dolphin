@@ -10,7 +10,7 @@
   ],
   "code_review": "same3roundSolAPPROVE productbehavior; packaging-onlyCOPYfixdoesnotchange reviewedHome/appcode,noextraSolroundorbudgetreset",
   "shipping_verifier_task": "node:delegated-task:command%3Amcp%3A80808ccc-97d8-49a9-809d-25ee245d1fa9%3Adelegate-task%3Aheadline-brief-shipping-verifier-20261128-1",
-  "status": "backenddeployed d70; webfixproven awaitingPRmerge; signed32submissionfinished,Apple/group pending",
+  "status": "PRODUCTION COMPLETE: web04e1/API+workerd70 ACTIVE; iOS1.0.0(32)VALID/unexpired/IN_BETA_TESTING and existingBeta membership verified; final documentation carried by this record",
   "preflight": {
     "github_auth": "pffreitas repo/workflow access",
     "default_branch": "main",
@@ -66,7 +66,7 @@
     "worktree": "prior task-owned implementation checkout detached to merged SHA; untracked docs/sentinel preserved, no env files existed",
     "cli": "27.11.0",
     "directory": "/tmp/headline-home-native-production-d70f7390",
-    "state": "productionIPA32 signed+verified,submissionFINISHED;Apple processingpending",
+    "state": "COMPLETE Apple1.0.0(32)VALID/unexpired/IN_BETA_TESTING,actualexistinginternalBeta2cec83b6 membership",
     "configuration": "production remote env and signing; process-scoped Git case config; GYM_XCARGS IPHONEOS_DEPLOYMENT_TARGET15.1; no sharedGitconfig/native prebuild changes",
     "build_number": "32",
     "artifact_sha256": "3013fa6066de6fd531e9d211e39db8b50b285abf71a83c429b1b3b9b5d462002",
@@ -89,6 +89,15 @@
     "platform": "linux/amd64 underlocalQEMU,notcloudperformance",
     "build": "PASS actualDockerfile/clientdist,16GiBownedVM",
     "bootstrap": "PASS HTTP200 at1280/390,fontsloaded,zero pageerrors;fictionalauth/APIconfig",
-    "gate": "ready release-fixPR,CIthenmerge+exactSHAwebdeployment"
-  }
+    "gate": "COMPLETE",
+    "merged_sha": "04e1f5be75006aa16d2b9b6d64ddda6c097b55dc",
+    "independent_verdict": "PASS+NOTES fecd37bb,comment7246427958",
+    "production_run": 46194620097,
+    "production_conclusion": "success",
+    "active_tag": "04e1f5be75006aa16d2b9b6d64ddda6c097b55dc",
+    "active_deployment": "82e9e1e3-5fec-4ffe-978d-fa7831d6cd3e",
+    "health": 200
+  },
+  "cleanup_current": "Own browsers/containers/device claims closed; ownedVMs stopped; native signing keychain/profiles destroyed by EAS, workingdirectory removed; verifiedIPA and private logs retained for reproducibility; shared8containers and userlanding/sentinels preserved; no watcher or scheduledretry active",
+  "pending_product_release_work": []
 }

@@ -1,0 +1,23 @@
+{
+  "source": "04e1f5be",
+  "artifacts": {
+    "apple-build32.json": "2a918f00230de70e4d4c76571a6a40c64f1b1e367c99339f1d47b586ec121c9d",
+    "failed-release-observations.md": "be4827e38f087182e9150f0fe9f3b34203ca11e9dbd39b992a5ae87bae751bfb",
+    "font-hashes.json": "35dc13df568a77af3800ba7ee2514a47b9414718dba63ed5837650dbe6c59c89",
+    "release-fix-client-build.log": "faa311bcb64e67a43a381ee0614f72df220ec30c1069ebbf2bd0a34d2bbfbb0a",
+    "release-fix-install.log": "1e69e8d9f8a4d957b6cc55764829cb235af8e2f01e82c7aa1d72442668d3d9d5",
+    "release-ledger.json": "602fe414d263b9207adc0566e263a8dd7095d302eb82ee26b35d036596ccfaad",
+    "release-web-image-build-16g.log": "fcf464ab77dc63cb1dedccdc7cd52efb91eef320c954bd753cf5b40a6a03a8b9",
+    "shipping-failed-observations.txt": "ba57bad1d57ac448efb67a736c7c506277a7478c45136b982cd2d51fcaefa7f3",
+    "shipping-manifest.json": "baac5bba96e5eff9b8bf0dd016ea6a3000bc80cf0d7ec3bc1e34ad42347fcbfc",
+    "shipping-verdict.md": "40735c5848fc66edc35308d97287819241d1d05b18f7610c7f2939e723571aea",
+    "shipping-web-layout.json": "e1320374a48dedb7aa29309edb870f509342b816c283dfcff296e822b76296cc",
+    "signed-artifact-summary.json": "5f0fee9d86c0288f6ac7848f4f70f6d35eb552a7d428ed3555ab4b328bc33d79",
+    "web-image-1280.png": "ab17f0026322a960b3d2c15d50fba23f7579b8013a53318b8bd9293a58321896",
+    "web-image-390.png": "bc19d4916d8d87a5705fc576cfde485bc86c81f127d6ed166b26ad7ad426c0b8",
+    "web-image-bootstrap.json": "a7167b2c1343b037311afee265cacd591b6251f10ac1fcff18602adf3483c8e6",
+    "web-independent-bootstrap-results.json": "ae99a5e73f836ce58addec5b88d5164b0c2456de3f8a54e1b765b621a4180b8f",
+    "web-independent-hashes.json": "86fa97cc24ce05a191655c293a27a398405105f21cb2eb8c822c388b51bf7e60",
+    "web-independent-receipt.md": "2d6243e926b0300f7ffd0d750c57902a0be02b41af030788a3d3c66855960808"
+  }
+}
