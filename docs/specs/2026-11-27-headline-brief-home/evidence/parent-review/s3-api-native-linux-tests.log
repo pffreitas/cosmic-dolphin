@@ -1,0 +1,657 @@
+bun test v1.3.11 (af24e281)
+
+src/tests/native-fixture-lifecycle.test.ts:
+(pass) native fixture shutdown removes its bookmarks and auth account while preserving other data [424.78ms]
+
+src/tests/bookmark-read-routes.test.ts:
+(pass) Bookmark read route handler logic > should request the unread feed [1.01ms]
+(pass) Bookmark read route handler logic > should pass read_status through library queries
+(pass) Bookmark read route handler logic > should reject invalid read_status values
+(pass) Bookmark read route handler logic > should mark a bookmark read
+(pass) Bookmark read route handler logic > should mark a bookmark unread
+(pass) Bookmark read route handler logic > should return 404 when marking another user's bookmark read
+
+src/tests/reshare.test.ts:
+(pass) POST /bookmarks/:id/reshare > creates the caller's own bookmark, in their Inbox, with provenance [2.01ms]
+(pass) POST /bookmarks/:id/reshare > runs the pipeline for the new owner, so the summary is theirs
+(pass) POST /bookmarks/:id/reshare > saves idle rather than refusing when the resharer's budget is spent
+(pass) POST /bookmarks/:id/reshare > is a no-op the second time, through D4's already-saved answer [1.01ms]
+(pass) POST /bookmarks/:id/reshare > is a no-op when the URL is already in the library from a plain save
+(pass) POST /bookmarks/:id/reshare > answers already-saved rather than duplicating when the caller reshares their own bookmark
+(pass) POST /bookmarks/:id/reshare > 404s on a bookmark that is not public
+(pass) POST /bookmarks/:id/reshare > 404s when either party has blocked the other
+(pass) POST /bookmarks/:id/reshare > 404s on a bookmark that no longer exists
+(pass) POST /bookmarks/:id/reshare > leaves the reshare intact when the original is deleted, with provenance gone
+(pass) POST /bookmarks/:id/reshare > declares the provenance column ON DELETE SET NULL in the migration [1.01ms]
+(pass) BookmarkService.create — reshare provenance > writes saved_from_bookmark_id and leaves the row in Inbox
+(pass) BookmarkService.create — reshare provenance > leaves provenance null on an ordinary save
+(pass) SocialService.canInteract > is true when neither has blocked the other
+(pass) SocialService.canInteract > is false when they blocked the caller
+(pass) SocialService.canInteract > is false when the caller blocked them
+(pass) SocialService.canInteract > does not query a relationship with yourself
+
+src/tests/api-contract.test.ts:
+(pass) API contract > keeps bookmark created and updated timestamps in the TypeSpec contract
+(pass) API contract > anchors highlights on quote and context, never on offsets
+(pass) API contract > keeps `email` out of the public profile contract [1.01ms]
+(pass) API contract > keys every social route on the handle, never on an id
+(pass) API contract > keeps reading progress on its own routes, not folded into Bookmark
+(pass) public bookmark schemas omit every private capture field and public saves use that schema [2.01ms]
+(pass) generated bookmark create preserves the minimal auth-selected response at both success statuses [13.09ms]
+(pass) generated JWT create still returns full owner bookmarks with dates and nullable capture fields [1.01ms]
+(pass) T9 generated owner paste preserves the enum and nullable failure code [1.01ms]
+
+src/tests/bookmark-delete.test.ts:
+(pass) DELETE /bookmarks/:id - Route Handler Logic > happy path > should call bookmark.delete with correct id and userId [1.01ms]
+(pass) DELETE /bookmarks/:id - Route Handler Logic > happy path > should send success message when bookmark is deleted
+(pass) DELETE /bookmarks/:id - Route Handler Logic > not found > should return 404 when service throws 'Bookmark not found'
+(pass) DELETE /bookmarks/:id - Route Handler Logic > not found > should return same 404 for wrong user (no info leak)
+(pass) DELETE /bookmarks/:id - Route Handler Logic > internal errors > should return 500 when service throws an unexpected error
+(pass) DELETE /bookmarks/:id - Route Handler Logic > internal errors > should log the error via fastify.log.error
+(pass) DELETE /bookmarks/:id - Route Handler Logic > internal errors > should return 500 when service throws a non-Error object
+(pass) DELETE /bookmarks/:id - Route Handler Logic > internal errors > should not expose internal error details to client
+
+src/tests/explore.test.ts:
+(pass) explore paging > asks for one row more than the page, so 'full' and 'more' can be told apart
+(pass) explore paging > hands back no cursor when the page is the last one
+(pass) explore paging > returns an empty page on an empty graph rather than failing [1.01ms]
+(pass) explore paging > passes the topic filter through untouched
+(pass) explore paging > clamps an absurd limit to the ceiling
+(pass) explore paging > falls back to the product default when no limit is given
+(pass) explore items > names the person the save reached the reader through
+(pass) explore items > carries a server-written reason on every item
+(pass) explore reason strings > prefers discussion to likes, because it is the stronger signal
+(pass) explore reason strings > says one thing in the singular
+(pass) explore reason strings > falls back to what it can honestly claim, and never invents a number
+(pass) explore rail > maps trending people with the viewer's relationship already resolved
+(pass) explore rail > is empty, not broken, before the graph is populated
+(pass) explore cursor > round-trips a score keyset through an opaque string
+(pass) explore cursor > refuses a cursor a client made up
+(pass) explore query schema > lower-cases the topic so one filter is not two that disagree [2.01ms]
+(pass) explore query schema > defaults the limit and rejects one past the ceiling [1.01ms]
+
+src/tests/bookmark.test.ts:
+(pass) Bookmark Feature Validation > URL validation > should validate valid URLs
+(pass) Bookmark Feature Validation > URL validation > should reject invalid URLs
+(pass) Bookmark Feature Validation > Open Graph metadata extraction > should extract Open Graph metadata from HTML [8.05ms]
+(pass) Bookmark Feature Validation > Open Graph metadata extraction > should fallback to standard meta tags when OG tags are missing
+(pass) Bookmark Feature Validation > Queue payload validation > should validate bookmark queue payload structure
+(pass) Bookmark Feature Validation > Private link create validation > should require a description when creating a private link
+(pass) Bookmark Feature Validation > Private link create validation > should accept a private link with a non-empty title and description [1.01ms]
+(pass) Bookmark Feature Validation > Concurrent duplicate recovery > recognizes direct and wrapped PostgreSQL unique violations
+(pass) Bookmark Feature Validation > Concurrent duplicate recovery > does not misclassify other database failures
+(pass) Bookmark Feature Validation > Database schema validation > should validate bookmark interface structure
+
+src/tests/save-todays-metrics.test.ts:
+(pass) G-1 counts exactly seven-day completions inside a mature half-open UTC save cohort [40.26ms]
+(pass) G-2/G-5 use DST windows, all stored user-days and original slots including hidden/deleted [26.17ms]
+(pass) G-3 uses all attributed iOS saves as the denominator [22.14ms]
+(pass) G-4 unions saving and reading actors once and uses UTC week boundaries [21.14ms]
+(pass) G-6 counts observed queue lag strictly above 24h without inferring client-only failures [19.13ms]
+
+src/tests/digests.test.ts:
+(pass) a digest names every bookmark it was built from > writes every member of the cluster as a source [7.05ms]
+(pass) a digest names every bookmark it was built from > never stores fewer sources than it was built from [1.01ms]
+(pass) a digest names every bookmark it was built from > refuses to create a digest with fewer than three sources
+(pass) an incoherent cluster produces nothing > produces no digest, and never asks the model, when the geometry fails
+(pass) an incoherent cluster produces nothing > produces no digest when the saves are unrelated to each other
+(pass) an incoherent cluster produces nothing > produces no digest when the model declines a cluster that passed the geometry [1.01ms]
+(pass) an incoherent cluster produces nothing > produces no digest when the model says yes with nothing behind it
+(pass) an incoherent cluster produces nothing > produces no digest when there is nothing to cluster
+(pass) the coherence threshold > is a number in configuration, not a literal in a loop
+(pass) the coherence threshold > passes a tight cluster and fails a loose one at the same size
+(pass) the coherence threshold > does not let a good average carry one unrelated save
+(pass) the coherence threshold > does not call one blog's output a pattern in someone's reading
+(pass) the coherence threshold > caps a cluster at six however many neighbours a seed has
+(pass) the coherence threshold > is deterministic: the same window produces the same cluster
+(pass) the coherence threshold > treats an unwritten embedding as unrelated rather than as agreement
+(pass) repetition > skips a user who already has a digest inside the cooldown
+(pass) repetition > does not reuse a save that is already in a recent digest
+(pass) digests as social objects > hides a private digest from everyone but its owner
+(pass) digests as social objects > shows a shared digest to everyone [1.01ms]
+(pass) digests as social objects > refuses to share someone else's digest, and does not say it exists
+(pass) digests as social objects > shares the digest and touches nothing else
+(pass) digests as social objects > likes and unlikes, and reports the state back [3.02ms]
+(pass) digests as social objects > will not let a stranger like a private digest
+(pass) the digest contract > gives a digest its own routes, likes and share link [1.01ms]
+(pass) the digest contract > makes the sources part of the digest, not an extra request
+(pass) the digest contract > carries the digest on the feed item, in place of the bookmark
+(pass) the digest contract > adds the digest table with its index and owner-unless-public RLS
+(pass) the digest contract > routes the scheduled job through the existing queue, not a new broker
+
+src/tests/cors-config.test.ts:
+(pass) CORS frontend origin config > parses comma-separated production frontend origins
+(pass) CORS frontend origin config > falls back to the local web origin when no frontend origin is configured
+(pass) CORS frontend origin config > resolves the request origin only when it is allowed
+(pass) CORS frontend origin config > configures the deployed API to allow production web origins
+(pass) CORS frontend origin config > redeploys the backend when the API app spec changes [1.01ms]
+
+src/tests/search.test.ts:
+(pass) search/ask provenance > produces no answer at all when there is nothing to cite [1.01ms]
+(pass) search/ask provenance > names every source before a single chunk of the answer
+(pass) search/ask provenance > refuses to call an empty source list an answer
+(pass) hybrid search results > maps rows into the API's bookmark shape
+(pass) hybrid search results > marks a vector-only hit semantic and a literal hit keyword
+(pass) search filters > keeps a save only when every active filter agrees
+(pass) search filters > matches tags without asking the reader to match case
+(pass) search filters > reads unread off the same field the library does
+(pass) search filters > measures the date range from the save, not from the read
+(pass) search contract > types the answer's sources, so a client cannot render one without them [1.01ms]
+
+src/tests/linked-transport.test.ts:
+(pass) rejects a loopback destination before anything is sent
+(pass) refuses a redirect to a rejected host before following it [9.05ms]
+(pass) checks the guard again before a retry is dispatched [2936.16ms]
+(pass) keeps follow URLs out of the request logs [2.01ms]
+
+src/tests/comments.test.ts:
+(pass) one level of nesting > attaches a reply to a reply to that reply's parent
+(pass) one level of nesting > keeps flattening no matter how deep the chain the client asks for
+(pass) one level of nesting > refuses a parent that belongs to a different bookmark
+(pass) one level of nesting > lets a reply hang off a tombstone rather than stranding it [1.00ms]
+(pass) the 15-minute edit window > allows an edit inside the window
+(pass) the 15-minute edit window > refuses an edit at 16 minutes
+(pass) the 15-minute edit window > refuses at one millisecond past the window and allows at one before
+(pass) the 15-minute edit window > reports canEdit as false once the window has closed
+(pass) the 15-minute edit window > answers 404-shaped null for someone else's comment, not a 403
+(pass) the 15-minute edit window > refuses to edit a tombstone back into a comment
+(pass) the 15-minute edit window > never expires deletion, unlike editing [1.00ms]
+(pass) un-sharing a bookmark > hides the thread from readers without deleting a single comment
+(pass) un-sharing a bookmark > restores the same thread when the bookmark is shared again
+(pass) un-sharing a bookmark > still shows the owner their own thread on a private bookmark
+(pass) un-sharing a bookmark > refuses a new comment on a bookmark that stopped being public
+(pass) deleting a comment > hard-deletes a comment with no replies
+(pass) deleting a comment > soft-deletes a comment that has replies, and keeps the replies
+(pass) deleting a comment > empties the body in storage, not only on the way out
+(pass) deleting a comment > drops a tombstone from the thread once its last reply is gone
+(pass) deleting a comment > excludes tombstones from the count
+(pass) deleting a comment > refuses to delete someone else's comment
+(pass) the thread itself > orders chronologically, each reply directly under its parent
+(pass) the thread itself > carries no score, rank or vote on any comment
+(pass) the thread itself > never carries an author's email
+(pass) the thread itself > trims before it measures, so whitespace is not a comment
+(pass) the thread itself > accepts exactly 2,000 characters and refuses 2,001
+(pass) the thread itself > does not treat a fresh comment as edited
+(pass) the thread itself > marks isOwn from the viewer, not from the author
+(pass) reports > leaves the reported comment exactly as visible as it was [1.00ms]
+(pass) reports > leaves a reported bookmark's thread readable
+(pass) reports > is idempotent per reporter per target
+(pass) reports > requires exactly one target
+(pass) reports > refuses to file a report against something the reporter cannot see
+(pass) reports > requires a reason
+(pass) route schemas > trims a comment body before measuring it
+(pass) route schemas > accepts a parentId without judging what it points at
+(pass) route schemas > requires a body on an edit [1.00ms]
+(pass) route schemas > requires exactly one report target at the wire
+(pass) the comment rate limit > is 10 per minute, from the one place limits are declared
+(pass) the comment rate limit > has its own bucket, so commenting cannot be starved by following
+(pass) the comments migration > maintains comment_count by trigger rather than by application code
+(pass) the comments migration > indexes the thread query partially, on live comments only
+(pass) the comments migration > makes comments readable only when the bookmark is public or the reader's
+(pass) the comments migration > gives content_reports RLS and exactly one target
+(pass) the comments migration > adds nothing that could hide reported content [1.00ms]
+(pass) the comments contract > gives a comment no ranking field to be sorted by
+(pass) the comments contract > says the report response carries no visibility change
+(pass) the comments contract > routes comments under the bookmark and edits under the comment
+
+src/tests/mobile-pr-workflow.test.ts:
+(pass) gates the exact mobile deployment paths and its own workflow on pull requests [3.01ms]
+(pass) installs pinned Bun and Java, generates before types, and never deploys or skips quality
+(pass) fails the PR gate when bun run --cwd apps/mobile lint fails [10.05ms]
+(pass) fails the PR gate when bunx tsc --noEmit -p apps/mobile/tsconfig.json fails [5.02ms]
+(pass) fails the PR gate when bun run --cwd apps/mobile test -- --ci --runInBand fails [5.02ms]
+
+src/tests/bookmark-reprocess.test.ts:
+(pass) POST /bookmarks/:id/reprocess > starts a failed or idle bookmark and queues one message [69.28ms]
+(pass) POST /bookmarks/:id/reprocess > answers a whole-pipeline reprocess with the original message [20.08ms]
+(pass) POST /bookmarks/:id/reprocess > a second Retry is a no-op: both answer 202 and one message is queued [26.11ms]
+(pass) POST /bookmarks/:id/reprocess > answers 404 for a missing or another user's bookmark and changes nothing [20.08ms]
+(pass) PUT /bookmarks/:id/content > paste while processing is refused with 409 and changes nothing [20.08ms]
+(pass) PUT /bookmarks/:id/content > paste after a failure stores content and queues once [26.11ms]
+(pass) PUT /bookmarks/:id/content > answers 404 for a missing or another user's bookmark [24.10ms]
+
+src/tests/bookmark-capture.test.ts:
+(pass) concurrent captures share one durable bookmark and job, with source and queue time retained [36.15ms]
+(pass) duplicate capture fills only a NULL note, replaces explicit timing, preserves omission and attribution, and never requeues [27.11ms]
+(pass) create and owner PATCH enforce 500-character notes and future-only timing through 60 days [27.11ms]
+(pass) private capture requires title and description, persists intent, and replay never fetches or requeues [30.12ms]
+(pass) owner fields stay private across shared-slug, public saves, Explore, followed and reshare feed DTOs [58.24ms]
+(pass) legacy omission stays NULL with unknown platform and capture logs carry attribution without note text [25.10ms]
+(pass) malformed private title and description are client errors rather than server crashes [19.08ms]
+(pass) rejects a collection the caller does not own, public or private link, creating and queueing nothing [32.13ms]
+(pass) rejects a non-UUID collection id as a client error naming collection_id [23.09ms]
+(pass) rejects title over 300 (public link) with its message [17.07ms]
+(pass) rejects title over 300 (private link) with its message [16.07ms]
+(pass) rejects description over 2000 (public link) with its message [18.07ms]
+(pass) rejects description over 2000 (private link) with its message [17.07ms]
+(pass) rejects more than 50 tags (public link) with its message [17.07ms]
+(pass) rejects more than 50 tags (private link) with its message [17.07ms]
+(pass) rejects tag over 64 characters (public link) with its message [17.07ms]
+(pass) rejects tag over 64 characters (private link) with its message [18.07ms]
+(pass) rejects blank tag (public link) with its message [17.07ms]
+(pass) rejects blank tag (private link) with its message [22.09ms]
+(pass) accepts bodies exactly at the limits and trims the title [24.10ms]
+(pass) valid bodies keep their exact responses for later_until null, future and omitted, and for duplicates [29.12ms]
+(pass) a new public save answers 201, is processing and queues exactly its own message [20.08ms]
+(pass) a private link and its duplicate keep their bodies and queue once [25.10ms]
+(pass) an over-budget save stands idle with the budget message and queues nothing [27.11ms]
+(pass) a failing queue send answers 500 and leaves no bookmark behind [24.10ms]
+
+src/tests/bookmark-content.test.ts:
+(pass) serves stored article blocks to the owner, separate from the brief, and keeps the explicit read action [26.11ms]
+(pass) returns indistinguishable 404s for missing, other-owner, private and incomplete content [23.09ms]
+(pass) uses the actual stored extraction provider for provenance and its update timestamp [29.12ms]
+(pass) serves a deterministic 20,000-word owner article within the serialized size and HTTP p95 budgets [1114.99ms]
+Processing failure classified {
+  bookmark_id: "f37b5707-c3bf-4690-bad7-17e35335fc18",
+  phase: "summarise",
+  code: "paywall",
+}
+(pass) T9 paywall plus Open Graph becomes an empty failed owner bookmark and skips enrichment [36.12ms]
+Processing failure classified {
+  bookmark_id: "b72801c6-b366-4b70-9bc2-0d323db7762f",
+  phase: "summarise",
+  code: "paywall",
+}
+(pass) T9 recovers a paywall with 200 pasted characters through the full stored-content pipeline [49.16ms]
+(pass) T9 preserves normal enrichment and confirmed private filing without fetching the private page [52.17ms]
+(pass) T9 clears a previous failure at actual run start before new model work [27.09ms]
+(pass) T9 enforces paste length and ownership, escapes markup, and refuses private article content [32.10ms]
+(pass) T9 decodes pasted text for a video or tweet URL before the actual model boundary [44.14ms]
+bounded-content-long-word-http-p95-ms 57.37840599999981
+(pass) bounds the real serialized response and HTTP p95 for a 20,000-word article with long words [4910.49ms]
+(pass) budgets Unicode and JSON escaping in supported article content [111.21ms]
+(pass) budgets Unicode and JSON escaping in fallback article content [110.21ms]
+
+src/tests/picks.test.ts:
+{
+  user_id: "1ef07683-7539-43ce-bdf1-78df488f422f",
+  local_date: "2026-11-28",
+  time_zone: "Pacific/Honolulu",
+  eligible_count: 3,
+  picked_count: 3,
+  picks_ms: 36.293963000000076,
+} Picks computed
+{
+  user_id: "1ef07683-7539-43ce-bdf1-78df488f422f",
+  local_date: "2026-11-28",
+  visible_count: 3,
+  done_count: 0,
+} Picks served
+{
+  user_id: "1ef07683-7539-43ce-bdf1-78df488f422f",
+  local_date: "2026-11-28",
+  visible_count: 3,
+  done_count: 0,
+} Picks served
+(pass) two devices concurrently receive one immutable three-slot snapshot with server reasons [85.16ms]
+{
+  user_id: "594be31a-4339-4d5c-9f3a-37cc3e4a75fd",
+  local_date: "2026-11-28",
+  visible_count: 0,
+  done_count: 0,
+} Picks served
+{
+  user_id: "594be31a-4339-4d5c-9f3a-37cc3e4a75fd",
+  local_date: "2026-11-28",
+  time_zone: "Pacific/Honolulu",
+  eligible_count: 1,
+  picked_count: 1,
+  picks_ms: 17.07889299999988,
+} Picks computed
+{
+  user_id: "594be31a-4339-4d5c-9f3a-37cc3e4a75fd",
+  local_date: "2026-11-28",
+  visible_count: 1,
+  done_count: 0,
+} Picks served
+(pass) zero eligible stores no set and later completion permits the first same-day snapshot [58.11ms]
+{
+  user_id: "6f0b4bc0-bcfd-4d40-91b5-81d200430b73",
+  local_date: "2026-11-28",
+  time_zone: "Pacific/Honolulu",
+  eligible_count: 5,
+  picked_count: 5,
+  picks_ms: 15.21418999999878,
+} Picks computed
+{
+  user_id: "6f0b4bc0-bcfd-4d40-91b5-81d200430b73",
+  local_date: "2026-11-28",
+  visible_count: 5,
+  done_count: 0,
+} Picks served
+{
+  user_id: "6f0b4bc0-bcfd-4d40-91b5-81d200430b73",
+  local_date: "2026-11-28",
+  visible_count: 1,
+  done_count: 1,
+} Picks served
+{
+  user_id: "6f0b4bc0-bcfd-4d40-91b5-81d200430b73",
+  local_date: "2026-11-28",
+  visible_count: 2,
+  done_count: 1,
+} Picks served
+(pass) refresh preserves original slots/reasons while done stays and hidden slots never backfill [80.15ms]
+{
+  user_id: "6f0b4bc0-bcfd-4d40-91b5-81d200430b73",
+  local_date: "2026-11-28",
+  visible_count: 0,
+  done_count: 0,
+} Picks served
+{
+  user_id: "191fb00b-7bb1-43f9-a5ae-2d4378362d80",
+  local_date: "2026-11-28",
+  time_zone: "Pacific/Honolulu",
+  eligible_count: 1,
+  picked_count: 1,
+  picks_ms: 11.292250999998942,
+} Picks computed
+{
+  user_id: "191fb00b-7bb1-43f9-a5ae-2d4378362d80",
+  local_date: "2026-11-28",
+  visible_count: 1,
+  done_count: 0,
+} Picks served
+{
+  user_id: "f954ba5e-c793-4394-982d-d24ace135bc4",
+  local_date: "2026-11-28",
+  visible_count: 0,
+  done_count: 0,
+} Picks served
+{
+  user_id: "f954ba5e-c793-4394-982d-d24ace135bc4",
+  local_date: "2026-11-28",
+  visible_count: 0,
+  done_count: 0,
+} Picks served
+{
+  user_id: "191fb00b-7bb1-43f9-a5ae-2d4378362d80",
+  local_date: "2026-11-28",
+  visible_count: 1,
+  done_count: 0,
+} Picks served
+(pass) validates PostgreSQL timezone names and serves only the authenticated owner's set [78.15ms]
+
+src/tests/feed.test.ts:
+(pass) the ranker explains itself > gives every ranked item exactly one sentence [3.01ms]
+(pass) the ranker explains itself > writes the sentence from the two signals that actually moved the item
+(pass) the ranker explains itself > never attaches a reason to a pinned item
+(pass) the ranker explains itself > keeps the reason server-side by contract [3.01ms]
+(pass) the same item is not served indefinitely unopened > multiplies the score by 0.6 after 3 unopened impressions
+(pass) the same item is not served indefinitely unopened > sinks a thrice-ignored item below an identical fresh one
+(pass) the same item is not served indefinitely unopened > drops an item from For you after 5, and keeps it reachable in Unread [2.00ms]
+(pass) the same item is not served indefinitely unopened > stops decaying an item the reader actually opened [1.00ms]
+(pass) the same item is not served indefinitely unopened > counts a serve for every item it hands out [1.00ms]
+(pass) no signal rewards engagement time or popularity alone > has exactly the six signals the spec names, and no seventh
+(pass) no signal rewards engagement time or popularity alone > cannot be given a seventh signal by configuration
+(pass) no signal rewards engagement time or popularity alone > saturates social proof, so a bigger crowd stops mattering
+(pass) no signal rewards engagement time or popularity alone > loses to an item that wins on the reader's own signals [1.00ms]
+(pass) no signal rewards engagement time or popularity alone > counts only people the viewer follows
+(pass) pending items > pin to the top regardless of score
+(pass) author diversity > allows at most 2 consecutive items from one person or domain
+(pass) author diversity > spaces a run of same-domain saves in a real ranking
+(pass) digests in the feed > never places two digests within one screenful [2.00ms]
+(pass) digests in the feed > carries the digest instead of a bookmark, sources and all
+(pass) digests in the feed > decays a digest through the same path as a bookmark
+(pass) digests in the feed > records a digest impression under its own item type
+(pass) digests in the feed > keeps digests out of Following and Unread [1.00ms]
+(pass) the candidate set > is capped at 500 [12.02ms]
+(pass) the candidate set > excludes authors the viewer has blocked [1.00ms]
+(pass) the cache > keeps the ranked head warm for five minutes
+(pass) the cache > prepends a newly saved bookmark rather than serving past it
+(pass) viewer like truth on every page > hydrates own, followed and digest subjects with live membership and counts
+(pass) viewer like truth on every page > asks once per page, for exactly the returned typed subjects
+(pass) viewer like truth on every page > makes no lookup for a page without subjects
+(pass) viewer like truth on every page > rereads truth on a warm head without changing the cached session or earlier pages
+(pass) viewer like truth on every page > omits a subject deleted before the lookup, keeping surviving order and the cursor
+(pass) viewer like truth on every page > fails the page rather than inventing membership when the lookup fails [6.01ms]
+(pass) the feed cursor > round-trips, and pages without repeating an item
+(pass) the feed cursor > refuses a cursor produced under a different scope
+(pass) the feed cursor > is the only paging the query accepts
+(pass) the feed cursor > is gone from the contract as an offset [1.00ms]
+(pass) the scopes > gives Unread the user's own saves, chronologically and unranked
+(pass) the scopes > gives Following only followed saves
+(pass) the ranking configuration > takes its weights from the environment's row, falling back to the file [1.00ms]
+(pass) the ranking configuration > survives a row that is nonsense
+(pass) marking a bookmark read > tells the ranker the reader went in
+(pass) marking a bookmark read > never turns a failed impression write into a failed read
+(pass) a dismissed item does not come back > is gone from the very next request
+(pass) a dismissed item does not come back > stays gone in Unread, where seen decay leaves things reachable
+(pass) a dismissed item does not come back > cannot be re-pinned by the fresh-save prepend on a warm cache [1.00ms]
+(pass) a dismissed item does not come back > is not reachable by paging deeper into the feed
+(pass) a dismissed item does not come back > mutes a topic across every item carrying the tag
+(pass) a dismissed item does not come back > silences a digest built on a muted topic
+(pass) dismissal outweighs the equivalent positive three to one > counts one `fewer_domain` as three unfinished saves
+(pass) dismissal outweighs the equivalent positive three to one > weights a domain down without banning it
+(pass) dismissal outweighs the equivalent positive three to one > counts opinions rather than clicks
+(pass) dismissal outweighs the equivalent positive three to one > is not a weight a tuning row could turn off
+(pass) the feedback filter > folds rows into the three things the ranker does about them
+(pass) POST /feed/feedback validation > requires the target the kind is about, and refuses the others
+(pass) POST /feed/feedback validation > normalises a domain and a topic so one opinion is one row [1.00ms]
+(pass) GET /feed/rail > defaults to what the rail renders and refuses nonsense
+(pass) GET /feed/rail > returns the week's topics and the people the reader follows
+(pass) real ranked feed excludes own future snoozes and retains elapsed/null saves [66.13ms]
+
+src/tests/device-fixtures.test.ts:
+(pass) device seeding refuses non-test, non-loopback, nonmarker targets and malformed account UUIDs before a write [2.00ms]
+(pass) guarded local seeding creates matching fictional profiles and at least five eligible saves over three domains idempotently [39.07ms]
+
+src/tests/save-summary-quality.test.ts:
+(pass) a seeded teaser yields two ordered turns and a post-only row in Read, search and chunks [56.10ms]
+(pass) an interrupted run replays the post-only turn from the persisted classification [43.07ms]
+(pass) a readable link-post shows post then article in Read and search finds an article-only term [37.06ms]
+(pass) a failed follow completes a post-only save that names the unread host [38.07ms]
+Processing failure classified {
+  bookmark_id: "0e88b87a-49f8-4128-99bc-e874daa490c0",
+  phase: "summarise",
+  code: "paywall",
+}
+(pass) a seeded standalone paywall fails with paywall and empty summaries [32.06ms]
+(pass) a scoped brief-only retry on a downgraded row leaves no article overview and rebuilds search [40.07ms]
+(pass) keeps prior, concurrent and same-value owner titles through fetch, Retry and Regenerate [134.23ms]
+(pass) a legacy row without title origin keeps its title and still renders, searches and reprocesses [24.04ms]
+(pass) records a typed save title as the owner's and a reshared one as provisional [31.05ms]
+
+src/tests/reading.test.ts:
+(pass) PUT /bookmarks/:id/progress — what is accepted > accepts a percent with no scroll offset
+(pass) PUT /bookmarks/:id/progress — what is accepted > accepts a null scroll offset, which is not the same as zero
+(pass) PUT /bookmarks/:id/progress — what is accepted > lets a percent slightly out of range through, for the service to clamp
+(pass) PUT /bookmarks/:id/progress — what is accepted > refuses a percent that is not a number at all
+(pass) PUT /bookmarks/:id/progress — what is accepted > is rate limited, so a broken client cannot become an incident
+(pass) POST /bookmarks/:id/highlights — what is accepted > accepts a quote with its context and an optional note
+(pass) POST /bookmarks/:id/highlights — what is accepted > accepts a quote with no context — anchoring degrades, it does not fail
+(pass) POST /bookmarks/:id/highlights — what is accepted > refuses an empty quote
+(pass) POST /bookmarks/:id/highlights — what is accepted > refuses a quote past the cap that the column also enforces
+(pass) POST /bookmarks/:id/highlights — what is accepted > refuses a note past its cap
+(pass) POST /bookmarks/:id/highlights — what is accepted > has no field for an offset, because there is no offset to send
+(pass) PATCH /highlights/:id — the note, and only the note > accepts a note and accepts null to clear it
+(pass) PATCH /highlights/:id — the note, and only the note > refuses a body with no note, which would be ambiguous
+(pass) PATCH /highlights/:id — the note, and only the note > ignores an attempt to rewrite the anchor
+(pass) GET /bookmarks/continue-reading > defaults the limit and caps it
+(pass) error mapping > answers a broken reading rule with 400, and leaves anything else alone
+
+src/tests/collections.test.ts:
+(pass) Collections — the two-level cap > creates a root collection
+(pass) Collections — the two-level cap > creates a second level under a root
+(pass) Collections — the two-level cap > refuses a third level at creation [1.00ms]
+(pass) Collections — the two-level cap > refuses a parent that belongs to someone else
+(pass) Collections — the two-level cap > refuses an empty name
+(pass) Collections — reparenting cannot smuggle in a third level > renames and recolours without touching the parent
+(pass) Collections — reparenting cannot smuggle in a third level > moves a leaf under a root
+(pass) Collections — reparenting cannot smuggle in a third level > moves a nested collection back to the root with parentId: null
+(pass) Collections — reparenting cannot smuggle in a third level > refuses a move under a collection that is itself nested
+(pass) Collections — reparenting cannot smuggle in a third level > refuses to move a collection that already has children
+(pass) Collections — reparenting cannot smuggle in a third level > refuses a collection as its own parent
+(pass) Collections — reparenting cannot smuggle in a third level > refuses to update a collection the caller does not own
+(pass) Collections — delete > removes the collection and never a bookmark
+(pass) Collections — delete > 404s on someone else's collection instead of deleting it
+(pass) PATCH /bookmarks/:id/collection > moves the bookmark through refileByUser, the one write that also sets filing_source
+(pass) PATCH /bookmarks/:id/collection > moves a bookmark to Inbox with a null collection, without looking one up
+(pass) PATCH /bookmarks/:id/collection > 404s on a collection the caller does not own, and does not move anything
+(pass) PATCH /bookmarks/:id/collection > 404s when the bookmark is not the caller's
+(pass) Collection request validation > requires a name to create [1.00ms]
+(pass) Collection request validation > caps the name length
+(pass) Collection request validation > rejects a parentId that is not an id
+(pass) Collection request validation > accepts a partial update and rejects an empty one
+(pass) Collection request validation > requires collectionId on a refile, so an empty body cannot unfile a bookmark
+(pass) Collection error status mapping > gives a broken rule its own status and leaves anything else to the 500
+
+src/tests/social.test.ts:
+(pass) follow > takes effect on the first call, with no approval step
+(pass) follow > does not make the followed user follow back
+(pass) follow > is idempotent — following twice is one follower
+(pass) follow > unfollows immediately
+(pass) follow > refuses a self-follow
+(pass) follow > answers 404 — not 403 — for a handle that does not exist
+(pass) follow > is rate limited at 100 an hour, from the shared policy map
+(pass) block > hides the blocker's public saves from the blocked user
+(pass) block > hides the blocker's profile from the blocked user entirely
+(pass) block > leaves the blocker's own view of the world intact, minus the content
+(pass) block > removes both follow edges
+(pass) block > does not stop the blocked user blocking back
+(pass) block > stops a follow in either direction
+(pass) block > refuses a self-block
+(pass) block > unblocking does not restore the follows it deleted
+(pass) email never leaves through a public response > is absent from a public profile, at any depth
+(pass) email never leaves through a public response > is absent from a follower list
+(pass) email never leaves through a public response > is absent from a following list
+(pass) email never leaves through a public response > is absent from a page of public saves [1.00ms]
+(pass) email never leaves through a public response > is not among the columns any public read selects
+(pass) handles > folds case and trims, rather than refusing
+(pass) handles > accepts lowercase letters, digits and underscores
+(pass) handles > refuses everything else, rather than silently rewriting it
+(pass) handles > refuses one over the 30-character cap
+(pass) handles > lets a never-changed handle be changed now
+(pass) handles > holds a changed handle for 30 days, then releases it
+(pass) handles > carries the day it becomes available in the cooldown error
+(pass) handles > names the handle in the taken error, so the client can echo it
+(pass) handles > treats an impossible handle in a URL as a 404, not a 400
+(pass) PATCH /profile — what is accepted > accepts a handle on its own, which is the claim prompt's whole request
+(pass) PATCH /profile — what is accepted > distinguishes clearing a name from leaving it alone
+(pass) PATCH /profile — what is accepted > refuses a handle that is too short before it reaches the service
+(pass) PATCH /profile — what is accepted > defaults a page size and refuses one past the ceiling
+(pass) social cursors > round-trips a keyset through an opaque string
+(pass) social cursors > refuses a cursor a client made up
+(pass) public collections tab > lists only the public collections
+(pass) public collections tab > returns nothing to someone the profile has blocked
+(pass) public collections tab > returns an empty page — not the rows — to someone the viewer blocked [1.00ms]
+(pass) public collections tab > carries no email, however deeply nested
+(pass) likes tab > lists liked bookmarks that are public and drops the ones that are not
+(pass) likes tab > returns nothing to someone the profile has blocked
+(pass) likes tab > does not query at all for someone the viewer blocked
+
+src/tests/bookmark-library-query.test.ts:
+(pass) GET /bookmarks — sort > names exactly the four orderings the Library offers
+(pass) GET /bookmarks — sort > rejects anything that is not one of them
+(pass) GET /bookmarks — cursor > round-trips the three columns every ordering sorts on
+(pass) GET /bookmarks — cursor > keeps an unread row's null read_at null rather than epoch
+(pass) GET /bookmarks — cursor > refuses a cursor produced under a different sort
+(pass) GET /bookmarks — cursor > refuses a cursor that is not a cursor
+(pass) GET /bookmarks — cursor > is opaque — nothing in it reads as a column a client could forge
+(pass) PATCH /bookmarks/:id — body > takes the whole tag list, so an undo can restore it exactly
+(pass) PATCH /bookmarks/:id — body > accepts archive and un-archive
+(pass) PATCH /bookmarks/:id — body > rejects a blank tag and an empty body [1.00ms]
+(pass) PATCH /bookmarks/:id — body > has no way to move a bookmark — that is the refile endpoint's job
+
+src/tests/auth.test.ts:
+(pass) Auth Middleware > should return 401 when no authorization header
+(pass) Auth Middleware > should return 401 when authorization header does not start with Bearer
+(pass) Auth Middleware > should return 401 when token is invalid
+(pass) Auth Middleware > should set userId when token is valid
+
+src/tests/save-todays-package.test.ts:
+(pass) rehearses all-key rollback on additive schema while retaining saves and previous wire clients [40.90ms]
+(pass) keeps the same five server slots/reasons across capture, two done writes and a second client [71.04ms]
+(pass) measures 500-candidate compute and immutable reread with 10 warmups and 100 samples each [3129.52ms]
+(pass) measures a stored 20,000-word article at 500KB/400ms with 10 warmups and 100 HTTP samples [1087.74ms]
+(pass) dedupes concurrent capture, limits keys to POST, strips all failure/private fields and logs no secrets [39.37ms]
+(pass) accepts previous-client create/list/read/update payloads with additive schema and current generated decoding [34.32ms]
+
+src/tests/rate-limit.test.ts:
+(pass) rate limiting > lets the allowance through and rejects the request after it [12.11ms]
+(pass) rate limiting > answers 429 with a Retry-After the client can show as a wait [9.09ms]
+(pass) rate limiting > shapes the 429 body like every other error in this API [7.07ms]
+(pass) rate limiting > buckets per user — one heavy user does not lock everyone else out [7.07ms]
+(pass) rate limiting > counts the user, not the connection — the limiter runs after auth [6.06ms]
+(pass) rate limiting > leaves routes that did not ask to be limited alone [8.08ms]
+(pass) rate limiting > namespaces buckets by policy so two limits cannot share a counter [9.09ms]
+(pass) rate limiting > does not reshape errors that are not rate limits [6.06ms]
+(pass) RATE_LIMITS.saves > is the 100-a-day the spec fixes
+(pass) RATE_LIMITS.saves > names the wait in the message the user reads
+
+src/tests/bookmark-preview.test.ts:
+Scraping URL: https://example.com/public-page
+(pass) bookmark previews > keeps HTTP %s eligible for background recovery without paying during preview [1.01ms]
+Scraping URL: https://example.com/public-page
+(pass) bookmark previews > keeps HTTP %s eligible for background recovery without paying during preview
+Scraping URL: https://example.com/public-page
+(pass) bookmark previews > keeps HTTP %s eligible for background recovery without paying during preview
+Scraping URL: https://example.com/public-page
+(pass) bookmark previews > keeps empty JavaScript shells eligible for rendering in the worker [1.01ms]
+Scraping URL: https://example.com/public-page
+(pass) bookmark previews > retains the private-link fallback for terminal HTTP %s
+Scraping URL: https://example.com/public-page
+Scraping URL: https://example.com/public-page
+Scraping URL: https://example.com/public-page
+(pass) bookmark previews > retains the private-link fallback for terminal HTTP %s
+(pass) bookmark previews > retains the private-link fallback for terminal HTTP %s
+(pass) bookmark previews > returns page metadata for a healthy public page [1.01ms]
+
+src/tests/bookmark-processing-timeline.test.ts:
+(pass) GET /bookmarks/:id/processing-timeline > enforces bookmark ownership with a 404
+(pass) GET /bookmarks/:id/processing-timeline > returns the latest run events in repository order
+(pass) GET /bookmarks/:id/processing-timeline > stops polling once processing is terminal
+(pass) GET /bookmarks/:id/processing-timeline > does not poll a completed bookmark even if the timeline still shows a running event
+(pass) GET /bookmarks/:id/processing-timeline > does not poll a failed bookmark even if the timeline still shows a running event
+(pass) GET /bookmarks/:id/processing-timeline > polls while the bookmark is processing
+(pass) GET /bookmarks/:id/processing-timeline > timeline of a long-waiting processing bookmark is unchanged and read-only
+(pass) GET /bookmarks/:id/processing-timeline > keeps polling a recently started processing bookmark
+
+src/tests/share-key.test.ts:
+{
+  user_id: "d8067cb5-c7a3-416c-90a8-da9b075da504",
+  key_id: "839c76de-0f0d-43d5-9817-808ed6e0a159",
+} Share key issued
+{
+  user_id: "d8067cb5-c7a3-416c-90a8-da9b075da504",
+  key_id: "839c76de-0f0d-43d5-9817-808ed6e0a159",
+} Share key revoked
+{
+  user_id: "d8067cb5-c7a3-416c-90a8-da9b075da504",
+  key_id: "839c76de-0f0d-43d5-9817-808ed6e0a159",
+} Share key rejected
+(pass) issues a save-only credential, saves under its owner, then rejects it after acknowledged revocation [31.29ms]
+{
+  user_id: "13bee662-f3c2-485e-89e0-0ea339c5726e",
+  key_id: "cdc919e0-b35f-4bc2-8ca7-057fa70019f3",
+} Share key issued
+(pass) dedupes without exposing private owner fields and rejects every extra input field [30.28ms]
+{
+  user_id: "e081a29f-82e5-4227-b6a7-e528a96a9663",
+  key_id: "bda27520-c6bb-40b5-b44a-32f740725cf0",
+} Share key issued
+{
+  user_id: undefined,
+  key_id: undefined,
+} Share key rejected
+{
+  user_id: undefined,
+  key_id: undefined,
+} Share key rejected
+(pass) rejects share credentials on every other route and rejects malformed create payloads [30.28ms]
+{
+  user_id: "feace882-4bb3-457a-966c-df9eba2175f5",
+  key_id: "27486cd1-2af4-4972-b90d-8ab2f1ad8d22",
+} Share key issued
+(pass) shares the existing 100/day owner save bucket with JWT creates [117.03ms]
+{
+  user_id: "084a10fd-3c99-4cf8-b340-a05e4b65f115",
+  key_id: "6fdbcce7-e807-4ad5-ba7a-ea6abffc8ac1",
+} Share key issued
+(pass) restricts a share bearer even when the HTTP auth scheme uses different casing [23.19ms]
+
+ 425 pass
+ 0 fail
+ 3785 expect() calls
+Ran 425 tests across 31 files. [17.11s]

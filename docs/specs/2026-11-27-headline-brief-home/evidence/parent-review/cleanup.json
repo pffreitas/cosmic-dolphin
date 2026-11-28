@@ -1,0 +1,32 @@
+{
+  "owned_removed": [
+    "headline-brief-parent-api-smoke",
+    "headline-brief-parent-worker-smoke",
+    "headline-brief-parent-api-tests",
+    "headline-brief-parent-db",
+    "headline-brief-parent-browser",
+    "headline-brief-parent-internal"
+  ],
+  "owned_profiles_stopped": [
+    "headline-brief-proof-20261128",
+    "headline-brief-rosetta-20261128"
+  ],
+  "retained": "Owned image caches for reproducibility; active implementation worktree for PR. Parent landing work and unknown .Jules/sentinel.md preserved. Essential parent proof promoted here. No watcher/browser/server/device claim active.",
+  "shared_container_ids": [
+    "0ccaf7432ae7",
+    "7f156cb57321",
+    "5f6d201d8c1a",
+    "aa884a27fe13",
+    "fc2342ad2cce",
+    "d1602ce3bed8",
+    "3451eeee2651",
+    "fe677701dcea"
+  ],
+  "shared_result": "same eight IDs running before and after parent proof",
+  "removed_scratch": [
+    "/tmp/headline-brief-parent-source-b903fbf7",
+    "/tmp/headline-brief-parent-docker-b903fbf7",
+    "source-b903fbf7.tar",
+    "worker-b903fbf7.tar"
+  ]
+}

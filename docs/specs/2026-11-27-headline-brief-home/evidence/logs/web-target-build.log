@@ -1,0 +1,51 @@
+$ next build
+▲ Next.js 16.1.6 (Turbopack)
+
+⚠ The "middleware" file convention is deprecated. Please use "proxy" instead. Learn more: https://nextjs.org/docs/messages/middleware-to-proxy
+  Creating an optimized production build ...
+Browserslist: browsers data (caniuse-lite) is 11 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+✓ Compiled successfully in 2.9s
+  Running TypeScript ...
+  Collecting page data using 17 workers ...
+  Generating static pages using 17 workers (0/14) ...
+  Generating static pages using 17 workers (3/14)
+  Generating static pages using 17 workers (6/14)
+  Generating static pages using 17 workers (10/14)
+✓ Generating static pages using 17 workers (14/14) in 103.8ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ƒ /
+├ ƒ /_not-found
+├ ○ /apple-icon.png
+├ ƒ /auth/callback
+├ ƒ /bookmarks/[bookmarkId]
+├ ƒ /design-system/prototype
+├ ƒ /dev/bookmark
+├ ƒ /dev/home
+├ ƒ /dev/library
+├ ƒ /dev/patterns
+├ ƒ /dev/save
+├ ƒ /explore
+├ ƒ /forgot-password
+├ ○ /icon.svg
+├ ƒ /my/dashboard
+├ ƒ /my/dashboard/prototype
+├ ƒ /my/library
+├ ƒ /my/profile
+├ ƒ /protected/reset-password
+├ ○ /robots.txt
+├ ƒ /s/[slug]
+├ ƒ /search
+├ ƒ /sign-in
+├ ƒ /sign-up
+├ ○ /sitemap.xml
+└ ƒ /u/[handle]
+
+
+ƒ Proxy (Middleware)
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand

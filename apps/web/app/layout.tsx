@@ -3,6 +3,7 @@ import { Inter, Source_Serif_4 } from "next/font/google";
 import "./globals.css";
 import Body from "./body";
 import ReduxProvider from "@/components/providers/redux-provider";
+import { AccountObserver } from "@/components/providers/account-observer";
 import { ThemeProvider } from "@/components/providers/theme-provider";
 import { CommandDialogProvider } from "@/components/providers/command-dialog-provider";
 import { GlobalCommandDialog } from "@/components/global-command-dialog";
@@ -124,6 +125,7 @@ export default async function RootLayout({
       </head>
       <body className="bg-bg text-fg">
         <ReduxProvider>
+          <AccountObserver ownerId={user?.id ?? null} />
           {/*
             One <ToastProvider> for the whole app, inside the store so anything
             that can dispatch can also confirm what it did. It sits at the root

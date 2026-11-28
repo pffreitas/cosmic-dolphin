@@ -1,0 +1,315 @@
+$ vitest run components/feed/__tests__/home-view.dom.test.tsx -t "refetches real server|newer acknowledgment"
+
+ RUN  v4.0.18 /Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web
+
+ ❯ |dom| components/feed/__tests__/home-view.dom.test.tsx (52 tests | 2 failed | 50 skipped) 2275ms
+     ↓ 'own save with a multi-sentence brief …'
+     ↓ 'followed public save with a single-se…'
+     ↓ 'reshare keeps its own verb'
+     ↓ 'own public save offers Share and open…'
+     ↓ 'own save with a stale slug is not sha…'
+     ↓ 'publisher description is labelled and…'
+     ↓ 'headline only when there is no text'
+     ↓ 'failed extraction never borrows publi…'
+     ↓ 'private link is honest about what is …'
+     ↓ 'long legacy brief previews its long f…'
+     ↓ 'an uncertain abbreviation shows the w…'
+     ↓ 'a 300-character headline renders whole'
+     ↓ 'a public save without a slug has noth…'
+     ↓ 'an encoded slug never becomes a path'
+     ↓ 'a payload without viewer like state s…'
+     ↓ 'a non-web source scheme is not a link'
+     ↓ 'a long source domain wraps while the …'
+     ↓ 'a short source domain keeps the full …'
+     ↓ 'unbroken cosmic text wraps without hi…'
+     ↓ 'unbroken publisher text wraps without…'
+     ↓ renders one list: no lead, no More for you, digest in place after the promoted bookmark
+     ↓ keeps a digest's text, key points, all six sources and only its Like
+     ↓ reveals the rest of the brief in place, with no request, storage write or navigation
+     ↓ labels a publisher description's control as such
+     ↓ survives leaving Home and coming back, and a fresh read of the same entry
+     ↓ clears on a scope change, and does not come back with the first scope
+     ↓ clears for another account in the same render, and stays cleared on A → B → A
+     ↓ updates refreshed entries without losing expansion
+     ↓ hydrates collapsed from the server render, then restores browser memory
+     ↓ never commits another owner's server rows while the known SDK owner is still A
+     ↓ never submits the first-save form with the next owner's credentials
+     ↓ drops A's pending capture and late completion after B's feed and A's return, status=200
+     ↓ drops A's pending capture and late completion after B's feed and A's return, status=500
+     ↓ retains a pending capture and its acknowledgment on same-owner token refresh
+     ↓ purges Home state during A → B → A away from Home
+     ↓ rereads the session when server owner props change without an auth event
+     ↓ binds feedback to the captured owner before its auth lookup finishes
+     ↓ drops a Share completion after the auth owner changes
+     ↓ clears an active comment form and never posts its text as another owner
+     ↓ rejects an initial session read that finishes after a newer auth event
+     ↓ hides the old account's rows on the auth event before new server props arrive
+     ↓ open the original without marking the bookmark read or opening the bookmark
+     ↓ starts from viewer truth, holds one write, and reconciles to the reply
+     ↓ rolls back to confirmed truth and says so when the write fails
+     ↓ keeps a pending write through leaving Home, and an older read cannot overwrite the reply
+     × refetches real server refreshes with an issued read boundary after an acknowledgment 1163ms
+     × keeps a newer acknowledgment over a refresh read issued while the write was pending 1111ms
+     ↓ likes a digest through its own endpoint
+     ↓ clears scope-local optimism and rejects a held reply after For you → Following → For you
+     ↓ never sends A's write with B's credentials
+     ↓ drops a completion that lands after A → B and after A → B → A, without a toast
+     ↓ reshares as the captured owner and copies only an existing public link
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |dom| components/feed/__tests__/home-view.dom.test.tsx > hearts > refetches real server refreshes with an issued read boundary after an acknowledgment
+AssertionError: expected [] to have a length of 1 but got +0
+
+Ignored nodes: comments, script, style
+<html>
+  <head />
+  <body>
+    <div>
+      <div
+        class="px-6 max-[640px]:px-0"
+      >
+        <div
+          class="mx-auto flex w-full max-w-[1100px] flex-col gap-7 pb-10 pt-4"
+        >
+          <div
+            class="flex flex-wrap items-end justify-between gap-4"
+          >
+            <div
+              class="flex min-w-0 flex-col gap-1.5"
+            >
+              <p
+                class="m-0 min-h-[14px] nums font-sans text-[13px] font-medium leading-none text-fg-tertiary"
+              >
+                Saturday, November 28
+              </p>
+              <h1
+                class="m-0 font-serif text-[34px] font-semibold leading-[1.12] tracking-[-.022em] text-fg max-[640px]:text-[28px]"
+              >
+                Good afternoon
+              </h1>
+              <p
+                aria-live="off"
+                class="m-0 min-h-5 font-sans text-[13.5px] leading-[1.5] text-fg-secondary"
+              >
+                Ranked for what you're likely to finish
+                <span
+                  class="whitespace-nowrap"
+                >
+                   · updated yesterday
+                </span>
+              </p>
+            </div>
+            <div
+              aria-label="Feed scope"
+              class="inline-flex items-center gap-0.5 rounded-pill bg-bg-inset p-[3px]"
+              role="radiogroup"
+            >
+              <button
+                aria-checked="true"
+                class="inline-flex h-8 min-w-[64px] items-center justify-center rounded-pill px-3 font-sans text-[12.5px] font-medium leading-none transition-colors duration-cd-fast ease-cd text-fg-secondary hover:text-fg disabled:cursor-not-allowed disabled:opacity-45 data-[state=checked]:bg-bg-panel data-[state=checked]:text-fg data-[state=checked]:shadow-sm dark:data-[state=checked]:shadow-[inset_0_0_0_1px_var(--cd-border-strong)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--cd-focus)] focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--cd-bg)]"
+                data-state="checked"
+                data-value="for_you"
+                role="radio"
+                tabindex="0"
+                type="button"
+              >
+                For you
+              </button>
+              <button
+                aria-checked="false"
+                class="inline-flex h-8 min-w-[64px] items-center justify-center rounded-pill px-3 font-sans text-[12.5px] font-medium leading-none transition-colors duration-cd-fast ease-cd text-fg-secondary hover:text-fg disabled:cursor-not-allowed disabled:opacity-45 data-[state=checked]:bg-bg-panel data-[state=checked]:text-fg data-[state=checked]:shadow-sm dark:data-[state=checked]:shadow-[inset_0_0_0_1px_var(--cd-border-strong)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--cd-focus)] focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--cd-bg)]"
+                data-state="unchecked"
+                data-value="following"
+                role="radio"
+                tabindex="-1"
+                type="button"
+              >
+                Following
+              </button>
+              <button
+                aria-checked="false"
+                class="inline-flex h-8 min-w-[64px] items-center justify-center rounded-pill px-3 font-sans text-[12.5px] font-medium leading-none transition-colors duration-cd-fast ease-cd text-fg-secondary hover:text-fg disabled:cursor-not-allowed disabled:opacity-45 data-[state=checked]:bg-bg-panel data-[state=checked]:text-fg data-[state=checked]:shadow-sm dark:data-[state=checked]:shadow-[inset_0_0_0_1px_var(--cd-border-strong)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--cd-focus)] focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--cd-bg)]"
+                data-state="unchecked"
+                data-value="unread"
+                role="radio"
+                tabindex="-1"
+                type="button"
+              >
+                Unread
+              </button>
+            </div>
+          </div>
+          <div
+            class="grid grid-cols-1 gap-10 border-t border-line pt-7 min-[900px]:grid-cols-[minmax(0,720px)_260px] min-[900px]:justify-between"
+          >
+            <section
+              aria-label="Feed"
+              class="flex min-w-0 flex-col"
+            >
+              <div
+                class="flex flex-col"
+              >
+                <article
+                  aria-labelledby=":r0:-title"
+                  class="-mx-3 flex flex-col gap-1 border-b border-line px-3 pb-1 pt-3 first:pt-0 transition-colors duration-cd-fast ease-cd hover:bg-bg-subtle"
+                  data-home-row="bookmark:own-multi"
+                >
+                  <div
+                    class="-mb-1 flex min-h-6 min-w-0 items-center gap-2"
+                  >
+                    <a
+                      aria-label="Open original source: own-multi.example"
+                      class="font-sans text-[12.5px] font-medium leading-6 text-fg-secondary [overflow-wrap:anywhere] -mt-2 inline-flex min-h-8 min-w-8 items-center rounded-xs pt-2 hover:underline hover:underline-offset-[3px] max-[640px]:-mt-3 max-[640px]:min-h-11 max-[640px]:min-w-11 max-[640px]:pt-3 [@media(pointer:coarse)]:-mt-3 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 [@media(pointer:coarse)]:pt-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--cd-focus)] focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--cd-bg)]"
+                      href...
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ components/feed/__tests__/home-view.dom.test.tsx:664:82
+    662|     const newer = serverItems(true, 16);
+    663|     refresh(newer);
+    664|     await waitFor(() => expect(sent.filter(request => request.method =…
+       |                                                                                  ^
+    665|     const read = sent.find(request => request.method === "GET")!;
+    666|     expect(read).toMatchObject({ auth: "Bearer token-a" });
+ ❯ runWithExpensiveErrorDiagnosticsDisabled ../../node_modules/@testing-library/dom/dist/config.js:47:12
+ ❯ checkCallback ../../node_modules/@testing-library/dom/dist/wait-for.js:124:77
+ ❯ Timeout.checkRealTimersCallback ../../node_modules/@testing-library/dom/dist/wait-for.js:118:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |dom| components/feed/__tests__/home-view.dom.test.tsx > hearts > keeps a newer acknowledgment over a refresh read issued while the write was pending
+AssertionError: expected [] to have a length of 1 but got +0
+
+Ignored nodes: comments, script, style
+<html>
+  <head />
+  <body>
+    <div>
+      <div
+        class="px-6 max-[640px]:px-0"
+      >
+        <div
+          class="mx-auto flex w-full max-w-[1100px] flex-col gap-7 pb-10 pt-4"
+        >
+          <div
+            class="flex flex-wrap items-end justify-between gap-4"
+          >
+            <div
+              class="flex min-w-0 flex-col gap-1.5"
+            >
+              <p
+                class="m-0 min-h-[14px] nums font-sans text-[13px] font-medium leading-none text-fg-tertiary"
+              >
+                Saturday, November 28
+              </p>
+              <h1
+                class="m-0 font-serif text-[34px] font-semibold leading-[1.12] tracking-[-.022em] text-fg max-[640px]:text-[28px]"
+              >
+                Good afternoon
+              </h1>
+              <p
+                aria-live="off"
+                class="m-0 min-h-5 font-sans text-[13.5px] leading-[1.5] text-fg-secondary"
+              >
+                Ranked for what you're likely to finish
+                <span
+                  class="whitespace-nowrap"
+                >
+                   · updated yesterday
+                </span>
+              </p>
+            </div>
+            <div
+              aria-label="Feed scope"
+              class="inline-flex items-center gap-0.5 rounded-pill bg-bg-inset p-[3px]"
+              role="radiogroup"
+            >
+              <button
+                aria-checked="true"
+                class="inline-flex h-8 min-w-[64px] items-center justify-center rounded-pill px-3 font-sans text-[12.5px] font-medium leading-none transition-colors duration-cd-fast ease-cd text-fg-secondary hover:text-fg disabled:cursor-not-allowed disabled:opacity-45 data-[state=checked]:bg-bg-panel data-[state=checked]:text-fg data-[state=checked]:shadow-sm dark:data-[state=checked]:shadow-[inset_0_0_0_1px_var(--cd-border-strong)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--cd-focus)] focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--cd-bg)]"
+                data-state="checked"
+                data-value="for_you"
+                role="radio"
+                tabindex="0"
+                type="button"
+              >
+                For you
+              </button>
+              <button
+                aria-checked="false"
+                class="inline-flex h-8 min-w-[64px] items-center justify-center rounded-pill px-3 font-sans text-[12.5px] font-medium leading-none transition-colors duration-cd-fast ease-cd text-fg-secondary hover:text-fg disabled:cursor-not-allowed disabled:opacity-45 data-[state=checked]:bg-bg-panel data-[state=checked]:text-fg data-[state=checked]:shadow-sm dark:data-[state=checked]:shadow-[inset_0_0_0_1px_var(--cd-border-strong)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--cd-focus)] focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--cd-bg)]"
+                data-state="unchecked"
+                data-value="following"
+                role="radio"
+                tabindex="-1"
+                type="button"
+              >
+                Following
+              </button>
+              <button
+                aria-checked="false"
+                class="inline-flex h-8 min-w-[64px] items-center justify-center rounded-pill px-3 font-sans text-[12.5px] font-medium leading-none transition-colors duration-cd-fast ease-cd text-fg-secondary hover:text-fg disabled:cursor-not-allowed disabled:opacity-45 data-[state=checked]:bg-bg-panel data-[state=checked]:text-fg data-[state=checked]:shadow-sm dark:data-[state=checked]:shadow-[inset_0_0_0_1px_var(--cd-border-strong)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--cd-focus)] focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--cd-bg)]"
+                data-state="unchecked"
+                data-value="unread"
+                role="radio"
+                tabindex="-1"
+                type="button"
+              >
+                Unread
+              </button>
+            </div>
+          </div>
+          <div
+            class="grid grid-cols-1 gap-10 border-t border-line pt-7 min-[900px]:grid-cols-[minmax(0,720px)_260px] min-[900px]:justify-between"
+          >
+            <section
+              aria-label="Feed"
+              class="flex min-w-0 flex-col"
+            >
+              <div
+                class="flex flex-col"
+              >
+                <article
+                  aria-labelledby=":r1v:-title"
+                  class="-mx-3 flex flex-col gap-1 border-b border-line px-3 pb-1 pt-3 first:pt-0 transition-colors duration-cd-fast ease-cd hover:bg-bg-subtle"
+                  data-home-row="bookmark:own-multi"
+                >
+                  <div
+                    class="-mb-1 flex min-h-6 min-w-0 items-center gap-2"
+                  >
+                    <a
+                      aria-label="Open original source: own-multi.example"
+                      class="font-sans text-[12.5px] font-medium leading-6 text-fg-secondary [overflow-wrap:anywhere] -mt-2 inline-flex min-h-8 min-w-8 items-center rounded-xs pt-2 hover:underline hover:underline-offset-[3px] max-[640px]:-mt-3 max-[640px]:min-h-11 max-[640px]:min-w-11 max-[640px]:pt-3 [@media(pointer:coarse)]:-mt-3 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 [@media(pointer:coarse)]:pt-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--cd-focus)] focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--cd-bg)]"
+                      href...
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ components/feed/__tests__/home-view.dom.test.tsx:688:82
+    686|     const items = [...cases.rows.map(row => row.item), cases.digest.it…
+    687|     mounted.rerender(<Provider store={store}><ToastProvider>{view({ en…
+    688|     await waitFor(() => expect(sent.filter(request => request.method =…
+       |                                                                                  ^
+    689|     const read = sent.find(request => request.method === "GET")!;
+    690|     await act(async () => sent[0].resolve(200, { likeCount: 21, isLike…
+ ❯ runWithExpensiveErrorDiagnosticsDisabled ../../node_modules/@testing-library/dom/dist/config.js:47:12
+ ❯ checkCallback ../../node_modules/@testing-library/dom/dist/wait-for.js:124:77
+ ❯ Timeout.checkRealTimersCallback ../../node_modules/@testing-library/dom/dist/wait-for.js:118:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 50 skipped (52)
+   Start at  13:11:51
+   Duration  3.27s (transform 385ms, setup 15ms, import 626ms, tests 2.27s, environment 257ms)
+
+error: script "test" exited with code 1

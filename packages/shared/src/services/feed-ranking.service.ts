@@ -17,6 +17,7 @@ import {
   FeedRepository,
   FinishedReadRow,
   FollowedPersonRow,
+  PageLikeState,
   RecentlyServedRow,
   SaveOutcomeRow,
   TopicCountRow,
@@ -1803,14 +1804,26 @@ export class FeedRankingServiceImpl implements FeedRankingService {
       slice.push(entry);
     }
 
-    if (slice.length > 0) {
+    const truth = slice.length
+      ? await this.feedRepository.findPageLikeState(
+          userId,
+          slice.map((entry) => ({ type: entry.itemType, id: entry.itemId }))
+        )
+      : [];
+    const byKey = new Map(truth.map((state) => [`${state.type}:${state.id}`, state]));
+    const outgoing = slice.flatMap((entry) => {
+      const state = byKey.get(`${entry.itemType}:${entry.itemId}`);
+      return state ? [{ ...entry, item: withLikeState(entry.item, state) }] : [];
+    });
+
+    if (outgoing.length > 0) {
       // Recorded before the response is written, and never awaited into the
       // critical path's failure modes — a write that fails here costs a little
       // ranking accuracy, not the page.
       try {
         await this.feedRepository.recordImpressions(
           userId,
-          slice.map((entry) => ({
+          outgoing.map((entry) => ({
             itemType: entry.itemType,
             itemId: entry.itemId,
           }))
@@ -1821,7 +1834,7 @@ export class FeedRankingServiceImpl implements FeedRankingService {
     }
 
     return {
-      items: slice.map((entry) => entry.item),
+      items: outgoing.map((entry) => entry.item),
       nextCursor:
         end < session.entries.length
           ? { scope, session: session.token, position: end }
@@ -1860,6 +1873,13 @@ function toDigestSessionEntry(
     itemType: "digest",
     itemId: row.digest.id,
   };
+}
+
+function withLikeState(item: FeedItem, state: PageLikeState): FeedItem {
+  const like = { likeCount: state.likeCount, isLikedByCurrentUser: state.isLikedByCurrentUser };
+  return item.digest
+    ? { ...item, digest: { ...item.digest, ...like } }
+    : { ...item, bookmark: { ...item.bookmark!, ...like } };
 }
 
 function toCandidate(

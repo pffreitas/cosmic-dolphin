@@ -4,6 +4,7 @@ import { useLocalSearchParams } from "expo-router";
 import { HomeFeedFixtureContext } from "@/hooks/HomeFeedFixtureContext";
 import HomeScreen from "../(tabs)/index";
 import { FeedItemFromJSON, type Bookmark, type ContinueReadingItem, type FeedItem } from "@cosmic-dolphin/api-client";
+import rowCases from "../../dev/home-row-cases.json";
 import data from "../../dev/home-fixture.json";
 
 const bookmark = (value: typeof data.items[number]["bookmark"]): Bookmark => ({
@@ -16,8 +17,8 @@ export default function HomeGallery() {
   const { state, nav } = useLocalSearchParams<{ state?: string; nav?: string }>();
   if (!__DEV__) return <Text>Not found</Text>;
   const empty = state === "empty" || state === "new-user";
-  const fixture = { collections: nav === "populated" ? data.navigation.collections : [], readerEmail: data.navigation.email, items: empty ? [] : state === "full" ? data.fullItems.map(FeedItemFromJSON) : items, resume: empty ? [] : resume,
-    computedAt: new Date(data.computedAt), now: new Date(data.now), readerName: data.readerName,
+  const fixture = { collections: nav === "populated" ? data.navigation.collections : [], readerEmail: data.navigation.email, items: empty ? [] : state === "rows" ? [...rowCases.rows.map(row => row.item), rowCases.digest.item].map(FeedItemFromJSON) : state === "full" ? data.fullItems.map(FeedItemFromJSON) : items, resume: empty ? [] : resume,
+    computedAt: new Date(data.computedAt), now: new Date(state === "rows" ? rowCases.now : data.now), readerName: data.readerName,
     counts: state === "new-user" ? { ...data.counts, all: 0, unread: 0 } : nav === "populated" ? data.navigation.counts : data.counts, loading: state === "loading" };
   return <HomeFeedFixtureContext.Provider value={fixture}><View style={{ flex: 1 }}><HomeScreen key={state ?? "populated"} /></View></HomeFeedFixtureContext.Provider>;
 }

@@ -6,16 +6,18 @@ import { useControlFocus } from "@/hooks/useControlFocus";
 import { useWebTheme, webText } from "./theme";
 
 /** Same visible geometry as web; invisible hit slop supplies native touch targets. */
-export function Action({ label, icon: Icon, children, onPress, selected, disabled, primary, style, tone, iconSize = 15, controlRef, testID }: {
+export function Action({ label, icon: Icon, children, onPress, selected, disabled, primary, style, tone, iconSize = 15, controlRef, testID, expanded, hitSlop = 6 }: {
   testID?: string; label: string; icon?: LucideIcon; iconSize?: number; controlRef?: React.Ref<View>; children?: React.ReactNode; onPress?: () => void;
-  selected?: boolean; disabled?: boolean; primary?: boolean; style?: ViewStyle; tone?: "like";
+  selected?: boolean; disabled?: boolean; primary?: boolean; style?: ViewStyle; tone?: "like"; expanded?: boolean;
+  /** A control that is already 44pt tall in a wrapping row takes 0, so its neighbours' targets never overlap. */
+  hitSlop?: number;
 }) {
   const { colors } = useWebTheme();
   const foreground = primary ? colors.accentFg : selected && tone === "like" ? colors.like : colors.fgSecondary;
   const { focusStyle, ...focusEvents } = useControlFocus();
   return <Pressable testID={testID} ref={controlRef} {...focusEvents} accessibilityRole="button" accessibilityLabel={label}
-    accessibilityState={{ disabled: disabled || !onPress, ...(selected === undefined ? {} : { selected }) }}
-    disabled={disabled || !onPress} onPress={onPress} hitSlop={6}
+    accessibilityState={{ disabled: disabled || !onPress, ...(selected === undefined ? {} : { selected }), ...(expanded === undefined ? {} : { expanded }) }}
+    disabled={disabled || !onPress} onPress={onPress} hitSlop={hitSlop}
     style={({ pressed }) => [{ minHeight: 32, paddingHorizontal: primary ? 14 : 8,
       flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6,
       borderRadius: primary ? radius.pill : radius.sm,

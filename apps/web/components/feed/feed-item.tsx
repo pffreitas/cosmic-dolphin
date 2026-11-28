@@ -659,44 +659,6 @@ function EditionItem(props: EditionItemProps) {
 }
 
 /**
- * The tail's loading row — the `row` variant's geometry, so the skeleton
- * sentinel that triggers the next page sits exactly where a row will land.
- */
-function FeedRowSkeleton({ className }: { className?: string }) {
-  return (
-    <div className={cn("-mx-3 flex items-start gap-4 border-b border-line px-3 py-5", className)}>
-      <div className="flex min-w-0 flex-1 flex-col gap-2">
-        <div className="flex items-center gap-2">
-          <Skeleton className="size-4 rounded-xs" />
-          <Skeleton shape="line" className="h-3 w-40" />
-        </div>
-        <Skeleton className="h-[19px] w-[64%] rounded-xs" />
-        <Skeleton shape="line" className="w-[92%]" />
-        <Skeleton shape="line" className="w-[70%]" />
-      </div>
-      <Skeleton shape="thumb" className="mt-8 h-[72px] w-[108px] shrink-0 rounded-md max-[640px]:hidden" />
-    </div>
-  );
-}
-
-/** The lead's loading shape: image box, provenance, a two-line headline. */
-function FeedLeadSkeleton({ className }: { className?: string }) {
-  return (
-    <div className={cn("flex flex-col gap-3.5", className)}>
-      <Skeleton shape="thumb" className="h-[300px] w-full rounded-md max-[640px]:h-[180px]" />
-      <div className="flex items-center gap-2">
-        <Skeleton className="size-4 rounded-xs" />
-        <Skeleton shape="line" className="h-3 w-48" />
-      </div>
-      <Skeleton className="h-7 w-[86%] rounded-xs" />
-      <Skeleton className="h-7 w-[52%] rounded-xs" />
-      <Skeleton shape="line" className="w-[90%]" />
-      <Skeleton shape="line" className="w-[76%]" />
-    </div>
-  );
-}
-
-/**
  * The loading item. Mirrors the article variant's geometry — provenance line,
  * 20px title, three summary lines, tag row, 132×88 thumbnail — so nothing
  * reflows when the real item lands.
@@ -726,4 +688,4 @@ function FeedItemSkeleton({ className }: { className?: string }) {
   );
 }
 
-export { FeedItem, FeedItemSkeleton, FeedLeadSkeleton, FeedRowSkeleton };
+export { FeedItem, FeedItemSkeleton };

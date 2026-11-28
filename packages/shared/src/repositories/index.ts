@@ -97,6 +97,8 @@ export type {
   FollowedPersonRow,
   FollowedSaveRow,
   FinishedReadRow,
+  PageLikeState,
+  PageLikeSubject,
   SaveOutcomeRow,
   RecentlyServedRow,
   SocialProofRow,

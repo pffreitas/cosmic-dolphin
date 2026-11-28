@@ -1,0 +1,82 @@
+{
+  "cap": 3,
+  "extendable_to": 5,
+  "extension_rule": "Only evidence-backed security/permission/auth/data-loss/state/concurrency blockers per sol-loop",
+  "base": "f134c2afd8e14a399f7e6eb097a912a5cc028f38",
+  "rounds": [
+    {
+      "round": 1,
+      "base": "f134c2afd8e14a399f7e6eb097a912a5cc028f38",
+      "head": "dab3729fbc0ac2ac4b1df816f85e18cf65bab9e8",
+      "reviewer": "/root/home_sol_round1",
+      "status": "CHANGES",
+      "model": "gpt-6.1-sol",
+      "provider": "codex",
+      "effort": "high inherited",
+      "usage": "not exposed"
+    },
+    {
+      "round": 2,
+      "base": "f134c2afd8e14a399f7e6eb097a912a5cc028f38",
+      "head": "a937a19b0c64fac0243d235cd80ad629c798e686",
+      "reviewer": "/root/home_sol_round2",
+      "status": "CHANGES",
+      "model": "gpt-6.1-sol",
+      "provider": "codex",
+      "effort": "high inherited",
+      "usage": "not exposed"
+    },
+    {
+      "round": 3,
+      "base": "f134c2afd8e14a399f7e6eb097a912a5cc028f38",
+      "head": "4ced725fede8d045ea800c2983830b45b0647123",
+      "reviewer": "/root/home_sol_round3",
+      "status": "APPROVE",
+      "model": "gpt-6.1-sol",
+      "provider": "codex",
+      "effort": "high inherited",
+      "usage": "not exposed"
+    }
+  ],
+  "findings": [
+    {
+      "id": "S1",
+      "severity": "blocker",
+      "status": "resolved round2",
+      "criterion": "FR3/NFR5 unbroken brief reachability"
+    },
+    {
+      "id": "S2",
+      "severity": "should",
+      "status": "resolved round2",
+      "criterion": "FR11 issued-read truth on server refresh"
+    },
+    {
+      "id": "S3",
+      "severity": "blocker",
+      "status": "resolved round3",
+      "criterion": "Current private like truth must not be read for a revoked public cached subject",
+      "evidence": "sol-round2.md production Unshare->warm page trace",
+      "red": "s3-red-valid-fixture.log current private count73 disclosed",
+      "green": "s3-green.log3 tests; warm head/cursor omission and owner private truth"
+    }
+  ],
+  "model": "gpt-6.1-sol",
+  "provider": "codex",
+  "effort": "high (inherited)",
+  "comment_audit": {
+    "deleted_units": 34,
+    "emitted_code_identity": "all14 files equal after removeComments transpilation",
+    "refactor_claims": "No real correctness deficit; current HomeText discriminant and owner/epoch reducer names encode the policy, no new mechanism needed."
+  },
+  "parent_query": "Check mutable public-access revocation for cached subjects before live like-count lookup; no assumed finding.",
+  "verdict": "APPROVE",
+  "reviewed_head": "4ced725fede8d045ea800c2983830b45b0647123",
+  "rounds_used": 3,
+  "extension_used": false,
+  "remaining_blocker_or_should": [],
+  "declined": [
+    "General stale cached-public-content behavior outside new live-state read; bounded predicate also omits unshared rows in this Home path",
+    "Comment audit rearchitecture suggestions declined because existing discriminant and owner epoch types encode the policy"
+  ]
+}

@@ -14,7 +14,7 @@ jest.mock("@/contexts/CaptureContext", () => ({ useCaptures: () => ({ captures: 
 jest.mock("@/lib/mobile-api", () => ({ nativeBookmark: (value: unknown) => value, MobileAPI: {
   feed: jest.fn(), picks: jest.fn(), counts: jest.fn(), resume: jest.fn(), collections: jest.fn(), like: jest.fn(), saveRecommendation: jest.fn(), comments: jest.fn(), comment: jest.fn(), digestLike: jest.fn(), digestShare: jest.fn(),
 } }));
-const bookmark = (id: string, overrides: Partial<Bookmark> = {}): Bookmark => ({ id, userId: "reader", title: `Article ${id}`, sourceUrl: `https://${id}.example/article`, createdAt: new Date(), updatedAt: new Date(), processingStatus: "completed", cosmicBriefSummary: `Summary ${id}`, metadata: { readingTime: 5 }, ...overrides } as Bookmark);
+const bookmark = (id: string, overrides: Partial<Bookmark> = {}): Bookmark => ({ id, userId: "reader", title: `Article ${id}`, sourceUrl: `https://${id}.example/article`, createdAt: new Date(), updatedAt: new Date(), processingStatus: "completed", cosmicBriefSummary: `Summary ${id}`, metadata: { readingTime: 5 }, likeCount: 0, isLikedByCurrentUser: false, ...overrides } as Bookmark);
 const item = (id: string, overrides: Partial<FeedItem> = {}): FeedItem => ({ type: "own_save", bookmark: bookmark(id), ...overrides });
 function home() { return renderRouter({ index: HomeScreen, library: () => <Text>Library destination</Text>, save: () => <Text>Save destination</Text>, search: () => <Text>Search destination</Text>, explore: () => <Text>Explore destination</Text>, "bookmark/[id]": () => <Text>Bookmark destination</Text> }); }
 beforeEach(async () => {
@@ -40,9 +40,9 @@ it("keeps all ranked items, without the old ten-item cap", async () => {
   home();
   expect(await screen.findByText("Article 0")).toBeTruthy();
   const list = screen.UNSAFE_getByType(FlatList);
-  expect(list.props.data).toHaveLength(14);
-  expect(list.props.data[13].bookmark.id).toBe("14");
-  expect(screen.getByText("More for you")).toBeTruthy();
+  expect(list.props.data).toHaveLength(15);
+  expect(list.props.data[14].bookmark.id).toBe("14");
+  expect(screen.queryByText("More for you")).toBeNull();
 });
 it("fetches Following and ignores a held response after switching to Unread", async () => {
   let finish!: (value: unknown) => void;
@@ -78,12 +78,11 @@ it("puts server-pending saves into Saving now and acknowledges loaded ids", asyn
   expect(mockAcknowledge).toHaveBeenCalledWith(expect.arrayContaining(["pending", "lead"]));
   expect(screen.queryByTestId("feed-card-pending")).toBeNull();
 });
-it("keeps ranking reasons behind an explicit disclosure", async () => {
+it("keeps the ranking reason server-side: Home shows neither it nor a disclosure", async () => {
   (MobileAPI.feed as jest.Mock).mockResolvedValue({ items: [item("lead", { rankingReason: "The exact server-written reason." })] });
   home(); await screen.findByText("Article lead");
   expect(screen.queryByText("The exact server-written reason.")).toBeNull();
-  fireEvent.press(screen.getByRole("button", { name: "Why this appeared" }));
-  expect(screen.getByText("The exact server-written reason.")).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Why this appeared" })).toBeNull();
 });
 it("saves directly from the omnibox and keeps keyword search separate", async () => {
   const route = home(); await screen.findByText("Article lead");
@@ -150,20 +149,18 @@ it("opens comments over the feed on request, posts as the owner and closes in pl
   expect(screen.queryByText("Bookmark destination")).toBeNull();
 });
 
-it("keeps digest reactions owner-bound and acknowledges sharing before Saved", async () => {
-  const digest = { id: "digest", title: "Across your saves", summary: "A sourced connection.", keyPoints: [], sources: [], coherence: 0.8, createdAt: new Date(), likeCount: 6, isLikedByCurrentUser: false, isPublic: false };
+it("keeps digest likes owner-bound, rolls back a failure, and offers no Comment, Save or Share", async () => {
+  const digest = { id: "digest", title: "Across your saves", summary: "A sourced connection.", keyPoints: [], sources: [], coherence: 0.8, createdAt: new Date(), likeCount: 6, isLikedByCurrentUser: false, isPublic: true, shareUrl: "https://example.invalid/digest" };
   (MobileAPI.feed as jest.Mock).mockResolvedValue({ items: [{ type: "digest", digest }], computedAt: new Date() });
   (MobileAPI.digestLike as jest.Mock).mockRejectedValue(new Error("offline"));
-  let acknowledge!: (value: unknown) => void;
-  (MobileAPI.digestShare as jest.Mock).mockImplementation(() => new Promise(resolve => { acknowledge = resolve; }));
   home(); await screen.findByText("Across your saves");
   fireEvent.press(screen.getByRole("button", { name: "Like on Across your saves" }));
   await screen.findByText("Couldn't update that like.");
   expect(MobileAPI.digestLike).toHaveBeenCalledWith("digest", true, "reader");
   expect(within(screen.getByRole("button", { name: "Like on Across your saves" })).getByText("6")).toBeTruthy();
-  fireEvent.press(screen.getByRole("button", { name: "Save digest" }));
-  await waitFor(() => expect(MobileAPI.digestShare).toHaveBeenCalledWith("digest", "reader"));
-  expect(screen.queryByRole("button", { name: "Saved" })).toBeNull();
-  await act(async () => acknowledge({ isPublic: true, shareUrl: "https://example.invalid/digest" }));
-  expect(screen.getByRole("button", { name: "Saved" }).props.accessibilityState.disabled).toBe(true);
+  expect(screen.getByRole("button", { name: "Like on Across your saves" }).props.accessibilityState.selected).toBe(false);
+  expect(screen.queryByRole("button", { name: /^Comments on Across/ })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Save digest" })).toBeNull();
+  expect(screen.queryByRole("button", { name: /^Share on Across/ })).toBeNull();
+  expect(MobileAPI.digestShare).not.toHaveBeenCalled();
 });

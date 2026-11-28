@@ -4,7 +4,8 @@ import { FeedScope } from "@cosmic-dolphin/api-client";
 import { BookmarksAPI } from "@/lib/api/bookmarks";
 import { FeedAPI } from "@/lib/api/feed";
 import { HomeFallback, HomeView } from "@/components/feed/home-view";
-import { parseFeedScope, toFeedEntries } from "@/components/feed/feed-data";
+import { parseFeedScope } from "@/components/feed/feed-data";
+import { toHomeEntries } from "@/components/feed/home-data";
 import type { HomeRailProps } from "@/components/feed/home-rail";
 import { createClient } from "@/utils/supabase/server";
 
@@ -62,7 +63,7 @@ export default async function HomePage({
         key={scope}
         fallback={<HomeFallback scope={scope} readerName={readerName} />}
       >
-        <HomeData scope={scope} readerName={readerName} />
+        <HomeData scope={scope} readerName={readerName} viewerId={user?.id ?? ""} />
       </Suspense>
     </div>
   );
@@ -71,9 +72,11 @@ export default async function HomePage({
 async function HomeData({
   scope,
   readerName,
+  viewerId,
 }: {
   scope: FeedScope;
   readerName?: string;
+  viewerId: string;
 }) {
   // Four independent reads, one round trip's worth of waiting. The rail cannot
   // render without its own data and the column cannot render without the feed,
@@ -123,20 +126,21 @@ async function HomeData({
   // throwing, so "nothing came back at all" is the only signal there is that
   // something went wrong. It is a weak one, and it is deliberately only used
   // to decide whether to *offer a retry* — the page renders either way.
-  const entries = toFeedEntries(feed.items ?? [], now);
+  const entries = toHomeEntries(feed.items ?? [], now);
   const noCounts = counts === null;
 
   return (
     <HomeView
       scope={scope}
+      viewerId={viewerId}
       entries={entries}
       nextCursor={feed.nextCursor}
       computedAt={feed.computedAt ?? now}
       newUser={counts !== null && counts.all === 0}
       error={
-        noCounts && entries.length === 0
+        feed.error ?? (noCounts && entries.length === 0
           ? "We couldn't reach your feed."
-          : undefined
+          : undefined)
       }
       rail={railProps}
       readerName={readerName}

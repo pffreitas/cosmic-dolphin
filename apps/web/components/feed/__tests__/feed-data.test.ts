@@ -13,7 +13,6 @@ import {
   parseFeedScope,
   pipelineSteps,
   scopeOrderCopy,
-  splitEdition,
   toFeedEntries,
 } from "../feed-data";
 
@@ -285,37 +284,6 @@ describe("formatUpdatedAt", () => {
     );
     // A clock that ran backwards is not a negative age.
     expect(formatUpdatedAt(at, after(-60_000))).toBe("Updated just now");
-  });
-});
-
-describe("splitEdition", () => {
-  const digestItem = {
-    type: "digest",
-    digest: { id: "d1", title: "Digest", summary: "…", keyPoints: [], sources: [] },
-  } as unknown as FeedItem;
-
-  it("sends pending saves to Saving now and leads with the first finished bookmark", () => {
-    const entries = toFeedEntries(
-      [
-        { bookmark: bookmark({ id: "p1", processingStatus: "processing" }) } as FeedItem,
-        digestItem,
-        { bookmark: bookmark({ id: "b1" }) } as FeedItem,
-        { bookmark: bookmark({ id: "b2" }) } as FeedItem,
-      ],
-      NOW
-    );
-    const edition = splitEdition(entries);
-
-    expect(edition.saving.map((entry) => entry.key)).toEqual(["bookmark:p1"]);
-    expect(edition.lead?.key).toBe("bookmark:b1");
-    // A digest never leads, and the split never re-ranks what it moves.
-    expect(edition.rest.map((entry) => entry.key)).toEqual(["digest:d1", "bookmark:b2"]);
-  });
-
-  it("has no lead when the page holds only digests", () => {
-    const edition = splitEdition(toFeedEntries([digestItem], NOW));
-    expect(edition.lead).toBeUndefined();
-    expect(edition.rest).toHaveLength(1);
   });
 });
 

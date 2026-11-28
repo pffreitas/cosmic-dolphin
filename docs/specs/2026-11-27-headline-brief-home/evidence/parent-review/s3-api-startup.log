@@ -1,0 +1,4 @@
+$ bun dist/index.js
+[dotenv@17.2.3] injecting env (0) from .env -- tip: ⚙️  specify custom .env file path with { path: '/custom/path/.env' }
+{"level":30,"time":1795892620527,"pid":11,"hostname":"84f89bfb44b6","msg":"Server listening at http://0.0.0.0:3030"}
+{"level":30,"time":1795892620531,"pid":11,"hostname":"84f89bfb44b6","msg":"Server listening on 0.0.0.0:3030"}

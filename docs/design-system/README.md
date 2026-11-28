@@ -12,6 +12,8 @@ Start with [cross-platform parity](./parity.md), then foundations, components an
 For continued native implementation, start with [the native parity handoff](native-parity-handoff.md).
 It maps reusable components, build/fixture commands and the separate Home, Save-form and [saved-detail](bookmark-detail-parity/tasks.md) proof and release gates.
 
+The [Home bookmark row contract](home-rows/README.md) defines compact headline and brief rows across web/native scopes and supersedes earlier Home lead/thumbnail guidance. Its [implementation record](../specs/2026-11-27-headline-brief-home/implementation.md) separates current source, render and delivery proof.
+
 Product behaviour lives next door in [`docs/functional-spec/`](../functional-spec/) and the approved mobile feature spec. Visual contracts do not replace behavioral and permission requirements.
 
 The [Cosmic Dolphin identity standards](./logo-study/surface-guide.pdf) specify the approved flat Gargantua v0 mark. The [HTML edition](./logo-study/surface-guide.html) includes actual-size specimens. The [client kit](./logo-study/Cosmic-Dolphin-v0-Identity-Kit.zip) includes the guide and production artwork.

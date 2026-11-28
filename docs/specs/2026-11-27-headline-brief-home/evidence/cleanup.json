@@ -1,0 +1,73 @@
+{
+  "default_context": "colima",
+  "shared_before": [
+    "0ccaf7432ae7 cosmic-memory-proof-85046346 Up 3 days (healthy)",
+    "7f156cb57321 prs-merged-235a136a-dcbd-41d6-b923-25cf1c3faf06 Up 10 days",
+    "5f6d201d8c1a prs-merged-4f8700c1-5100-40e5-be08-6adeab586177 Up 10 days",
+    "aa884a27fe13 evidence-families-1fe492c1-0c27-4955-b592-13048ea4919e Up 10 days",
+    "fc2342ad2cce cosmic-dolphin-test-db Up 12 days (healthy)",
+    "d1602ce3bed8 cosmic-bee-task-views-336eb9d8 Up 2 weeks",
+    "3451eeee2651 evidence-publish-e128e07d-e5f8-48de-93b9-7f5bcdcc3813 Up 2 weeks",
+    "fe677701dcea cosmic-bee-postgres Up 2 weeks (healthy)"
+  ],
+  "owned_profile": "headline-brief-proof-20261128",
+  "cleanup": "complete",
+  "shared_after": [
+    "0ccaf7432ae7 cosmic-memory-proof-85046346 Up 3 days (healthy)",
+    "7f156cb57321 prs-merged-235a136a-dcbd-41d6-b923-25cf1c3faf06 Up 10 days",
+    "5f6d201d8c1a prs-merged-4f8700c1-5100-40e5-be08-6adeab586177 Up 10 days",
+    "aa884a27fe13 evidence-families-1fe492c1-0c27-4955-b592-13048ea4919e Up 10 days",
+    "fc2342ad2cce cosmic-dolphin-test-db Up 12 days (healthy)",
+    "d1602ce3bed8 cosmic-bee-task-views-336eb9d8 Up 2 weeks",
+    "3451eeee2651 evidence-publish-e128e07d-e5f8-48de-93b9-7f5bcdcc3813 Up 2 weeks",
+    "fe677701dcea cosmic-bee-postgres Up 2 weeks (healthy)"
+  ],
+  "same_shared_ids": true,
+  "owned_profile_after": "headline-brief-proof-20261128       Stopped    aarch64    4       8GiB      32GiB                ",
+  "removed_containers": [
+    "headline-brief-worker-startup",
+    "headline-brief-worker-browser",
+    "headline-brief-api-native-tests",
+    "headline-brief-api-startup",
+    "headline-brief-api-tests",
+    "headline-brief-test-db"
+  ],
+  "removed_network": "headline-brief-internal",
+  "retained": "Owned stopped Colima profile with built images; tracked-source archives remain task-owned temporary conveniences, not required evidence.",
+  "browser": "Named headline-brief session closed",
+  "device": "Own T3 panel claim closed without simulator shutdown; original light/large preferences restored",
+  "server_pids_terminated": [
+    45625,
+    61871
+  ],
+  "additional_gui_cycle": {
+    "reason": "short-domain target audit and fresh-launch large-text proof",
+    "server_pids_terminated": [
+      18513,
+      99480
+    ],
+    "browser": "named session closed",
+    "device": "own panel claim closed without shutdown; light/large restored and relaunched"
+  },
+  "additional_memory_cycle": {
+    "profile": "headline-brief-rosetta-20261128",
+    "resources": "4 CPUs / 4 GiB / 24 GiB disk; VZ with existing Rosetta",
+    "container_removed": "headline-brief-browser-rosetta",
+    "image_cache_retained": true
+  },
+  "owned_profiles_after": [
+    "headline-brief-proof-20261128       Stopped    aarch64    4       8GiB      32GiB                ",
+    "headline-brief-rosetta-20261128     Stopped    aarch64    4       4GiB      24GiB                "
+  ],
+  "shared_final": [
+    "0ccaf7432ae7 cosmic-memory-proof-85046346 Up 3 days (healthy)",
+    "7f156cb57321 prs-merged-235a136a-dcbd-41d6-b923-25cf1c3faf06 Up 11 days",
+    "5f6d201d8c1a prs-merged-4f8700c1-5100-40e5-be08-6adeab586177 Up 11 days",
+    "aa884a27fe13 evidence-families-1fe492c1-0c27-4955-b592-13048ea4919e Up 11 days",
+    "fc2342ad2cce cosmic-dolphin-test-db Up 12 days (healthy)",
+    "d1602ce3bed8 cosmic-bee-task-views-336eb9d8 Up 2 weeks",
+    "3451eeee2651 evidence-publish-e128e07d-e5f8-48de-93b9-7f5bcdcc3813 Up 2 weeks",
+    "fe677701dcea cosmic-bee-postgres Up 2 weeks (healthy)"
+  ],
+  "default_context_final": "colima"
+}
