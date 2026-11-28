@@ -957,6 +957,65 @@
      "more"
     ]
    }
+  },
+  {
+   "name": "a long source domain wraps while the save age stays together",
+   "item": {
+    "type": "own_save",
+    "rankingReason": "You saved this and haven't opened it yet.",
+    "bookmark": {
+     "id": "long-source",
+     "userId": "reader",
+     "title": "The source wraps without losing the save age",
+     "sourceUrl": "https://a-very-long-publisher-domain-that-still-needs-to-wrap-without-hiding-the-headline-or-pushing-its-save-age-outside-the-row.example/articles/long-source",
+     "createdAt": "2026-11-06T12:00:00.000Z",
+     "updatedAt": "2026-11-25T12:00:00.000Z",
+     "processingStatus": "completed",
+     "likeCount": 3,
+     "commentCount": 0,
+     "isLikedByCurrentUser": true,
+     "cosmicBriefSummary": "Walking and cycling streets gained shoppers in 11 of 14 studied locations. Short, frequent visits mattered more than the number of parked cars.",
+     "cosmicTags": [
+      "urbanism",
+      "retail"
+     ],
+     "metadata": {
+      "readingTime": 9,
+      "openGraph": {
+       "image": "https://own-multi.example/hero.jpg",
+       "description": "Publisher text that must not show."
+      }
+     },
+     "cosmicImages": [
+      "https://own-multi.example/inline.jpg"
+     ]
+    }
+   },
+   "expect": {
+    "source": "a-very-long-publisher-domain-that-still-needs-to-wrap-without-hiding-the-headline-or-pushing-its-save-age-outside-the-row.example",
+    "sourceUrl": "https://a-very-long-publisher-domain-that-still-needs-to-wrap-without-hiding-the-headline-or-pushing-its-save-age-outside-the-row.example/articles/long-source",
+    "age": "3w ago",
+    "headline": "The source wraps without losing the save age",
+    "opens": "owner",
+    "text": {
+     "kind": "cosmic",
+     "shown": "Walking and cycling streets gained shoppers in 11 of 14 studied locations.",
+     "full": "Walking and cycling streets gained shoppers in 11 of 14 studied locations. Short, frequent visits mattered more than the number of parked cars.",
+     "expandable": true
+    },
+    "attribution": null,
+    "like": {
+     "known": true,
+     "liked": true,
+     "count": 3
+    },
+    "controls": [
+     "expand",
+     "like",
+     "comment",
+     "more"
+    ]
+   }
   }
  ],
  "digest": {

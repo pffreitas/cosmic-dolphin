@@ -1,3 +1,4 @@
+import { homeKey } from "@/components/web-home/data";
 import { HomeFeedFixtureContext } from "./HomeFeedFixtureContext";
 import { useCallback, useContext, useRef, useState } from "react";
 import { useFocusEffect } from "expo-router";
@@ -39,6 +40,8 @@ export function useHomeFeed(scope: FeedScope, options?: { edition?: boolean }) {
   const [picksError, setPicksError] = useState<string>();
   const [serverRead, setServerRead] = useState<{ sequence: number; bookmarks: Bookmark[] }>();
   const [computedAt, setComputedAt] = useState<Date>();
+  /** When the read behind each item was issued; cached or unknown reads are absent. */
+  const [readSeq, setReadSeq] = useState<Record<string, number>>({});
   const refresh = useCallback(async () => {
     if (fixture) return;
     if (activeKey.current !== `${userId}:${scope}:${edition}`) return;
@@ -83,8 +86,8 @@ export function useHomeFeed(scope: FeedScope, options?: { edition?: boolean }) {
       cached.current = next;
       void writeHomeFeedCache(next).catch(() => {});
     }
-    if (feed.status === "fulfilled") { setItems(feed.value.items); setCursor(feed.value.nextCursor); setComputedAt(feed.value.computedAt); setError(undefined); }
-    else setError("Some reading suggestions could not be loaded. Pull to refresh or try again.");
+    if (feed.status === "fulfilled") { setItems(feed.value.items); setCursor(feed.value.nextCursor); setComputedAt(feed.value.computedAt); setError(undefined); setReadSeq(stamp(feed.value.items, readSequence)); }
+    else { setError("Some reading suggestions could not be loaded. Pull to refresh or try again."); setReadSeq({}); }
     if (daily.status === "fulfilled") { setPicks(daily.value); setPicksError(undefined); }
     else setPicksError("Today's picks couldn't load.");
     if (reading.status === "fulfilled") setResume(reading.value.items);
@@ -95,7 +98,7 @@ export function useHomeFeed(scope: FeedScope, options?: { edition?: boolean }) {
     const key = `${userId}:${scope}:${edition}`;
     if (currentKey.current !== key) {
       currentKey.current = key; cached.current = undefined;
-      setLoading(true); setItems([]); setPicks(undefined); setResume([]); setCursor(undefined); setCounts(undefined); setOffline(false); setError(undefined); setPicksError(undefined);
+      setLoading(true); setItems([]); setPicks(undefined); setResume([]); setCursor(undefined); setCounts(undefined); setOffline(false); setError(undefined); setPicksError(undefined); setReadSeq({});
       setServerRead(undefined);
       setComputedAt(undefined);
     }
@@ -107,13 +110,15 @@ export function useHomeFeed(scope: FeedScope, options?: { edition?: boolean }) {
     if (busy.current || !cursor || !edition && scope === "for_you") return;
     const job = Symbol(); busy.current = job; setMore(true);
     const token = generation.current;
+    const issued = nextReadingSequence();
     try {
       const page = await MobileAPI.feed(scope, cursor);
       if (token !== generation.current) return;
       setItems(previous => {
-        const seen = new Set(previous.map(item => item.bookmark?.id ?? item.digest?.id));
-        return [...previous, ...page.items.filter(item => !seen.has(item.bookmark?.id ?? item.digest?.id))];
+        const seen = new Set(previous.map(homeKey));
+        return [...previous, ...page.items.filter(item => !seen.has(homeKey(item)))];
       }); setCursor(page.nextCursor); setError(undefined);
+      setReadSeq(previous => ({ ...previous, ...stamp(page.items, issued) }));
     } catch { if (token === generation.current) setError("The next reading lists could not be loaded. Try again."); }
     finally { if (busy.current === job) busy.current = undefined; if (token === generation.current) setMore(false); }
   };
@@ -122,8 +127,11 @@ export function useHomeFeed(scope: FeedScope, options?: { edition?: boolean }) {
     picksError: owned ? picksError : undefined, counts: owned ? counts : undefined,
     offline: owned && offline, resume: owned ? resume : [], serverRead: owned ? serverRead : undefined,
     loading: !owned || loading, refreshing: owned && refreshing, refresh, loadMore,
-    computedAt: owned ? computedAt : undefined,
+    computedAt: owned ? computedAt : undefined, readSeq: owned && !fixture ? readSeq : {},
     more: owned && more, hasMore: owned && Boolean(cursor) && (edition || scope !== "for_you"), error: owned ? error : undefined,
     readerName: fixture?.readerName,
     ...(fixture ? { ...fixture, loading: fixture.loading ?? false, refreshing: false, error: undefined, offline: false, more: false, hasMore: false } : {}) };
+}
+function stamp(items: FeedItem[], sequence: number): Record<string, number> {
+  return Object.fromEntries(items.flatMap(item => item.bookmark ? [[`bookmark:${item.bookmark.id}`, sequence]] : item.digest ? [[`digest:${item.digest.id}`, sequence]] : []));
 }

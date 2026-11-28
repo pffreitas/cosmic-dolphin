@@ -3,14 +3,15 @@ import { HomeFeedFixtureContext } from "@/hooks/HomeFeedFixtureContext";
 import { FlatList, Platform, RefreshControl, ScrollView, StatusBar, Text, TextInput, View, useWindowDimensions } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useRouter } from "expo-router";
-import type { ContinueReadingItem, FeedItem, FeedScope } from "@cosmic-dolphin/api-client";
+import type { ContinueReadingItem, FeedItem, FeedScope, LikeResponse } from "@cosmic-dolphin/api-client";
 import { Inbox, Link2, FileText, FolderTree } from "lucide-react-native";
 import { radius } from "@/constants/theme";
 import { useAuth } from "@/contexts/AuthContext";
 import { useCaptures } from "@/contexts/CaptureContext";
 import { useHomeFeed } from "@/hooks/useHomeFeed";
 import { useBookmarkActions } from "@/lib/bookmark-actions";
-import { nativeBookmark } from "@/lib/mobile-api";
+import { MobileAPI, nativeBookmark } from "@/lib/mobile-api";
+import { nextReadingSequence } from "@/lib/reading-sequence";
 import { CaptureStatus } from "@/components/CaptureStatus";
 import { CaptureFailureToast } from "@/components/CaptureFailureToast";
 import { BookmarkActionSheets, type ActionSheet } from "@/components/BookmarkActionSheets";
@@ -20,7 +21,7 @@ import { FloatingNavigation } from "@/components/web-home/FloatingNavigation";
 import { HomeToolbar } from "@/components/web-home/Chrome";
 import { Action, Copy, Segmented } from "@/components/web-home/Primitives";
 import { NativeFeedItem } from "@/components/web-home/FeedItem";
-import { HOME_SCOPES, captureUrl, greeting, scopeCopy, splitHome, updatedAt } from "@/components/web-home/data";
+import { HOME_SCOPES, captureUrl, greeting, homeKey, homeList, resolveHeart, scopeCopy, updatedAt, type HomeLikeRecord } from "@/components/web-home/data";
 import { useWebTheme, webText } from "@/components/web-home/theme";
 
 /** Key every private field/request/confirmation by owner before the next paint. */
@@ -42,6 +43,15 @@ function HomeEdition() {
   const now = __DEV__ && fixture?.now ? fixture.now : clock;
   const list = useRef<FlatList<FeedItem>>(null);
   const { drain, changeError, captures } = useCaptures();
+  // Owner-keyed and above the virtualized rows: survives scrolling, paging,
+  // refresh and opening a bookmark; an account change remounts all of it.
+  const [expanded, setExpanded] = useState<ReadonlySet<string>>(() => new Set());
+  const [likes, setLikes] = useState<Record<string, HomeLikeRecord>>({});
+  const pendingLikes = useRef(new Map<string, number>());
+  const operations = useRef(0);
+  const scopeGeneration = useRef(0);
+  const alive = useRef(true);
+  useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
   useEffect(() => { const timer = setInterval(() => setNow(new Date()), 60000); return () => clearInterval(timer); }, []);
   useFocusEffect(useCallback(() => {
     if (Platform.OS === "web") return;
@@ -60,16 +70,46 @@ function HomeEdition() {
   });
   const visible = feed.items.filter(item => controller.isVisible(item)).map(item => ({ ...item, bookmark: item.bookmark ? controller.view(item.bookmark) : undefined }))
     .filter(item => (item.type !== "own_save" && item.type !== "pending") || !item.bookmark?.readAt);
-  const edition = splitHome(visible);
+  const edition = homeList(visible);
   const hasCaptures = captures?.some(capture => !capture.bookmark || capture.bookmark.processingStatus === "processing" || !feed.items.some(item => item.bookmark?.id === capture.bookmark?.id)) || edition.saving.length > 0;
   const firstRun = scope === "for_you" && !hasCaptures && !feed.loading && !feed.error && feed.counts?.all === 0 && feed.counts.archived === 0;
   const readerName = feed.readerName ?? user?.user_metadata?.full_name ?? user?.user_metadata?.name ?? user?.email?.split("@")[0];
   const refresh = () => { void drain().catch(() => {}).then(feed.refresh); };
-  const entries = feed.loading ? [] : edition.rest;
-  const openScope = (next: FeedScope) => { setCommentsFor(undefined); setSelection(undefined); setError(undefined); setScope(next); list.current?.scrollToOffset({ offset: 0, animated: false }); };
+  const entries = feed.loading ? [] : edition.rows;
+  const openScope = (next: FeedScope) => { if (next === scope) return; scopeGeneration.current++; setLikes(current => Object.fromEntries(Object.entries(current).filter(([, record]) => record.pending).map(([key, record]) => [key, { pending: record.pending }]))); setCommentsFor(undefined); setSelection(undefined); setError(undefined); setExpanded(new Set()); setScope(next); list.current?.scrollToOffset({ offset: 0, animated: false }); };
+  const heartFor = (item: FeedItem) => {
+    const key = homeKey(item)!;
+    const subject = item.bookmark ?? item.digest!;
+    const read = subject.isLikedByCurrentUser === undefined ? { known: false as const, count: subject.likeCount ?? 0 } : { known: true as const, liked: subject.isLikedByCurrentUser, count: subject.likeCount ?? 0 };
+    return resolveHeart(read, feed.readSeq[key], likes[key], scopeGeneration.current);
+  };
+  const toggle = (key: string) => setExpanded(current => { const next = new Set(current); if (!next.delete(key)) next.add(key); return next; });
+  const like = async (item: FeedItem) => {
+    const key = homeKey(item)!;
+    const heart = heartFor(item);
+    if (!user || !heart.known || heart.pending || feed.offline || pendingLikes.current.has(key)) return;
+    const opId = ++operations.current;
+    const liked = !heart.liked;
+    const generation = scopeGeneration.current;
+    const base = { liked: heart.liked, count: heart.count };
+    pendingLikes.current.set(key, opId);
+    setLikes(current => ({ ...current, [key]: { pending: { opId, generation, base, liked, count: Math.max(0, heart.count + (liked ? 1 : -1)) }, confirmed: current[key]?.confirmed } }));
+    let reply: LikeResponse | undefined;
+    try { reply = item.digest ? await MobileAPI.digestLike(item.digest.id, liked, user.id) : await MobileAPI.like(item.bookmark!.id, liked, user.id); }
+    catch { reply = undefined; }
+    if (!alive.current || pendingLikes.current.get(key) !== opId) return;
+    pendingLikes.current.delete(key);
+    if (generation !== scopeGeneration.current) {
+      setLikes(current => { const next = { ...current }; delete next[key]; return next; });
+      return;
+    }
+    const seq = nextReadingSequence();
+    setLikes(current => ({ ...current, [key]: { confirmed: reply ? { liked: reply.isLikedByCurrentUser, count: reply.likeCount, seq } : { ...base, seq } } }));
+    if (!reply) setError("Couldn't update that like.");
+  };
   return <SafeAreaView edges={["top", "left", "right"]} style={{ flex: 1, backgroundColor: colors.bg }}>
     <HomeToolbar onError={setError} />
-    <FlatList ref={list} data={entries} keyExtractor={item => item.bookmark ? `bookmark:${item.bookmark.id}` : `digest:${item.digest?.id}`}
+    <FlatList ref={list} data={entries} keyExtractor={item => homeKey(item)!} extraData={{ expanded, likes, offline: feed.offline }}
       style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: firstRun ? 48 : 40, paddingBottom: 112, backgroundColor: colors.bg }}
       refreshControl={<RefreshControl refreshing={feed.refreshing && !feed.loading} onRefresh={refresh} tintColor={colors.accent} />}
       onEndReached={() => { if (!feed.error) void feed.loadMore(); }} onEndReachedThreshold={0.5}
@@ -88,17 +128,17 @@ function HomeEdition() {
             pendingBookmarks={edition.saving.flatMap(item => item.bookmark ? [nativeBookmark(item.bookmark)] : [])}
             onCompleted={feed.refresh} failedActions={bookmark => actions({ type: "own_save", bookmark })} /> : null}
           {feed.resume.length ? <ContinueReading items={feed.resume.slice(0, 3)} /> : null}
-          <View style={{ borderTopWidth: 1, borderColor: colors.border, paddingTop: 28 }}>
-            {feed.loading ? <HomeSkeleton /> : edition.lead ? <NativeFeedItem key={edition.lead.bookmark?.id} item={edition.lead} onComment={() => setCommentsFor(edition.lead)} variant="lead" actions={actions(edition.lead)} offline={feed.offline} onError={setError} /> : !entries.length && !feed.error ? <ScopeEmpty scope={scope} onReset={() => openScope("for_you")} /> : null}
-            {edition.lead && entries.length ? <Copy role="section" style={{ color: colors.fg, paddingBottom: 4 }}>More for you</Copy> : null}
+          <View style={{ borderTopWidth: 1, borderColor: colors.border, paddingTop: feed.loading || !entries.length ? 28 : 0 }}>
+            {feed.loading ? <HomeSkeleton /> : !entries.length && !feed.error ? <ScopeEmpty scope={scope} onReset={() => openScope("for_you")} /> : null}
           </View>
         </View>}
       </>}
-      renderItem={({ item }) => <NativeFeedItem item={item} onComment={() => setCommentsFor(item)} actions={actions(item)} offline={feed.offline} onError={setError} />}
+      renderItem={({ item }) => <NativeFeedItem item={item} onComment={() => setCommentsFor(item)} actions={actions(item)} offline={feed.offline} onError={setError}
+        heart={heartFor(item)} expanded={expanded.has(homeKey(item)!)} onToggle={() => toggle(homeKey(item)!)} onLike={() => { void like(item); }} />}
       ListFooterComponent={<View>
         {feed.error ? <InlineNotice message={feed.error} retry={feed.refresh} /> : null}
         {error ? <InlineNotice message={error} retry={() => setError(undefined)} /> : null}
-        {feed.more ? <HomeSkeleton /> : !feed.loading && !firstRun && !feed.hasMore && !feed.error && (edition.lead || entries.length) ? <Copy role="meta" style={{ paddingTop: 24, color: colors.fgTertiary }}>{"That's everything for now."}</Copy> : null}
+        {feed.more ? <HomeSkeleton /> : !feed.loading && !firstRun && !feed.hasMore && !feed.error && entries.length ? <Copy role="meta" style={{ paddingTop: 24, color: colors.fgTertiary }}>{"That's everything for now."}</Copy> : null}
       </View>} />
     {commentsFor?.bookmark ? <HomeComments key={commentsFor.bookmark.id} item={commentsFor} offline={feed.offline} onClose={() => setCommentsFor(undefined)} /> : null}
     <FloatingNavigation counts={feed.counts ?? null} />
@@ -184,7 +224,10 @@ function FirstSave() {
 }
 function HomeSkeleton() {
   const { colors } = useWebTheme();
-  return <View accessibilityLabel="Loading your feed" style={{ gap: 16, paddingVertical: 8 }}>
-    {[0.86, 0.52, 0.9, 0.76].map((width, i) => <View key={i} style={{ width: `${width * 100}%`, height: i < 2 ? 28 : 11, borderRadius: radius.xs, backgroundColor: colors.bgInset }} />)}
+  const line = (width: number, height: number) => ({ width: `${width * 100}%` as const, height, borderRadius: radius.xs, backgroundColor: colors.bgInset });
+  return <View accessibilityLabel="Loading your feed">
+    {[0, 1, 2].map(row => <View key={row} style={{ gap: 8, paddingTop: 12, paddingBottom: 12, borderBottomWidth: 1, borderColor: colors.border }}>
+      <View style={line(0.4, 11)} /><View style={line(0.86, 20)} /><View style={line(0.52, 20)} /><View style={line(0.92, 11)} />
+    </View>)}
   </View>;
 }

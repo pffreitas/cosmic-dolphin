@@ -134,7 +134,7 @@ it("own overflow and long press expose exactly five actions, including not-done 
   expect(await screen.findByRole("button", { name: "Inbox" })).toBeTruthy();
 });
 it.each(["followed_save", "reshare"])("%s has only Open, Save to Library and Not for me in its menu, with no Done or Later", async type => {
-  picks = []; items = [{ type, bookmark: bookmark("foreign", { userId: "other" }) }];
+  picks = []; items = [{ type, bookmark: bookmark("foreign", { userId: "other", isPublic: true, shareSlug: "public-article", likeCount: 0, isLikedByCurrentUser: false }) }];
   home(); await screen.findByText("Article foreign");
   expect(screen.queryByRole("button", { name: "Done" })).toBeNull();
   expect(screen.queryByRole("button", { name: "Later" })).toBeNull();
@@ -150,7 +150,7 @@ it.each(["followed_save", "reshare"])("%s has only Open, Save to Library and Not
 it("a digest's long-press menu offers Open only and exposes no mutation controls", async () => {
   picks = []; items = [{ type: "digest", digest: { id: "digest", title: "Fictional digest", summary: "Summary", keyPoints: [], sources: [] } }];
   home(); await screen.findByText("Fictional digest");
-  fireEvent(screen.getByRole("button", { name: "Open Fictional digest" }), "longPress");
+  fireEvent(screen.getByRole("button", { name: "Open digest: Fictional digest" }), "longPress");
   expect(screen.getByRole("button", { name: "Open" })).toBeTruthy();
   for (const name of ["Done", "Later", "Save to Library", "Not for me", "Mark done", "Move to topic…"]) expect(screen.queryByRole("button", { name })).toBeNull();
   expect(writes).toEqual([]);
@@ -184,7 +184,7 @@ it("own screen-reader Mark done, Later and More actions perform the same visible
   expect(screen.getByRole("button", { name: "Mark done" })).toBeTruthy();
 });
 it.each(["followed_save", "reshare"])("%s has no horizontal responder or owner screen-reader actions", async type => {
-  picks = []; items = [{ type, bookmark: bookmark("foreign", { userId: "other" }) }];
+  picks = []; items = [{ type, bookmark: bookmark("foreign", { userId: "other", isPublic: true, shareSlug: "public-article", likeCount: 0, isLikedByCurrentUser: false }) }];
   home(); await screen.findByText("Article foreign");
   expect(screen.queryByTestId("swipe-card-foreign")).toBeNull();
   const title = screen.getByRole("button", { name: "Open Article foreign" });
@@ -204,7 +204,7 @@ it("own Not for me hides its original Home slot immediately, and visible Undo re
   await waitFor(() => expect(writes).toHaveLength(2)); expect(JSON.parse(writes[1].body!)).toEqual({ isArchived: false });
 });
 it("visible Save calls existing reshare and stays unsaved on failure", async () => {
-  picks = []; items = [{ type: "reshare", bookmark: bookmark("foreign", { userId: "other" }) }];
+  picks = []; items = [{ type: "reshare", bookmark: bookmark("foreign", { userId: "other", isPublic: true, shareSlug: "public-article", likeCount: 0, isLikedByCurrentUser: false }) }];
   mutation = async () => { throw new TypeError("reshare offline"); };
   home(); await screen.findByText("Article foreign"); fireEvent.press(screen.getByRole("button", { name: "Save" }));
   await screen.findByText("Couldn't save this link. Try again.");

@@ -46,7 +46,7 @@ const bookmark = (id: string, topic: string) => ({
   cosmicTags: [topic],
 });
 it("changes the server feed scope through the web Home control", async () => {
-  (useHomeFeed as jest.Mock).mockImplementation(() => ({ loading: false, refreshing: false, resume: [], refresh: jest.fn(), loadMore: jest.fn(), more: false, hasMore: false,
+  (useHomeFeed as jest.Mock).mockImplementation(() => ({ loading: false, refreshing: false, resume: [], refresh: jest.fn(), loadMore: jest.fn(), more: false, hasMore: false, readSeq: {},
     items: [bookmark("ai", "AI"), bookmark("design", "Design")].map(bookmark => ({ type: "own_save", bookmark })) }));
   renderRouter({ index: HomeScreen });
   fireEvent.press(screen.getByRole("radio", { name: "Following" }));
