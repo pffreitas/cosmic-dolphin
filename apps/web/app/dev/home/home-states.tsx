@@ -81,10 +81,6 @@ const STATES: { value: StateKey; label: string }[] = [
 /**
  * `/dev/home` — Home's state gallery.
  *
- * Every state the page owes (docs/design-system/pages.md § Home) plus every
- * shared row case: text-row skeletons with the rail's labels already
- * readable, the display-size hero, an empty scope that keeps its segmented
- * control, the inline error panel, and the persistent offline strip.
  */
 export function HomeStates() {
   const [fixtureStore] = React.useState(makeStore);
@@ -130,8 +126,6 @@ export function HomeStates() {
           forceOffline={state === "offline"}
           scope={state === "empty-scope" ? FeedScope.Following : FeedScope.ForYou}
           entries={state === "new-user" || state === "empty-scope" ? [] : state === "row-cases" ? ROW_CASES : POPULATED}
-          // The infinite-scroll sentinel is a skeleton row and the only paging
-          // affordance; `offline` keeps the loader inert so it stays in view.
           nextCursor={state === "paging" ? "cursor-fixture" : undefined}
           computedAt={COMPUTED_AT}
           newUser={state === "new-user"}

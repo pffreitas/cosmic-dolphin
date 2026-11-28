@@ -17,19 +17,11 @@ import { FeedClientAPI } from "@/lib/api/feed-client";
 import { AccountObserver } from "@/components/providers/account-observer";
 import { nextHomeSequence } from "@/lib/store/slices/homeSlice";
 
-/**
- * Home through its real parts — docs/specs/2026-11-27-headline-brief-home.md.
- *
- * The real HomeView, rows, root Redux store and generated API client. The
- * network edge (`fetch`) and the Supabase session are the only stand-ins, so
- * what is asserted is what a reader sees and what the server receives.
- */
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 const mounted: { root: Root; container: HTMLElement }[] = [];
 
-/** The app's React 18, mounted for real; every event is flushed inside `act`. */
 function render(element: React.ReactElement) {
   const container = document.body.appendChild(document.createElement("div"));
   const root = createRoot(container);
@@ -168,7 +160,6 @@ function mount(store: AppStore, element: React.ReactElement) {
   );
 }
 
-/** Text a reader hears: decorative `aria-hidden` content removed, spaces collapsed. */
 function spoken(element: Element): string {
   const copy = element.cloneNode(true) as Element;
   copy.querySelectorAll("[aria-hidden='true']").forEach((node) => node.remove());
@@ -210,7 +201,6 @@ describe("every Home row case", () => {
     if (want.opens === "public") expect(headline?.getAttribute("href")).toBe(want.webHref ?? `/s/${want.slug}`);
     if (want.opens === "unavailable") expect(headline).toBeNull();
 
-    // Source and age first, one each, above the headline.
     const source = want.sourceUrl
       ? scope.getByRole("link", { name: `Open original source: ${want.source}` })
       : scope.getByText(want.source);
@@ -250,7 +240,6 @@ describe("every Home row case", () => {
       expect(like.textContent).toBe(want.like.count ? String(want.like.count) : "");
     }
 
-    // FR-6/FR-7: no images, tags, reading time, ranking reason or own-save labels.
     expect(row.querySelectorAll("img")).toHaveLength(0);
     for (const removed of ["you saved this", "Why this appeared", "In your library", "min read", "urbanism", "You saved this and haven't opened it yet."]) {
       expect(row.textContent).not.toContain(removed);
@@ -636,7 +625,6 @@ describe("hearts", () => {
     await waitFor(() => expect(sent).toHaveLength(1));
     first.unmount();
 
-    // Open-return with the same (older) server payload while the write is held.
     const back = mount(store, view());
     expect(heart().getAttribute("aria-pressed")).toBe("true");
     expect(heart().disabled).toBe(true);
@@ -644,13 +632,11 @@ describe("hearts", () => {
     expect(heart().textContent).toBe("15");
     back.unmount();
 
-    // A cached payload from before the write: the reply still wins.
     mount(store, view());
     expect(heart().getAttribute("aria-pressed")).toBe("true");
     expect(heart().textContent).toBe("15");
     cleanup();
 
-    // A read issued after the reply is newer truth and replaces it.
     const later = entriesFor(cases.rows.map((row) => row.item), nextHomeSequence()).map((entry) =>
       entry.key === KEY ? { ...entry, like: { known: true as const, liked: false, count: 12 } } : entry
     );

@@ -31,7 +31,6 @@ function Dot() {
   return <View accessible={false} style={{ width: 3, height: 3, borderRadius: radius.pill, backgroundColor: colors.fgTertiary }} />;
 }
 
-/** Footer controls are 44pt and carry no slop, so a wrapped second line never overlaps the first. */
 const TARGET = { minHeight: 44, minWidth: 44 } as const;
 
 function SourceLine({ row }: { row: HomeRow }) {

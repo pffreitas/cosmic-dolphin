@@ -1,13 +1,3 @@
-/**
- * The first-sentence preview of a Home row's brief — headline-brief-home spec
- * §8.4 (D-9, D-15).
- *
- * This file is byte-identical in apps/web/components/feed and
- * apps/mobile/components/web-home, and both run the shared cases in
- * apps/mobile/dev/home-row-cases.json. Hermes has no Intl.Segmenter, so the
- * rule is plain string logic: the first terminal run that ends a sentence, and
- * the whole field whenever a period boundary could be an abbreviation.
- */
 
 export interface BriefPreview {
   /** The field with outer whitespace trimmed. */
@@ -27,7 +17,6 @@ const SHORT_WORD = new RegExp("^\\p{L}{1,4}$", "u");
 const DOTTED = new RegExp("^\\p{L}{1,4}(?:\\.\\p{L}{1,4})+$", "u");
 const UPPER_INITIAL = new RegExp("^\\p{Lu}", "u");
 
-/** A period after "Dr", "EU", "e.g" or a lone short word might not end a sentence. */
 function uncertainPeriod(before: string): boolean {
   const words = before.split(WHITESPACE);
   const token = words[words.length - 1].replace(OPENING, "");

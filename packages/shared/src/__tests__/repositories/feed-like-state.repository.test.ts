@@ -9,11 +9,6 @@ import { SocialRepositoryImpl } from "../../repositories/social.repository";
 import { SocialServiceImpl } from "../../services/social.service";
 import { FeedRankingServiceImpl } from "../../services/feed-ranking.service";
 
-/**
- * headline-brief-home spec §8.4 and NFR-2/NFR-3, against the disposable
- * database: one query per page, live counts, viewer-scoped membership, and a
- * warm ranking cache that never serves an older like state.
- */
 
 async function account(db: Kysely<Database>, handle: string): Promise<string> {
   const id = crypto.randomUUID();

@@ -4,18 +4,6 @@ import type { FeedScope, LikeResponse } from "@cosmic-dolphin/api-client";
 import { FeedClientAPI } from "@/lib/api/feed-client";
 import type { HomeLikeRead, HomeSubject } from "@/components/feed/home-data";
 
-/**
- * Home's view state — docs/specs/2026-11-27-headline-brief-home.md §8.3, §8.6.
- *
- * Memory only: which briefs are expanded, and the heart writes Home owns. It
- * lives in root Redux so it survives opening a bookmark and coming back, and
- * nowhere else, so a relaunch starts collapsed.
- *
- * Every record carries the owner epoch it was made under. The epoch moves on
- * each account transition, so A → B → A cannot revive A's earlier state, and a
- * completion from before a transition is dropped by epoch and operation id
- * rather than by comparing owners.
- */
 
 export interface HomeLikeRecord {
   ownerEpoch: number;

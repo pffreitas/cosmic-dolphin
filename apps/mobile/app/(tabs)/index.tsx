@@ -43,8 +43,6 @@ function HomeEdition() {
   const now = __DEV__ && fixture?.now ? fixture.now : clock;
   const list = useRef<FlatList<FeedItem>>(null);
   const { drain, changeError, captures } = useCaptures();
-  // Owner-keyed and above the virtualized rows: survives scrolling, paging,
-  // refresh and opening a bookmark; an account change remounts all of it.
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(() => new Set());
   const [likes, setLikes] = useState<Record<string, HomeLikeRecord>>({});
   const pendingLikes = useRef(new Map<string, number>());

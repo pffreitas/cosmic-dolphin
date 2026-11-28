@@ -128,10 +128,6 @@ class FakeFeedRepository implements FeedRepository {
   topics: TopicCountRow[] = [];
   people: FollowedPersonRow[] = [];
 
-  /**
-   * Live like truth, keyed `${type}:${id}`. Absent keys fall back to the row
-   * the fake already holds; ids in `deleted` are rows that no longer exist.
-   */
   likeTruth = new Map<string, { likeCount: number; liked: boolean }>();
   deleted = new Set<string>();
   likeStateCalls: PageLikeSubject[][] = [];
@@ -1004,9 +1000,6 @@ describe("the cache", () => {
   });
 });
 
-// ---------------------------------------------------------------------------
-// Viewer like truth — headline-brief-home spec §8.4, FR-11, FR-12, NFR-2
-// ---------------------------------------------------------------------------
 
 const AUTHOR = "22222222-2222-2222-2222-222222222222";
 
@@ -1086,7 +1079,6 @@ describe("viewer like truth on every page", () => {
     const orderBefore = subjectsOf(before.items);
     const reasonsBefore = before.items.map((item) => item.rankingReason);
 
-    // An acknowledged like on the public bookmark and the digest, after the head was cached.
     repository.likeTruth.set("bookmark:public", { likeCount: 1, liked: true });
     repository.likeTruth.set("digest:dg-1", { likeCount: 1, liked: true });
     const after = await service.getFeed(VIEWER, { now: new Date(NOW.getTime() + 60_000) });
@@ -1096,11 +1088,9 @@ describe("viewer like truth on every page", () => {
     expect(after.items.map((item) => item.rankingReason)).toEqual(reasonsBefore);
     expect(after.items.find((item) => item.bookmark?.id === "public")!.bookmark).toMatchObject({ likeCount: 1, isLikedByCurrentUser: true });
     expect(after.items.find((item) => item.digest?.id === "dg-1")!.digest).toMatchObject({ likeCount: 1, isLikedByCurrentUser: true });
-    // The earlier response is untouched: outgoing objects are clones, not the cached session.
     expect(before.items.find((item) => item.bookmark?.id === "public")!.bookmark).toMatchObject({ likeCount: 0, isLikedByCurrentUser: false });
     expect(before.items.find((item) => item.digest?.id === "dg-1")!.digest).toMatchObject({ likeCount: 0, isLikedByCurrentUser: false });
 
-    // And a later unlike is visible again, from the same session.
     repository.likeTruth.set("bookmark:public", { likeCount: 0, liked: false });
     const third = await service.getFeed(VIEWER, { now: new Date(NOW.getTime() + 120_000) });
     expect(third.metrics.cacheHit).toBe(true);
@@ -1133,7 +1123,6 @@ describe("viewer like truth on every page", () => {
 
     await expect(makeService(repository).getFeed(VIEWER, { now: NOW })).rejects.toThrow("viewer like lookup failed");
 
-    // The route runs on the wall clock, so its candidate must be recent by that clock.
     repository.ownUnread = [bookmarkRow({ id: "a", created_at: new Date(), updated_at: new Date() })];
     const { default: Fastify } = await import("fastify");
     const app = Fastify();

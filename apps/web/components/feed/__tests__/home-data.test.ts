@@ -7,14 +7,6 @@ import cases from "../../../../mobile/dev/home-row-cases.json";
 import { previewBrief } from "../brief-preview";
 import { homeRows, toHomeEntries, type HomeBookmarkEntry, type HomeDigestEntry } from "../home-data";
 
-/**
- * Home's pure half — docs/specs/2026-11-27-headline-brief-home.md §8.4.
- *
- * The sentence cases and row cases are shared with the native client
- * (apps/mobile/dev/home-row-cases.json). The approved prototype's own
- * `segment()` is run over the same sentences, so the rule here is the rule
- * that was approved, not a reading of it.
- */
 
 const ROOT = path.resolve(__dirname, "../../../../..");
 const NOW = new Date(cases.now);
@@ -63,7 +55,6 @@ describe("Home rows from the feed payload", () => {
     if (want.opens === "public") expect(entry.href).toBe(want.webHref ?? `/s/${want.slug}`);
     if (want.opens === "unavailable") expect(entry.href).toBeUndefined();
 
-    // Nothing image-, tag-, time- or reason-shaped reaches a Home row.
     expect(Object.keys(entry)).not.toEqual(expect.arrayContaining(["thumbnailUrl"]));
     for (const field of ["thumbnailUrl", "readingTime", "rankingReason", "summary", "variant"]) {
       expect(entry).not.toHaveProperty(field);

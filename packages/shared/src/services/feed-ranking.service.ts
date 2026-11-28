@@ -1804,9 +1804,6 @@ export class FeedRankingServiceImpl implements FeedRankingService {
       slice.push(entry);
     }
 
-    // Viewer truth is read for the returned page only and copied onto clones;
-    // the cached session keeps its own objects. A subject with no row left is
-    // dropped rather than given invented counts.
     const truth = slice.length
       ? await this.feedRepository.findPageLikeState(
           userId,

@@ -6,14 +6,6 @@ import type { ProcessingStep } from "@/components/ai/processing-steps";
 import { previewBrief, type BriefPreview } from "./brief-preview";
 import { pipelineSteps } from "./feed-data";
 
-/**
- * Home's text-only rows — docs/specs/2026-11-27-headline-brief-home.md §8.4.
- *
- * Explore keeps `feed-data.ts`'s entries; these are Home's alone. A Home row
- * has no image, tag, reading-time or ranking-reason field, so it cannot render
- * one. Times are formatted here, on the server, for the hydration reason
- * `feed-data.ts` gives.
- */
 
 /** The one text a row shows, in the precedence the spec sets. */
 export type HomeText =

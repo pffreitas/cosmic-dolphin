@@ -12,12 +12,6 @@ import { previewBrief } from "@/components/web-home/brief-preview";
 import cases from "../../dev/home-row-cases.json";
 import HomeScreen from "../(tabs)/index";
 
-/**
- * Native Home rows through the real Home, auth, providers, MobileAPI and
- * generated client — docs/specs/2026-11-27-headline-brief-home.md. Only the
- * network edge (`fetch`), the Supabase session and the in-app browser are
- * stand-ins. The row and sentence cases are the ones web renders too.
- */
 
 let mockSession: { access_token: string; user: { id: string; email: string; user_metadata: object } } | null;
 let mockAuthChange: (event: string, session: unknown) => void;
@@ -114,7 +108,6 @@ describe("every Home row case", () => {
     await screen.findByTestId(`feed-card-${id}`);
     const row = within(card(id));
 
-    // Source and age above the headline, once.
     const texts = row.UNSAFE_getAllByType(Text).map(textOf);
     const sourceAt = texts.indexOf(want.source);
     const headlineAt = texts.indexOf(want.headline);
@@ -146,7 +139,6 @@ describe("every Home row case", () => {
     expect(row.UNSAFE_queryAllByType(Image)).toHaveLength(0);
     for (const removed of ["you saved this", "Why this appeared", "In your library", "min read", "urbanism", "More for you"]) expect(texts.join(" ")).not.toContain(removed);
 
-    // The headline opens the owner or public route, and nothing for a public save without a slug.
     fireEvent.press(row.getByText(want.headline));
     if (want.opens === "unavailable") {
       expect(route.getPathname()).toBe("/");
@@ -308,14 +300,12 @@ describe("hearts on native", () => {
     await waitFor(() => expect(likes()).toHaveLength(1));
     expect(likes()[0]).toMatchObject({ method: "PUT", auth: "Bearer token-reader" });
 
-    // A refresh issued while the write is pending still carries the old state.
     await act(async () => { fireEvent(screen.UNSAFE_getByType(RefreshControl), "refresh"); });
     expect(heart().props.accessibilityState).toMatchObject({ selected: true, disabled: true });
     await act(async () => likes()[0].resolve(json(200, { likeCount: 21, isLikedByCurrentUser: true })));
     expect(heart().props.accessibilityState).toMatchObject({ selected: true, disabled: false });
     expect(within(heart()).getByText("21")).toBeTruthy();
 
-    // A read issued after the reply is newer truth.
     feedItems = () => [{ ...item, bookmark: { ...item.bookmark, likeCount: 12, isLikedByCurrentUser: false } }];
     await act(async () => { fireEvent(screen.UNSAFE_getByType(RefreshControl), "refresh"); });
     await waitFor(() => expect(within(heart()).getByText("12")).toBeTruthy());

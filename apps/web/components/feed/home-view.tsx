@@ -522,8 +522,6 @@ function HomeEdition({
   const dispatch = useAppDispatch();
   const hydrated = useHydrated();
 
-  // Root Redux outlives this page; whose state it holds and for which scope
-  // is settled before the first paint, and selectors refuse anything else.
   useIsomorphicLayoutEffect(() => {
     dispatch(accountRendered(viewerId));
     dispatch(homeScopeEntered({ ownerId: viewerId, scope }));
