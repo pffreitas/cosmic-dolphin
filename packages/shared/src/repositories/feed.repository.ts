@@ -123,6 +123,18 @@ export interface SocialProofRow {
   likes: number;
 }
 
+/** One social subject on a returned feed page. */
+export interface PageLikeSubject {
+  type: "bookmark" | "digest";
+  id: string;
+}
+
+/** Live like truth for one subject, scoped to one viewer. */
+export interface PageLikeState extends PageLikeSubject {
+  likeCount: number;
+  isLikedByCurrentUser: boolean;
+}
+
 export interface FeedRepository {
   /**
    * Own unread saves inside the window, newest first, capped.
@@ -139,6 +151,15 @@ export interface FeedRepository {
 
   /** Live owner state for cached entries; deleted rows are absent. */
   findOwnState?(userId: string, ids: string[]): Promise<BookmarkRow[]>;
+
+  /**
+   * Live counts and the viewer's own membership for one returned page, in one
+   * query. A subject whose row no longer exists is absent from the result.
+   */
+  findPageLikeState(
+    viewerId: string,
+    subjects: PageLikeSubject[]
+  ): Promise<PageLikeState[]>;
 
   /**
    * Public saves from the people the viewer follows, newest first, capped.
@@ -330,6 +351,60 @@ export class FeedRepositoryImpl
   async findOwnState(userId: string, ids: string[]): Promise<BookmarkRow[]> {
     if (!ids.length) return [];
     return this.db.selectFrom("bookmarks").selectAll().where("user_id", "=", userId).where("id", "in", ids).execute();
+  }
+
+  async findPageLikeState(
+    viewerId: string,
+    subjects: PageLikeSubject[]
+  ): Promise<PageLikeState[]> {
+    const bookmarkIds = subjects.filter((s) => s.type === "bookmark").map((s) => s.id);
+    const digestIds = subjects.filter((s) => s.type === "digest").map((s) => s.id);
+    if (bookmarkIds.length === 0 && digestIds.length === 0) return [];
+
+    return this.executeQuery(async () => {
+      const bookmarks = this.db
+        .selectFrom("bookmarks as b")
+        .select((eb) => [
+          sql<PageLikeSubject["type"]>`'bookmark'`.as("type"),
+          "b.id as id",
+          "b.like_count as like_count",
+          eb
+            .exists(
+              eb
+                .selectFrom("bookmark_likes as l")
+                .select(sql`1`.as("one"))
+                .whereRef("l.bookmark_id", "=", "b.id")
+                .where("l.user_id", "=", viewerId)
+            )
+            .as("liked"),
+        ])
+        .where((eb) => (bookmarkIds.length ? eb("b.id", "in", bookmarkIds) : eb.lit(false)));
+      const digests = this.db
+        .selectFrom("feed_digests as d")
+        .select((eb) => [
+          sql<PageLikeSubject["type"]>`'digest'`.as("type"),
+          "d.id as id",
+          "d.like_count as like_count",
+          eb
+            .exists(
+              eb
+                .selectFrom("feed_digest_likes as l")
+                .select(sql`1`.as("one"))
+                .whereRef("l.digest_id", "=", "d.id")
+                .where("l.user_id", "=", viewerId)
+            )
+            .as("liked"),
+        ])
+        .where((eb) => (digestIds.length ? eb("d.id", "in", digestIds) : eb.lit(false)));
+
+      const rows = await bookmarks.unionAll(digests).execute();
+      return rows.map((row) => ({
+        type: row.type,
+        id: row.id,
+        likeCount: Number(row.like_count),
+        isLikedByCurrentUser: Boolean(row.liked),
+      }));
+    }, "findPageLikeState");
   }
 
   async findFollowedSaves(
