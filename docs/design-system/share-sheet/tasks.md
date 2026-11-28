@@ -2,44 +2,59 @@
 
 ## Current outcome and next gate
 
-- Outcome: approved iOS rich preview with the static Gargantua mark is implemented. Animation is deferred. Local native gate passed 24 tests; Release extension builds and light/dark controller fixtures passed.
-- Next gate: obtain current-head shipping verification after the one-line extension-host background correction. The first Sol verifier passed head 705de8cf with notes; the correction and all 25 native tests pass locally. Then merge and deliver production iOS/TestFlight.
-- Owner: independent Sol verifier for the shipping verdict; this release agent for merge and production delivery. Existing release authorization remains valid.
-- Authorization: user requested `$cosmic-mode full send to prod` on 2026-11-28. This authorizes task commits/pushes, PR review replies, merge and production iOS/TestFlight delivery to the existing internal Beta group. No public App Store or audience expansion is part of this release.
-- Release state: PR https://github.com/pffreitas/cosmic-dolphin/pull/268, head `705de8cfc15142f9f95246cb6b36695ea3d9b85e`, based on `0d665a98`. Original base remains `738681fde4e81154d0508f794629b50e2234b024`. No merge, new production build or submission yet. Production build counter read: 30.
+- Outcome: the approved rich iOS share sheet is merged. The signed production build and its single submission finished. Apple processed build 31 as valid and assigned it to the existing internal Beta group.
+- Next gate: none after this record is integrated into `main`. Production delivery and owned cleanup are complete.
+- Owner: this release agent. Existing release authorization remains valid.
+- Authorization: the user requested `$cosmic-mode full send to prod` on 2026-11-28. This covers task commits, pushes, review replies, merge and production iOS/TestFlight delivery to the existing internal Beta group. Public App Store release and audience expansion are outside this task.
 
-## Approved scope
+## Implemented scope
 
-The share sheet renders the unchanged approved charcoal/white logo, serif page title, source, optional thumbnail and page description. Metadata is presentation-only and never delays URL capture or the existing 1.5-second completion interval. Preserve the restricted share-key body, durable queue, Close, offline fallback, VoiceOver and loading/Reduce Motion behavior. Animation remains out of scope.
+The share sheet uses the unchanged approved charcoal/white Gargantua logo, serif page title, source, optional thumbnail and description. Safari supplies document metadata through its preprocessor. Other apps can use optional Apple Link Presentation. Metadata remains presentation-only. It does not enter the restricted share-key body or delay durable URL capture, Close or the existing 1.5-second completion interval.
 
-The latest user correction was “Let’s leave the animation out of scope for now and just use the logo mark.” The user then requested production delivery after confirmation that the actual iOS code is implemented. README.md describes the implementation; preview.html shows current controller fixtures. The earlier design iterations and failed checks are retained in history.md.
+The final lifecycle correction cancels optional preview work on both UIKit and extension-host background notifications. Capture uses a separate transport and retains its owner-bound recovery row. Repeated notifications are safe, and dismissed controllers reject late metadata.
 
-## Delivery protocol
+[README.md](README.md) describes the renderer and fixture builder. [preview.html](preview.html) shows simulator controller captures. [history.md](history.md) retains the design changes, failed proofs, reviewer findings and recovery attempts.
 
-- Use cosmic-mode Shipping for this already implemented feature. One ready PR against main, one independent verifier in an isolated checkout. A verified PASS or PASS+NOTES plus current CI/review clearance is required before a guarded squash merge.
-- Keep one review ledger. No arbitrary iteration cap was requested; record each verifier run and every meaningful fix without resetting history.
-- Use repository-native checks and the release runbook. Preserve maintained iOS projects and agent hooks. Do not run clean prebuild or change shared infrastructure.
-- Production endpoint is the existing production iOS profile and internal TestFlight Beta group. Cloud builds have recently failed on quota; resolve current availability before choosing the local production path. Use the exact verified artifact for one submission.
-- Keep merged, production-build, submission, Apple processing and Beta-group states separate. Physical-device share, normal-session and spoken VoiceOver remain unverified; do not describe fixtures or signatures as those proofs.
-- Backend has no source changes in this task. Bind any reused backend proof to unchanged compiler/image inputs and verify live health.
+## Release receipt
 
-## Review ledger and proof
+| Stage | Result |
+| --- | --- |
+| Source | PR [#268](https://github.com/pffreitas/cosmic-dolphin/pull/268) squash merged as `157efd6f4bac9f89244010738e9a924f5624952d` |
+| Review | Independent GPT-6.1 Sol through Codex, high effort, PASS+NOTES for `2088eaf55e5e1fbd5f00134da4d8904374a5045e`; merged tree matches |
+| CI | Both checks passed; [Mobile gate](https://github.com/pffreitas/cosmic-dolphin/actions/runs/46159109981/job/141023772108) |
+| Production build | Local EAS production build, `1.0.0 (31)`, finished and signed-artifact inspection passed |
+| Submission | [5dc4f38c-faeb-465f-bd3a-5b8f89795ff9](https://expo.dev/accounts/cosmic-dolphin/projects/cosmic-dolphin/submissions/5dc4f38c-faeb-465f-bd3a-5b8f89795ff9), `FINISHED` |
+| Apple / Beta | `VALID`, unexpired, `IN_BETA_TESTING`; build `047ba9dc-dd1d-4768-9f93-3daa0ecfafec` is assigned to the existing internal Beta group |
+| Backend | No task changes; compiler/image inputs match deployed `0eb3f751`; production health was checked |
 
-- Author proof before delivery: 24 native tests, Release simulator extension build, exact logo assets in both modes, held-preview independence/stale completion, metadata parsing and thumbnail downsampling. Static-logo screenshot pair is in evidence/.
-- Comment review: Opus 5.5, Claude Code, xhigh. Reported 8 comments/12 lines to delete and two trivial fixes. Accepted the deletions, renamed `fromWebPage` to `hasPageMetadata`, and rebuilt the task-owned preview bundle from a fresh directory. No application behavior changed by those cleanups.
-- Production preflight: EAS CLI 27.11.0 authenticated; existing signing/submission route and internal Beta group confirmed by the prior build-30 receipt. Live API health returns ok. New signed artifact and Apple state still pending.
+Original base: `738681fde4e81154d0508f794629b50e2234b024`. Final review base: `0d665a98d7dfbc5d1bd65280b203b5aa4d822d9a`.
 
-## Implementation history
+IPA SHA-256: `aa224d0ee903914e08fccd76963ea72c757f627627c69a7dbd2ad7e7ab01be7d`.
 
-See history.md for the starting clean state, rejected/deferred artwork, original native failures, fixes and prior source-only check receipts. Deferred assets live outside the candidate under `/Users/paulo.freitas/.cache/cosmic-rich-share-deferred-animation` and are not release inputs.
+Both signed targets use version `1.0.0`, build `31`, minimum iOS `15.1`, the existing app group and shared keychain group. App Store profiles expire 2027-01-22. The bundle uses the production API/issuer, contains both approved logo marks and expected fonts, and excludes preview fixtures and animation atlases. Xcode optimizes PNG encoding. Decoded alpha and opaque colors match; partially transparent charcoal edges differ by less than one premultiplied channel value.
 
-- Shipping verifier startup failed on Opus 5.5 via Cursor at high effort with “You've reached your monthly usage limit.” No verification ran. The failed task was stopped. T3 orchestration forbids a harness change without a user override; pending choices are the same Opus model through Claude Code or waiting for Cursor quota. Full mobile checks and package preflight are complete.
+## Validation and proof limits
 
-- User override: “use sol 6.1 via codex.” Fresh independent verifier uses `gpt-6.1-sol`, standard Codex provider, high reasoning effort, isolated checkout. The Cursor task remains failed/stopped. No model or release permission remains pending.
+- Independent base controller: 20 focused native tests passed. Final controller: 25 tests passed. The four existing local-API/database publication tests were excluded from this UI gate.
+- Three Safari preprocessor tests and eight real metadata/transport probes passed. Light, dark, error, queued, long-title/no-image and AX3 fixtures keep Close reachable.
+- Held-save and repeated-background probes preserve the capture request and recovery row. Close completes once after acknowledgement and rejects late preview updates.
+- Full mobile Jest: 43 passing suites, 340 tests, one skipped. Lint, TypeScript, token consistency, fresh API generation and Release extension builds passed.
+- Real Safari host emission, normal production session, physical-device and spoken VoiceOver proof remain unverified. Simulator/controller, signing and TestFlight evidence are separate. These results do not claim physical or spoken accessibility acceptance.
 
-- Verifier device incident: the shell-created 2CA simulator was absent from T3 inventory. F3CF returned a bound command, but install refused DEVICE_IN_USE for another task; no install/UI was dispatched. Base/head native test runners had already passed 20/20 and 24/24 there, so surface proof remains outstanding. Root closed only its own t3-63c809f83d6850584be886ed claim on 17E84CCF-C501-4CBF-B3C2-6A818C8B96CF without shutdown, and directed the running verifier to acquire a fresh claim on that now-free T3-visible device. The other task's claim was left intact.
+## Release operation
 
-- Sol verified real metadata loading and the rendered iPhone controller, but showed the documented extension-host background notification did not cancel the optional preview. Root reproduced this in `testExtensionHostBackgroundCancelsOnlyOptionalPreview`: one failing assertion on the current code. Added that host notification to the existing idempotent preview cancellation path; original UIKit/loading/capture behavior is preserved. Regression and full focused native gates are running on a separately claimed iPad simulator to avoid the verifier's iPhone session.
+Cloud quota is exhausted through December 1, so this release used the existing local EAS production/signing route. It allocated build 31 once and submitted the inspected IPA once. Apple processing does not justify rebuilding or reuploading.
 
-- Independent verifier 1: GPT-6.1 Sol via Codex, high, PASS+NOTES posted on PR #268 at head `705de8cfc15142f9f95246cb6b36695ea3d9b85e`. Base 20/20, head 24/24, eight actual metadata/transport probes and three preprocessor tests pass. Original exploratory subsecond LP cancellation expectation failed but was not an approved requirement; actual capture/Close and dismissed-title proofs pass. Owned fixture server and simulator claim were released by the verifier. Report retained in the owned release cache as `verification-705de8cf.md`.
-- Lifecycle correction: one host-notification regression test failed before the change, then all 25 focused native tests passed on the owned iPad. Release extension build passed. Current-head verification must cover this one-line observer addition before merge; no new scope or release permission is required.
+The exact merged archive excludes environment, dependency and agent-hook files. A process-scoped `core.ignorecase=false` resolves the retained hook casing check. Shared Git settings and hooks were preserved. Expo Doctor retained the same multiple-lockfile, committed-native/app-config and SDK package warnings as build 30. Dependency inputs did not change; see [the existing home-parity receipt](../home-parity/tasks.md).
+
+[release-31.json](release-31.json) contains the sanitized immutable receipt. Private raw receipts, IPA, debug symbols and verifier reports are retained in `/Users/paulo.freitas/.cache/cosmic-dolphin-releases/share-sheet-20261128T143335Z`. Follow the [release runbook](../../runbooks/backend-and-testflight-release.md) for a future release.
+
+## Deferred animation and follow-up proof
+
+The user explicitly said, “Let’s leave the animation out of scope for now and just use the logo mark.” Animation is deferred, not a release requirement. Meshy sources, packed Blender files and scripts remain outside the app at `/Users/paulo.freitas/.cache/cosmic-rich-share-deferred-animation`. A future animation task needs a new brief tied to the approved flat identity and fresh native proof. Owner: unassigned.
+
+Future host/physical/spoken validation should exercise Safari sharing, backgrounding, save acknowledgement, Close and VoiceOver on the released build. Done means receipts from those actual surfaces. Owner: unassigned. No new tracker ticket or audience change was created.
+
+## Cleanup and closure
+
+The verifier servers and owned simulator claims are closed. The root iPad was returned to its initial shutdown state. PR #268 is unwatched. The active checkout and unrelated agent sentinels are retained. Private release artifacts and deferred design sources are retained for audit and future work. Owned local-build scratch and the build-31 Xcode archive were removed after preserving the IPA and both targets' debug symbols. Managed review checkouts and native fixtures remain for audit. This record completes documentation delivery when integrated into `main`. No further implementation or release step is required.
