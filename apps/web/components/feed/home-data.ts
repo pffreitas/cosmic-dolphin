@@ -94,7 +94,7 @@ export function originalSourceHref(sourceUrl: string | undefined): string | unde
   if (!sourceUrl) return undefined;
   try {
     const parsed = new URL(sourceUrl);
-    return parsed.protocol === "https:" || parsed.protocol === "http:" ? parsed.href : undefined;
+    return parsed.protocol === "https:" || parsed.protocol === "http:" ? sourceUrl : undefined;
   } catch {
     return undefined;
   }

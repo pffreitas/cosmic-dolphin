@@ -149,7 +149,7 @@ function Attribution({ actor }: { actor: NonNullable<HomeBookmarkEntry["actor"]>
         {actor.avatarUrl ? <AvatarImage src={actor.avatarUrl} alt="" /> : null}
         <AvatarFallback seed={actor.name}>{initials}</AvatarFallback>
       </Avatar>
-      <Link href={actor.href} className={cn("rounded-xs font-medium text-fg [overflow-wrap:anywhere] hover:underline", focusRing)}>
+      <Link href={actor.href} className={cn("inline-flex min-h-8 items-center rounded-xs font-medium text-fg [overflow-wrap:anywhere] hover:underline", TOUCH, focusRing)}>
         {actor.name}
       </Link>{" "}
       <span>{actor.action}</span>
@@ -298,6 +298,7 @@ export function HomeDigestRow({ entry, heart, offline, onLike }: { entry: HomeDi
         footer={
           <div className="flex flex-col gap-3">
             <ProvenanceRow
+              className="[&_a]:min-h-8 max-[640px]:[&_a]:min-h-11 [@media(pointer:coarse)]:[&_a]:min-h-11 [&_a_span]:whitespace-normal [&_a_span]:overflow-visible [&_a_span]:[text-overflow:clip]"
               lead="Built from"
               sources={entry.sources.map((source) => ({
                 domain: source.domain,

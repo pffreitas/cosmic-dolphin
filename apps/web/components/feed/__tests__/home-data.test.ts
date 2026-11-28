@@ -70,6 +70,12 @@ describe("Home rows from the feed payload", () => {
     }
   });
 
+  it("forwards the original source URL without normalization", () => {
+    const url = "https://EXAMPLE.invalid:443/a/%2f?q=%7e#section";
+    const [entry] = toHomeEntries([FeedItemFromJSON({ ...cases.rows[0].item, bookmark: { ...cases.rows[0].item.bookmark, sourceUrl: url } })], NOW) as HomeBookmarkEntry[];
+    expect(entry.source.href).toBe(url);
+  });
+
   it("keeps a digest's text, key points, every source in order and its like truth", () => {
     const [entry] = toHomeEntries([FeedItemFromJSON(cases.digest.item)], NOW) as HomeDigestEntry[];
     expect(entry.title).toBe(cases.digest.expect.heading);

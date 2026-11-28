@@ -20,7 +20,7 @@ import type { HomeLikeRead, HomeSubject } from "@/components/feed/home-data";
 export interface HomeLikeRecord {
   ownerEpoch: number;
   /** One write per subject. What the heart shows until the reply arrives. */
-  pending?: { opId: number; liked: boolean; count: number };
+  pending?: { opId: number; scopeGeneration: number; liked: boolean; count: number; base: { liked: boolean; count: number } };
   /** The latest acknowledged reply, and when it arrived. */
   confirmed?: { liked: boolean; count: number; seq: number };
 }
@@ -28,11 +28,13 @@ export interface HomeLikeRecord {
 export interface HomeState {
   ownerId: string | null;
   ownerEpoch: number;
+  scope: FeedScope | null;
+  scopeGeneration: number;
   expansion: { ownerEpoch: number; scope: FeedScope; keys: string[] } | null;
   likes: Record<string, HomeLikeRecord>;
 }
 
-const initialState: HomeState = { ownerId: null, ownerEpoch: 0, expansion: null, likes: {} };
+const initialState: HomeState = { ownerId: null, ownerEpoch: 0, scope: null, scopeGeneration: 0, expansion: null, likes: {} };
 
 let sequence = 0;
 /** One clock for reads issued and replies received, so their order is comparable. */
@@ -48,13 +50,19 @@ const homeSlice = createSlice({
       if (state.ownerId === action.payload) return;
       state.ownerId = action.payload;
       state.ownerEpoch += 1;
+      state.scope = null;
+      state.scopeGeneration += 1;
       state.expansion = null;
       state.likes = {};
     },
     homeScopeEntered(state, action: PayloadAction<FeedScope>) {
-      const { expansion } = state;
-      if (expansion && (expansion.scope !== action.payload || expansion.ownerEpoch !== state.ownerEpoch)) {
-        state.expansion = null;
+      if (state.scope === action.payload) return;
+      state.scope = action.payload;
+      state.scopeGeneration += 1;
+      state.expansion = null;
+      for (const [key, record] of Object.entries(state.likes)) {
+        if (record.pending) record.confirmed = undefined;
+        else delete state.likes[key];
       }
     },
     expansionToggled(state, action: PayloadAction<{ ownerId: string; scope: FeedScope; key: string }>) {
@@ -67,13 +75,13 @@ const homeSlice = createSlice({
       current.keys = current.keys.includes(key) ? current.keys.filter((k) => k !== key) : [...current.keys, key];
       state.expansion = current;
     },
-    likeStarted(state, action: PayloadAction<{ ownerEpoch: number; key: string; opId: number; liked: boolean; count: number }>) {
-      const { ownerEpoch, key, opId, liked, count } = action.payload;
+    likeStarted(state, action: PayloadAction<{ ownerEpoch: number; key: string; opId: number; scopeGeneration: number; liked: boolean; count: number; base: { liked: boolean; count: number } }>) {
+      const { ownerEpoch, key, opId, scopeGeneration, liked, count, base } = action.payload;
       if (ownerEpoch !== state.ownerEpoch) return;
       const previous = state.likes[key];
       state.likes[key] = {
         ownerEpoch,
-        pending: { opId, liked, count },
+        pending: { opId, scopeGeneration, liked, count, base },
         confirmed: previous?.ownerEpoch === ownerEpoch ? previous.confirmed : undefined,
       };
     },
@@ -84,9 +92,13 @@ const homeSlice = createSlice({
       const { ownerEpoch, key, opId, reply, seq } = action.payload;
       const record = state.likes[key];
       if (ownerEpoch !== state.ownerEpoch || record?.pending?.opId !== opId) return;
+      if (record.pending.scopeGeneration !== state.scopeGeneration) {
+        delete state.likes[key];
+        return;
+      }
       state.likes[key] = {
         ownerEpoch,
-        confirmed: reply ? { liked: reply.isLikedByCurrentUser, count: reply.likeCount, seq } : record.confirmed,
+        confirmed: reply ? { liked: reply.isLikedByCurrentUser, count: reply.likeCount, seq } : { ...record.pending.base, seq },
       };
     },
   },
@@ -122,7 +134,8 @@ export type HomeHeart =
  * What a heart shows. A pending write wins over every read; an acknowledged
  * reply wins over any read not known to have been issued after it.
  */
-export function resolveHomeHeart(read: HomeLikeRead, readSeq: number | undefined, record?: HomeLikeRecord): HomeHeart {
+export function resolveHomeHeart(read: HomeLikeRead, readSeq: number | undefined, record?: HomeLikeRecord, scopeGeneration = 0): HomeHeart {
+  if (record?.pending && record.pending.scopeGeneration !== scopeGeneration) return read.known ? { ...read, pending: true } : read;
   if (record?.pending) return { known: true, liked: record.pending.liked, count: record.pending.count, pending: true };
   if (record?.confirmed && !(readSeq !== undefined && readSeq > record.confirmed.seq)) {
     return { known: true, liked: record.confirmed.liked, count: record.confirmed.count, pending: false };
@@ -149,16 +162,17 @@ export function setHomeLike(input: {
     if (home.ownerId !== ownerId) return "stale";
     if (home.likes[key]?.ownerEpoch === home.ownerEpoch && home.likes[key]?.pending) return "busy";
     const ownerEpoch = home.ownerEpoch;
+    const scopeGeneration = home.scopeGeneration;
     const opId = ++operations;
     const liked = !shown.liked;
-    dispatch(homeSlice.actions.likeStarted({ ownerEpoch, key, opId, liked, count: Math.max(0, shown.count + (liked ? 1 : -1)) }));
+    dispatch(homeSlice.actions.likeStarted({ ownerEpoch, key, opId, scopeGeneration, base: shown, liked, count: Math.max(0, shown.count + (liked ? 1 : -1)) }));
     let reply: LikeResponse | undefined;
     try {
       reply = await FeedClientAPI.setLike(ownerId, subject, liked);
     } catch {
       reply = undefined;
     }
-    const current = getState().home.ownerEpoch === ownerEpoch && getState().home.likes[key]?.pending?.opId === opId;
+    const current = getState().home.ownerEpoch === ownerEpoch && getState().home.scopeGeneration === scopeGeneration && getState().home.likes[key]?.pending?.opId === opId;
     dispatch(homeSlice.actions.likeSettled({ ownerEpoch, key, opId, reply, seq: nextHomeSequence() }));
     if (!current) return "stale";
     return reply ? "done" : "failed";

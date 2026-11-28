@@ -127,14 +127,14 @@ export namespace BookmarksAPI {
     scope?: FeedScope;
     cursor?: string;
     limit?: number;
-  }): Promise<FeedResponse> {
+  }): Promise<FeedResponse & { error?: string }> {
     const bookmarksApi = await getApiInstance();
 
     try {
       return await bookmarksApi.bookmarksFeed(query);
     } catch (error) {
       console.error("Error fetching bookmark feed", error);
-      return { items: [], computedAt: new Date() };
+      return { items: [], computedAt: new Date(), error: "We couldn't reach your feed." };
     }
   }
 

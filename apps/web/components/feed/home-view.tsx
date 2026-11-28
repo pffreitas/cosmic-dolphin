@@ -493,7 +493,11 @@ function useHydrated(): boolean {
 
 const useIsomorphicLayoutEffect = typeof window === "undefined" ? React.useEffect : React.useLayoutEffect;
 
-export function HomeView({
+export function HomeView(props: HomeViewProps) {
+  return <HomeEdition key={`${props.viewerId}:${props.scope}`} {...props} />;
+}
+
+function HomeEdition({
   scope,
   viewerId,
   entries: initialEntries,
@@ -521,14 +525,22 @@ export function HomeView({
   const homeState = useAppSelector((state) => state.home);
   const expanded = React.useMemo(() => new Set(hydrated ? expandedKeys : []), [hydrated, expandedKeys]);
   const heartFor = (entry: HomeEntry): HomeHeart =>
-    resolveHomeHeart(entry.like, entry.readSeq, hydrated ? selectLikeRecord({ home: homeState }, viewerId, entry.key) : undefined);
+    resolveHomeHeart(entry.like, entry.readSeq, hydrated ? selectLikeRecord({ home: homeState }, viewerId, entry.key) : undefined, homeState.scopeGeneration);
 
+  const [acceptedEntries, setAcceptedEntries] = React.useState(initialEntries);
   const [entries, setEntries] = React.useState<HomeEntry[]>(initialEntries);
   const [cursor, setCursor] = React.useState<string | undefined>(initialCursor);
   const [loadingMore, setLoadingMore] = React.useState(false);
   const [pageError, setPageError] = React.useState<string | undefined>(error);
   const [commentsFor, setCommentsFor] =
     React.useState<HomeBookmarkEntry | null>(null);
+  if (acceptedEntries !== initialEntries) {
+    setAcceptedEntries(initialEntries);
+    setEntries(initialEntries);
+    setCursor(initialCursor);
+    setPageError(error);
+  }
+
 
   /**
    * The one flag that gates everything the server cannot know.

@@ -359,6 +359,16 @@ describe("Expand", () => {
     expect(brief().textContent).toBe(FIRST);
   });
 
+  it("updates refreshed entries without losing expansion", () => {
+    const store = makeStore();
+    const mounted = mount(store, view());
+    fireEvent.click(within(rowFor("bookmark:own-multi")).getByRole("button", { name: /^Expand brief:/ }));
+    const changed = entriesFor(cases.rows.map(row => row.item)).map(entry => entry.key === "bookmark:own-multi" ? { ...entry, title: "Refreshed complete headline" } : entry);
+    mounted.rerender(<Provider store={store}><ToastProvider>{view({ entries: changed })}</ToastProvider></Provider>);
+    expect(within(rowFor("bookmark:own-multi")).getByText("Refreshed complete headline")).toBeTruthy();
+    expect(within(rowFor("bookmark:own-multi")).getByRole("button", { name: /^Collapse brief:/ })).toBeTruthy();
+  });
+
   it("hydrates collapsed from the server render, then restores browser memory", async () => {
     const store = makeStore();
     const client = mount(store, view());
@@ -481,6 +491,24 @@ describe("hearts", () => {
     await act(async () => sent[0].resolve(200, { likeCount: 4, isLikedByCurrentUser: true }));
     expect(like.getAttribute("aria-pressed")).toBe("true");
     expect(like.textContent).toBe("4");
+  });
+
+  it("clears scope-local optimism and rejects a held reply after For you → Following → For you", async () => {
+    const store = makeStore();
+    const mounted = mount(store, view());
+    fireEvent.click(heart());
+    await waitFor(() => expect(sent).toHaveLength(1));
+    const enter = (scope: FeedScope) => mounted.rerender(<Provider store={store}><ToastProvider>{view({ scope })}</ToastProvider></Provider>);
+    enter(FeedScope.Following);
+    expect(heart().getAttribute("aria-pressed")).toBe("false");
+    expect(heart().disabled).toBe(true);
+    fireEvent.click(heart());
+    expect(sent).toHaveLength(1);
+    enter(FeedScope.ForYou);
+    await act(async () => sent[0].resolve(500));
+    expect(heart().getAttribute("aria-pressed")).toBe("false");
+    expect(heart().disabled).toBe(false);
+    expect(screen.queryByText("Couldn't update that like.")).toBeNull();
   });
 
   it("never sends A's write with B's credentials", async () => {

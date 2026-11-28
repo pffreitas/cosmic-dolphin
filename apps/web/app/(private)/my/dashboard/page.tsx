@@ -138,9 +138,9 @@ async function HomeData({
       computedAt={feed.computedAt ?? now}
       newUser={counts !== null && counts.all === 0}
       error={
-        noCounts && entries.length === 0
+        feed.error ?? (noCounts && entries.length === 0
           ? "We couldn't reach your feed."
-          : undefined
+          : undefined)
       }
       rail={railProps}
       readerName={readerName}
