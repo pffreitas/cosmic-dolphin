@@ -896,6 +896,23 @@ it("keeps active owner captures out of first-save onboarding with pending copy",
   await screen.findByText("Your link is being prepared.");
   expect(screen.queryByText("Save your first link.")).toBeNull();
 });
+it("finishes recovery after replacement props invalidate a held refill payload", async () => {
+  const last = ALL_ROWS.find(entry => entry.kind === "bookmark" && !entry.processing)!;
+  const store = makeStore();
+  const root = (entries: HomeEntry[]) => <Provider store={store}><ToastProvider>{view({ entries })}</ToastProvider></Provider>;
+  const rendered = render(root([last]));
+  act(() => { domEvent.keyDown(screen.getByRole("button", { name: `More actions for ${last.title}` }), { key: "Enter" }); });
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Not interested" }));
+  await waitFor(() => expect(sent).toHaveLength(1));
+  await act(async () => sent[0].resolve(200, { success: true }));
+  await waitFor(() => expect(sent).toHaveLength(2));
+  rendered.rerender(root([]));
+  await act(async () => sent[1].resolve(200, { items: cases.rows.map(row => row.item) }));
+  await screen.findByText("You're caught up for now.");
+  expect(screen.queryByRole("status", { name: "Loading reading picks" })).toBeNull();
+  expect(screen.queryByText(last.title)).toBeNull();
+  expect(sent).toHaveLength(2);
+});
 it("filters pending feedback from new props and fences a refill after a newer action", async () => {
   const rows = ALL_ROWS.filter(entry => entry.kind === "bookmark" && !entry.processing).slice(0, 2);
   const store = makeStore();

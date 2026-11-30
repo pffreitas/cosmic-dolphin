@@ -753,7 +753,8 @@ function HomeEdition({
         if (acceptsAction() && !Array.from(removals.current.values()).some(item => item.pending)) {
           const generation = actionVersion.current;
           const refillInputs = inputsVersion.current;
-          const accepts = () => acceptsAction() && refillInputs === inputsVersion.current && generation === actionVersion.current;
+          const ownsRecovery = () => acceptsAction() && generation === actionVersion.current;
+          const accepts = () => ownsRecovery() && refillInputs === inputsVersion.current;
           if (!offline && scope === FeedScope.ForYou && !withoutRemoved(latestEntries.current).some(entry => entry.kind === "bookmark" && !entry.processing)) {
             try {
               const page = await FeedClientAPI.page({ scope, limit: PAGE_SIZE }, viewerId);
@@ -764,7 +765,7 @@ function HomeEdition({
             } catch {
               if (accepts()) setPageError({ kind: "server", message: "The feed couldn't be refreshed." });
             } finally {
-              if (accepts()) setRecovering(false);
+              if (ownsRecovery()) setRecovering(false);
             }
           } else {
             setRecovering(false);
