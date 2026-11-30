@@ -2,10 +2,10 @@
 
 ## Current outcome and next gate
 
-- Outcome: implementation review APPROVED after 3 Sol high rounds on `226c0662537f5e3f910d44f182f3b8062ea29739`. All S1–S5 resolved. Required rendered/image proof remains incomplete, so no complete feature acceptance or ready PR is claimed.
-- Owner: primary Feature session owns reviewed code and evidence. All implementation/review delegates have finished. Continuation requires the documented proof environment; no server/device claim is left running by this task.
-- Next gate: close remaining coverage/proof rows, using device-enabled environment and isolated Linux image build context; then open one ready PR targeting main. No new implementation review round is authorized by this record.
-- Blocker: remaining proof is incomplete. Native device access is disabled; browser/device rendered acceptance and isolated Docker image proof remain open. No known unresolved reviewed implementation finding.
+- Outcome: implementation review APPROVED after 3 Sol high rounds on `226c0662537f5e3f910d44f182f3b8062ea29739`. All S1–S5 resolved. Native device acceptance remains incomplete; 36 current-app browser fixture layout cases and eight states passed; see [evidence](evidence/fresh-session-validation.md). No complete feature acceptance or ready PR is claimed.
+- Owner: primary Feature session owns reviewed code and evidence. All implementation/review delegates have finished. Fresh session owns continuation. No implementation edit or new review round is planned.
+- Next gate: finish remaining feature-specific browser journeys and native feature validation on an available Android emulator (or iOS simulator), then open one ready PR targeting main. Linux API/worker image proof is a separate before-release gate, not a prerequisite to PR creation. No new implementation review round is authorized by this record.
+- Blocker: remaining proof is incomplete. Device access now works, but discovery returns zero devices. Android opening returned `No android devices were found on host local. Call device_list to see why.` Follow-up discovery still returned zero devices. iOS requires macOS/Xcode, unavailable here. Native device validation remains open. No known unresolved reviewed implementation finding.
 - Authorization: implement and prepare PR. No merge, production deployment or TestFlight authorization.
 - Release state: not merged; backend/web not deployed by this task; no native binary built/submitted/distributed by this task.
 
@@ -34,7 +34,7 @@ Extending the existing session was chosen over a separate fallback coordinator b
 
 ## Verification and review
 
-See [coverage matrix](coverage.md). All evidence is pending until linked to actual checks at the candidate head. Preserve failures and distinguish unit, integration, HTTP, render and binary proof.
+See [coverage matrix](coverage.md). Linked logs record completed checks at their stated source boundaries. Preserve failures and distinguish unit, integration, HTTP, render and binary proof.
 
 - Fresh contract compilation and unchanged serialized wire contract.
 - Runbook serial disposable-DB shared/API/worker gate.
@@ -76,6 +76,14 @@ Review also identified base-only feedback cascade and web active-capture onboard
 - Final reviewed application/package/script diff: 23 files, 1,008 insertions, 116 deletions against effective base. Code remained unchanged after approval. Final bookkeeping is documentation only.
 - Spec/prototype approval hashes remain identical to original handoff. Remote main re-fetched after approval and remains `9c0b90f27b7fbe73d748bd756dff34ced518443e`.
 - Sol rounds reproduced and fixed five findings. No declined implementation findings. Review usage was not exposed.
-- No branch push, PR, merge, deployment or TestFlight occurred. file-pr requires all required tasks/local proof before filing; coverage still contains explicit incomplete rows. Linux images remain mandatory before release even after PR readiness.
+- No branch push, PR, merge, deployment or TestFlight occurred. file-pr requires required tasks/local proof before filing; native device acceptance remains incomplete. Linux image proof is not a PR blocker. Linux images remain mandatory before release even after PR readiness.
 - Final local verification: full serial backend 580 shared / 48 worker / 427 API; final targeted API 60 / SQL 10; full native 420 with 2 skips before final numeric completion marker, final affected 54 plus separate native real HTTP proof; final web Home 62 with separate real HTTP proof; types/lints pass. Exact source/check boundaries and failed attempts are retained in evidence.
 - Remaining proof is not waived. See coverage.md and evidence/README.md plus round1-client-fixes.md. No production outcome or native distribution claim.
+
+## Fresh validation session — 2026-11-30
+
+- Started clean on `for-you-feed-fallback` at `3f8d07a0fc07ffc50259516a8fe9e3348f37cb96`; fetched live origin/main, still `9c0b90f27b7fbe73d748bd756dff34ced518443e`. All three approved artifact hashes match.
+- Device hub and Agent device access are enabled and ready. Android platform is available, but no emulator/device is registered; open and follow-up discovery confirm this. No claim was borrowed and no alternative device interaction route was used.
+- Prior session is already settled. Existing automated real-renderer/HTTP/SQL evidence remains valid; no broad gate rerun is needed for documentation/evidence-only continuation.
+- No new review round, push, PR, merge, deployment, native build or TestFlight action. The 3-of-3 APPROVE ledger remains intact.
+- Current-app web fixture proof: 36 layout cases and eight states pass, no page errors. Screenshots inspected at 390/1280px. [Fresh-session evidence and limits](evidence/fresh-session-validation.md). Feature-specific live browser/device journeys remain distinct; task-owned server/browser are stopped.

@@ -1,6 +1,6 @@
 # For you availability implementation evidence
 
-Implementation owner handoff, 2026-11-30. Review and release remain open. No PR, merge, deployment or TestFlight action occurred.
+Implementation owner handoff, 2026-11-30. Whole-feature review completed APPROVE after three rounds; native device acceptance and release proof remain open. No PR, merge, deployment or TestFlight action occurred.
 
 Original base `738681fde4e81154d0508f794629b50e2234b024`. Effective implementation base `9c0b90f27b7fbe73d748bd756dff34ced518443e` after the parent requested rebase. Starting state contained only untracked approved feature artifacts. Environment files and hooks were preserved.
 
@@ -41,7 +41,7 @@ The successful complete backend gate preceded a whitespace-only slug guard harde
 - [native-final.log](native-final.log) and [native-final2.log](native-final2.log) preserve the new account-refill fixture failure. The test constructed an absolute URL from MobileAPI's relative test URL and threw inside fetch. Adding the fixture base fixed the test, with no production change; final3 passed.
 - Intermediate DB logs retain fixture errors for unsupported replaceAll lib, handle length, slug length and same-owner URL uniqueness. The corrected fixture uses valid handles/slugs and distinct public authors. The original behavioral assertions remain.
 
-## Open code and proof questions for whole-feature review
+## Historical questions recorded before whole-feature review
 
 1. Existing `feed_feedback.bookmark_id` has `ON DELETE CASCADE`. Deleting a dismissed target removes its feedback record. The approved text says exact-ID protection survives deletion. URL suppression correctly ends on deletion and normal creates generate new IDs, but literal tombstone persistence is not implemented. No migration was added under the approved no-migration scope. Review must settle this discrepancy.
 2. Device discovery returned `Agent device access is turned off for this environment`. No native simulator, physical device, signed binary, spoken accessibility or installed-client journey was proved.
@@ -56,3 +56,9 @@ No user-facing outcome, production latency improvement, deployment, or binary av
 ## Round 1 client corrections
 
 [Client fixes and rerunnable renderer/HTTP proof](round1-client-fixes.md) records the S1/S2/S3/FR8 corrections, test-first failures, full native run and S4 renderer-to-listening-backend journeys. It supersedes questions 4 and 7 above for those specific proof layers; browser/native binary/device and image-build boundaries remain open.
+
+## Fresh-session reconciliation
+
+Whole-feature Sol review completed APPROVE in round 3 on `226c066`; see tasks.md for the persistent ledger. Historical questions above do not imply that review is still pending. The base feedback cascade was assessed without a demonstrated normal-flow ID-reuse failure; schema remains unchanged. Renderer/HTTP proof supersedes questions 4 and 7 as documented in round1-client-fixes.md. Device access is now enabled, but no Android emulator/device is registered, and iOS is unavailable on this Linux host. Linux images remain a before-release gate, separate from PR readiness.
+
+[Fresh-session browser/device evidence](fresh-session-validation.md): 36 actual web fixture layout cases and eight states passed; saved screenshots inspected. Native access is ready but device list is empty. Feature-specific browser/device journeys remain explicit gaps.
