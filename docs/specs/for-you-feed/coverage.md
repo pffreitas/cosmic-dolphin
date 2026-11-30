@@ -2,7 +2,7 @@
 
 Contract: [Approved r1](2026-11-28-for-you-feed.md). Task state: [tasks](tasks.md).
 
-Candidate `e5af1ffae00410dcffb4a481b1a19828cae3aaa3`. Evidence links below are retained logs, not claims of rendered or device acceptance. Partial and pending rows remain unfinished. Whole-feature review round 2 is running after concurrent-removal fixes.
+Reviewed candidate `226c0662537f5e3f910d44f182f3b8062ea29739`. Evidence links below are retained logs, not claims of rendered or device acceptance. Partial and pending rows remain unfinished. Whole-feature Sol review approved after 3 rounds. Incomplete proof rows remain explicit; review approval does not certify those surfaces.
 
 | Contract | Required observable proof | Evidence / state |
 | --- | --- | --- |
@@ -16,7 +16,7 @@ Candidate `e5af1ffae00410dcffb4a481b1a19828cae3aaa3`. Evidence links below are r
 | FR-7, G-2, NFR-2 | Cold/warm visibility/archive/private-link/slug/bilateral-block/feedback checks; no private capture fields | Partial: [SQL cold/warm privacy, blocks, feedback](evidence/db-final.log); [public href tests](evidence/web-final2.log); complete permutations under review |
 | FR-8 | Both counts successfully zero plus successful empty feed/no captures; zero-library public feed visible on both clients | [Native first-run](evidence/native-final3.log); [web active capture gate and regressions](evidence/round1-client-fixes.md); rendered acceptance missing |
 | FR-9 | Returning exhausted library shows working save entry and approved caught-up copy; digests retained | Partial: [web ack DOM](evidence/web-ack2.log), [native Home](evidence/native-final3.log); rendered working save proof missing |
-| FR-10 | Exactly one fresh head after last-card acknowledgement; held ack, failure rollback, Undo, newer actions and no recursive empty refill | [Reverse completion, independent rollback, held-refill Undo/newer actions](evidence/round1-client-fixes.md) reproduced then fixed; round 2 recheck pending |
+| FR-10 | Exactly one fresh head after last-card acknowledgement; held ack, failure rollback, Undo, newer actions and no recursive empty refill | [Reverse completion, independent rollback, held-refill Undo/newer actions](evidence/round1-client-fixes.md) reproduced then fixed; resolved by round 2 |
 | FR-11 | Finite deduplicated stable session; advancing original positions on prune; expired/missing cursor terminal | [SQL reserved head/stable tail/expiry](evidence/db-final.log), [API suite](evidence/api-feed-final.log); review pending |
 | FR-12 | Error/offline retention/retry; known-invalid removed; synchronous A-to-B input/sheet/toast/items reset, stale refill fences | Partial: [native real providers A→B held refill](evidence/native-final3.log), [web DOM owner cases](evidence/web-ack2.log); matrix under review |
 | FR-13 | Fixed-clock Following/Unread membership/order unchanged; shared slug correction only | Partial: [SQL Unread chronology](evidence/db-final.log), [API scope fixtures](evidence/api-feed-final.log); fixed-clock regression review pending |
@@ -33,4 +33,6 @@ Candidate `e5af1ffae00410dcffb4a481b1a19828cae3aaa3`. Evidence links below are r
 | §8.7 | Shared DTO stripping and public detail unavailable behavior; no private-detail fallback | Partial: source DTO stripping retained and href tests [web](evidence/web-final2.log); full transport matrix under review |
 | §8.8 | Aggregate readable/tier/public_fetched/refilled/outcome logs; no new URL/title/attribution logs | Aggregate route logging implemented; runtime log-field proof pending review |
 | §8.9 local gates | Fresh compile, serial backend DB suites, affected clients lint/types/tests; Linux API/worker images before release | [backend serial](evidence/backend-gate2.log), [build/type/lint evidence index](evidence/README.md). Linux images unproved; shared Docker left untouched |
-| §8.9 delivery | Whole-feature review, one ready PR targeting current main; no merge/deploy/TestFlight | Round 2 of 3 Sol review running; S1–S4 fixed/proved awaiting recheck. No PR yet; no merge/deploy/TestFlight |
+| §8.9 delivery | Whole-feature review, one ready PR targeting current main; no merge/deploy/TestFlight | 3-round Sol review APPROVE; S1–S5 resolved. PR not filed while required proof remains incomplete; no merge/deploy/TestFlight |
+
+S5 replacement-props cleanup is covered by the test-first [failure](evidence/round2-s5-red.log) and [62-test pass](evidence/round2-s5-green.log), and approved in round 3. Source review resolves implementation findings; rows marked partial/pending above remain limited to their stated evidence.

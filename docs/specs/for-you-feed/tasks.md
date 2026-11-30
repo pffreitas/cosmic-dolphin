@@ -2,10 +2,10 @@
 
 ## Current outcome and next gate
 
-- Outcome: round 2 resolved S1–S4 and requested S5 recovery cleanup. S5 reproduced and fixed with 62 passing Home DOM tests, typecheck and scoped lint. Round 3 is next. No complete feature acceptance claimed.
-- Owner: primary Feature session; one GPT-6.1 Sol high implementation delegate owns code and tests.
-- Next gate: receive whole-feature review, fix concrete defects, close required coverage/proof gaps, then ready PR when required local proof permits.
-- Blocker: S5 awaits final review. Native device access is disabled; browser/device rendered acceptance and isolated Docker image proof remain open.
+- Outcome: implementation review APPROVED after 3 Sol high rounds on `226c0662537f5e3f910d44f182f3b8062ea29739`. All S1–S5 resolved. Required rendered/image proof remains incomplete, so no complete feature acceptance or ready PR is claimed.
+- Owner: primary Feature session owns reviewed code and evidence. All implementation/review delegates have finished. Continuation requires the documented proof environment; no server/device claim is left running by this task.
+- Next gate: close remaining coverage/proof rows, using device-enabled environment and isolated Linux image build context; then open one ready PR targeting main. No new implementation review round is authorized by this record.
+- Blocker: remaining proof is incomplete. Native device access is disabled; browser/device rendered acceptance and isolated Docker image proof remain open. No known unresolved reviewed implementation finding.
 - Authorization: implement and prepare PR. No merge, production deployment or TestFlight authorization.
 - Release state: not merged; backend/web not deployed by this task; no native binary built/submitted/distributed by this task.
 
@@ -43,12 +43,13 @@ See [coverage matrix](coverage.md). All evidence is pending until linked to actu
 - Cold/warm timing and query-plan evidence on identical fixtures; no production performance claim.
 - Linux API/worker image proofs before release, without disturbing shared resources.
 
-Whole-feature Sol review ledger: 2 of 3 default rounds used. Final default round is next. One ledger persists through subsequent fixes. Extension to at most 5 only under sol-loop's stated security/state conditions. Usage not reported.
+Whole-feature Sol review ledger: 3 of 3 default rounds used; APPROVE, no open findings. No review budget remains under the default cap. One ledger persists through subsequent fixes. Extension to at most 5 only under sol-loop's stated security/state conditions. Usage not reported.
 
 | Round | Base / reviewed head | Model | Verdict |
 | --- | --- | --- | --- |
 | 1 | `9c0b90f` / `a9897d1` | GPT-6.1 Sol high, Codex | CHANGES REQUESTED |
 | 2 | `9c0b90f` / `e5af1ff` | GPT-6.1 Sol high, Codex | CHANGES REQUESTED; S1–S4 resolved, S5 new |
+| 3 | `9c0b90f` / `226c066` | GPT-6.1 Sol high, Codex | APPROVE; S5 resolved; no new findings |
 
 | ID | Severity / criterion | Finding | Outcome |
 | --- | --- | --- | --- |
@@ -56,7 +57,7 @@ Whole-feature Sol review ledger: 2 of 3 default rounds used. Final default round
 | S2 | blocker; FR-10/12 | Web global action version suppresses independent failed-row rollback and permits pending-row resurrection | Resolved by round 2 |
 | S3 | should; regression/FR-10 | Affected native component test still expects old immediate empty state; reviewer full run 414 pass / 1 fail / 1 skip | Resolved by round 2 |
 | S4 | should; G-3/NFR-1 | Both actual client renderer journeys to running ranker/backend missing | Resolved by round 2; [boundaries](evidence/round1-client-fixes.md) remain explicit |
-| S5 | should; FR-9/10 | Replacement props invalidate held refill payload and also prevent recovery loading cleanup | Reproduced in round2-s5-red.log; separate owner/action cleanup from input-version payload guard. round2-s5-green.log: 62 pass/1 opt-in skip; typecheck/scoped lint pass. Recheck pending |
+| S5 | should; FR-9/10 | Replacement props invalidate held refill payload and also prevent recovery loading cleanup | Reproduced in round2-s5-red.log; separate owner/action cleanup from input-version payload guard. round2-s5-green.log: 62 pass/1 opt-in skip; typecheck/scoped lint pass. Resolved by round 3 |
 
 Review also identified base-only feedback cascade and web active-capture onboarding limitations. Existing feedback cascade has no demonstrated normal-flow exact-ID reuse bug and remains a recorded no-migration discrepancy. Active-capture gating is part of FR-8 and is included in the client fix scope. Warm public heads probe followed as well as own supply; earlier evidence question is resolved by source review.
 
@@ -69,3 +70,12 @@ Review also identified base-only feedback cascade and web active-capture onboard
 - Second backend gate progress: owner reports generated-client real HTTP recovery/open/mark-read/persisted-read_at/exhaustion proof passing; full serial run still active. Fresh contract/client/shared/API/worker builds pass. Client lint reports zero errors with existing warnings. Native discovery explicitly returned `Agent device access is turned off for this environment`; native binary/render acceptance is unavailable, not passed. Additional native provider/navigation/transport A-to-B acknowledgement/refill test awaits DB gate completion. Query plans/timing and rendered acceptance remain open.
 - Candidate commits: backend `6d82167de1064f9ccaff2fdcb67f8023c0feed6b`, clients `968168d16389a7c3bce5f82c4f5cb2f41dbdde01`. Primary inspected backend gate2 log showing four successful Turbo tasks, API 427/0; final API feed log 60/0 includes generated-client HTTP and hard-query failure tests. Owner reports shared 580, worker 48, web 138 and native targeted 347 passing, plus expanded SQL service tests 10/10. Native transport test includes real providers/navigation/API-to-fetch account switch, not device proof. SQL plan/five cold-warm fixture observations captured by `scripts/prove-for-you-availability.ts`; no production performance claim.
 - Known spec/source discrepancy: existing feedback bookmark foreign key uses ON DELETE CASCADE. After target deletion its exact-ID feedback row does not survive, unlike spec wording; URL suppression does stop. Owner left schema unchanged under approved no-migration scope. Required whole-feature review must assess this; no waiver or acceptance inferred.
+
+## Delivery handoff
+
+- Final reviewed application/package/script diff: 23 files, 1,008 insertions, 116 deletions against effective base. Code remained unchanged after approval. Final bookkeeping is documentation only.
+- Spec/prototype approval hashes remain identical to original handoff. Remote main re-fetched after approval and remains `9c0b90f27b7fbe73d748bd756dff34ced518443e`.
+- Sol rounds reproduced and fixed five findings. No declined implementation findings. Review usage was not exposed.
+- No branch push, PR, merge, deployment or TestFlight occurred. file-pr requires all required tasks/local proof before filing; coverage still contains explicit incomplete rows. Linux images remain mandatory before release even after PR readiness.
+- Final local verification: full serial backend 580 shared / 48 worker / 427 API; final targeted API 60 / SQL 10; full native 420 with 2 skips before final numeric completion marker, final affected 54 plus separate native real HTTP proof; final web Home 62 with separate real HTTP proof; types/lints pass. Exact source/check boundaries and failed attempts are retained in evidence.
+- Remaining proof is not waived. See coverage.md and evidence/README.md plus round1-client-fixes.md. No production outcome or native distribution claim.
