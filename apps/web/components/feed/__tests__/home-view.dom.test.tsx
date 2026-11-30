@@ -844,3 +844,22 @@ describe("Save and Share", () => {
     expect(sent).toHaveLength(1);
   });
 });
+
+it("refills exactly once after the last feedback acknowledgement through real client transport", async () => {
+  const last = ALL_ROWS.find(entry => entry.kind === "bookmark" && !entry.processing)!;
+  mount(makeStore(), view({ entries: [last] }));
+  const trigger = screen.getByRole("button", { name: `More actions for ${last.title}` });
+  act(() => { domEvent.keyDown(trigger, { key: "Enter" }); });
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Not interested" }));
+  await waitFor(() => expect(sent).toHaveLength(1));
+  expect(sent[0].method).toBe("POST");
+  expect(screen.queryByText("You're caught up for now.")).toBeNull();
+  await act(async () => sent[0].resolve(200, { success: true }));
+  await waitFor(() => expect(sent).toHaveLength(2));
+  expect(sent[1].method).toBe("GET");
+  expect(sent[1].url).not.toContain("cursor=");
+  await act(async () => sent[1].resolve(200, { items: [], computedAt: NOW.toISOString() }));
+  await screen.findByText("You're caught up for now.");
+  expect(sent).toHaveLength(2);
+  expect(screen.getByRole("textbox", { name: "Link to save" })).toBeTruthy();
+});

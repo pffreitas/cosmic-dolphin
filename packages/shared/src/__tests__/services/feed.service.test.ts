@@ -105,3 +105,59 @@ it("warm limit changes create a new reserved head while issued continuation posi
   const tail = await feed.getFeed(user, { now, limit: 1, cursor: narrow.nextCursor! });
   expect(tail.items[0].type).toBe("pending"); expect(tail.nextCursor).toBeNull();
 });
+
+it("filters unsafe followed prefixes before the cap and rechecks bilateral blocking", async () => {
+  const db = getTestDatabase(); const user = await reader(); const author = await reader(); const now = new Date();
+  await db.insertInto("follows").values({ follower_id: user, following_id: author }).execute();
+  const unsafe = Array.from({ length: 601 }, (_, index) => ({ user_id: author, source_url: `https://unsafe-followed.example/${index}`, is_public: true, processing_status: "completed" as const, created_at: new Date(now.getTime() - index), share_slug: null }));
+  const safe = await db.insertInto("bookmarks").values({ user_id: author, source_url: "https://safe-followed.example/article", is_public: true, share_slug: "safe-follow", processing_status: "completed", created_at: new Date(now.getTime() - 1000) }).returningAll().executeTakeFirstOrThrow();
+  await db.insertInto("bookmarks").values(unsafe).execute();
+  const repo = new FeedRepositoryImpl(db);
+  expect((await repo.findFollowedSaves(user, new Date(now.getTime() - 86400000), 1, { now, seenDropAfter: 5 })).map(row => row.bookmark.id)).toEqual([safe.id]);
+  const feed = ranker(); expect((await feed.getFeed(user, { now, limit: 1 })).items[0].bookmark?.id).toBe(safe.id);
+  await db.insertInto("user_blocks").values({ blocker_id: author, blocked_id: user }).execute();
+  expect(await repo.findLiveForYouBookmarks(user, [safe.id], now)).toEqual([]);
+  expect((await feed.getFeed(user, { now, limit: 1 })).items).toEqual([]);
+});
+it("suppresses every viewer-library state and non-own dismissed identities without hiding deliberate own copies", async () => {
+  const db = getTestDatabase(); const user = await reader(); const author = await reader(); const other = await reader(); const now = new Date();
+  const shared = (url: string, userId = author) => ({ user_id: userId, source_url: url, is_public: true, share_slug: crypto.randomUUID().slice(0, 12), title: "Ready", cosmic_brief_summary: "Ready brief", processing_status: "completed" as const });
+  const rows = await db.insertInto("bookmarks").values([shared("https://identity.example/read"), shared("https://identity.example/archive"), shared("https://identity.example/later"), shared("https://identity.example/dismiss"), shared("https://identity.example/dismiss", other)]).returningAll().execute();
+  await db.insertInto("bookmarks").values([
+    { user_id: user, source_url: rows[0].source_url, read_at: now },
+    { user_id: user, source_url: rows[1].source_url, is_archived: true },
+    { user_id: user, source_url: rows[2].source_url, later_until: new Date(now.getTime() + 86400000) },
+  ]).execute();
+  await db.insertInto("feed_feedback").values({ user_id: user, kind: "not_interested", bookmark_id: rows[3].id }).execute();
+  const repo = new FeedRepositoryImpl(db); const options = { now: new Date(now.getTime() + 1000), since: new Date(now.getTime() - 86400000), limit: 500 };
+  expect(await repo.findPublicForYouCandidates(user, options)).toEqual([]);
+  await db.deleteFrom("bookmarks").where("id", "=", rows[3].id).execute();
+  expect((await repo.findPublicForYouCandidates(user, options)).map(row => row.bookmark.id)).toEqual([rows[4].id]);
+  await db.insertInto("feed_feedback").values({ user_id: user, kind: "not_interested", bookmark_id: rows[4].id }).execute();
+  const own = await db.insertInto("bookmarks").values({ user_id: user, source_url: rows[4].source_url, processing_status: "completed" }).returningAll().executeTakeFirstOrThrow();
+  const partitions = await repo.findOwnForYouCandidates(user, { now: options.now, windowSince: options.since, seenDropAfter: 5, limit: 1 });
+  expect(partitions.primary.map(row => row.id)).toEqual([own.id]);
+});
+it("keeps current personal picks before resurfaced own and public inactive", async () => {
+  const db = getTestDatabase(); const user = await reader(); const now = new Date(); const old = new Date(now.getTime() - 200 * 86400000);
+  const rows = await db.insertInto("bookmarks").values([
+    { user_id: user, source_url: "https://tier.example/current", processing_status: "completed" },
+    { user_id: user, source_url: "https://tier.example/old", processing_status: "completed", created_at: old, updated_at: old },
+  ]).returningAll().execute();
+  const feed = ranker(); const page = await feed.getFeed(user, { now, limit: 2 });
+  expect(page.items.map(item => item.bookmark?.id)).toEqual(rows.map(row => row.id));
+  expect(page.metrics.publicFetched).toBe(false);
+  expect(page.metrics.tierCounts).toEqual({ primary: 1, resurfaced: 1, public: 0 });
+});
+it("pending does not prevent public fallback and warm public heads yield to new personal supply", async () => {
+  const db = getTestDatabase(); const user = await reader(); const author = await reader(); const now = new Date();
+  await db.insertInto("bookmarks").values({ user_id: user, source_url: "https://pending-public.example/pending", processing_status: "processing" }).execute();
+  const shared = await db.insertInto("bookmarks").values({ user_id: author, source_url: "https://pending-public.example/ready", processing_status: "completed", is_public: true, share_slug: "public-ready", title: "Public", cosmic_brief_summary: "Ready brief" }).returningAll().executeTakeFirstOrThrow();
+  const feed = ranker(); const first = await feed.getFeed(user, { now: new Date(now.getTime() + 1000), limit: 1 });
+  expect(first.items[0].bookmark?.id).toBe(shared.id); expect(first.metrics.publicFetched).toBe(true);
+  const own = await db.insertInto("bookmarks").values({ user_id: user, source_url: "https://pending-public.example/own", processing_status: "completed" }).returningAll().executeTakeFirstOrThrow();
+  const refreshed = await feed.getFeed(user, { now: new Date(now.getTime() + 2000), limit: 1 });
+  expect(refreshed.items[0].bookmark?.id).toBe(own.id); expect(refreshed.metrics.publicFetched).toBe(false);
+  const tail = await feed.getFeed(user, { now: new Date(now.getTime() + 2000), limit: 15, cursor: first.nextCursor! });
+  expect(tail.items.some(item => item.bookmark?.id === own.id)).toBe(false);
+});
