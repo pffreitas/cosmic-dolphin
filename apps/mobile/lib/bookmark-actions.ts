@@ -23,6 +23,7 @@ export class BookmarkActions {
   private versions = new Map<string, number>();
   private requestId = 0;
   private removalRequests = new Set<number>();
+  private completedRemoval = 0;
   private confirmedPlacement = new Map<string, Pick<Bookmark, "collectionId" | "collectionPath">>();
   private confirmedArchive = new Map<string, boolean>();
   private confirmedLater = new Map<string, Date | null>();
@@ -35,7 +36,7 @@ export class BookmarkActions {
   constructor(private userId?: string) {}
   subscribe = (listener: () => void) => { this.listeners.add(listener); return () => { this.listeners.delete(listener); }; };
   getSnapshot = () => this.state;
-  acceptsAcknowledgement = (id: number) => this.active && this.requestId === id;
+  acceptsAcknowledgement = (id: number) => this.active && this.requestId === id && this.removalRequests.size === 0;
   private publish(state: ActionState) { if (!this.active) return; this.state = state; this.listeners.forEach(listener => listener()); }
   private request(operation: () => Promise<unknown>, rollback: () => void, key: string, accepted?: () => void, notifyRemoval = true) {
     const version = (this.versions.get(key) ?? 0) + 1; this.versions.set(key, version);
@@ -49,9 +50,7 @@ export class BookmarkActions {
     const job = prior.then(operation).then(() => {
       this.changedSequence.set(bookmarkId, nextReadingSequence());
       accepted?.();
-      if (this.active && id === this.requestId && this.versions.get(key) === version && removal && notifyRemoval) {
-        this.publish({ ...this.state, acknowledgedRemoval: id });
-      }
+      if (this.versions.get(key) === version && removal && notifyRemoval) this.completedRemoval = Math.max(this.completedRemoval, id);
     }).catch(() => {
       this.changedSequence.set(bookmarkId, nextReadingSequence());
       if (this.versions.get(key) !== version) return;
@@ -60,7 +59,12 @@ export class BookmarkActions {
     this.pending.set(bookmarkId, job);
     void job.finally(() => {
       if (this.pending.get(bookmarkId) === job) this.pending.delete(bookmarkId);
-      if (removal) { this.removalRequests.delete(id); this.publish({ ...this.state, pendingRemoval: this.removalRequests.size > 0 }); }
+      if (removal) {
+        this.removalRequests.delete(id);
+        const settled = this.removalRequests.size === 0;
+        const acknowledgedRemoval = settled && this.completedRemoval > (this.state.acknowledgedRemoval ?? 0) ? this.requestId : this.state.acknowledgedRemoval;
+        this.publish({ ...this.state, pendingRemoval: !settled, acknowledgedRemoval });
+      }
     });
   }
   private showToast(message: string, undo?: () => void) {

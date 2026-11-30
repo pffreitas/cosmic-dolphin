@@ -220,13 +220,22 @@ it("Later offers all four computed day/time choices and Not for me; Tomorrow per
   expect(screen.getByText("Back tomorrow at 7 am")).toBeTruthy();
   await waitFor(() => expect(writes).toHaveLength(1)); expect(new Date(JSON.parse(writes[0].body!).laterUntil).getHours()).toBe(7);
 });
-it("after the last visible pick is snoozed, Home shows the exact no-visible-picks state and never All 0 done", async () => {
+it("waits for snooze acknowledgement and successful empty refill, retaining Undo and never All 0 done", async () => {
+  let acknowledge!: (value: Response) => void;
+  mutation = () => new Promise(resolve => { acknowledge = resolve; });
   picks = [bookmark("one")]; home(); await screen.findByText("Article one");
   fireEvent(screen.getByTestId("swipe-card-one"), "touchStart", { nativeEvent: { pageX: 180, pageY: 100 } });
   fireEvent(screen.getByTestId("swipe-card-one"), "responderRelease", { nativeEvent: { pageX: 100, pageY: 100 } });
-  expect(screen.getByText("Nothing ranked for you right now.")).toBeTruthy();
+  expect(screen.queryByText("You're caught up for now.")).toBeNull();
+  expect(screen.getByRole("button", { name: "Undo" })).toBeTruthy();
+  await waitFor(() => expect(acknowledge).toBeDefined());
+  picks = [];
+  await act(async () => acknowledge(response(bookmark("one"))));
+  await screen.findByText("You're caught up for now.");
   expect(screen.queryByText("All 0 done")).toBeNull();
+  expect(screen.getByRole("button", { name: "Undo" })).toBeTruthy();
 });
+
 it("a fresh Home read honors persisted two-device read state instead of retaining an older acknowledged local overlay", async () => {
   const read = jest.spyOn(MobileAPI, "read");
   mutation = async () => response(bookmark("one", { readAt: stamp }));
@@ -330,4 +339,65 @@ it.each([ ["followed_save", "card"], ["followed_save", "menu"], ["reshare", "car
   expect(reads).not.toContain("/api/v1/bookmarks/foreign");
   expect(reads).not.toContain("/api/v1/bookmarks/foreign/content");
   expect(screen.queryByText("Add a note")).toBeNull();
+});
+it.each([false, true])("settles reverse-order independent writes over held fetch, earlier failure=%s", async failure => {
+  let finishA!: () => void; let finishB!: () => void;
+  mutation = path => new Promise(resolve => {
+    if (path.includes("one")) finishA = () => resolve(new Response(JSON.stringify(bookmark("one")), { status: failure ? 500 : 200 }));
+    else finishB = () => resolve(response(bookmark("two")));
+  });
+  home(); await screen.findByText("Article one");
+  for (const id of ["one", "two"]) fireEvent(screen.getByRole("button", { name: `Open Article ${id}` }), "accessibilityAction", { nativeEvent: { actionName: "done" } });
+  await waitFor(() => expect(finishB).toBeDefined());
+  const count = () => reads.filter(path => path.endsWith("/feed")).length;
+  await act(async () => finishB());
+  expect(count()).toBe(1);
+  picks = [];
+  await act(async () => finishA());
+  await screen.findByText(failure ? "Article one" : "You're caught up for now.");
+  expect(count()).toBe(failure ? 1 : 2);
+  expect(screen.queryByText("Article two")).toBeNull();
+});
+(process.env.FOR_YOU_PROOF_FILE ? it : it.skip)("opens recovered Home reading in the real detail route and persists mark-read over HTTP", async () => {
+  jest.useRealTimers();
+  const fixture = JSON.parse(require("node:fs").readFileSync(process.env.FOR_YOU_PROOF_FILE, "utf8"));
+  mockUserId = fixture.owner;
+  process.env.EXPO_PUBLIC_API_URL = fixture.address;
+  jest.spyOn(require("@/lib/supabase").supabase.auth, "getSession").mockResolvedValue({ data: { session: { user: { id: fixture.owner }, access_token: "fictional" } } });
+  const httpFetch: typeof fetch = Object.assign((input: RequestInfo | URL, init?: RequestInit) => new Promise<Response>((resolve, reject) => {
+    const request = require("node:http").request(String(input), { method: init?.method ?? "GET", headers: Object.fromEntries(new Headers(init?.headers).entries()) }, (response: import("node:http").IncomingMessage) => {
+      const chunks: Buffer[] = [];
+      response.on("data", (chunk: Buffer) => chunks.push(chunk));
+      response.on("end", () => resolve(new Response(Buffer.concat(chunks).toString(), { status: response.statusCode })));
+    });
+    request.on("error", reject);
+    request.end(init?.body);
+  }), { preconnect: originalFetch.preconnect });
+  global.fetch = httpFetch;
+  expect((await MobileAPI.feed("for_you")).items[0].bookmark?.id).toBe(fixture.bookmarkId);
+  const route = renderRouter({ index: HomeScreen, "bookmark/[id]": BookmarkDetailScreen });
+  const settle = async (ready: () => boolean) => {
+    for (let attempt = 0; attempt < 50 && !ready(); attempt++) {
+      await act(async () => {
+        jest.advanceTimersByTime(20);
+        await new Promise(resolve => require("node:timers").setTimeout(resolve, 20));
+      });
+    }
+    expect(ready()).toBe(true);
+  };
+  await settle(() => !!screen.queryByText("Recovered renderer reading"));
+  fireEvent.press(screen.getByRole("button", { name: "Open Recovered renderer reading" }));
+  await settle(() => !!screen.queryByRole("button", { name: "More actions" }));
+  expect(route.getPathname()).toBe(`/bookmark/${fixture.bookmarkId}`);
+  fireEvent.press(screen.getByRole("button", { name: "More actions" }));
+  fireEvent.press(screen.getAllByRole("button", { name: "Mark as read" }).slice(-1)[0]);
+  await settle(() => !!screen.queryByText("Marked done"));
+  await act(async () => {
+    for (let attempt = 0; attempt < 50; attempt++) {
+      const persisted = await (await httpFetch(fixture.address + "/proof")).json();
+      if (persisted.read_at) return;
+      await new Promise(resolve => require("node:timers").setTimeout(resolve, 20));
+    }
+    throw new Error("Mark-read was not persisted");
+  });
 });

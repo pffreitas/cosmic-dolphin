@@ -196,3 +196,35 @@ it("restores the last card after a failed write without requesting another editi
   expect(screen.getByText("Article last")).toBeTruthy();
   expect(MobileAPI.feed).toHaveBeenCalledTimes(1);
 });
+it.each([false, true])("waits for independent removals in reverse completion order, earlier failure=%s", async failure => {
+  let finishA!: () => void;
+  let finishB!: () => void;
+  (MobileAPI.read as jest.Mock).mockImplementation((id: string) => new Promise<void>((resolve, reject) => {
+    if (id === "lead") finishA = () => failure ? reject(new Error("offline")) : resolve();
+    else finishB = resolve;
+  }));
+  (MobileAPI.feed as jest.Mock).mockResolvedValueOnce({ items: [item("lead"), item("row")] }).mockResolvedValue({ items: [item("recovered")] });
+  home(); await screen.findByText("Article lead");
+  for (const id of ["lead", "row"]) fireEvent(screen.getByRole("button", { name: `Open Article ${id}` }), "accessibilityAction", { nativeEvent: { actionName: "done" } });
+  await waitFor(() => expect(finishB).toBeDefined());
+  await act(async () => finishB());
+  expect(MobileAPI.feed).toHaveBeenCalledTimes(1);
+  await act(async () => finishA());
+  await screen.findByText(failure ? "Article lead" : "Article recovered");
+  expect(MobileAPI.feed).toHaveBeenCalledTimes(failure ? 1 : 2);
+  expect(screen.queryByText("Article row")).toBeNull();
+});
+it("fences a held refill after Undo starts a newer action", async () => {
+  let finish!: (value: unknown) => void;
+  (MobileAPI.feed as jest.Mock).mockResolvedValueOnce({ items: [item("last")] }).mockImplementation(() => new Promise(resolve => { finish = resolve; }));
+  (MobileAPI.read as jest.Mock).mockResolvedValue(undefined);
+  home(); await screen.findByText("Article last");
+  fireEvent(screen.getByRole("button", { name: "Open Article last" }), "accessibilityAction", { nativeEvent: { actionName: "done" } });
+  await waitFor(() => expect(finish).toBeDefined());
+  fireEvent.press(screen.getByRole("button", { name: "Undo" }));
+  await screen.findByText("Article last");
+  await act(async () => finish({ items: [item("stale")] }));
+  expect(screen.getByText("Article last")).toBeTruthy();
+  expect(screen.queryByText("Article stale")).toBeNull();
+  expect(MobileAPI.feed).toHaveBeenCalledTimes(2);
+});

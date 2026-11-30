@@ -545,7 +545,15 @@ function HomeEdition({
     resolveHomeHeart(entry.like, entry.readSeq, hydrated ? selectLikeRecord({ home: homeState }, viewerId, entry.key) : undefined, homeState.scopeGeneration);
 
   const [acceptedEntries, setAcceptedEntries] = React.useState(initialEntries);
-  const [entries, setEntries] = React.useState<HomeEntry[]>(initialEntries);
+  const [storedEntries, setEntries] = React.useState<HomeEntry[]>(initialEntries);
+  const removals = React.useRef(new Map<number, { matches: (entry: HomeEntry) => boolean; pending: boolean }>());
+  const [removalFilters, setRemovalFilters] = React.useState<((entry: HomeEntry) => boolean)[]>([]);
+  const withoutRemoved = React.useCallback((items: HomeEntry[]) => items.filter(entry => !Array.from(removals.current.values()).some(removal => removal.matches(entry))), []);
+  const entries = storedEntries.filter(entry => !removalFilters.some(matches => matches(entry)));
+  const latestEntries = React.useRef(storedEntries);
+  useIsomorphicLayoutEffect(() => { latestEntries.current = storedEntries; }, [storedEntries]);
+  const captures = useAppSelector(state => state.bookmarks.captures);
+  const hasActiveCaptures = captures.some(capture => capture.ownerId === viewerId);
   const [cursor, setCursor] = React.useState<string | undefined>(initialCursor);
   const [loadingMore, setLoadingMore] = React.useState(false);
   const [pageError, setPageError] = React.useState<HomeReadError | undefined>(error ? { kind: "server", message: error } : undefined);
@@ -709,56 +717,63 @@ function HomeEdition({
       send: () => Promise<unknown>;
       title: string;
     }) => {
-      const version = ++actionVersion.current;
       const currentOwner = store.getState().home;
       const lease = { inputsVersion: inputsVersion.current, ownerEpoch: currentOwner.ownerEpoch, scopeGeneration: currentOwner.scopeGeneration };
-      const snapshot = entries;
-      setRecovering(true);
-      const removed = snapshot.filter(options.matches);
+      const acceptsAction = () => {
+        const current = store.getState().home;
+        return alive.current && current.ownerId === viewerId && current.ownerEpoch === lease.ownerEpoch && current.scopeGeneration === lease.scopeGeneration;
+      };
+      const removed = entries.filter(options.matches);
       if (removed.length === 0) return;
-
-      setEntries((current) =>
-        current.filter((entry) => !options.matches(entry)),
-      );
-
-      if (offline) {
-        toast({ title: options.title });
-        setRecovering(false);
-        return;
-      }
-
+      const sourceOrder = latestEntries.current;
+      const version = ++actionVersion.current;
+      removals.current.set(version, { matches: options.matches, pending: true });
+      setRemovalFilters(Array.from(removals.current.values(), removal => removal.matches));
+      setRecovering(true);
+      let succeeded = false;
       try {
-        await options.send();
-        if (!acceptsRead(lease) || version !== actionVersion.current) return;
+        if (!offline) await options.send();
+        if (!acceptsAction()) return;
+        succeeded = true;
         toast({ title: options.title });
-        if (scope === FeedScope.ForYou && !snapshot.some(entry => entry.kind === "bookmark" && !entry.processing && !options.matches(entry))) {
-          try {
-            const page = await FeedClientAPI.page({ scope, limit: PAGE_SIZE }, viewerId);
-            if (!acceptsRead(lease) || version !== actionVersion.current) return;
-            setEntries(toHomeEntries(page.items ?? [], new Date(), nextHomeSequence()));
-            setCursor(page.nextCursor);
-            setPageError(undefined);
-          } catch {
-            if (acceptsRead(lease) && version === actionVersion.current) setPageError({ kind: "server", message: "The feed couldn't be refreshed." });
-          }
-          return;
-        }
-        // The rail's counts and the next ranking both move; refreshing the
-        // route is how the server-rendered half catches up with the click.
-        router.refresh();
       } catch {
-        if (!acceptsRead(lease) || version !== actionVersion.current) return;
-        setEntries(snapshot);
-        toast({
-          title: "That didn't reach the ranker",
-          description: "Nothing was changed. Try again.",
-          variant: "danger",
-        });
+        if (!acceptsAction()) return;
+        removals.current.delete(version);
+        const restored = [...latestEntries.current];
+        for (const row of removed) {
+          if (!restored.some(entry => entry.key === row.key)) restored.splice(Math.min(sourceOrder.findIndex(entry => entry.key === row.key), restored.length), 0, row);
+        }
+        latestEntries.current = restored;
+        setEntries(restored);
+        setRemovalFilters(Array.from(removals.current.values(), removal => removal.matches));
+        toast({ title: "That didn't reach the ranker", description: "Nothing was changed. Try again.", variant: "danger" });
       } finally {
-        if (acceptsRead(lease) && version === actionVersion.current) setRecovering(false);
+        const removal = removals.current.get(version);
+        if (removal) removal.pending = false;
+        if (acceptsAction() && !Array.from(removals.current.values()).some(item => item.pending)) {
+          const generation = actionVersion.current;
+          const refillInputs = inputsVersion.current;
+          const accepts = () => acceptsAction() && refillInputs === inputsVersion.current && generation === actionVersion.current;
+          if (!offline && scope === FeedScope.ForYou && !withoutRemoved(latestEntries.current).some(entry => entry.kind === "bookmark" && !entry.processing)) {
+            try {
+              const page = await FeedClientAPI.page({ scope, limit: PAGE_SIZE }, viewerId);
+              if (!accepts()) return;
+              setEntries(toHomeEntries(page.items ?? [], new Date(), nextHomeSequence()));
+              setCursor(page.nextCursor);
+              setPageError(undefined);
+            } catch {
+              if (accepts()) setPageError({ kind: "server", message: "The feed couldn't be refreshed." });
+            } finally {
+              if (accepts()) setRecovering(false);
+            }
+          } else {
+            setRecovering(false);
+            if (succeeded && !offline) router.refresh();
+          }
+        }
       }
     },
-    [entries, offline, router, toast, scope, viewerId, store, acceptsRead],
+    [entries, offline, router, toast, scope, viewerId, store, withoutRemoved],
   );
 
   const notInterested = (entry: HomeBookmarkEntry) =>
@@ -801,7 +816,7 @@ function HomeEdition({
 
   // A reader with no saves at all gets the hero and no rail. An empty *scope*
   // is a different thing and keeps both the control and the rail.
-  if (newUser && entries.length === 0 && !pageError && !recovering) {
+  if (newUser && !hasActiveCaptures && entries.length === 0 && !pageError && !recovering) {
     return (
       <div className="px-6 py-6 max-[640px]:px-0">
         <div className="mx-auto w-full max-w-[1100px]">
@@ -895,8 +910,8 @@ function HomeEdition({
               <EmptyState
                 ground
                 icon={Inbox}
-                title={scope === FeedScope.ForYou && saving.length ? "Your link is being prepared." : feedEmptyCopy(scope).title}
-                description={scope === FeedScope.ForYou && saving.length ? "Reading picks will appear when available." : feedEmptyCopy(scope).description}
+                title={scope === FeedScope.ForYou && (saving.length > 0 || hasActiveCaptures) ? "Your link is being prepared." : feedEmptyCopy(scope).title}
+                description={scope === FeedScope.ForYou && (saving.length > 0 || hasActiveCaptures) ? "Reading picks will appear when available." : feedEmptyCopy(scope).description}
                 action={
                   // The scope control is still right above, so "back" is
                   // already one click away. An empty Following is a reader
@@ -906,7 +921,7 @@ function HomeEdition({
                     <Button size="sm" asChild>
                       <Link href="/explore">Find people on Explore</Link>
                     </Button>
-                  ) : scope === FeedScope.ForYou && !saving.length ? <NewUserHero compact offline={writesOff} ownerId={viewerId} /> : scope === FeedScope.ForYou ? null : (
+                  ) : scope === FeedScope.ForYou && !saving.length && !hasActiveCaptures ? <NewUserHero compact offline={writesOff} ownerId={viewerId} /> : scope === FeedScope.ForYou ? null : (
                     <Button
                       size="sm"
                       onClick={() => router.push(feedHref(FeedScope.ForYou))}
