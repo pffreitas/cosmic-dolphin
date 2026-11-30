@@ -7,6 +7,8 @@ import { readWhen, restoreLater, backTimeCopy } from "./read-when";
 import { nextReadingSequence } from "./reading-sequence";
 
 interface ActionState {
+  acknowledgedRemoval?: number;
+  pendingRemoval?: boolean;
   changes: Record<string, Partial<Bookmark>>;
   hidden: Record<string, boolean>;
   toast?: { message: string; undo?: () => void };
@@ -20,6 +22,7 @@ export class BookmarkActions {
   private toastId = 0;
   private versions = new Map<string, number>();
   private requestId = 0;
+  private removalRequests = new Set<number>();
   private confirmedPlacement = new Map<string, Pick<Bookmark, "collectionId" | "collectionPath">>();
   private confirmedArchive = new Map<string, boolean>();
   private confirmedLater = new Map<string, Date | null>();
@@ -32,10 +35,13 @@ export class BookmarkActions {
   constructor(private userId?: string) {}
   subscribe = (listener: () => void) => { this.listeners.add(listener); return () => { this.listeners.delete(listener); }; };
   getSnapshot = () => this.state;
+  acceptsAcknowledgement = (id: number) => this.active && this.requestId === id;
   private publish(state: ActionState) { if (!this.active) return; this.state = state; this.listeners.forEach(listener => listener()); }
-  private request(operation: () => Promise<unknown>, rollback: () => void, key: string, accepted?: () => void) {
+  private request(operation: () => Promise<unknown>, rollback: () => void, key: string, accepted?: () => void, notifyRemoval = true) {
     const version = (this.versions.get(key) ?? 0) + 1; this.versions.set(key, version);
     const id = ++this.requestId;
+    const removal = /:(read|later|archive)$/.test(key);
+    if (removal) { this.removalRequests.add(id); this.publish({ ...this.state, pendingRemoval: true }); }
     const bookmarkId = key.split(":")[0];
     this.changedSequence.set(bookmarkId, nextReadingSequence());
     const prior = this.pending.get(bookmarkId) ?? Promise.resolve();
@@ -43,13 +49,19 @@ export class BookmarkActions {
     const job = prior.then(operation).then(() => {
       this.changedSequence.set(bookmarkId, nextReadingSequence());
       accepted?.();
+      if (this.active && id === this.requestId && this.versions.get(key) === version && removal && notifyRemoval) {
+        this.publish({ ...this.state, acknowledgedRemoval: id });
+      }
     }).catch(() => {
       this.changedSequence.set(bookmarkId, nextReadingSequence());
       if (this.versions.get(key) !== version) return;
       const latest = id === this.requestId; rollback(); if (latest) this.showToast("Change was not saved. Check your connection.");
     });
     this.pending.set(bookmarkId, job);
-    void job.finally(() => { if (this.pending.get(bookmarkId) === job) this.pending.delete(bookmarkId); });
+    void job.finally(() => {
+      if (this.pending.get(bookmarkId) === job) this.pending.delete(bookmarkId);
+      if (removal) { this.removalRequests.delete(id); this.publish({ ...this.state, pendingRemoval: this.removalRequests.size > 0 }); }
+    });
   }
   private showToast(message: string, undo?: () => void) {
     if (!this.active) return;
@@ -113,9 +125,10 @@ export class BookmarkActions {
       changes: { ...this.state.changes, [b.id]: { ...this.state.changes[b.id], ...(own ? { isArchived } : {}) } },
     });
     apply(true, true);
+    if (!own) this.publish({ ...this.state, pendingRemoval: true });
     if (own) this.request(() => MobileAPI.update(b.id, { isArchived: true }, undefined, this.userId), () => { this.deferred = undefined; apply(false, prior); }, `${b.id}:archive`, () => { archiveAccepted = true; this.confirmedArchive.set(b.id, true); });
     this.showToast("Archived. Cosmic won't pick it again.", () => {
-      apply(false, prior); this.publish({ ...this.state, toast: undefined });
+      apply(false, prior); this.publish({ ...this.state, toast: undefined, pendingRemoval: this.removalRequests.size > 0 });
       if (own) this.request(() => MobileAPI.update(b.id, { isArchived: prior }, undefined, this.userId), () => { const archived = this.confirmedArchive.get(b.id) ?? false; apply(archived, archived); }, `${b.id}:archive`, () => this.confirmedArchive.set(b.id, prior));
     });
     this.deferred = () => this.request(() => {
@@ -124,7 +137,7 @@ export class BookmarkActions {
     }, () => {
       apply(false, prior);
       if (own && archiveAccepted) this.request(() => MobileAPI.update(b.id, { isArchived: prior }, undefined, this.userId), () => { const archived = this.confirmedArchive.get(b.id) ?? false; apply(archived, archived); }, `${b.id}:archive`, () => this.confirmedArchive.set(b.id, prior));
-    }, `${b.id}:archive`);
+    }, `${b.id}:archive`, undefined, !own);
   };
   owns = (bookmark: Bookmark) => this.active && !!this.userId && bookmark.userId === this.userId;
   move = (bookmark: Bookmark, collectionId?: string, topic = "Inbox") => {

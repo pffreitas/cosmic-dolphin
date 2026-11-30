@@ -188,7 +188,7 @@ export namespace BookmarksClientAPI {
       return await bookmarksApi.bookmarksFeed(query);
     } catch (error) {
       console.error("Error fetching bookmark feed", error);
-      return { items: [], computedAt: new Date() };
+      throw error;
     }
   }
 

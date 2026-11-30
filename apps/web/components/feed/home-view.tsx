@@ -329,7 +329,7 @@ const SUGGESTED_SOURCES = [
  * no topics, and nobody followed, and three empty sections next to "Save your
  * first link" would be a page apologising three times.
  */
-function NewUserHero({ offline, ownerId }: { offline: boolean; ownerId: string }) {
+function NewUserHero({ offline, ownerId, compact = false }: { offline: boolean; ownerId: string; compact?: boolean }) {
   const dispatch = useAppDispatch();
   const announce = useCaptureToast();
   const { toast } = useToast();
@@ -368,19 +368,7 @@ function NewUserHero({ offline, ownerId }: { offline: boolean; ownerId: string }
     });
   }
 
-  return (
-    <div className="grid items-center gap-12 py-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,400px)] lg:py-16">
-      <div className="flex flex-col items-start gap-6">
-        <div className="flex max-w-[40ch] flex-col gap-3">
-          <h1 className="m-0 font-serif text-[44px] font-semibold leading-[1.06] tracking-[-.028em] text-fg max-[640px]:text-[34px]">
-            Save your first link.
-          </h1>
-          <p className="m-0 font-sans text-[15px] leading-[1.6] text-fg-secondary">
-            Paste a URL and it is yours in a second — summarised, tagged and
-            filed while you carry on. Home fills in as you save.
-          </p>
-        </div>
-
+  const saveForm = <>
         <form
           className="flex w-full max-w-[520px] flex-wrap items-center gap-2"
           onSubmit={(event) => {
@@ -416,6 +404,24 @@ function NewUserHero({ offline, ownerId }: { offline: boolean; ownerId: string }
             example.com/article.
           </p>
         ) : null}
+
+</>;
+  if (compact) return <div className="flex flex-col gap-3">{saveForm}</div>;
+
+  return (
+    <div className="grid items-center gap-12 py-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,400px)] lg:py-16">
+      <div className="flex flex-col items-start gap-6">
+        <div className="flex max-w-[40ch] flex-col gap-3">
+          <h1 className="m-0 font-serif text-[44px] font-semibold leading-[1.06] tracking-[-.028em] text-fg max-[640px]:text-[34px]">
+            Save your first link.
+          </h1>
+          <p className="m-0 font-sans text-[15px] leading-[1.6] text-fg-secondary">
+            Paste a URL and it is yours in a second — summarised, tagged and
+            filed while you carry on. Home fills in as you save.
+          </p>
+        </div>
+
+        {saveForm}
 
         <div className="flex flex-wrap items-center gap-2">
           <span className="font-sans text-[12.5px] leading-[1.4] text-fg-tertiary">
@@ -546,6 +552,8 @@ function HomeEdition({
   const [commentsFor, setCommentsFor] =
     React.useState<HomeBookmarkEntry | null>(null);
   const inputsVersion = React.useRef(0);
+  const actionVersion = React.useRef(0);
+  const [recovering, setRecovering] = React.useState(false);
   const [serverRead, setServerRead] = React.useState<HomeReadLease | null>(null);
   useIsomorphicLayoutEffect(() => { inputsVersion.current += 1; }, [initialEntries]);
   const acceptsRead = React.useCallback((lease: HomeReadLease) => {
@@ -701,7 +709,11 @@ function HomeEdition({
       send: () => Promise<unknown>;
       title: string;
     }) => {
+      const version = ++actionVersion.current;
+      const currentOwner = store.getState().home;
+      const lease = { inputsVersion: inputsVersion.current, ownerEpoch: currentOwner.ownerEpoch, scopeGeneration: currentOwner.scopeGeneration };
       const snapshot = entries;
+      setRecovering(true);
       const removed = snapshot.filter(options.matches);
       if (removed.length === 0) return;
 
@@ -711,27 +723,42 @@ function HomeEdition({
 
       if (offline) {
         toast({ title: options.title });
+        setRecovering(false);
         return;
       }
 
       try {
         await options.send();
-        if (!alive.current) return;
+        if (!acceptsRead(lease) || version !== actionVersion.current) return;
         toast({ title: options.title });
+        if (scope === FeedScope.ForYou && !snapshot.some(entry => entry.kind === "bookmark" && !entry.processing && !options.matches(entry))) {
+          try {
+            const page = await FeedClientAPI.page({ scope, limit: PAGE_SIZE }, viewerId);
+            if (!acceptsRead(lease) || version !== actionVersion.current) return;
+            setEntries(toHomeEntries(page.items ?? [], new Date(), nextHomeSequence()));
+            setCursor(page.nextCursor);
+            setPageError(undefined);
+          } catch {
+            if (acceptsRead(lease) && version === actionVersion.current) setPageError({ kind: "server", message: "The feed couldn't be refreshed." });
+          }
+          return;
+        }
         // The rail's counts and the next ranking both move; refreshing the
         // route is how the server-rendered half catches up with the click.
         router.refresh();
       } catch {
-        if (!alive.current) return;
+        if (!acceptsRead(lease) || version !== actionVersion.current) return;
         setEntries(snapshot);
         toast({
           title: "That didn't reach the ranker",
           description: "Nothing was changed. Try again.",
           variant: "danger",
         });
+      } finally {
+        if (acceptsRead(lease) && version === actionVersion.current) setRecovering(false);
       }
     },
-    [entries, offline, router, toast],
+    [entries, offline, router, toast, scope, viewerId, store, acceptsRead],
   );
 
   const notInterested = (entry: HomeBookmarkEntry) =>
@@ -774,7 +801,7 @@ function HomeEdition({
 
   // A reader with no saves at all gets the hero and no rail. An empty *scope*
   // is a different thing and keeps both the control and the rail.
-  if (newUser && entries.length === 0 && !pageError) {
+  if (newUser && entries.length === 0 && !pageError && !recovering) {
     return (
       <div className="px-6 py-6 max-[640px]:px-0">
         <div className="mx-auto w-full max-w-[1100px]">
@@ -822,7 +849,7 @@ function HomeEdition({
       />
     );
 
-  const empty = rows.length === 0 && !pageError;
+  const empty = rows.length === 0 && !pageError && !recovering;
 
   return (
     <div className="px-6 max-[640px]:px-0">
@@ -864,12 +891,12 @@ function HomeEdition({
 
         <div className={HOME_GRID}>
           <section aria-label="Feed" className={FEED_COLUMN}>
-            {empty ? (
+            {recovering && rows.length === 0 ? <div role="status" aria-label="Loading reading picks"><HomeRowSkeleton /></div> : empty ? (
               <EmptyState
                 ground
                 icon={Inbox}
-                title={feedEmptyCopy(scope).title}
-                description={feedEmptyCopy(scope).description}
+                title={scope === FeedScope.ForYou && saving.length ? "Your link is being prepared." : feedEmptyCopy(scope).title}
+                description={scope === FeedScope.ForYou && saving.length ? "Reading picks will appear when available." : feedEmptyCopy(scope).description}
                 action={
                   // The scope control is still right above, so "back" is
                   // already one click away. An empty Following is a reader
@@ -879,7 +906,7 @@ function HomeEdition({
                     <Button size="sm" asChild>
                       <Link href="/explore">Find people on Explore</Link>
                     </Button>
-                  ) : scope === FeedScope.ForYou ? null : (
+                  ) : scope === FeedScope.ForYou && !saving.length ? <NewUserHero compact offline={writesOff} ownerId={viewerId} /> : scope === FeedScope.ForYou ? null : (
                     <Button
                       size="sm"
                       onClick={() => router.push(feedHref(FeedScope.ForYou))}

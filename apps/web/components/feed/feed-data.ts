@@ -188,7 +188,7 @@ export function toBookmarkEntry(
           ? "video"
           : "article",
     bookmarkId: bookmark.id,
-    href: `/bookmarks/${bookmark.id}`,
+    href: item.type === "followed_save" || item.type === "reshare" ? `/s/${encodeURIComponent(bookmark.shareSlug ?? "")}` : `/bookmarks/${bookmark.id}`,
     title: bookmark.title?.trim() || "Untitled",
     summary:
       bookmark.cosmicBriefSummary ||
@@ -280,6 +280,7 @@ export function toFeedEntries(
       continue;
     }
     if (item.bookmark) {
+      if ((item.type === "followed_save" || item.type === "reshare") && !item.bookmark.shareSlug?.trim()) continue;
       entries.push(
         toBookmarkEntry(item as ApiFeedItem & { bookmark: Bookmark }, now)
       );
@@ -368,9 +369,9 @@ export function feedEmptyCopy(scope: FeedScope): {
       };
     default:
       return {
-        title: "Nothing ranked for you right now.",
+        title: "You're caught up for now.",
         description:
-          "For you mixes your unread saves, the people you follow, and this week's digests. Save something and it appears here.",
+          "No more reading picks right now. Save a link to bring something new into your library.",
       };
   }
 }

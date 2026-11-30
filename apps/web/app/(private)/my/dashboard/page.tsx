@@ -82,7 +82,7 @@ async function HomeData({
   // render without its own data and the column cannot render without the feed,
   // so serialising them would only make the page slower.
   const [feed, counts, rail, continueReading] = await Promise.all([
-    BookmarksAPI.feed({ scope }),
+    BookmarksAPI.feed({ scope }).then(page => ({ ...page, error: undefined as string | undefined }), () => ({ items: [], computedAt: new Date(), nextCursor: undefined, error: "We couldn't reach your feed." })),
     // How the hero is told apart from an empty scope: one is a person who has
     // not started, the other is a filter with nothing behind it.
     BookmarksAPI.counts(),
@@ -122,10 +122,6 @@ async function HomeData({
     })),
   };
 
-  // `BookmarksAPI.feed` answers a failure with an empty page rather than
-  // throwing, so "nothing came back at all" is the only signal there is that
-  // something went wrong. It is a weak one, and it is deliberately only used
-  // to decide whether to *offer a retry* — the page renders either way.
   const entries = toHomeEntries(feed.items ?? [], now);
   const noCounts = counts === null;
 
@@ -136,7 +132,7 @@ async function HomeData({
       entries={entries}
       nextCursor={feed.nextCursor}
       computedAt={feed.computedAt ?? now}
-      newUser={counts !== null && counts.all === 0}
+      newUser={counts !== null && counts.all === 0 && counts.archived === 0 && !feed.error}
       error={
         feed.error ?? (noCounts && entries.length === 0
           ? "We couldn't reach your feed."

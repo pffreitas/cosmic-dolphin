@@ -9,9 +9,7 @@ afterEach(() => vi.unstubAllGlobals());
 
 it("preserves a failed feed response so Home can offer Retry", async () => {
   vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ error: "viewer lookup failed" }), { status: 500, headers: { "Content-Type": "application/json" } })));
-  const page = await BookmarksAPI.feed();
-  expect(page.items).toEqual([]);
-  expect(page.error).toBe("We couldn't reach your feed.");
+  await expect(BookmarksAPI.feed()).rejects.toBeDefined();
 });
 
 it("keeps an acknowledged empty feed distinct from a failure", async () => {
