@@ -48,3 +48,19 @@ With no device ID returned, `device_open({hostId:"local", platform:"android"})` 
 Following that advice once, `device_list({hostId:"local"})` returned the same ready host with `devices: []` and `open: []`. Dependent device validation stopped. No claim was acquired, so no bound agent-device command or device screenshot was available. No alternate driver, emulator installation, shared infrastructure change, app server or production write was attempted. iOS remains unavailable: `iOS Simulators need macOS with Xcode.`
 
 No implementation or approved artifact changed; no tests were rerun and no review round was consumed. Remaining proof is unchanged: native recovered old/repeated reading and public navigation, pending/empty/error states, acknowledged last-card refill, Undo/rollback and account fences; feature-specific browser journeys also remain open beyond the previously recorded fixture/renderer/HTTP layers. PR remains unopened; no push, merge, deployment or binary/TestFlight work occurred.
+
+## Android installation — 2026-11-30
+
+Operator explicitly requested installation on this Linux environment. Installed Android Emulator **37.3.10.0 (build 16970787)** and `system-images;android-35;google_apis;x86_64` revision 9 under `/home/paulo/Android/Sdk`, using existing SDK tooling and accepted SDK licenses. Created `Cosmic_Pixel_4_API_35` under `/home/paulo/.android/avd`; appended the SDK emulator directory to PATH in `/home/paulo/.bashrc`. No repository environment files changed.
+
+Fresh `device_list({hostId:"local"})` now discovers the named Android AVD, `booted: false`, `physical: false`. `device_open` with that host/device ID failed:
+
+> Device Cosmic_Pixel_4_API_35 failed to boot: The simulator or emulator could not start.
+> The emulator process for "Cosmic_Pixel_4_API_35" exited with code 1 before coming online.
+
+Followed the tool's advice once by running its exact manual boot diagnostic. It exited 1 with:
+
+> x86_64 emulation currently requires hardware acceleration!
+> CPU acceleration status: KVM requires a CPU that supports vmx or svm
+
+The independent `emulator -accel-check` reports the same KVM failure. `/dev/kvm` is absent and CPU flags expose neither vmx nor svm. Installation/discovery is complete; boot is blocked by this VM's virtualization capabilities. No further device-driving workaround was attempted. No native rendered proof, binary build, production writes, PR, push or release occurred. Existing shared infrastructure was left running.
