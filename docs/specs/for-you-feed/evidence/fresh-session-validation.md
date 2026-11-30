@@ -36,3 +36,15 @@ Follow-up device_list still returned no devices. iOS reason: `iOS Simulators nee
 ## Delivery
 
 No implementation changes or new review rounds; persistent ledger remains 3/3 APPROVE. No push/PR/merge/deploy/TestFlight. Native device acceptance remains incomplete. Linux API/worker images remain required **before release**, independently of PR creation. Existing shared infrastructure was left untouched. Prior thread was read and is already settled.
+
+## Fresh Android discovery retry — 2026-11-30
+
+New continuation started on clean `for-you-feed-fallback` at `2c2c3550b943517c2dff19a5d9a3f5ef5c32f3f9`, after the operator reported that the Android emulator should now be available. Initial `device_list({})` again reported local hub 0.26.1 and agent 0.21.41 ready, Android available, `devices: []`, `open: []`.
+
+With no device ID returned, `device_open({hostId:"local", platform:"android"})` failed exactly:
+
+> No android devices were found on host local. Call device_list to see why.
+
+Following that advice once, `device_list({hostId:"local"})` returned the same ready host with `devices: []` and `open: []`. Dependent device validation stopped. No claim was acquired, so no bound agent-device command or device screenshot was available. No alternate driver, emulator installation, shared infrastructure change, app server or production write was attempted. iOS remains unavailable: `iOS Simulators need macOS with Xcode.`
+
+No implementation or approved artifact changed; no tests were rerun and no review round was consumed. Remaining proof is unchanged: native recovered old/repeated reading and public navigation, pending/empty/error states, acknowledged last-card refill, Undo/rollback and account fences; feature-specific browser journeys also remain open beyond the previously recorded fixture/renderer/HTTP layers. PR remains unopened; no push, merge, deployment or binary/TestFlight work occurred.
