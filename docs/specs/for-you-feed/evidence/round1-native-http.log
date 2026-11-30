@@ -1,0 +1,228 @@
+  console.warn
+    ⚠️ API URL not set! Check your .env file.
+
+       7 |
+       8 | if (!API_BASE_URL) {
+    >  9 |   console.warn("⚠️ API URL not set! Check your .env file.");
+         |           ^
+      10 | }
+      11 |
+      12 | // Bookmark types matching the API response
+
+      at Object.warn (lib/api.ts:9:11)
+      at Object.require (app/bookmark/[id].tsx:29:1)
+      at Object.require (components/__tests__/bookmark-actions.test.tsx:6:1)
+
+FAIL components/__tests__/bookmark-actions.test.tsx
+  ✕ opens recovered Home reading in the real detail route and persists mark-read over HTTP (276 ms)
+  ○ skipped completed saves are absent from the unread Home edition without issuing a write
+  ○ skipped Done writes at once, keeps the original pick and reason, updates the count, and Undo restores unread through the API
+  ○ skipped Later sends Tonight immediately, hides only that original slot, and Undo restores the count with a clearing PATCH
+  ○ skipped a rejected Done request restores the count and announces the exact connection failure
+  ○ skipped a rejected Later PATCH restores the original slot and exact failure toast
+  ○ skipped own overflow and long press expose exactly five actions, including not-done and the existing Move list
+  ○ skipped followed_save has only Open, Save to Library and Not for me in its menu, with no Done or Later
+  ○ skipped reshare has only Open, Save to Library and Not for me in its menu, with no Done or Later
+  ○ skipped a digest's long-press menu offers Open only and exposes no mutation controls
+  ○ skipped own cards support right Done and left Tonight gestures without taking vertical scrolling
+  ○ skipped own screen-reader Mark done, Later and More actions perform the same visible actions
+  ○ skipped followed_save has no horizontal responder or owner screen-reader actions
+  ○ skipped reshare has no horizontal responder or owner screen-reader actions
+  ○ skipped own Not for me hides its original Home slot immediately, and visible Undo restores it without feedback
+  ○ skipped visible Save calls existing reshare and stays unsaved on failure
+  ○ skipped Later offers all four computed day/time choices and Not for me; Tomorrow persists local 07:00 with exact success copy
+  ○ skipped waits for snooze acknowledgement and successful empty refill, retaining Undo and never All 0 done
+  ○ skipped a fresh Home read honors persisted two-device read state instead of retaining an older acknowledged local overlay
+  ○ skipped a Home read started before Done cannot undo the accepted action when its stale response arrives
+  ○ skipped Done and Undo update the caught-up unread Library count as well as Today's progress
+  ○ skipped Done on an additional own unread card removes it from the finite tail and Undo returns it; done picks remain
+  ○ skipped drains a requested Undo after reader navigation unmounts Home before the Done ACK
+  ○ skipped drains navigation feedback after unmount even when the own archive ACK is delayed
+  ○ skipped hides an open private Home menu immediately when the account changes
+  ○ skipped ignores a collection response from the account whose Move sheet was closed
+  ○ skipped opens a followed_save public article from its card through the shared-slug HTTP contract
+  ○ skipped opens a followed_save public article from its menu through the shared-slug HTTP contract
+  ○ skipped opens a reshare public article from its card through the shared-slug HTTP contract
+  ○ skipped opens a reshare public article from its menu through the shared-slug HTTP contract
+  ○ skipped settles reverse-order independent writes over held fetch, earlier failure=false
+  ○ skipped settles reverse-order independent writes over held fetch, earlier failure=true
+
+  ● opens recovered Home reading in the real detail route and persists mark-read over HTTP
+
+    Unable to find an element with text: Recovered renderer reading
+
+    <RNCSafeAreaProvider>
+      <RNCSafeAreaView>
+        <RNCSafeAreaView>
+          <View>
+            <View
+              accessibilityElementsHidden={true}
+              accessible={false}
+              importantForAccessibility="no-hide-descendants"
+              pointerEvents="none"
+            >
+              <Image />
+            </View>
+            <Image
+              accessible={false}
+            />
+            <View>
+              <View>
+                <RNSVGSvgView>
+                  <RNSVGGroup>
+                    <RNSVGPath />
+                    <RNSVGCircle />
+                  </RNSVGGroup>
+                </RNSVGSvgView>
+                <TextInput
+                  accessibilityLabel="Paste a link to save it, or search your library"
+                  placeholder="Paste a link or search"
+                  value=""
+                />
+              </View>
+            </View>
+          </View>
+          <RCTScrollView>
+            <RCTRefreshControl />
+            <View>
+              <View>
+                <View>
+                  <View>
+                    <View>
+                      <Text>
+                        Monday, November 30
+                      </Text>
+                      <Text
+                        accessibilityRole="header"
+                      >
+                        Good morning
+                      </Text>
+                      <Text>
+                        Ranked for what you're likely to finish
+                      </Text>
+                    </View>
+                    <View
+                      accessibilityLabel="Feed scope"
+                      accessibilityRole="radiogroup"
+                    >
+                      <View
+                        accessibilityLabel="For you"
+                        accessibilityRole="radio"
+                        accessibilityState={
+                          {
+                            "checked": true,
+                          }
+                        }
+                        accessible={true}
+                      >
+                        <Text>
+                          For you
+                        </Text>
+                      </View>
+                      <View
+                        accessibilityLabel="Following"
+                        accessibilityRole="radio"
+                        accessibilityState={
+                          {
+                            "checked": false,
+                          }
+                        }
+                        accessible={true}
+                      >
+                        <Text>
+                          Following
+                        </Text>
+                      </View>
+                      <View
+                        accessibilityLabel="Unread"
+                        accessibilityRole="radio"
+                        accessibilityState={
+                          {
+                            "checked": false,
+                          }
+                        }
+                        accessible={true}
+                      >
+                        <Text>
+                          Unread
+                        </Text>
+                      </View>
+                    </View>
+                  </View>
+                  <View>
+                    <View
+                      accessibilityLabel="Loading your feed"
+                    >
+                      <View>
+                        <View />
+                        <View />
+                        <View />
+                        <View />
+                      </View>
+                      <View>
+                        <View />
+                        <View />
+                        <View />
+                        <View />
+                      </View>
+                      <View>
+                        <View />
+                        <View />
+                        <View />
+                        <View />
+                      </View>
+                    </View>
+                  </View>
+                </View>
+              </View>
+              <View>
+                <View />
+              </View>
+            </View>
+          </RCTScrollView>
+          <View>
+            <View>
+              <ViewManagerAdapter_ExpoBlurView />
+              <View
+                accessibilityLabel="Open navigation"
+                accessibilityRole="button"
+                accessibilityState={
+                  {
+                    "expanded": false,
+                  }
+                }
+                accessible={true}
+              >
+                <RNSVGSvgView>
+                  <RNSVGGroup>
+                    <RNSVGPath />
+                    <RNSVGPath />
+                    <RNSVGPath />
+                  </RNSVGGroup>
+                </RNSVGSvgView>
+              </View>
+            </View>
+          </View>
+        </RNCSafeAreaView>
+      </RNCSafeAreaView>
+    </RNCSafeAreaProvider>
+
+      366 |   global.fetch = originalFetch;
+      367 |   const route = renderRouter({ index: HomeScreen, "bookmark/[id]": BookmarkDetailScreen });
+    > 368 |   await screen.findByText("Recovered renderer reading");
+          |                ^
+      369 |   fireEvent.press(screen.getByRole("button", { name: "Open Recovered renderer reading" }));
+      370 |   await waitFor(() => expect(route.getPathname()).toBe(`/bookmark/${fixture.bookmarkId}`));
+      371 |   fireEvent.press(await screen.findByRole("button", { name: "More actions" }));
+
+      at Object.findByText (components/__tests__/bookmark-actions.test.tsx:368:16)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 31 skipped, 32 total
+Snapshots:   0 total
+Time:        4.131 s, estimated 13 s
+Ran all test suites within paths "components/__tests__/bookmark-actions.test.tsx".

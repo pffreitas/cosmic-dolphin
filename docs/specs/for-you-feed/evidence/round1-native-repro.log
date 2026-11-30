@@ -1,0 +1,1739 @@
+FAIL components/__tests__/bookmark-actions.test.tsx (8.93 s)
+  ● Console
+
+    console.warn
+      ⚠️ API URL not set! Check your .env file.
+
+       7 |
+       8 | if (!API_BASE_URL) {
+    >  9 |   console.warn("⚠️ API URL not set! Check your .env file.");
+         |           ^
+      10 | }
+      11 |
+      12 | // Bookmark types matching the API response
+
+      at Object.warn (lib/api.ts:9:11)
+      at Object.require (app/bookmark/[id].tsx:29:1)
+      at Object.require (components/__tests__/bookmark-actions.test.tsx:6:1)
+
+    console.error
+      An update to Button inside a test was not wrapped in act(...).
+      
+      When testing, code that causes React state updates should be wrapped into act(...):
+      
+      act(() => {
+        /* fire events that update state */
+      });
+      /* assert on the output */
+      
+      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+       8 |     let active = true;
+       9 |     void AccessibilityInfo.isReduceMotionEnabled().then(value => {
+    > 10 |       if (active) setReduced(value);
+         |                   ^
+      11 |     }).catch(() => {});
+      12 |     const subscription = AccessibilityInfo.addEventListener("reduceMotionChanged", setReduced);
+      13 |     return () => { active = false; subscription.remove(); };
+
+      at ../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:11801:19
+      at runWithFiberInDEV (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:1574:13)
+      at warnIfUpdatesNotWrappedWithActDEV (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:11800:9)
+      at scheduleUpdateOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:10326:9)
+      at dispatchSetStateInternal (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4148:13)
+      at dispatchSetState (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4107:7)
+      at setReduced (hooks/useReducedMotion.ts:10:19)
+
+    console.error
+      An update to Button inside a test was not wrapped in act(...).
+      
+      When testing, code that causes React state updates should be wrapped into act(...):
+      
+      act(() => {
+        /* fire events that update state */
+      });
+      /* assert on the output */
+      
+      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+       8 |     let active = true;
+       9 |     void AccessibilityInfo.isReduceMotionEnabled().then(value => {
+    > 10 |       if (active) setReduced(value);
+         |                   ^
+      11 |     }).catch(() => {});
+      12 |     const subscription = AccessibilityInfo.addEventListener("reduceMotionChanged", setReduced);
+      13 |     return () => { active = false; subscription.remove(); };
+
+      at ../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:11801:19
+      at runWithFiberInDEV (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:1574:13)
+      at warnIfUpdatesNotWrappedWithActDEV (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:11800:9)
+      at scheduleUpdateOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:10326:9)
+      at dispatchSetStateInternal (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4148:13)
+      at dispatchSetState (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4107:7)
+      at setReduced (hooks/useReducedMotion.ts:10:19)
+
+    console.error
+      An update to Button inside a test was not wrapped in act(...).
+      
+      When testing, code that causes React state updates should be wrapped into act(...):
+      
+      act(() => {
+        /* fire events that update state */
+      });
+      /* assert on the output */
+      
+      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+       8 |     let active = true;
+       9 |     void AccessibilityInfo.isReduceMotionEnabled().then(value => {
+    > 10 |       if (active) setReduced(value);
+         |                   ^
+      11 |     }).catch(() => {});
+      12 |     const subscription = AccessibilityInfo.addEventListener("reduceMotionChanged", setReduced);
+      13 |     return () => { active = false; subscription.remove(); };
+
+      at ../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:11801:19
+      at runWithFiberInDEV (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:1574:13)
+      at warnIfUpdatesNotWrappedWithActDEV (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:11800:9)
+      at scheduleUpdateOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:10326:9)
+      at dispatchSetStateInternal (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4148:13)
+      at dispatchSetState (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4107:7)
+      at setReduced (hooks/useReducedMotion.ts:10:19)
+
+    console.error
+      An update to Button inside a test was not wrapped in act(...).
+      
+      When testing, code that causes React state updates should be wrapped into act(...):
+      
+      act(() => {
+        /* fire events that update state */
+      });
+      /* assert on the output */
+      
+      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+       8 |     let active = true;
+       9 |     void AccessibilityInfo.isReduceMotionEnabled().then(value => {
+    > 10 |       if (active) setReduced(value);
+         |                   ^
+      11 |     }).catch(() => {});
+      12 |     const subscription = AccessibilityInfo.addEventListener("reduceMotionChanged", setReduced);
+      13 |     return () => { active = false; subscription.remove(); };
+
+      at ../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:11801:19
+      at runWithFiberInDEV (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:1574:13)
+      at warnIfUpdatesNotWrappedWithActDEV (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:11800:9)
+      at scheduleUpdateOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:10326:9)
+      at dispatchSetStateInternal (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4148:13)
+      at dispatchSetState (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4107:7)
+      at setReduced (hooks/useReducedMotion.ts:10:19)
+
+    console.error
+      An update to Button inside a test was not wrapped in act(...).
+      
+      When testing, code that causes React state updates should be wrapped into act(...):
+      
+      act(() => {
+        /* fire events that update state */
+      });
+      /* assert on the output */
+      
+      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+       8 |     let active = true;
+       9 |     void AccessibilityInfo.isReduceMotionEnabled().then(value => {
+    > 10 |       if (active) setReduced(value);
+         |                   ^
+      11 |     }).catch(() => {});
+      12 |     const subscription = AccessibilityInfo.addEventListener("reduceMotionChanged", setReduced);
+      13 |     return () => { active = false; subscription.remove(); };
+
+      at ../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:11801:19
+      at runWithFiberInDEV (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:1574:13)
+      at warnIfUpdatesNotWrappedWithActDEV (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:11800:9)
+      at scheduleUpdateOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:10326:9)
+      at dispatchSetStateInternal (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4148:13)
+      at dispatchSetState (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4107:7)
+      at setReduced (hooks/useReducedMotion.ts:10:19)
+
+    console.error
+      An update to Button inside a test was not wrapped in act(...).
+      
+      When testing, code that causes React state updates should be wrapped into act(...):
+      
+      act(() => {
+        /* fire events that update state */
+      });
+      /* assert on the output */
+      
+      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+       8 |     let active = true;
+       9 |     void AccessibilityInfo.isReduceMotionEnabled().then(value => {
+    > 10 |       if (active) setReduced(value);
+         |                   ^
+      11 |     }).catch(() => {});
+      12 |     const subscription = AccessibilityInfo.addEventListener("reduceMotionChanged", setReduced);
+      13 |     return () => { active = false; subscription.remove(); };
+
+      at ../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:11801:19
+      at runWithFiberInDEV (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:1574:13)
+      at warnIfUpdatesNotWrappedWithActDEV (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:11800:9)
+      at scheduleUpdateOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:10326:9)
+      at dispatchSetStateInternal (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4148:13)
+      at dispatchSetState (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4107:7)
+      at setReduced (hooks/useReducedMotion.ts:10:19)
+
+    console.error
+      An update to Button inside a test was not wrapped in act(...).
+      
+      When testing, code that causes React state updates should be wrapped into act(...):
+      
+      act(() => {
+        /* fire events that update state */
+      });
+      /* assert on the output */
+      
+      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+       8 |     let active = true;
+       9 |     void AccessibilityInfo.isReduceMotionEnabled().then(value => {
+    > 10 |       if (active) setReduced(value);
+         |                   ^
+      11 |     }).catch(() => {});
+      12 |     const subscription = AccessibilityInfo.addEventListener("reduceMotionChanged", setReduced);
+      13 |     return () => { active = false; subscription.remove(); };
+
+      at ../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:11801:19
+      at runWithFiberInDEV (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:1574:13)
+      at warnIfUpdatesNotWrappedWithActDEV (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:11800:9)
+      at scheduleUpdateOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:10326:9)
+      at dispatchSetStateInternal (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4148:13)
+      at dispatchSetState (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4107:7)
+      at setReduced (hooks/useReducedMotion.ts:10:19)
+
+    console.error
+      An update to Button inside a test was not wrapped in act(...).
+      
+      When testing, code that causes React state updates should be wrapped into act(...):
+      
+      act(() => {
+        /* fire events that update state */
+      });
+      /* assert on the output */
+      
+      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+       8 |     let active = true;
+       9 |     void AccessibilityInfo.isReduceMotionEnabled().then(value => {
+    > 10 |       if (active) setReduced(value);
+         |                   ^
+      11 |     }).catch(() => {});
+      12 |     const subscription = AccessibilityInfo.addEventListener("reduceMotionChanged", setReduced);
+      13 |     return () => { active = false; subscription.remove(); };
+
+      at ../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:11801:19
+      at runWithFiberInDEV (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:1574:13)
+      at warnIfUpdatesNotWrappedWithActDEV (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:11800:9)
+      at scheduleUpdateOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:10326:9)
+      at dispatchSetStateInternal (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4148:13)
+      at dispatchSetState (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4107:7)
+      at setReduced (hooks/useReducedMotion.ts:10:19)
+
+    console.error
+      An update to Button inside a test was not wrapped in act(...).
+      
+      When testing, code that causes React state updates should be wrapped into act(...):
+      
+      act(() => {
+        /* fire events that update state */
+      });
+      /* assert on the output */
+      
+      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+       8 |     let active = true;
+       9 |     void AccessibilityInfo.isReduceMotionEnabled().then(value => {
+    > 10 |       if (active) setReduced(value);
+         |                   ^
+      11 |     }).catch(() => {});
+      12 |     const subscription = AccessibilityInfo.addEventListener("reduceMotionChanged", setReduced);
+      13 |     return () => { active = false; subscription.remove(); };
+
+      at ../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:11801:19
+      at runWithFiberInDEV (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:1574:13)
+      at warnIfUpdatesNotWrappedWithActDEV (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:11800:9)
+      at scheduleUpdateOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:10326:9)
+      at dispatchSetStateInternal (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4148:13)
+      at dispatchSetState (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4107:7)
+      at setReduced (hooks/useReducedMotion.ts:10:19)
+
+    console.error
+      An update to Button inside a test was not wrapped in act(...).
+      
+      When testing, code that causes React state updates should be wrapped into act(...):
+      
+      act(() => {
+        /* fire events that update state */
+      });
+      /* assert on the output */
+      
+      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+       8 |     let active = true;
+       9 |     void AccessibilityInfo.isReduceMotionEnabled().then(value => {
+    > 10 |       if (active) setReduced(value);
+         |                   ^
+      11 |     }).catch(() => {});
+      12 |     const subscription = AccessibilityInfo.addEventListener("reduceMotionChanged", setReduced);
+      13 |     return () => { active = false; subscription.remove(); };
+
+      at ../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:11801:19
+      at runWithFiberInDEV (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:1574:13)
+      at warnIfUpdatesNotWrappedWithActDEV (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:11800:9)
+      at scheduleUpdateOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:10326:9)
+      at dispatchSetStateInternal (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4148:13)
+      at dispatchSetState (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4107:7)
+      at setReduced (hooks/useReducedMotion.ts:10:19)
+
+    console.error
+      An update to Button inside a test was not wrapped in act(...).
+      
+      When testing, code that causes React state updates should be wrapped into act(...):
+      
+      act(() => {
+        /* fire events that update state */
+      });
+      /* assert on the output */
+      
+      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+       8 |     let active = true;
+       9 |     void AccessibilityInfo.isReduceMotionEnabled().then(value => {
+    > 10 |       if (active) setReduced(value);
+         |                   ^
+      11 |     }).catch(() => {});
+      12 |     const subscription = AccessibilityInfo.addEventListener("reduceMotionChanged", setReduced);
+      13 |     return () => { active = false; subscription.remove(); };
+
+      at ../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:11801:19
+      at runWithFiberInDEV (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:1574:13)
+      at warnIfUpdatesNotWrappedWithActDEV (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:11800:9)
+      at scheduleUpdateOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:10326:9)
+      at dispatchSetStateInternal (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4148:13)
+      at dispatchSetState (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4107:7)
+      at setReduced (hooks/useReducedMotion.ts:10:19)
+
+    console.error
+      An update to Button inside a test was not wrapped in act(...).
+      
+      When testing, code that causes React state updates should be wrapped into act(...):
+      
+      act(() => {
+        /* fire events that update state */
+      });
+      /* assert on the output */
+      
+      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+       8 |     let active = true;
+       9 |     void AccessibilityInfo.isReduceMotionEnabled().then(value => {
+    > 10 |       if (active) setReduced(value);
+         |                   ^
+      11 |     }).catch(() => {});
+      12 |     const subscription = AccessibilityInfo.addEventListener("reduceMotionChanged", setReduced);
+      13 |     return () => { active = false; subscription.remove(); };
+
+      at ../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:11801:19
+      at runWithFiberInDEV (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:1574:13)
+      at warnIfUpdatesNotWrappedWithActDEV (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:11800:9)
+      at scheduleUpdateOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:10326:9)
+      at dispatchSetStateInternal (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4148:13)
+      at dispatchSetState (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4107:7)
+      at setReduced (hooks/useReducedMotion.ts:10:19)
+
+    console.error
+      An update to HomeEdition inside a test was not wrapped in act(...).
+      
+      When testing, code that causes React state updates should be wrapped into act(...):
+      
+      act(() => {
+        /* fire events that update state */
+      });
+      /* assert on the output */
+      
+      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+      37 |   getSnapshot = () => this.state;
+      38 |   acceptsAcknowledgement = (id: number) => this.active && this.requestId === id;
+    > 39 |   private publish(state: ActionState) { if (!this.active) return; this.state = state; this.listeners.forEach(listener => listener()); }
+         |                                                                                                                          ^
+      40 |   private request(operation: () => Promise<unknown>, rollback: () => void, key: string, accepted?: () => void, notifyRemoval = true) {
+      41 |     const version = (this.versions.get(key) ?? 0) + 1; this.versions.set(key, version);
+      42 |     const id = ++this.requestId;
+
+      at ../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:11801:19
+      at runWithFiberInDEV (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:1574:13)
+      at warnIfUpdatesNotWrappedWithActDEV (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:11800:9)
+      at scheduleUpdateOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:10326:9)
+      at forceStoreRerender (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3430:24)
+      at ../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3415:41
+      at listener (lib/bookmark-actions.ts:39:122)
+          at Set.forEach (<anonymous>)
+      at BookmarkActions.forEach (lib/bookmark-actions.ts:39:102)
+      at publish (lib/bookmark-actions.ts:63:60)
+
+    console.error
+      An update to HomeEdition inside a test was not wrapped in act(...).
+      
+      When testing, code that causes React state updates should be wrapped into act(...):
+      
+      act(() => {
+        /* fire events that update state */
+      });
+      /* assert on the output */
+      
+      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+      37 |   getSnapshot = () => this.state;
+      38 |   acceptsAcknowledgement = (id: number) => this.active && this.requestId === id;
+    > 39 |   private publish(state: ActionState) { if (!this.active) return; this.state = state; this.listeners.forEach(listener => listener()); }
+         |                                                                                                                          ^
+      40 |   private request(operation: () => Promise<unknown>, rollback: () => void, key: string, accepted?: () => void, notifyRemoval = true) {
+      41 |     const version = (this.versions.get(key) ?? 0) + 1; this.versions.set(key, version);
+      42 |     const id = ++this.requestId;
+
+      at ../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:11801:19
+      at runWithFiberInDEV (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:1574:13)
+      at warnIfUpdatesNotWrappedWithActDEV (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:11800:9)
+      at scheduleUpdateOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:10326:9)
+      at forceStoreRerender (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3430:24)
+      at ../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3415:41
+      at listener (lib/bookmark-actions.ts:39:122)
+          at Set.forEach (<anonymous>)
+      at BookmarkActions.forEach (lib/bookmark-actions.ts:39:102)
+      at publish (lib/bookmark-actions.ts:53:14)
+
+    console.error
+      An update to HomeEdition inside a test was not wrapped in act(...).
+      
+      When testing, code that causes React state updates should be wrapped into act(...):
+      
+      act(() => {
+        /* fire events that update state */
+      });
+      /* assert on the output */
+      
+      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+      37 |   getSnapshot = () => this.state;
+      38 |   acceptsAcknowledgement = (id: number) => this.active && this.requestId === id;
+    > 39 |   private publish(state: ActionState) { if (!this.active) return; this.state = state; this.listeners.forEach(listener => listener()); }
+         |                                                                                                                          ^
+      40 |   private request(operation: () => Promise<unknown>, rollback: () => void, key: string, accepted?: () => void, notifyRemoval = true) {
+      41 |     const version = (this.versions.get(key) ?? 0) + 1; this.versions.set(key, version);
+      42 |     const id = ++this.requestId;
+
+      at ../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:11801:19
+      at runWithFiberInDEV (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:1574:13)
+      at warnIfUpdatesNotWrappedWithActDEV (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:11800:9)
+      at scheduleUpdateOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:10326:9)
+      at forceStoreRerender (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3430:24)
+      at ../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3415:41
+      at listener (lib/bookmark-actions.ts:39:122)
+          at Set.forEach (<anonymous>)
+      at BookmarkActions.forEach (lib/bookmark-actions.ts:39:102)
+      at publish (lib/bookmark-actions.ts:63:60)
+
+    console.error
+      An update to Button inside a test was not wrapped in act(...).
+      
+      When testing, code that causes React state updates should be wrapped into act(...):
+      
+      act(() => {
+        /* fire events that update state */
+      });
+      /* assert on the output */
+      
+      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+       8 |     let active = true;
+       9 |     void AccessibilityInfo.isReduceMotionEnabled().then(value => {
+    > 10 |       if (active) setReduced(value);
+         |                   ^
+      11 |     }).catch(() => {});
+      12 |     const subscription = AccessibilityInfo.addEventListener("reduceMotionChanged", setReduced);
+      13 |     return () => { active = false; subscription.remove(); };
+
+      at ../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:11801:19
+      at runWithFiberInDEV (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:1574:13)
+      at warnIfUpdatesNotWrappedWithActDEV (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:11800:9)
+      at scheduleUpdateOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:10326:9)
+      at dispatchSetStateInternal (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4148:13)
+      at dispatchSetState (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4107:7)
+      at setReduced (hooks/useReducedMotion.ts:10:19)
+
+    console.error
+      An update to Button inside a test was not wrapped in act(...).
+      
+      When testing, code that causes React state updates should be wrapped into act(...):
+      
+      act(() => {
+        /* fire events that update state */
+      });
+      /* assert on the output */
+      
+      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+       8 |     let active = true;
+       9 |     void AccessibilityInfo.isReduceMotionEnabled().then(value => {
+    > 10 |       if (active) setReduced(value);
+         |                   ^
+      11 |     }).catch(() => {});
+      12 |     const subscription = AccessibilityInfo.addEventListener("reduceMotionChanged", setReduced);
+      13 |     return () => { active = false; subscription.remove(); };
+
+      at ../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:11801:19
+      at runWithFiberInDEV (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:1574:13)
+      at warnIfUpdatesNotWrappedWithActDEV (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:11800:9)
+      at scheduleUpdateOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:10326:9)
+      at dispatchSetStateInternal (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4148:13)
+      at dispatchSetState (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4107:7)
+      at setReduced (hooks/useReducedMotion.ts:10:19)
+
+    console.error
+      An update to HomeEdition inside a test was not wrapped in act(...).
+      
+      When testing, code that causes React state updates should be wrapped into act(...):
+      
+      act(() => {
+        /* fire events that update state */
+      });
+      /* assert on the output */
+      
+      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+      37 |   getSnapshot = () => this.state;
+      38 |   acceptsAcknowledgement = (id: number) => this.active && this.requestId === id;
+    > 39 |   private publish(state: ActionState) { if (!this.active) return; this.state = state; this.listeners.forEach(listener => listener()); }
+         |                                                                                                                          ^
+      40 |   private request(operation: () => Promise<unknown>, rollback: () => void, key: string, accepted?: () => void, notifyRemoval = true) {
+      41 |     const version = (this.versions.get(key) ?? 0) + 1; this.versions.set(key, version);
+      42 |     const id = ++this.requestId;
+
+      at ../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:11801:19
+      at runWithFiberInDEV (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:1574:13)
+      at warnIfUpdatesNotWrappedWithActDEV (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:11800:9)
+      at scheduleUpdateOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:10326:9)
+      at forceStoreRerender (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3430:24)
+      at ../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3415:41
+      at listener (lib/bookmark-actions.ts:39:122)
+          at Set.forEach (<anonymous>)
+      at BookmarkActions.forEach (lib/bookmark-actions.ts:39:102)
+      at publish (lib/bookmark-actions.ts:53:14)
+
+    console.error
+      An update to HomeEdition inside a test was not wrapped in act(...).
+      
+      When testing, code that causes React state updates should be wrapped into act(...):
+      
+      act(() => {
+        /* fire events that update state */
+      });
+      /* assert on the output */
+      
+      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+      37 |   getSnapshot = () => this.state;
+      38 |   acceptsAcknowledgement = (id: number) => this.active && this.requestId === id;
+    > 39 |   private publish(state: ActionState) { if (!this.active) return; this.state = state; this.listeners.forEach(listener => listener()); }
+         |                                                                                                                          ^
+      40 |   private request(operation: () => Promise<unknown>, rollback: () => void, key: string, accepted?: () => void, notifyRemoval = true) {
+      41 |     const version = (this.versions.get(key) ?? 0) + 1; this.versions.set(key, version);
+      42 |     const id = ++this.requestId;
+
+      at ../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:11801:19
+      at runWithFiberInDEV (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:1574:13)
+      at warnIfUpdatesNotWrappedWithActDEV (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:11800:9)
+      at scheduleUpdateOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:10326:9)
+      at forceStoreRerender (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3430:24)
+      at ../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3415:41
+      at listener (lib/bookmark-actions.ts:39:122)
+          at Set.forEach (<anonymous>)
+      at BookmarkActions.forEach (lib/bookmark-actions.ts:39:102)
+      at publish (lib/bookmark-actions.ts:63:60)
+
+    console.error
+      An update to HomeEdition inside a test was not wrapped in act(...).
+      
+      When testing, code that causes React state updates should be wrapped into act(...):
+      
+      act(() => {
+        /* fire events that update state */
+      });
+      /* assert on the output */
+      
+      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+      48 |     const token = ++generation.current;
+      49 |     busy.current = undefined;
+    > 50 |     setMore(false);
+         |     ^
+      51 |     if (!userId) { setItems([]); setPicks(undefined); setLoading(false); return; }
+      52 |     setRefreshing(true);
+      53 |     if (!cached.current) {
+
+      at ../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:11801:19
+      at runWithFiberInDEV (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:1574:13)
+      at warnIfUpdatesNotWrappedWithActDEV (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:11800:9)
+      at scheduleUpdateOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:10326:9)
+      at dispatchSetStateInternal (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4148:13)
+      at dispatchSetState (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4107:7)
+      at Object.setMore (hooks/useHomeFeed.ts:50:5)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+      at Object.apply [as refresh] (hooks/useHomeFeed.ts:97:4)
+      at refresh (/home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/apps/mobile/app/(tabs)../../../../../../../../index.tsx:77:15)
+      at Object.react-stack-bottom-frame (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:14062:20)
+      at runWithFiberInDEV (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:1574:13)
+      at commitHookEffectListMount (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:8376:29)
+      at commitHookPassiveMountEffects (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:8463:11)
+      at commitPassiveMountOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9782:13)
+      at recursivelyTraversePassiveMountEffects (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9756:11)
+      at commitPassiveMountOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9775:11)
+      at recursivelyTraversePassiveMountEffects (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9756:11)
+      at commitPassiveMountOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9869:17)
+      at recursivelyTraversePassiveMountEffects (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9756:11)
+      at commitPassiveMountOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9844:11)
+      at recursivelyTraversePassiveMountEffects (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9756:11)
+      at commitPassiveMountOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9897:11)
+      at recursivelyTraversePassiveMountEffects (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9756:11)
+      at commitPassiveMountOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9897:11)
+      at recursivelyTraversePassiveMountEffects (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9756:11)
+      at commitPassiveMountOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9775:11)
+      at recursivelyTraversePassiveMountEffects (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9756:11)
+      at commitPassiveMountOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9775:11)
+      at recursivelyTraversePassiveMountEffects (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9756:11)
+      at commitPassiveMountOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9775:11)
+      at recursivelyTraversePassiveMountEffects (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9756:11)
+      at commitPassiveMountOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9897:11)
+      at recursivelyTraversePassiveMountEffects (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9756:11)
+      at commitPassiveMountOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9897:11)
+      at recursivelyTraversePassiveMountEffects (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9756:11)
+      at commitPassiveMountOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9775:11)
+      at recursivelyTraversePassiveMountEffects (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9756:11)
+      at commitPassiveMountOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9897:11)
+      at recursivelyTraversePassiveMountEffects (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9756:11)
+      at commitPassiveMountOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9897:11)
+      at recursivelyTraversePassiveMountEffects (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9756:11)
+      at commitPassiveMountOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9775:11)
+      at recursivelyTraversePassiveMountEffects (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9756:11)
+      at commitPassiveMountOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9897:11)
+      at recursivelyTraversePassiveMountEffects (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9756:11)
+      at commitPassiveMountOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9897:11)
+      at recursivelyTraversePassiveMountEffects (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9756:11)
+      at commitPassiveMountOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9897:11)
+      at recursivelyTraversePassiveMountEffects (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9756:11)
+      at commitPassiveMountOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9897:11)
+      at recursivelyTraversePassiveMountEffects (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9756:11)
+      at commitPassiveMountOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9775:11)
+      at recursivelyTraversePassiveMountEffects (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9756:11)
+      at commitPassiveMountOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9897:11)
+      at recursivelyTraversePassiveMountEffects (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9756:11)
+      at commitPassiveMountOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9775:11)
+      at recursivelyTraversePassiveMountEffects (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9756:11)
+      at commitPassiveMountOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9897:11)
+      at recursivelyTraversePassiveMountEffects (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9756:11)
+      at commitPassiveMountOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9897:11)
+      at recursivelyTraversePassiveMountEffects (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9756:11)
+      at commitPassiveMountOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9775:11)
+      at recursivelyTraversePassiveMountEffects (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9756:11)
+      at commitPassiveMountOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9775:11)
+      at recursivelyTraversePassiveMountEffects (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9756:11)
+      at commitPassiveMountOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9775:11)
+      at recursivelyTraversePassiveMountEffects (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9756:11)
+      at commitPassiveMountOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9897:11)
+      at recursivelyTraversePassiveMountEffects (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9756:11)
+      at commitPassiveMountOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9785:11)
+      at recursivelyTraversePassiveMountEffects (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9756:11)
+      at commitPassiveMountOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9775:11)
+      at recursivelyTraversePassiveMountEffects (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9756:11)
+      at commitPassiveMountOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9775:11)
+      at recursivelyTraversePassiveMountEffects (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9756:11)
+      at commitPassiveMountOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9869:17)
+      at recursivelyTraversePassiveMountEffects (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9756:11)
+      at commitPassiveMountOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9844:11)
+      at recursivelyTraversePassiveMountEffects (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9756:11)
+      at commitPassiveMountOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9897:11)
+      at recursivelyTraversePassiveMountEffects (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9756:11)
+      at commitPassiveMountOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9897:11)
+      at recursivelyTraversePassiveMountEffects (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9756:11)
+      at commitPassiveMountOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9775:11)
+      at recursivelyTraversePassiveMountEffects (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9756:11)
+      at commitPassiveMountOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9775:11)
+      at recursivelyTraversePassiveMountEffects (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9756:11)
+      at commitPassiveMountOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9775:11)
+      at recursivelyTraversePassiveMountEffects (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9756:11)
+      at commitPassiveMountOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9897:11)
+      at recursivelyTraversePassiveMountEffects (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9756:11)
+      at commitPassiveMountOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9897:11)
+
+    console.error
+      An update to HomeEdition inside a test was not wrapped in act(...).
+      
+      When testing, code that causes React state updates should be wrapped into act(...):
+      
+      act(() => {
+        /* fire events that update state */
+      });
+      /* assert on the output */
+      
+      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+      50 |     setMore(false);
+      51 |     if (!userId) { setItems([]); setPicks(undefined); setLoading(false); return; }
+    > 52 |     setRefreshing(true);
+         |     ^
+      53 |     if (!cached.current) {
+      54 |       const stored = await readHomeFeedCache(userId, scope);
+      55 |       if (token !== generation.current) return;
+
+      at ../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:11801:19
+      at runWithFiberInDEV (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:1574:13)
+      at warnIfUpdatesNotWrappedWithActDEV (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:11800:9)
+      at scheduleUpdateOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:10326:9)
+      at dispatchSetStateInternal (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4148:13)
+      at dispatchSetState (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4107:7)
+      at Object.setRefreshing (hooks/useHomeFeed.ts:52:5)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+      at Object.apply [as refresh] (hooks/useHomeFeed.ts:97:4)
+      at refresh (/home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/apps/mobile/app/(tabs)../../../../../../../../index.tsx:77:15)
+      at Object.react-stack-bottom-frame (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:14062:20)
+      at runWithFiberInDEV (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:1574:13)
+      at commitHookEffectListMount (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:8376:29)
+      at commitHookPassiveMountEffects (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:8463:11)
+      at commitPassiveMountOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9782:13)
+      at recursivelyTraversePassiveMountEffects (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9756:11)
+      at commitPassiveMountOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9775:11)
+      at recursivelyTraversePassiveMountEffects (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9756:11)
+      at commitPassiveMountOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9869:17)
+      at recursivelyTraversePassiveMountEffects (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9756:11)
+      at commitPassiveMountOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9844:11)
+      at recursivelyTraversePassiveMountEffects (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9756:11)
+      at commitPassiveMountOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9897:11)
+      at recursivelyTraversePassiveMountEffects (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9756:11)
+      at commitPassiveMountOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9897:11)
+      at recursivelyTraversePassiveMountEffects (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9756:11)
+      at commitPassiveMountOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9775:11)
+      at recursivelyTraversePassiveMountEffects (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9756:11)
+      at commitPassiveMountOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9775:11)
+      at recursivelyTraversePassiveMountEffects (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9756:11)
+      at commitPassiveMountOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9775:11)
+      at recursivelyTraversePassiveMountEffects (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9756:11)
+      at commitPassiveMountOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9897:11)
+      at recursivelyTraversePassiveMountEffects (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9756:11)
+      at commitPassiveMountOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9897:11)
+      at recursivelyTraversePassiveMountEffects (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9756:11)
+      at commitPassiveMountOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9775:11)
+      at recursivelyTraversePassiveMountEffects (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9756:11)
+      at commitPassiveMountOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9897:11)
+      at recursivelyTraversePassiveMountEffects (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9756:11)
+      at commitPassiveMountOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9897:11)
+      at recursivelyTraversePassiveMountEffects (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9756:11)
+      at commitPassiveMountOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9775:11)
+      at recursivelyTraversePassiveMountEffects (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9756:11)
+      at commitPassiveMountOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9897:11)
+      at recursivelyTraversePassiveMountEffects (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9756:11)
+      at commitPassiveMountOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9897:11)
+      at recursivelyTraversePassiveMountEffects (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9756:11)
+      at commitPassiveMountOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9897:11)
+      at recursivelyTraversePassiveMountEffects (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9756:11)
+      at commitPassiveMountOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9897:11)
+      at recursivelyTraversePassiveMountEffects (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9756:11)
+      at commitPassiveMountOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9775:11)
+      at recursivelyTraversePassiveMountEffects (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9756:11)
+      at commitPassiveMountOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9897:11)
+      at recursivelyTraversePassiveMountEffects (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9756:11)
+      at commitPassiveMountOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9775:11)
+      at recursivelyTraversePassiveMountEffects (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9756:11)
+      at commitPassiveMountOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9897:11)
+      at recursivelyTraversePassiveMountEffects (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9756:11)
+      at commitPassiveMountOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9897:11)
+      at recursivelyTraversePassiveMountEffects (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9756:11)
+      at commitPassiveMountOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9775:11)
+      at recursivelyTraversePassiveMountEffects (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9756:11)
+      at commitPassiveMountOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9775:11)
+      at recursivelyTraversePassiveMountEffects (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9756:11)
+      at commitPassiveMountOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9775:11)
+      at recursivelyTraversePassiveMountEffects (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9756:11)
+      at commitPassiveMountOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9897:11)
+      at recursivelyTraversePassiveMountEffects (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9756:11)
+      at commitPassiveMountOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9785:11)
+      at recursivelyTraversePassiveMountEffects (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9756:11)
+      at commitPassiveMountOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9775:11)
+      at recursivelyTraversePassiveMountEffects (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9756:11)
+      at commitPassiveMountOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9775:11)
+      at recursivelyTraversePassiveMountEffects (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9756:11)
+      at commitPassiveMountOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9869:17)
+      at recursivelyTraversePassiveMountEffects (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9756:11)
+      at commitPassiveMountOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9844:11)
+      at recursivelyTraversePassiveMountEffects (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9756:11)
+      at commitPassiveMountOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9897:11)
+      at recursivelyTraversePassiveMountEffects (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9756:11)
+      at commitPassiveMountOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9897:11)
+      at recursivelyTraversePassiveMountEffects (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9756:11)
+      at commitPassiveMountOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9775:11)
+      at recursivelyTraversePassiveMountEffects (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9756:11)
+      at commitPassiveMountOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9775:11)
+      at recursivelyTraversePassiveMountEffects (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9756:11)
+      at commitPassiveMountOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9775:11)
+      at recursivelyTraversePassiveMountEffects (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9756:11)
+      at commitPassiveMountOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9897:11)
+      at recursivelyTraversePassiveMountEffects (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9756:11)
+      at commitPassiveMountOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:9897:11)
+
+    console.error
+      An update to HomeEdition inside a test was not wrapped in act(...).
+      
+      When testing, code that causes React state updates should be wrapped into act(...):
+      
+      act(() => {
+        /* fire events that update state */
+      });
+      /* assert on the output */
+      
+      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+      67 |     if (options?.accepts && !options.accepts()) { setRefreshing(false); return; }
+      68 |     const [feed, daily, reading, totals] = results;
+    > 69 |     setServerRead({ sequence: readSequence, bookmarks: [
+         |     ^
+      70 |       ...(feed.status === "fulfilled" ? feed.value.items.flatMap(item => item.bookmark ? [item.bookmark] : []) : []),
+      71 |       ...(daily.status === "fulfilled" ? daily.value?.items.map(pick => pick.bookmark) ?? [] : []),
+      72 |     ] });
+
+      at ../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:11801:19
+      at runWithFiberInDEV (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:1574:13)
+      at warnIfUpdatesNotWrappedWithActDEV (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:11800:9)
+      at scheduleUpdateOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:10326:9)
+      at dispatchSetStateInternal (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4148:13)
+      at dispatchSetState (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4107:7)
+      at Object.setServerRead (hooks/useHomeFeed.ts:69:5)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+    console.error
+      An update to HomeEdition inside a test was not wrapped in act(...).
+      
+      When testing, code that causes React state updates should be wrapped into act(...):
+      
+      act(() => {
+        /* fire events that update state */
+      });
+      /* assert on the output */
+      
+      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+      82 |       result.status === "rejected" && !result.reason?.response?.status,
+      83 |     );
+    > 84 |     setOffline(!!previous && connectionFailed);
+         |     ^
+      85 |     if (!options?.retainItems) setItems(next.items); setCursor(next.cursor); setPicks(next.picks); setResume(next.resume); setCounts(next.counts);
+      86 |     if (feed.status === "fulfilled" || daily.status === "fulfilled" && daily.value) {
+      87 |       cached.current = next;
+
+      at ../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:11801:19
+      at runWithFiberInDEV (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:1574:13)
+      at warnIfUpdatesNotWrappedWithActDEV (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:11800:9)
+      at scheduleUpdateOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:10326:9)
+      at dispatchSetStateInternal (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4148:13)
+      at dispatchSetState (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4107:7)
+      at Object.setOffline (hooks/useHomeFeed.ts:84:5)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+    console.error
+      An update to HomeEdition inside a test was not wrapped in act(...).
+      
+      When testing, code that causes React state updates should be wrapped into act(...):
+      
+      act(() => {
+        /* fire events that update state */
+      });
+      /* assert on the output */
+      
+      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+      83 |     );
+      84 |     setOffline(!!previous && connectionFailed);
+    > 85 |     if (!options?.retainItems) setItems(next.items); setCursor(next.cursor); setPicks(next.picks); setResume(next.resume); setCounts(next.counts);
+         |                                                      ^
+      86 |     if (feed.status === "fulfilled" || daily.status === "fulfilled" && daily.value) {
+      87 |       cached.current = next;
+      88 |       void writeHomeFeedCache(next).catch(() => {});
+
+      at ../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:11801:19
+      at runWithFiberInDEV (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:1574:13)
+      at warnIfUpdatesNotWrappedWithActDEV (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:11800:9)
+      at scheduleUpdateOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:10326:9)
+      at dispatchSetStateInternal (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4148:13)
+      at dispatchSetState (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4107:7)
+      at Object.setCursor (hooks/useHomeFeed.ts:85:54)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+    console.error
+      An update to HomeEdition inside a test was not wrapped in act(...).
+      
+      When testing, code that causes React state updates should be wrapped into act(...):
+      
+      act(() => {
+        /* fire events that update state */
+      });
+      /* assert on the output */
+      
+      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+      83 |     );
+      84 |     setOffline(!!previous && connectionFailed);
+    > 85 |     if (!options?.retainItems) setItems(next.items); setCursor(next.cursor); setPicks(next.picks); setResume(next.resume); setCounts(next.counts);
+         |                                                                              ^
+      86 |     if (feed.status === "fulfilled" || daily.status === "fulfilled" && daily.value) {
+      87 |       cached.current = next;
+      88 |       void writeHomeFeedCache(next).catch(() => {});
+
+      at ../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:11801:19
+      at runWithFiberInDEV (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:1574:13)
+      at warnIfUpdatesNotWrappedWithActDEV (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:11800:9)
+      at scheduleUpdateOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:10326:9)
+      at dispatchSetStateInternal (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4148:13)
+      at dispatchSetState (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4107:7)
+      at Object.setPicks (hooks/useHomeFeed.ts:85:78)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+    console.error
+      An update to HomeEdition inside a test was not wrapped in act(...).
+      
+      When testing, code that causes React state updates should be wrapped into act(...):
+      
+      act(() => {
+        /* fire events that update state */
+      });
+      /* assert on the output */
+      
+      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+      83 |     );
+      84 |     setOffline(!!previous && connectionFailed);
+    > 85 |     if (!options?.retainItems) setItems(next.items); setCursor(next.cursor); setPicks(next.picks); setResume(next.resume); setCounts(next.counts);
+         |                                                                                                    ^
+      86 |     if (feed.status === "fulfilled" || daily.status === "fulfilled" && daily.value) {
+      87 |       cached.current = next;
+      88 |       void writeHomeFeedCache(next).catch(() => {});
+
+      at ../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:11801:19
+      at runWithFiberInDEV (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:1574:13)
+      at warnIfUpdatesNotWrappedWithActDEV (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:11800:9)
+      at scheduleUpdateOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:10326:9)
+      at dispatchSetStateInternal (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4148:13)
+      at dispatchSetState (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4107:7)
+      at Object.setResume (hooks/useHomeFeed.ts:85:100)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+    console.error
+      An update to HomeEdition inside a test was not wrapped in act(...).
+      
+      When testing, code that causes React state updates should be wrapped into act(...):
+      
+      act(() => {
+        /* fire events that update state */
+      });
+      /* assert on the output */
+      
+      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+      83 |     );
+      84 |     setOffline(!!previous && connectionFailed);
+    > 85 |     if (!options?.retainItems) setItems(next.items); setCursor(next.cursor); setPicks(next.picks); setResume(next.resume); setCounts(next.counts);
+         |                                                                                                                            ^
+      86 |     if (feed.status === "fulfilled" || daily.status === "fulfilled" && daily.value) {
+      87 |       cached.current = next;
+      88 |       void writeHomeFeedCache(next).catch(() => {});
+
+      at ../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:11801:19
+      at runWithFiberInDEV (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:1574:13)
+      at warnIfUpdatesNotWrappedWithActDEV (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:11800:9)
+      at scheduleUpdateOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:10326:9)
+      at dispatchSetStateInternal (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4148:13)
+      at dispatchSetState (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4107:7)
+      at Object.setCounts (hooks/useHomeFeed.ts:85:124)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+    console.error
+      An update to HomeEdition inside a test was not wrapped in act(...).
+      
+      When testing, code that causes React state updates should be wrapped into act(...):
+      
+      act(() => {
+        /* fire events that update state */
+      });
+      /* assert on the output */
+      
+      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+      88 |       void writeHomeFeedCache(next).catch(() => {});
+      89 |     }
+    > 90 |     if (feed.status === "fulfilled") { setItems(previous => options?.retainItems ? [...previous.filter(item => !feed.value.items.some(next => homeKey(next) === homeKey(item))), ...feed.value.items] : feed.value.items); setCursor(feed.value.nextCursor); setComputedAt(feed.value.computedAt); setError(undefined); setReadSeq(stamp(feed.value.items, readSequence)); }
+         |                                        ^
+      91 |     else { setError("Some reading suggestions could not be loaded. Pull to refresh or try again."); setReadSeq({}); }
+      92 |     if (daily.status === "fulfilled") { setPicks(daily.value); setPicksError(undefined); }
+      93 |     else setPicksError("Today's picks couldn't load.");
+
+      at ../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:11801:19
+      at runWithFiberInDEV (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:1574:13)
+      at warnIfUpdatesNotWrappedWithActDEV (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:11800:9)
+      at scheduleUpdateOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:10326:9)
+      at dispatchSetStateInternal (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4148:13)
+      at dispatchSetState (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4107:7)
+      at Object.setItems (hooks/useHomeFeed.ts:90:40)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+    console.error
+      An update to HomeEdition inside a test was not wrapped in act(...).
+      
+      When testing, code that causes React state updates should be wrapped into act(...):
+      
+      act(() => {
+        /* fire events that update state */
+      });
+      /* assert on the output */
+      
+      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+      88 |       void writeHomeFeedCache(next).catch(() => {});
+      89 |     }
+    > 90 |     if (feed.status === "fulfilled") { setItems(previous => options?.retainItems ? [...previous.filter(item => !feed.value.items.some(next => homeKey(next) === homeKey(item))), ...feed.value.items] : feed.value.items); setCursor(feed.value.nextCursor); setComputedAt(feed.value.computedAt); setError(undefined); setReadSeq(stamp(feed.value.items, readSequence)); }
+         |                                                                                                                                                                                                                            ^
+      91 |     else { setError("Some reading suggestions could not be loaded. Pull to refresh or try again."); setReadSeq({}); }
+      92 |     if (daily.status === "fulfilled") { setPicks(daily.value); setPicksError(undefined); }
+      93 |     else setPicksError("Today's picks couldn't load.");
+
+      at ../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:11801:19
+      at runWithFiberInDEV (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:1574:13)
+      at warnIfUpdatesNotWrappedWithActDEV (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:11800:9)
+      at scheduleUpdateOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:10326:9)
+      at dispatchSetStateInternal (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4148:13)
+      at dispatchSetState (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4107:7)
+      at Object.setCursor (hooks/useHomeFeed.ts:90:220)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+    console.error
+      An update to HomeEdition inside a test was not wrapped in act(...).
+      
+      When testing, code that causes React state updates should be wrapped into act(...):
+      
+      act(() => {
+        /* fire events that update state */
+      });
+      /* assert on the output */
+      
+      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+      88 |       void writeHomeFeedCache(next).catch(() => {});
+      89 |     }
+    > 90 |     if (feed.status === "fulfilled") { setItems(previous => options?.retainItems ? [...previous.filter(item => !feed.value.items.some(next => homeKey(next) === homeKey(item))), ...feed.value.items] : feed.value.items); setCursor(feed.value.nextCursor); setComputedAt(feed.value.computedAt); setError(undefined); setReadSeq(stamp(feed.value.items, readSequence)); }
+         |                                                                                                                                                                                                                                                              ^
+      91 |     else { setError("Some reading suggestions could not be loaded. Pull to refresh or try again."); setReadSeq({}); }
+      92 |     if (daily.status === "fulfilled") { setPicks(daily.value); setPicksError(undefined); }
+      93 |     else setPicksError("Today's picks couldn't load.");
+
+      at ../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:11801:19
+      at runWithFiberInDEV (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:1574:13)
+      at warnIfUpdatesNotWrappedWithActDEV (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:11800:9)
+      at scheduleUpdateOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:10326:9)
+      at dispatchSetStateInternal (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4148:13)
+      at dispatchSetState (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4107:7)
+      at Object.setComputedAt (hooks/useHomeFeed.ts:90:254)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+    console.error
+      An update to HomeEdition inside a test was not wrapped in act(...).
+      
+      When testing, code that causes React state updates should be wrapped into act(...):
+      
+      act(() => {
+        /* fire events that update state */
+      });
+      /* assert on the output */
+      
+      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+      88 |       void writeHomeFeedCache(next).catch(() => {});
+      89 |     }
+    > 90 |     if (feed.status === "fulfilled") { setItems(previous => options?.retainItems ? [...previous.filter(item => !feed.value.items.some(next => homeKey(next) === homeKey(item))), ...feed.value.items] : feed.value.items); setCursor(feed.value.nextCursor); setComputedAt(feed.value.computedAt); setError(undefined); setReadSeq(stamp(feed.value.items, readSequence)); }
+         |                                                                                                                                                                                                                                                                                                    ^
+      91 |     else { setError("Some reading suggestions could not be loaded. Pull to refresh or try again."); setReadSeq({}); }
+      92 |     if (daily.status === "fulfilled") { setPicks(daily.value); setPicksError(undefined); }
+      93 |     else setPicksError("Today's picks couldn't load.");
+
+      at ../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:11801:19
+      at runWithFiberInDEV (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:1574:13)
+      at warnIfUpdatesNotWrappedWithActDEV (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:11800:9)
+      at scheduleUpdateOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:10326:9)
+      at dispatchSetStateInternal (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4148:13)
+      at dispatchSetState (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4107:7)
+      at Object.setError (hooks/useHomeFeed.ts:90:292)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+    console.error
+      An update to HomeEdition inside a test was not wrapped in act(...).
+      
+      When testing, code that causes React state updates should be wrapped into act(...):
+      
+      act(() => {
+        /* fire events that update state */
+      });
+      /* assert on the output */
+      
+      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+      88 |       void writeHomeFeedCache(next).catch(() => {});
+      89 |     }
+    > 90 |     if (feed.status === "fulfilled") { setItems(previous => options?.retainItems ? [...previous.filter(item => !feed.value.items.some(next => homeKey(next) === homeKey(item))), ...feed.value.items] : feed.value.items); setCursor(feed.value.nextCursor); setComputedAt(feed.value.computedAt); setError(undefined); setReadSeq(stamp(feed.value.items, readSequence)); }
+         |                                                                                                                                                                                                                                                                                                                         ^
+      91 |     else { setError("Some reading suggestions could not be loaded. Pull to refresh or try again."); setReadSeq({}); }
+      92 |     if (daily.status === "fulfilled") { setPicks(daily.value); setPicksError(undefined); }
+      93 |     else setPicksError("Today's picks couldn't load.");
+
+      at ../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:11801:19
+      at runWithFiberInDEV (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:1574:13)
+      at warnIfUpdatesNotWrappedWithActDEV (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:11800:9)
+      at scheduleUpdateOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:10326:9)
+      at dispatchSetStateInternal (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4148:13)
+      at dispatchSetState (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4107:7)
+      at Object.setReadSeq (hooks/useHomeFeed.ts:90:313)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+    console.error
+      An update to HomeEdition inside a test was not wrapped in act(...).
+      
+      When testing, code that causes React state updates should be wrapped into act(...):
+      
+      act(() => {
+        /* fire events that update state */
+      });
+      /* assert on the output */
+      
+      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+      90 |     if (feed.status === "fulfilled") { setItems(previous => options?.retainItems ? [...previous.filter(item => !feed.value.items.some(next => homeKey(next) === homeKey(item))), ...feed.value.items] : feed.value.items); setCursor(feed.value.nextCursor); setComputedAt(feed.value.computedAt); setError(undefined); setReadSeq(stamp(feed.value.items, readSequence)); }
+      91 |     else { setError("Some reading suggestions could not be loaded. Pull to refresh or try again."); setReadSeq({}); }
+    > 92 |     if (daily.status === "fulfilled") { setPicks(daily.value); setPicksError(undefined); }
+         |                                         ^
+      93 |     else setPicksError("Today's picks couldn't load.");
+      94 |     if (reading.status === "fulfilled") setResume(reading.value.items);
+      95 |     if (totals.status === "fulfilled") setCounts(totals.value);
+
+      at ../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:11801:19
+      at runWithFiberInDEV (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:1574:13)
+      at warnIfUpdatesNotWrappedWithActDEV (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:11800:9)
+      at scheduleUpdateOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:10326:9)
+      at dispatchSetStateInternal (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4148:13)
+      at dispatchSetState (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4107:7)
+      at Object.setPicks (hooks/useHomeFeed.ts:92:41)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+    console.error
+      An update to HomeEdition inside a test was not wrapped in act(...).
+      
+      When testing, code that causes React state updates should be wrapped into act(...):
+      
+      act(() => {
+        /* fire events that update state */
+      });
+      /* assert on the output */
+      
+      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+      90 |     if (feed.status === "fulfilled") { setItems(previous => options?.retainItems ? [...previous.filter(item => !feed.value.items.some(next => homeKey(next) === homeKey(item))), ...feed.value.items] : feed.value.items); setCursor(feed.value.nextCursor); setComputedAt(feed.value.computedAt); setError(undefined); setReadSeq(stamp(feed.value.items, readSequence)); }
+      91 |     else { setError("Some reading suggestions could not be loaded. Pull to refresh or try again."); setReadSeq({}); }
+    > 92 |     if (daily.status === "fulfilled") { setPicks(daily.value); setPicksError(undefined); }
+         |                                                                ^
+      93 |     else setPicksError("Today's picks couldn't load.");
+      94 |     if (reading.status === "fulfilled") setResume(reading.value.items);
+      95 |     if (totals.status === "fulfilled") setCounts(totals.value);
+
+      at ../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:11801:19
+      at runWithFiberInDEV (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:1574:13)
+      at warnIfUpdatesNotWrappedWithActDEV (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:11800:9)
+      at scheduleUpdateOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:10326:9)
+      at dispatchSetStateInternal (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4148:13)
+      at dispatchSetState (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4107:7)
+      at Object.setPicksError (hooks/useHomeFeed.ts:92:64)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+    console.error
+      An update to HomeEdition inside a test was not wrapped in act(...).
+      
+      When testing, code that causes React state updates should be wrapped into act(...):
+      
+      act(() => {
+        /* fire events that update state */
+      });
+      /* assert on the output */
+      
+      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+      92 |     if (daily.status === "fulfilled") { setPicks(daily.value); setPicksError(undefined); }
+      93 |     else setPicksError("Today's picks couldn't load.");
+    > 94 |     if (reading.status === "fulfilled") setResume(reading.value.items);
+         |                                         ^
+      95 |     if (totals.status === "fulfilled") setCounts(totals.value);
+      96 |     setLoading(false); setRefreshing(false);
+      97 |   }, [scope, userId, revision, edition, fixture]);
+
+      at ../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:11801:19
+      at runWithFiberInDEV (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:1574:13)
+      at warnIfUpdatesNotWrappedWithActDEV (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:11800:9)
+      at scheduleUpdateOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:10326:9)
+      at dispatchSetStateInternal (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4148:13)
+      at dispatchSetState (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4107:7)
+      at Object.setResume (hooks/useHomeFeed.ts:94:41)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+    console.error
+      An update to HomeEdition inside a test was not wrapped in act(...).
+      
+      When testing, code that causes React state updates should be wrapped into act(...):
+      
+      act(() => {
+        /* fire events that update state */
+      });
+      /* assert on the output */
+      
+      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+      93 |     else setPicksError("Today's picks couldn't load.");
+      94 |     if (reading.status === "fulfilled") setResume(reading.value.items);
+    > 95 |     if (totals.status === "fulfilled") setCounts(totals.value);
+         |                                        ^
+      96 |     setLoading(false); setRefreshing(false);
+      97 |   }, [scope, userId, revision, edition, fixture]);
+      98 |   useFocusEffect(useCallback(() => {
+
+      at ../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:11801:19
+      at runWithFiberInDEV (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:1574:13)
+      at warnIfUpdatesNotWrappedWithActDEV (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:11800:9)
+      at scheduleUpdateOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:10326:9)
+      at dispatchSetStateInternal (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4148:13)
+      at dispatchSetState (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4107:7)
+      at Object.setCounts (hooks/useHomeFeed.ts:95:40)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+    console.error
+      An update to HomeEdition inside a test was not wrapped in act(...).
+      
+      When testing, code that causes React state updates should be wrapped into act(...):
+      
+      act(() => {
+        /* fire events that update state */
+      });
+      /* assert on the output */
+      
+      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+      94 |     if (reading.status === "fulfilled") setResume(reading.value.items);
+      95 |     if (totals.status === "fulfilled") setCounts(totals.value);
+    > 96 |     setLoading(false); setRefreshing(false);
+         |     ^
+      97 |   }, [scope, userId, revision, edition, fixture]);
+      98 |   useFocusEffect(useCallback(() => {
+      99 |     const key = `${userId}:${scope}:${edition}`;
+
+      at ../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:11801:19
+      at runWithFiberInDEV (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:1574:13)
+      at warnIfUpdatesNotWrappedWithActDEV (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:11800:9)
+      at scheduleUpdateOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:10326:9)
+      at dispatchSetStateInternal (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4148:13)
+      at dispatchSetState (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4107:7)
+      at Object.setLoading (hooks/useHomeFeed.ts:96:5)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+    console.error
+      An update to HomeEdition inside a test was not wrapped in act(...).
+      
+      When testing, code that causes React state updates should be wrapped into act(...):
+      
+      act(() => {
+        /* fire events that update state */
+      });
+      /* assert on the output */
+      
+      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+      94 |     if (reading.status === "fulfilled") setResume(reading.value.items);
+      95 |     if (totals.status === "fulfilled") setCounts(totals.value);
+    > 96 |     setLoading(false); setRefreshing(false);
+         |                        ^
+      97 |   }, [scope, userId, revision, edition, fixture]);
+      98 |   useFocusEffect(useCallback(() => {
+      99 |     const key = `${userId}:${scope}:${edition}`;
+
+      at ../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:11801:19
+      at runWithFiberInDEV (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:1574:13)
+      at warnIfUpdatesNotWrappedWithActDEV (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:11800:9)
+      at scheduleUpdateOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:10326:9)
+      at dispatchSetStateInternal (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4148:13)
+      at dispatchSetState (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4107:7)
+      at Object.setRefreshing (hooks/useHomeFeed.ts:96:24)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+    console.error
+      An update to HomeEdition inside a test was not wrapped in act(...).
+      
+      When testing, code that causes React state updates should be wrapped into act(...):
+      
+      act(() => {
+        /* fire events that update state */
+      });
+      /* assert on the output */
+      
+      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+      37 |   getSnapshot = () => this.state;
+      38 |   acceptsAcknowledgement = (id: number) => this.active && this.requestId === id;
+    > 39 |   private publish(state: ActionState) { if (!this.active) return; this.state = state; this.listeners.forEach(listener => listener()); }
+         |                                                                                                                          ^
+      40 |   private request(operation: () => Promise<unknown>, rollback: () => void, key: string, accepted?: () => void, notifyRemoval = true) {
+      41 |     const version = (this.versions.get(key) ?? 0) + 1; this.versions.set(key, version);
+      42 |     const id = ++this.requestId;
+
+      at ../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:11801:19
+      at runWithFiberInDEV (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:1574:13)
+      at warnIfUpdatesNotWrappedWithActDEV (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:11800:9)
+      at scheduleUpdateOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:10326:9)
+      at forceStoreRerender (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3430:24)
+      at ../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3415:41
+      at listener (lib/bookmark-actions.ts:39:122)
+          at Set.forEach (<anonymous>)
+      at BookmarkActions.forEach (lib/bookmark-actions.ts:39:102)
+      at publish (lib/bookmark-actions.ts:63:60)
+
+    console.error
+      An update to HomeEdition inside a test was not wrapped in act(...).
+      
+      When testing, code that causes React state updates should be wrapped into act(...):
+      
+      act(() => {
+        /* fire events that update state */
+      });
+      /* assert on the output */
+      
+      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+      37 |   getSnapshot = () => this.state;
+      38 |   acceptsAcknowledgement = (id: number) => this.active && this.requestId === id;
+    > 39 |   private publish(state: ActionState) { if (!this.active) return; this.state = state; this.listeners.forEach(listener => listener()); }
+         |                                                                                                                          ^
+      40 |   private request(operation: () => Promise<unknown>, rollback: () => void, key: string, accepted?: () => void, notifyRemoval = true) {
+      41 |     const version = (this.versions.get(key) ?? 0) + 1; this.versions.set(key, version);
+      42 |     const id = ++this.requestId;
+
+      at ../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:11801:19
+      at runWithFiberInDEV (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:1574:13)
+      at warnIfUpdatesNotWrappedWithActDEV (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:11800:9)
+      at scheduleUpdateOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:10326:9)
+      at forceStoreRerender (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3430:24)
+      at ../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3415:41
+      at listener (lib/bookmark-actions.ts:39:122)
+          at Set.forEach (<anonymous>)
+      at BookmarkActions.forEach (lib/bookmark-actions.ts:39:102)
+      at publish (lib/bookmark-actions.ts:53:14)
+
+    console.error
+      An update to HomeEdition inside a test was not wrapped in act(...).
+      
+      When testing, code that causes React state updates should be wrapped into act(...):
+      
+      act(() => {
+        /* fire events that update state */
+      });
+      /* assert on the output */
+      
+      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+      37 |   getSnapshot = () => this.state;
+      38 |   acceptsAcknowledgement = (id: number) => this.active && this.requestId === id;
+    > 39 |   private publish(state: ActionState) { if (!this.active) return; this.state = state; this.listeners.forEach(listener => listener()); }
+         |                                                                                                                          ^
+      40 |   private request(operation: () => Promise<unknown>, rollback: () => void, key: string, accepted?: () => void, notifyRemoval = true) {
+      41 |     const version = (this.versions.get(key) ?? 0) + 1; this.versions.set(key, version);
+      42 |     const id = ++this.requestId;
+
+      at ../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:11801:19
+      at runWithFiberInDEV (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:1574:13)
+      at warnIfUpdatesNotWrappedWithActDEV (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:11800:9)
+      at scheduleUpdateOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:10326:9)
+      at forceStoreRerender (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3430:24)
+      at ../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3415:41
+      at listener (lib/bookmark-actions.ts:39:122)
+          at Set.forEach (<anonymous>)
+      at BookmarkActions.forEach (lib/bookmark-actions.ts:39:102)
+      at publish (lib/bookmark-actions.ts:63:60)
+
+    console.error
+      An update to HomeEdition inside a test was not wrapped in act(...).
+      
+      When testing, code that causes React state updates should be wrapped into act(...):
+      
+      act(() => {
+        /* fire events that update state */
+      });
+      /* assert on the output */
+      
+      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+      37 |   getSnapshot = () => this.state;
+      38 |   acceptsAcknowledgement = (id: number) => this.active && this.requestId === id;
+    > 39 |   private publish(state: ActionState) { if (!this.active) return; this.state = state; this.listeners.forEach(listener => listener()); }
+         |                                                                                                                          ^
+      40 |   private request(operation: () => Promise<unknown>, rollback: () => void, key: string, accepted?: () => void, notifyRemoval = true) {
+      41 |     const version = (this.versions.get(key) ?? 0) + 1; this.versions.set(key, version);
+      42 |     const id = ++this.requestId;
+
+      at ../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:11801:19
+      at runWithFiberInDEV (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:1574:13)
+      at warnIfUpdatesNotWrappedWithActDEV (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:11800:9)
+      at scheduleUpdateOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:10326:9)
+      at forceStoreRerender (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3430:24)
+      at ../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3415:41
+      at listener (lib/bookmark-actions.ts:39:122)
+          at Set.forEach (<anonymous>)
+      at BookmarkActions.forEach (lib/bookmark-actions.ts:39:102)
+      at publish (lib/bookmark-actions.ts:63:60)
+
+    console.error
+      An update to HomeEdition inside a test was not wrapped in act(...).
+      
+      When testing, code that causes React state updates should be wrapped into act(...):
+      
+      act(() => {
+        /* fire events that update state */
+      });
+      /* assert on the output */
+      
+      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+      37 |   getSnapshot = () => this.state;
+      38 |   acceptsAcknowledgement = (id: number) => this.active && this.requestId === id;
+    > 39 |   private publish(state: ActionState) { if (!this.active) return; this.state = state; this.listeners.forEach(listener => listener()); }
+         |                                                                                                                          ^
+      40 |   private request(operation: () => Promise<unknown>, rollback: () => void, key: string, accepted?: () => void, notifyRemoval = true) {
+      41 |     const version = (this.versions.get(key) ?? 0) + 1; this.versions.set(key, version);
+      42 |     const id = ++this.requestId;
+
+      at ../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:11801:19
+      at runWithFiberInDEV (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:1574:13)
+      at warnIfUpdatesNotWrappedWithActDEV (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:11800:9)
+      at scheduleUpdateOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:10326:9)
+      at forceStoreRerender (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3430:24)
+      at ../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3415:41
+      at listener (lib/bookmark-actions.ts:39:122)
+          at Set.forEach (<anonymous>)
+      at BookmarkActions.forEach (lib/bookmark-actions.ts:39:102)
+      at publish (lib/bookmark-actions.ts:53:14)
+
+    console.error
+      An update to HomeEdition inside a test was not wrapped in act(...).
+      
+      When testing, code that causes React state updates should be wrapped into act(...):
+      
+      act(() => {
+        /* fire events that update state */
+      });
+      /* assert on the output */
+      
+      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+      37 |   getSnapshot = () => this.state;
+      38 |   acceptsAcknowledgement = (id: number) => this.active && this.requestId === id;
+    > 39 |   private publish(state: ActionState) { if (!this.active) return; this.state = state; this.listeners.forEach(listener => listener()); }
+         |                                                                                                                          ^
+      40 |   private request(operation: () => Promise<unknown>, rollback: () => void, key: string, accepted?: () => void, notifyRemoval = true) {
+      41 |     const version = (this.versions.get(key) ?? 0) + 1; this.versions.set(key, version);
+      42 |     const id = ++this.requestId;
+
+      at ../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:11801:19
+      at runWithFiberInDEV (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:1574:13)
+      at warnIfUpdatesNotWrappedWithActDEV (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:11800:9)
+      at scheduleUpdateOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:10326:9)
+      at forceStoreRerender (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3430:24)
+      at ../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:3415:41
+      at listener (lib/bookmark-actions.ts:39:122)
+          at Set.forEach (<anonymous>)
+      at BookmarkActions.forEach (lib/bookmark-actions.ts:39:102)
+      at publish (lib/bookmark-actions.ts:63:60)
+
+  ● after the last visible pick is snoozed, Home shows the exact no-visible-picks state and never All 0 done
+
+    Unable to find an element with text: Nothing ranked for you right now.
+
+    <RNCSafeAreaProvider>
+      <RNCSafeAreaView>
+        <RNCSafeAreaView>
+          <View>
+            <View
+              accessibilityElementsHidden={true}
+              accessible={false}
+              importantForAccessibility="no-hide-descendants"
+              pointerEvents="none"
+            >
+              <Image />
+            </View>
+            <Image
+              accessible={false}
+            />
+            <View>
+              <View>
+                <RNSVGSvgView>
+                  <RNSVGGroup>
+                    <RNSVGPath />
+                    <RNSVGCircle />
+                  </RNSVGGroup>
+                </RNSVGSvgView>
+                <TextInput
+                  accessibilityLabel="Paste a link to save it, or search your library"
+                  placeholder="Paste a link or search"
+                  value=""
+                />
+              </View>
+            </View>
+          </View>
+          <RCTScrollView>
+            <RCTRefreshControl />
+            <View>
+              <View>
+                <View>
+                  <View>
+                    <View>
+                      <Text>
+                        Monday, November 30
+                      </Text>
+                      <Text
+                        accessibilityRole="header"
+                      >
+                        Good morning
+                      </Text>
+                      <Text>
+                        Ranked for what you're likely to finish
+                      </Text>
+                    </View>
+                    <View
+                      accessibilityLabel="Feed scope"
+                      accessibilityRole="radiogroup"
+                    >
+                      <View
+                        accessibilityLabel="For you"
+                        accessibilityRole="radio"
+                        accessibilityState={
+                          {
+                            "checked": true,
+                          }
+                        }
+                        accessible={true}
+                      >
+                        <Text>
+                          For you
+                        </Text>
+                      </View>
+                      <View
+                        accessibilityLabel="Following"
+                        accessibilityRole="radio"
+                        accessibilityState={
+                          {
+                            "checked": false,
+                          }
+                        }
+                        accessible={true}
+                      >
+                        <Text>
+                          Following
+                        </Text>
+                      </View>
+                      <View
+                        accessibilityLabel="Unread"
+                        accessibilityRole="radio"
+                        accessibilityState={
+                          {
+                            "checked": false,
+                          }
+                        }
+                        accessible={true}
+                      >
+                        <Text>
+                          Unread
+                        </Text>
+                      </View>
+                    </View>
+                  </View>
+                  <View>
+                    <View
+                      accessibilityLabel="Loading your feed"
+                    >
+                      <View>
+                        <View />
+                        <View />
+                        <View />
+                        <View />
+                      </View>
+                      <View>
+                        <View />
+                        <View />
+                        <View />
+                        <View />
+                      </View>
+                      <View>
+                        <View />
+                        <View />
+                        <View />
+                        <View />
+                      </View>
+                    </View>
+                  </View>
+                </View>
+              </View>
+              <View>
+                <View />
+              </View>
+            </View>
+          </RCTScrollView>
+          <View>
+            <View>
+              <ViewManagerAdapter_ExpoBlurView />
+              <View
+                accessibilityLabel="Open navigation"
+                accessibilityRole="button"
+                accessibilityState={
+                  {
+                    "expanded": false,
+                  }
+                }
+                accessible={true}
+              >
+                <RNSVGSvgView>
+                  <RNSVGGroup>
+                    <RNSVGPath />
+                    <RNSVGPath />
+                    <RNSVGPath />
+                  </RNSVGGroup>
+                </RNSVGSvgView>
+              </View>
+            </View>
+          </View>
+          <RNCSafeAreaView>
+            <View>
+              <Text>
+                Back tonight at 8 pm
+              </Text>
+              <View
+                accessibilityLabel="Undo"
+                accessibilityRole="button"
+                accessible={true}
+              >
+                <Text>
+                  Undo
+                </Text>
+              </View>
+              <View
+                accessibilityLabel="Close status"
+                accessibilityRole="button"
+                accessible={true}
+              >
+                <Text>
+                  
+                </Text>
+                <Text>
+                  Close status
+                </Text>
+              </View>
+            </View>
+          </RNCSafeAreaView>
+        </RNCSafeAreaView>
+      </RNCSafeAreaView>
+    </RNCSafeAreaProvider>
+
+      225 |   fireEvent(screen.getByTestId("swipe-card-one"), "touchStart", { nativeEvent: { pageX: 180, pageY: 100 } });
+      226 |   fireEvent(screen.getByTestId("swipe-card-one"), "responderRelease", { nativeEvent: { pageX: 100, pageY: 100 } });
+    > 227 |   expect(screen.getByText("Nothing ranked for you right now.")).toBeTruthy();
+          |                 ^
+      228 |   expect(screen.queryByText("All 0 done")).toBeNull();
+      229 | });
+      230 | it("a fresh Home read honors persisted two-device read state instead of retaining an older acknowledged local overlay", async () => {
+
+      at Object.getByText (components/__tests__/bookmark-actions.test.tsx:227:17)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL app/__tests__/home-edition.test.tsx
+  ● waits for independent removals in reverse completion order, earlier failure=false
+
+    expect(jest.fn()).toHaveBeenCalledTimes(expected)
+
+    Expected number of calls: 1
+    Received number of calls: 2
+
+      209 |   await waitFor(() => expect(finishB).toBeDefined());
+      210 |   await act(async () => finishB());
+    > 211 |   expect(MobileAPI.feed).toHaveBeenCalledTimes(1);
+          |                          ^
+      212 |   await act(async () => finishA());
+      213 |   await screen.findByText(failure ? "Article lead" : "Article recovered");
+      214 |   expect(MobileAPI.feed).toHaveBeenCalledTimes(failure ? 1 : 2);
+
+      at toHaveBeenCalledTimes (app/__tests__/home-edition.test.tsx:211:26)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● waits for independent removals in reverse completion order, earlier failure=true
+
+    expect(jest.fn()).toHaveBeenCalledTimes(expected)
+
+    Expected number of calls: 1
+    Received number of calls: 2
+
+      209 |   await waitFor(() => expect(finishB).toBeDefined());
+      210 |   await act(async () => finishB());
+    > 211 |   expect(MobileAPI.feed).toHaveBeenCalledTimes(1);
+          |                          ^
+      212 |   await act(async () => finishA());
+      213 |   await screen.findByText(failure ? "Article lead" : "Article recovered");
+      214 |   expect(MobileAPI.feed).toHaveBeenCalledTimes(failure ? 1 : 2);
+
+      at toHaveBeenCalledTimes (app/__tests__/home-edition.test.tsx:211:26)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 2 failed, 2 total
+Tests:       3 failed, 45 passed, 48 total
+Snapshots:   0 total
+Time:        13.092 s
+Ran all test suites within paths "app/__tests__/home-edition.test.tsx", "components/__tests__/bookmark-actions.test.tsx".

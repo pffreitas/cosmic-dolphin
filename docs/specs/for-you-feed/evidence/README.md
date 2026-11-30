@@ -52,3 +52,7 @@ The successful complete backend gate preceded a whitespace-only slug guard harde
 7. The complete original native run was not repeated after the final changes; affected suites and isolated bootstrap were rerun. The full backend gate was not repeated after test-only additions; corresponding SQL tests passed.
 
 No user-facing outcome, production latency improvement, deployment, or binary availability is inferred from these fixtures. Parent owns task/coverage reconciliation and the whole-feature review.
+
+## Round 1 client corrections
+
+[Client fixes and rerunnable renderer/HTTP proof](round1-client-fixes.md) records the S1/S2/S3/FR8 corrections, test-first failures, full native run and S4 renderer-to-listening-backend journeys. It supersedes questions 4 and 7 above for those specific proof layers; browser/native binary/device and image-build boundaries remain open.

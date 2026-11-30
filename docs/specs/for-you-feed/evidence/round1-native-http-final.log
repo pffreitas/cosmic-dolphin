@@ -1,0 +1,98 @@
+Disposable renderer fixture listening; seeded age=200 days, served_count=12.
+  console.warn
+    ⚠️ API URL not set! Check your .env file.
+
+       7 |
+       8 | if (!API_BASE_URL) {
+    >  9 |   console.warn("⚠️ API URL not set! Check your .env file.");
+         |           ^
+      10 | }
+      11 |
+      12 | // Bookmark types matching the API response
+
+      at Object.warn (lib/api.ts:9:11)
+      at Object.require (app/bookmark/[id].tsx:29:1)
+      at Object.require (components/__tests__/bookmark-actions.test.tsx:6:1)
+
+{
+  user_id: "22294de4-c8ed-4ae6-9a2c-a692b4f3bfd1",
+  local_date: "2026-11-30",
+  time_zone: "UTC",
+  eligible_count: 1,
+  picked_count: 1,
+  picks_ms: 420.9725179999987,
+} Picks computed
+{
+  user_id: "22294de4-c8ed-4ae6-9a2c-a692b4f3bfd1",
+  local_date: "2026-11-30",
+  visible_count: 1,
+  done_count: 0,
+} Picks served
+  console.error
+    An update to Button inside a test was not wrapped in act(...).
+    
+    When testing, code that causes React state updates should be wrapped into act(...):
+    
+    act(() => {
+      /* fire events that update state */
+    });
+    /* assert on the output */
+    
+    This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+       8 |     let active = true;
+       9 |     void AccessibilityInfo.isReduceMotionEnabled().then(value => {
+    > 10 |       if (active) setReduced(value);
+         |                   ^
+      11 |     }).catch(() => {});
+      12 |     const subscription = AccessibilityInfo.addEventListener("reduceMotionChanged", setReduced);
+      13 |     return () => { active = false; subscription.remove(); };
+
+      at ../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:11801:19
+      at runWithFiberInDEV (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:1574:13)
+      at warnIfUpdatesNotWrappedWithActDEV (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:11800:9)
+      at scheduleUpdateOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:10326:9)
+      at dispatchSetStateInternal (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4148:13)
+      at dispatchSetState (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:4107:7)
+      at setReduced (hooks/useReducedMotion.ts:10:19)
+
+PASS components/__tests__/bookmark-actions.test.tsx (7.591 s)
+  ✓ opens recovered Home reading in the real detail route and persists mark-read over HTTP (1709 ms)
+  ○ skipped completed saves are absent from the unread Home edition without issuing a write
+  ○ skipped Done writes at once, keeps the original pick and reason, updates the count, and Undo restores unread through the API
+  ○ skipped Later sends Tonight immediately, hides only that original slot, and Undo restores the count with a clearing PATCH
+  ○ skipped a rejected Done request restores the count and announces the exact connection failure
+  ○ skipped a rejected Later PATCH restores the original slot and exact failure toast
+  ○ skipped own overflow and long press expose exactly five actions, including not-done and the existing Move list
+  ○ skipped followed_save has only Open, Save to Library and Not for me in its menu, with no Done or Later
+  ○ skipped reshare has only Open, Save to Library and Not for me in its menu, with no Done or Later
+  ○ skipped a digest's long-press menu offers Open only and exposes no mutation controls
+  ○ skipped own cards support right Done and left Tonight gestures without taking vertical scrolling
+  ○ skipped own screen-reader Mark done, Later and More actions perform the same visible actions
+  ○ skipped followed_save has no horizontal responder or owner screen-reader actions
+  ○ skipped reshare has no horizontal responder or owner screen-reader actions
+  ○ skipped own Not for me hides its original Home slot immediately, and visible Undo restores it without feedback
+  ○ skipped visible Save calls existing reshare and stays unsaved on failure
+  ○ skipped Later offers all four computed day/time choices and Not for me; Tomorrow persists local 07:00 with exact success copy
+  ○ skipped waits for snooze acknowledgement and successful empty refill, retaining Undo and never All 0 done
+  ○ skipped a fresh Home read honors persisted two-device read state instead of retaining an older acknowledged local overlay
+  ○ skipped a Home read started before Done cannot undo the accepted action when its stale response arrives
+  ○ skipped Done and Undo update the caught-up unread Library count as well as Today's progress
+  ○ skipped Done on an additional own unread card removes it from the finite tail and Undo returns it; done picks remain
+  ○ skipped drains a requested Undo after reader navigation unmounts Home before the Done ACK
+  ○ skipped drains navigation feedback after unmount even when the own archive ACK is delayed
+  ○ skipped hides an open private Home menu immediately when the account changes
+  ○ skipped ignores a collection response from the account whose Move sheet was closed
+  ○ skipped opens a followed_save public article from its card through the shared-slug HTTP contract
+  ○ skipped opens a followed_save public article from its menu through the shared-slug HTTP contract
+  ○ skipped opens a reshare public article from its card through the shared-slug HTTP contract
+  ○ skipped opens a reshare public article from its menu through the shared-slug HTTP contract
+  ○ skipped settles reverse-order independent writes over held fetch, earlier failure=false
+  ○ skipped settles reverse-order independent writes over held fetch, earlier failure=true
+
+Test Suites: 1 passed, 1 total
+Tests:       31 skipped, 1 passed, 32 total
+Snapshots:   0 total
+Time:        7.793 s, estimated 14 s
+Ran all test suites within paths "components/__tests__/bookmark-actions.test.tsx".
+Internal error: directory mismatch for directory "/home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/apps/api/tsconfig.json", fd 4. You don't need to do anything, but this indicates a bug.

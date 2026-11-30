@@ -1,0 +1,39 @@
+$ expo lint && bun run lint:tokens && bun run tokens:check
+
+/home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/apps/mobile/app/(tabs)/index.tsx
+  78:6  warning  React Hook useEffect has a missing dependency: 'feed'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+
+/home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/apps/mobile/app/__tests__/bookmark-failure.test.tsx
+  39:5  warning  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+
+/home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/apps/mobile/app/__tests__/bookmark-reading.test.tsx
+   22:5   warning  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+  245:33  warning  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+  570:33  warning  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+  893:17  warning  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+
+/home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/apps/mobile/app/bookmark/__tests__/[id].test.tsx
+  21:5   warning  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+  59:17  warning  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+  60:20  warning  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+
+/home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/apps/mobile/components/AIResponseCard.tsx
+  4:10  warning  'Ionicons' is defined but never used  @typescript-eslint/no-unused-vars
+
+/home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/apps/mobile/components/CaptureStatus.tsx
+  15:29  warning  '/home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/apps/mobile/components/web-home/theme.ts' imported multiple times  import/no-duplicates
+  18:25  warning  '/home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/apps/mobile/components/web-home/theme.ts' imported multiple times  import/no-duplicates
+
+/home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/apps/mobile/components/__tests__/bookmark-actions.test.tsx
+   12:14  warning  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+  362:30  warning  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+  365:14  warning  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+  366:21  warning  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+
+✖ 16 problems (0 errors, 16 warnings)
+  0 errors and 1 warning potentially fixable with the `--fix` option.
+
+$ node scripts/lint-tokens.mjs
+lint:tokens — 103 files checked, no raw values.
+$ node ../../scripts/generate-tokens.mjs --check
+tokens:check — 3 generated file(s) match docs/design-system/tokens.json.
