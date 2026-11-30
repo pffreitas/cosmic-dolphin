@@ -1,0 +1,24 @@
+PASS app/__tests__/home-edition.test.tsx (13.298 s)
+  ✓ renders the web edition and server scopes instead of topic chips and daily picks (1336 ms)
+  ✓ keeps all ranked items, without the old ten-item cap (352 ms)
+  ✓ fetches Following and ignores a held response after switching to Unread (563 ms)
+  ✓ paginates For you and deduplicates reappearing saves (431 ms)
+  ✓ presents continue-reading before the ranked lead, preserving reading progress (145 ms)
+  ✓ puts server-pending saves into Saving now and acknowledges loaded ids (161 ms)
+  ✓ keeps the ranking reason server-side: Home shows neither it nor a disclosure (151 ms)
+  ✓ saves directly from the omnibox and keeps keyword search separate (259 ms)
+  ✓ validates the first-save field, then submits the URL through the real capture boundary (165 ms)
+  ✓ shows a scope-specific empty state and keeps scope controls reachable (121 ms)
+  ✓ retains cached feed on refresh failure and disables network social actions (125 ms)
+  ✓ rolls back a failed like instead of inventing social state (140 ms)
+  ✓ opens comments over the feed on request, posts as the owner and closes in place (171 ms)
+  ✓ keeps digest likes owner-bound, rolls back a failure, and offers no Comment, Save or Share (82 ms)
+  ✓ shows public reading for a zero-library account instead of first-save onboarding (60 ms)
+  ✓ waits for last-card acknowledgement, refills once without a tail, and preserves Undo (208 ms)
+  ✓ restores the last card after a failed write without requesting another edition (162 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       17 passed, 17 total
+Snapshots:   0 total
+Time:        13.743 s
+Ran all test suites within paths "app/__tests__/home-edition.test.tsx".

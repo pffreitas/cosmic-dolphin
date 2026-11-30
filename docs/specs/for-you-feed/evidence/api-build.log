@@ -1,0 +1,6 @@
+$ bun run tsc
+src/tests/feed.test.ts(114,7): error TS2420: Class 'FakeFeedRepository' incorrectly implements interface 'FeedRepository'.
+  Type 'FakeFeedRepository' is missing the following properties from type 'FeedRepository': findOwnForYouCandidates, findPublicForYouCandidates, findLiveForYouBookmarks
+src/tests/feed.test.ts(336,37): error TS2345: Argument of type 'FakeFeedRepository' is not assignable to parameter of type 'FeedRepository'.
+  Type 'FakeFeedRepository' is missing the following properties from type 'FeedRepository': findOwnForYouCandidates, findPublicForYouCandidates, findLiveForYouBookmarks
+error: "tsc" exited with code 2

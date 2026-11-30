@@ -1,0 +1,15 @@
+$ jest --runInBand "--testPathPatterns=feed.service"
+FAIL src/__tests__/services/feed.service.test.ts
+  ● Test suite failed to run
+
+    [96msrc/__tests__/services/feed.service.test.ts[0m:[93m49[0m:[93m62[0m - [91merror[0m[90m TS2550: [0mProperty 'replaceAll' does not exist on type '`${string}-${string}-${string}-${string}-${string}`'. Do you need to change your target library? Try changing the 'lib' compiler option to 'es2021' or later.
+
+    [7m49[0m   await db.updateTable("profiles").set({ handle: `reader${id.replaceAll("-", "")}` }).where("id", "=", id).execute();
+    [7m  [0m [91m                                                             ~~~~~~~~~~[0m
+
+Test Suites: 1 failed, 1 total
+Tests:       0 total
+Snapshots:   0 total
+Time:        3.82 s, estimated 7 s
+Ran all test suites matching feed.service.
+error: script "test" exited with code 1

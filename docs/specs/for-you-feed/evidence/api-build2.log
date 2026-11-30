@@ -1,0 +1,6 @@
+$ bun run tsc
+src/tests/feed.test.ts(1819,49): error TS2345: Argument of type '(request: { userId?: string; }) => Promise<void>' is not assignable to parameter of type '(request: FastifyRequest<RouteGenericInterface, RawServerDefault, IncomingMessage, FastifySchema, FastifyTypeProviderDefault, unknown, FastifyBaseLogger, ResolveFastifyRequestType<...>>, reply: FastifyReply<...>) => Promise<...>'.
+  Type 'Promise<void>' is not assignable to type 'Promise<undefined>'.
+    Type 'void' is not assignable to type 'undefined'.
+src/tests/feed.test.ts(1824,33): error TS2339: Property 'bookmarksGet' does not exist on type 'BookmarksApi'.
+error: "tsc" exited with code 2

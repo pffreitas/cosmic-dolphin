@@ -1,0 +1,23 @@
+$ jest --runInBand "--testPathPatterns=feed.service"
+  console.log
+    Test database connected: 127.0.0.1:5433
+
+      at Object.<anonymous> (src/__tests__/setup.ts:35:11)
+
+PASS src/__tests__/services/feed.service.test.ts (7.094 s)
+  ✓ warm ranked feed rechecks own snoozes and replaces a completed pending row without stale content (305 ms)
+  ✓ Unread remains own newest-first when an older snooze elapses on a warm head (154 ms)
+  ✓ recovers old and repeatedly served own reading, reserving limit one ahead of pending (140 ms)
+  ✓ applies complete dismissal before caps and keeps own partitions disjoint (280 ms)
+  ✓ selects one public identity, suppresses library identities in every state, and rechecks privacy (170 ms)
+  ✓ warm limit changes create a new reserved head while issued continuation positions stay finite (151 ms)
+  ✓ filters unsafe followed prefixes before the cap and rechecks bilateral blocking (231 ms)
+  ✓ suppresses every viewer-library state and non-own dismissed identities without hiding deliberate own copies (129 ms)
+  ✓ keeps current personal picks before resurfaced own and public inactive (134 ms)
+  ✓ pending does not prevent public fallback and warm public heads yield to new personal supply (154 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       10 passed, 10 total
+Snapshots:   0 total
+Time:        7.381 s
+Ran all test suites matching feed.service.

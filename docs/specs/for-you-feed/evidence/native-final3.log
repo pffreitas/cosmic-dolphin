@@ -1,0 +1,128 @@
+PASS app/__tests__/home-owner.test.tsx (7.488 s)
+  ● Console
+
+    console.log
+      🔐 Generated Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:81:11)
+
+    console.log
+      🔐 AuthProvider: Initializing auth state...
+
+      at log (contexts/AuthContext.tsx:136:13)
+
+    console.log
+      🔐 Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:137:13)
+
+    console.log
+      🔐 AuthProvider: Got session { hasSession: true, userEmail: 'a@example.invalid', error: undefined }
+
+      at log (contexts/AuthContext.tsx:144:15)
+
+    console.log
+      🔐 Generated Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:81:11)
+
+    console.log
+      🔐 AuthProvider: Auth state changed {
+        event: 'SIGNED_IN',
+        hasSession: true,
+        userEmail: 'b@example.invalid'
+      }
+
+      at log (contexts/AuthContext.tsx:161:17)
+
+    console.log
+      🔐 Generated Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:81:11)
+
+    console.log
+      🔐 Generated Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:81:11)
+
+    console.log
+      🔐 AuthProvider: Initializing auth state...
+
+      at log (contexts/AuthContext.tsx:136:13)
+
+    console.log
+      🔐 Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:137:13)
+
+    console.log
+      🔐 AuthProvider: Got session { hasSession: true, userEmail: 'a@example.invalid', error: undefined }
+
+      at log (contexts/AuthContext.tsx:144:15)
+
+    console.log
+      🔐 Generated Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:81:11)
+
+    console.log
+      🔐 AuthProvider: Auth state changed {
+        event: 'SIGNED_IN',
+        hasSession: true,
+        userEmail: 'b@example.invalid'
+      }
+
+      at log (contexts/AuthContext.tsx:161:17)
+
+    console.log
+      🔐 Generated Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:81:11)
+
+    console.log
+      🔐 Generated Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:81:11)
+
+    console.log
+      🔐 AuthProvider: Initializing auth state...
+
+      at log (contexts/AuthContext.tsx:136:13)
+
+    console.log
+      🔐 Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:137:13)
+
+    console.log
+      🔐 AuthProvider: Got session { hasSession: true, userEmail: 'a@example.invalid', error: undefined }
+
+      at log (contexts/AuthContext.tsx:144:15)
+
+    console.log
+      🔐 Generated Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:81:11)
+
+    console.log
+      🔐 AuthProvider: Auth state changed {
+        event: 'SIGNED_IN',
+        hasSession: true,
+        userEmail: 'b@example.invalid'
+      }
+
+      at log (contexts/AuthContext.tsx:161:17)
+
+    console.log
+      🔐 Generated Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:81:11)
+
+PASS app/__tests__/home-edition.test.tsx
+PASS lib/__tests__/bookmark-actions.test.ts
+
+Test Suites: 3 passed, 3 total
+Tests:       47 passed, 47 total
+Snapshots:   0 total
+Time:        12.756 s
+Ran all test suites within paths "app/__tests__/home-edition.test.tsx", "app/__tests__/home-owner.test.tsx", "lib/__tests__/bookmark-actions.test.ts".

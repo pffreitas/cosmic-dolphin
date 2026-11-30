@@ -1,0 +1,298 @@
+FAIL app/__tests__/home-edition.test.tsx (17.471 s)
+  ✓ renders the web edition and server scopes instead of topic chips and daily picks (1126 ms)
+  ✓ keeps all ranked items, without the old ten-item cap (781 ms)
+  ✓ fetches Following and ignores a held response after switching to Unread (646 ms)
+  ✓ paginates For you and deduplicates reappearing saves (433 ms)
+  ✓ presents continue-reading before the ranked lead, preserving reading progress (375 ms)
+  ✓ puts server-pending saves into Saving now and acknowledges loaded ids (252 ms)
+  ✓ keeps the ranking reason server-side: Home shows neither it nor a disclosure (111 ms)
+  ✓ saves directly from the omnibox and keeps keyword search separate (289 ms)
+  ✓ validates the first-save field, then submits the URL through the real capture boundary (309 ms)
+  ✓ shows a scope-specific empty state and keeps scope controls reachable (551 ms)
+  ✓ retains cached feed on refresh failure and disables network social actions (262 ms)
+  ✓ rolls back a failed like instead of inventing social state (247 ms)
+  ✓ opens comments over the feed on request, posts as the owner and closes in place (612 ms)
+  ✓ keeps digest likes owner-bound, rolls back a failure, and offers no Comment, Save or Share (426 ms)
+  ✓ shows public reading for a zero-library account instead of first-save onboarding (242 ms)
+  ✕ waits for last-card acknowledgement, refills once without a tail, and preserves Undo (340 ms)
+  ✕ restores the last card after a failed write without requesting another edition (334 ms)
+
+  ● waits for last-card acknowledgement, refills once without a tail, and preserves Undo
+
+    expect(received).toBeDefined()
+
+    Received: undefined
+
+      178 |   home(); await screen.findByText("Article last");
+      179 |   fireEvent(screen.getByRole("button", { name: "Open Article last" }), "accessibilityAction", { nativeEvent: { actionName: "done" } });
+    > 180 |   await waitFor(() => expect(acknowledge).toBeDefined());
+          |                ^
+      181 |   expect(MobileAPI.feed).toHaveBeenCalledTimes(1);
+      182 |   await act(async () => acknowledge());
+      183 |   await screen.findByText("Article recovered");
+
+      at Object.<anonymous> (app/__tests__/home-edition.test.tsx:180:16)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● restores the last card after a failed write without requesting another edition
+
+    Unable to find an element with text: Change was not saved. Check your connection.
+
+    [36m<RNCSafeAreaProvider>[39m
+      [36m<RNCSafeAreaView>[39m
+        [36m<RNCSafeAreaView>[39m
+          [36m<View>[39m
+            [36m<View[39m
+              [33maccessibilityElementsHidden[39m=[32m{true}[39m
+              [33maccessible[39m=[32m{false}[39m
+              [33mimportantForAccessibility[39m=[32m"no-hide-descendants"[39m
+              [33mpointerEvents[39m=[32m"none"[39m
+            [36m>[39m
+              [36m<Image />[39m
+            [36m</View>[39m
+            [36m<Image[39m
+              [33maccessible[39m=[32m{false}[39m
+            [36m/>[39m
+            [36m<View>[39m
+              [36m<View>[39m
+                [36m<RNSVGSvgView>[39m
+                  [36m<RNSVGGroup>[39m
+                    [36m<RNSVGPath />[39m
+                    [36m<RNSVGCircle />[39m
+                  [36m</RNSVGGroup>[39m
+                [36m</RNSVGSvgView>[39m
+                [36m<TextInput[39m
+                  [33maccessibilityLabel[39m=[32m"Paste a link to save it, or search your library"[39m
+                  [33mplaceholder[39m=[32m"Paste a link or search"[39m
+                  [33mvalue[39m=[32m""[39m
+                [36m/>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+          [36m<RCTScrollView>[39m
+            [36m<RCTRefreshControl />[39m
+            [36m<View>[39m
+              [36m<View>[39m
+                [36m<View>[39m
+                  [36m<View>[39m
+                    [36m<View>[39m
+                      [36m<Text>[39m
+                        [0mMonday, November 30[0m
+                      [36m</Text>[39m
+                      [36m<Text[39m
+                        [33maccessibilityRole[39m=[32m"header"[39m
+                      [36m>[39m
+                        [0mGood morning, Paulo[0m
+                      [36m</Text>[39m
+                      [36m<Text>[39m
+                        [0mRanked for what you're likely to finish[0m
+                      [36m</Text>[39m
+                    [36m</View>[39m
+                    [36m<View[39m
+                      [33maccessibilityLabel[39m=[32m"Feed scope"[39m
+                      [33maccessibilityRole[39m=[32m"radiogroup"[39m
+                    [36m>[39m
+                      [36m<View[39m
+                        [33maccessibilityLabel[39m=[32m"For you"[39m
+                        [33maccessibilityRole[39m=[32m"radio"[39m
+                        [33maccessibilityState[39m=[32m{
+                          {
+                            "checked": true,
+                          }
+                        }[39m
+                        [33maccessible[39m=[32m{true}[39m
+                      [36m>[39m
+                        [36m<Text>[39m
+                          [0mFor you[0m
+                        [36m</Text>[39m
+                      [36m</View>[39m
+                      [36m<View[39m
+                        [33maccessibilityLabel[39m=[32m"Following"[39m
+                        [33maccessibilityRole[39m=[32m"radio"[39m
+                        [33maccessibilityState[39m=[32m{
+                          {
+                            "checked": false,
+                          }
+                        }[39m
+                        [33maccessible[39m=[32m{true}[39m
+                      [36m>[39m
+                        [36m<Text>[39m
+                          [0mFollowing[0m
+                        [36m</Text>[39m
+                      [36m</View>[39m
+                      [36m<View[39m
+                        [33maccessibilityLabel[39m=[32m"Unread"[39m
+                        [33maccessibilityRole[39m=[32m"radio"[39m
+                        [33maccessibilityState[39m=[32m{
+                          {
+                            "checked": false,
+                          }
+                        }[39m
+                        [33maccessible[39m=[32m{true}[39m
+                      [36m>[39m
+                        [36m<Text>[39m
+                          [0mUnread[0m
+                        [36m</Text>[39m
+                      [36m</View>[39m
+                    [36m</View>[39m
+                  [36m</View>[39m
+                  [36m<View />[39m
+                [36m</View>[39m
+              [36m</View>[39m
+              [36m<View>[39m
+                [36m<View[39m
+                  [33mtestID[39m=[32m"swipe-card-last"[39m
+                [36m>[39m
+                  [36m<View[39m
+                    [33mtestID[39m=[32m"feed-card-last"[39m
+                  [36m>[39m
+                    [36m<View>[39m
+                      [36m<View[39m
+                        [33maccessibilityLabel[39m=[32m"Open original source: last.example"[39m
+                        [33maccessibilityRole[39m=[32m"link"[39m
+                        [33maccessible[39m=[32m{true}[39m
+                      [36m>[39m
+                        [36m<Text>[39m
+                          [0mlast.example[0m
+                        [36m</Text>[39m
+                      [36m</View>[39m
+                      [36m<View[39m
+                        [33maccessible[39m=[32m{false}[39m
+                      [36m/>[39m
+                      [36m<Text>[39m
+                        [0mjust now[0m
+                      [36m</Text>[39m
+                    [36m</View>[39m
+                    [36m<View>[39m
+                      [36m<View[39m
+                        [33maccessibilityLabel[39m=[32m"Open Article last"[39m
+                        [33maccessibilityRole[39m=[32m"button"[39m
+                        [33maccessibilityState[39m=[32m{
+                          {
+                            "disabled": false,
+                          }
+                        }[39m
+                        [33maccessible[39m=[32m{true}[39m
+                      [36m>[39m
+                        [36m<Text>[39m
+                          [0mArticle last[0m
+                        [36m</Text>[39m
+                      [36m</View>[39m
+                      [36m<Text>[39m
+                        [0mSummary last[0m
+                      [36m</Text>[39m
+                    [36m</View>[39m
+                    [36m<View>[39m
+                      [36m<View>[39m
+                        [36m<View>[39m
+                          [36m<View[39m
+                            [33maccessibilityLabel[39m=[32m"Like on Article last"[39m
+                            [33maccessibilityRole[39m=[32m"button"[39m
+                            [33maccessibilityState[39m=[32m{
+                              {
+                                "disabled": false,
+                                "selected": false,
+                              }
+                            }[39m
+                            [33maccessible[39m=[32m{true}[39m
+                          [36m>[39m
+                            [36m<RNSVGSvgView>[39m
+                              [36m<RNSVGGroup>[39m
+                                [36m<RNSVGPath />[39m
+                              [36m</RNSVGGroup>[39m
+                            [36m</RNSVGSvgView>[39m
+                          [36m</View>[39m
+                          [36m<View[39m
+                            [33maccessibilityLabel[39m=[32m"Comments on Article last"[39m
+                            [33maccessibilityRole[39m=[32m"button"[39m
+                            [33maccessibilityState[39m=[32m{
+                              {
+                                "disabled": false,
+                              }
+                            }[39m
+                            [33maccessible[39m=[32m{true}[39m
+                          [36m>[39m
+                            [36m<RNSVGSvgView>[39m
+                              [36m<RNSVGGroup>[39m
+                                [36m<RNSVGPath />[39m
+                              [36m</RNSVGGroup>[39m
+                            [36m</RNSVGSvgView>[39m
+                          [36m</View>[39m
+                        [36m</View>[39m
+                        [36m<View[39m
+                          [33maccessibilityLabel[39m=[32m"More actions for Article last"[39m
+                          [33maccessibilityRole[39m=[32m"button"[39m
+                          [33maccessibilityState[39m=[32m{
+                            {
+                              "disabled": false,
+                            }
+                          }[39m
+                          [33maccessible[39m=[32m{true}[39m
+                        [36m>[39m
+                          [36m<RNSVGSvgView>[39m
+                            [36m<RNSVGGroup>[39m
+                              [36m<RNSVGCircle />[39m
+                              [36m<RNSVGCircle />[39m
+                              [36m<RNSVGCircle />[39m
+                            [36m</RNSVGGroup>[39m
+                          [36m</RNSVGSvgView>[39m
+                        [36m</View>[39m
+                      [36m</View>[39m
+                    [36m</View>[39m
+                  [36m</View>[39m
+                [36m</View>[39m
+              [36m</View>[39m
+              [36m<View>[39m
+                [36m<View>[39m
+                  [36m<Text>[39m
+                    [0mThat's everything for now.[0m
+                  [36m</Text>[39m
+                [36m</View>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+          [36m</RCTScrollView>[39m
+          [36m<View>[39m
+            [36m<View>[39m
+              [36m<ViewManagerAdapter_ExpoBlurView />[39m
+              [36m<View[39m
+                [33maccessibilityLabel[39m=[32m"Open navigation"[39m
+                [33maccessibilityRole[39m=[32m"button"[39m
+                [33maccessibilityState[39m=[32m{
+                  {
+                    "expanded": false,
+                  }
+                }[39m
+                [33maccessible[39m=[32m{true}[39m
+              [36m>[39m
+                [36m<RNSVGSvgView>[39m
+                  [36m<RNSVGGroup>[39m
+                    [36m<RNSVGPath />[39m
+                    [36m<RNSVGPath />[39m
+                    [36m<RNSVGPath />[39m
+                  [36m</RNSVGGroup>[39m
+                [36m</RNSVGSvgView>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+        [36m</RNCSafeAreaView>[39m
+      [36m</RNCSafeAreaView>[39m
+    [36m</RNCSafeAreaProvider>[39m
+
+      193 |   home(); await screen.findByText("Article last");
+      194 |   fireEvent(screen.getByRole("button", { name: "Open Article last" }), "accessibilityAction", { nativeEvent: { actionName: "done" } });
+    > 195 |   await screen.findByText("Change was not saved. Check your connection.");
+          |                ^
+      196 |   expect(screen.getByText("Article last")).toBeTruthy();
+      197 |   expect(MobileAPI.feed).toHaveBeenCalledTimes(1);
+      198 | });
+
+      at Object.findByText (app/__tests__/home-edition.test.tsx:195:16)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       2 failed, 15 passed, 17 total
+Snapshots:   0 total
+Time:        17.708 s
+Ran all test suites within paths "app/__tests__/home-edition.test.tsx".
