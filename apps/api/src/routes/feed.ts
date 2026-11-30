@@ -267,6 +267,11 @@ export async function registerFeedRoutes(
           candidate_count: page.metrics.candidateCount,
           interest_vector_ms: page.metrics.interestVectorMs,
           total_ms: page.metrics.totalMs,
+          readable_count: page.metrics.readableCount,
+          tier_counts: page.metrics.tierCounts,
+          public_fetched: page.metrics.publicFetched,
+          refilled: page.metrics.refilled,
+          outcome: page.metrics.outcome,
         },
         "Feed ranked"
       );
