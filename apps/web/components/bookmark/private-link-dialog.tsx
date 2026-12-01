@@ -28,6 +28,7 @@ interface PrivateLinkDialogProps {
   onOpenChange: (open: boolean) => void;
   /** The URL the user typed. Everything here works from this alone. */
   url: string;
+  isCurrent?: () => boolean;
 }
 
 /**
@@ -49,6 +50,7 @@ export default function PrivateLinkDialog({
   open,
   onOpenChange,
   url,
+  isCurrent,
 }: PrivateLinkDialogProps) {
   const dispatch = useAppDispatch();
   const announce = useCaptureToast();
@@ -99,6 +101,7 @@ export default function PrivateLinkDialog({
     onOpenChange(false);
 
     const result = await dispatch(saveCapture(capture));
+    if (isCurrent && !isCurrent()) return;
 
     if (saveCapture.fulfilled.match(result)) {
       announce(result.payload);

@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { useStore } from "react-redux";
+import type { RootState } from "@/lib/store";
 import { Bookmark, Lock } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -44,16 +46,26 @@ import {
  *   - a malformed URL, rejected inline at the field before any request;
  *   - a 429, which keeps the URL in the field and shows the wait.
  */
-export default function NewBookmarkButton({
+/** Reset local drafts synchronously when the authoritative account changes. */
+export default function NewBookmarkButton(props: { showTrigger?: boolean } = {}) {
+  const store = useStore<RootState>();
+  const epoch = useAppSelector(state => state.home.ownerEpoch);
+  const isCurrent = useCallback(() => store.getState().home.ownerEpoch === epoch, [store, epoch]);
+  return <NewBookmarkForm key={epoch} {...props} isCurrent={isCurrent} />;
+}
+
+function NewBookmarkForm({
   showTrigger = true,
+  isCurrent,
 }: {
+  isCurrent: () => boolean;
   /**
    * The header no longer carries this button — the omnibox saves — so the
    * layout mounts the dialog alone and reaches it through
    * `openSaveDialog()`. Pages that want a visible **Save** keep the trigger.
    */
   showTrigger?: boolean;
-} = {}) {
+}) {
   const [open, setOpen] = useState(false);
   const [url, setUrl] = useState("");
   const [invalid, setInvalid] = useState(false);
@@ -108,6 +120,7 @@ export default function NewBookmarkButton({
     setUrl("");
 
     const result = await dispatch(saveCapture({ url: candidate }));
+    if (!isCurrent()) return;
 
     if (saveCapture.fulfilled.match(result)) {
       announce(result.payload);
@@ -261,6 +274,7 @@ export default function NewBookmarkButton({
         open={privateLinkDialogOpen}
         onOpenChange={handlePrivateLinkDialogChange}
         url={privateLinkUrl}
+        isCurrent={isCurrent}
       />
 
       {showTrigger ? (
