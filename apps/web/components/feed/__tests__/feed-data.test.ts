@@ -78,7 +78,7 @@ describe("toFeedEntries", () => {
       [
         {
           type: "followed_save",
-          bookmark: bookmark({ id: "a", userId: "u2" }),
+          bookmark: bookmark({ id: "a", userId: "u2", shareSlug: "public-slug" }),
           actor: { id: "u2", handle: "maya", name: "Maya" },
         },
       ] as FeedItem[],
@@ -98,7 +98,7 @@ describe("toFeedEntries", () => {
       [
         {
           type: "reshare",
-          bookmark: bookmark({ id: "a", userId: "u2" }),
+          bookmark: bookmark({ id: "a", userId: "u2", shareSlug: "public-slug" }),
           actor: { id: "u2", handle: "maya", name: "Maya" },
         },
       ] as FeedItem[],
@@ -309,4 +309,13 @@ describe("the edition header", () => {
     expect(scopeOrderCopy(FeedScope.Unread)).toBe("Your unread saves, newest first");
     expect(scopeOrderCopy(FeedScope.ForYou)).toMatch(/ranked/i);
   });
+});
+
+it("opens non-own cards through public slugs and excludes missing slugs", () => {
+  const entries = toFeedEntries([
+    { type: "followed_save", bookmark: bookmark({ id: "shared", userId: "other", shareSlug: "public-slug" }) },
+    { type: "reshare", bookmark: bookmark({ id: "missing", userId: "other" }) },
+  ] as FeedItem[], NOW);
+  expect(entries).toHaveLength(1);
+  expect(entries[0].href).toBe("/s/public-slug");
 });

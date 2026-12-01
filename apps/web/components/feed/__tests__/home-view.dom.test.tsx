@@ -20,6 +20,7 @@ import { nextHomeSequence } from "@/lib/store/slices/homeSlice";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
+const realFetch = globalThis.fetch;
 const mounted: { root: Root; container: HTMLElement }[] = [];
 
 function render(element: React.ReactElement) {
@@ -842,5 +843,130 @@ describe("Save and Share", () => {
     await waitFor(() => expect(navigator.clipboard.writeText).toHaveBeenCalledTimes(1));
     expect((navigator.clipboard.writeText as ReturnType<typeof vi.fn>).mock.calls[0][0]).toMatch(/\/s\/bakery01$/);
     expect(sent).toHaveLength(1);
+  });
+});
+
+it("refills exactly once after the last feedback acknowledgement through real client transport", async () => {
+  const last = ALL_ROWS.find(entry => entry.kind === "bookmark" && !entry.processing)!;
+  mount(makeStore(), view({ entries: [last] }));
+  const trigger = screen.getByRole("button", { name: `More actions for ${last.title}` });
+  act(() => { domEvent.keyDown(trigger, { key: "Enter" }); });
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Not interested" }));
+  await waitFor(() => expect(sent).toHaveLength(1));
+  expect(sent[0].method).toBe("POST");
+  expect(screen.queryByText("You're caught up for now.")).toBeNull();
+  await act(async () => sent[0].resolve(200, { success: true }));
+  await waitFor(() => expect(sent).toHaveLength(2));
+  expect(sent[1].method).toBe("GET");
+  expect(sent[1].url).not.toContain("cursor=");
+  await act(async () => sent[1].resolve(200, { items: [], computedAt: NOW.toISOString() }));
+  await screen.findByText("You're caught up for now.");
+  expect(sent).toHaveLength(2);
+  expect(screen.getByRole("textbox", { name: "Link to save" })).toBeTruthy();
+});
+it.each([false, true])("settles independent feedback before refill and restores an earlier failed row, failure=%s", async failure => {
+  const rows = ALL_ROWS.filter(entry => entry.kind === "bookmark" && !entry.processing).slice(0, 2);
+  const store = makeStore();
+  const rendered = mount(store, view({ entries: rows }));
+  for (const row of rows) {
+    const trigger = screen.getByRole("button", { name: `More actions for ${row.title}` });
+    act(() => { domEvent.keyDown(trigger, { key: "Enter" }); });
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Not interested" }));
+  }
+  await waitFor(() => expect(sent).toHaveLength(2));
+  await act(async () => sent[1].resolve(200, { success: true }));
+  expect(sent).toHaveLength(2);
+  rendered.rerender(<Provider store={store}><ToastProvider>{view({ entries: [] })}</ToastProvider></Provider>);
+  await act(async () => sent[0].resolve(failure ? 500 : 200, { success: !failure }));
+  if (failure) {
+    await screen.findByText(rows[0].title);
+    expect(screen.queryByText(rows[1].title)).toBeNull();
+    expect(sent).toHaveLength(2);
+  } else {
+    await waitFor(() => expect(sent).toHaveLength(3));
+    await act(async () => sent[2].resolve(200, { items: [], computedAt: NOW.toISOString() }));
+    await screen.findByText("You're caught up for now.");
+  }
+});
+it("keeps active owner captures out of first-save onboarding with pending copy", async () => {
+  const store = makeStore();
+  const { captureStarted } = await import("@/lib/store/slices/bookmarksSlice");
+  store.dispatch(captureStarted({ id: "active", ownerId: "reader-a", url: "https://pending.example/article", title: "Pending", domain: "pending.example", status: "saving" }));
+  mount(store, view({ entries: [], newUser: true }));
+  await screen.findByText("Your link is being prepared.");
+  expect(screen.queryByText("Save your first link.")).toBeNull();
+});
+it("finishes recovery after replacement props invalidate a held refill payload", async () => {
+  const last = ALL_ROWS.find(entry => entry.kind === "bookmark" && !entry.processing)!;
+  const store = makeStore();
+  const root = (entries: HomeEntry[]) => <Provider store={store}><ToastProvider>{view({ entries })}</ToastProvider></Provider>;
+  const rendered = render(root([last]));
+  act(() => { domEvent.keyDown(screen.getByRole("button", { name: `More actions for ${last.title}` }), { key: "Enter" }); });
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Not interested" }));
+  await waitFor(() => expect(sent).toHaveLength(1));
+  await act(async () => sent[0].resolve(200, { success: true }));
+  await waitFor(() => expect(sent).toHaveLength(2));
+  rendered.rerender(root([]));
+  await act(async () => sent[1].resolve(200, { items: cases.rows.map(row => row.item) }));
+  await screen.findByText("You're caught up for now.");
+  expect(screen.queryByRole("status", { name: "Loading reading picks" })).toBeNull();
+  expect(screen.queryByText(last.title)).toBeNull();
+  expect(sent).toHaveLength(2);
+});
+it("filters pending feedback from new props and fences a refill after a newer action", async () => {
+  const rows = ALL_ROWS.filter(entry => entry.kind === "bookmark" && !entry.processing).slice(0, 2);
+  const store = makeStore();
+  const root = (entries: HomeEntry[]) => <Provider store={store}><ToastProvider>{view({ entries })}</ToastProvider></Provider>;
+  const rendered = render(root([rows[0]]));
+  const remove = async (title: string) => {
+    act(() => { domEvent.keyDown(screen.getByRole("button", { name: `More actions for ${title}` }), { key: "Enter" }); });
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Not interested" }));
+  };
+  await remove(rows[0].title);
+  rendered.rerender(root([...rows]));
+  expect(screen.queryByText(rows[0].title)).toBeNull();
+  await remove(rows[1].title);
+  await waitFor(() => expect(sent).toHaveLength(2));
+  await act(async () => { sent[0].resolve(200, { success: true }); sent[1].resolve(200, { success: true }); });
+  await waitFor(() => expect(sent).toHaveLength(3));
+  // A new server prop allows a third independent action while the head is held.
+  const third = ALL_ROWS.find(entry => entry.kind === "bookmark" && !entry.processing && !rows.includes(entry))!;
+  rendered.rerender(root([third]));
+  await remove(third.title);
+  await waitFor(() => expect(sent).toHaveLength(4));
+  await act(async () => sent[2].resolve(200, { items: cases.rows.map(row => row.item) }));
+  expect(screen.queryByText(rows[0].title)).toBeNull();
+  await act(async () => sent[3].resolve(200, { success: true }));
+  await waitFor(() => expect(sent).toHaveLength(5));
+  await act(async () => sent[4].resolve(200, { items: [] }));
+  await screen.findByText("You're caught up for now.");
+});
+
+it.skipIf(!process.env.FOR_YOU_PROOF_FILE)("opens recovered reading from Home into the actual detail renderer and persists mark-read over HTTP", async () => {
+  const { readFileSync } = await import("node:fs");
+  const fixture = JSON.parse(readFileSync(process.env.FOR_YOU_PROOF_FILE!, "utf8"));
+  vi.stubGlobal("fetch", realFetch);
+  process.env.NEXT_PUBLIC_API_URL = fixture.address + "/api/v1";
+  session = { user: { id: fixture.owner }, access_token: "fictional" };
+  const page = await FeedClientAPI.page({ scope: FeedScope.ForYou }, fixture.owner);
+  expect(page.items?.[0].bookmark?.id).toBe(fixture.bookmarkId);
+  const store = makeStore();
+  mount(store, view({ viewerId: fixture.owner, entries: toHomeEntries(page.items ?? [], new Date()) }));
+  const link = screen.getByRole("link", { name: "Recovered renderer reading" });
+  expect(link.getAttribute("href")).toContain(fixture.bookmarkId);
+  link.addEventListener("click", event => event.preventDefault(), { once: true });
+  fireEvent.click(link);
+  // The route composition loads its actual owner detail contract and component.
+  const { BookmarksApi, Configuration } = await import("@cosmic-dolphin/api-client");
+  const bookmark = await new BookmarksApi(new Configuration({ basePath: fixture.address + "/api/v1" })).bookmarksFindById({ id: fixture.bookmarkId });
+  const { toDetailModel } = await import("@/components/bookmark/detail/detail-data");
+  const { BookmarkDetail } = await import("@/components/bookmark/detail/bookmark-detail");
+  cleanup();
+  render(<ToastProvider><BookmarkDetail model={toDetailModel(bookmark, { mode: "owner" })} /></ToastProvider>);
+  fireEvent.click(await screen.findByRole("button", { name: "Mark as read" }));
+  await screen.findByRole("button", { name: "Mark as unread" });
+  await waitFor(async () => {
+    const persisted = await (await realFetch(fixture.address + "/proof")).json();
+    expect(persisted.read_at).toBeTruthy();
   });
 });

@@ -1,0 +1,541 @@
+$ eslint . && bun run lint:tokens && bun run lint:a11y && bun run tokens:check
+
+/home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/apps/web/__tests__/accessibility/semantics.test.tsx
+  35:60  warning  img elements must have an alt prop, either with meaningful text, or an empty string for decorative images                                                                                                                                                                                jsx-a11y/alt-text
+  62:47  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/apps/web/app/dev/dev-theme-toggle.tsx
+  28:25  warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+/home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/apps/web/app/dev/dev-theme-toggle.tsx:28:25
+  26 |   const [mounted, setMounted] = React.useState(false);
+  27 |
+> 28 |   React.useEffect(() => setMounted(true), []);
+     |                         ^^^^^^^^^^ Avoid calling setState() directly within an effect
+  29 |
+  30 |   // `?theme=dark` opens a gallery straight into a mode — for headless captures,
+  31 |   // which have no button to press  react-hooks/set-state-in-effect
+
+/home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/apps/web/app/dev/patterns/patterns-gallery.tsx
+  208:25  warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+/home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/apps/web/app/dev/patterns/patterns-gallery.tsx:208:25
+  206 |   const { theme, setTheme } = useTheme();
+  207 |   const [mounted, setMounted] = React.useState(false);
+> 208 |   React.useEffect(() => setMounted(true), []);
+      |                         ^^^^^^^^^^ Avoid calling setState() directly within an effect
+  209 |
+  210 |   return (
+  211 |     <Segmented  react-hooks/set-state-in-effect
+
+/home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/apps/web/components/ai-elements/branch.tsx
+  85:9  warning  The 'childrenArray' conditional could make the dependencies of useEffect Hook (at line 92) change on every render. To fix this, wrap the initialization of 'childrenArray' in its own useMemo() Hook  react-hooks/exhaustive-deps
+
+/home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/apps/web/components/ai-elements/image.tsx
+  11:3  warning  'uint8Array' is defined but never used                                                                                                                                                                                                                                                   @typescript-eslint/no-unused-vars
+  15:3  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/apps/web/components/ai-elements/prompt-input.tsx
+  92:9  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/apps/web/components/ai-elements/reasoning.tsx
+  71:11  warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+/home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/apps/web/components/ai-elements/reasoning.tsx:71:11
+  69 |       if (isStreaming) {
+  70 |         if (startTime === null) {
+> 71 |           setStartTime(Date.now());
+     |           ^^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  72 |         }
+  73 |       } else if (startTime !== null) {
+  74 |         setDuration(Math.ceil((Date.now() - startTime) / MS_IN_S));  react-hooks/set-state-in-effect
+
+/home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/apps/web/components/ai-elements/task.tsx
+  10:3  warning  'CheckCircle' is defined but never used      @typescript-eslint/no-unused-vars
+  13:3  warning  'SearchIcon' is defined but never used       @typescript-eslint/no-unused-vars
+  14:3  warning  'CircleCheckIcon' is defined but never used  @typescript-eslint/no-unused-vars
+
+/home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/apps/web/components/bookmark/detail/reader.tsx
+  6:10  warning  'cn' is defined but never used  @typescript-eslint/no-unused-vars
+
+/home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/apps/web/components/bookmark/private-link-dialog.tsx
+  63:5  warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+/home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/apps/web/components/bookmark/private-link-dialog.tsx:63:5
+  61 |   // the user already wrote has to survive that.
+  62 |   useEffect(() => {
+> 63 |     setDescription("");
+     |     ^^^^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  64 |     setSaveError(null);
+  65 |     setPreview(null);
+  66 |  react-hooks/set-state-in-effect
+
+/home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/apps/web/components/explore/explore-view.tsx
+  84:5  warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+/home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/apps/web/components/explore/explore-view.tsx:84:5
+  82 |   // props are the only source of truth until something is actually clicked.
+  83 |   React.useEffect(() => {
+> 84 |     setEntries(initialEntries);
+     |     ^^^^^^^^^^ Avoid calling setState() directly within an effect
+  85 |     setCursor(initialCursor);
+  86 |     setPageError(error);
+  87 |   }, [initialEntries, initialCursor, error]);  react-hooks/set-state-in-effect
+
+/home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/apps/web/components/feed/home-view.tsx
+  593:25  warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+/home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/apps/web/components/feed/home-view.tsx:593:25
+  591 |    */
+  592 |   const [mounted, setMounted] = React.useState(false);
+> 593 |   React.useEffect(() => setMounted(true), []);
+      |                         ^^^^^^^^^^ Avoid calling setState() directly within an effect
+  594 |
+  595 |   const [browserOffline, setBrowserOffline] = React.useState(false);
+  596 |   React.useEffect(() => {  react-hooks/set-state-in-effect
+
+/home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/apps/web/components/global-command-dialog.tsx
+  122:7  warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+/home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/apps/web/components/global-command-dialog.tsx:122:7
+  120 |     const term = debounced.trim();
+  121 |     if (!term) {
+> 122 |       setItems([]);
+      |       ^^^^^^^^ Avoid calling setState() directly within an effect
+  123 |       setSearching(false);
+  124 |       return;
+  125 |     }       react-hooks/set-state-in-effect
+  159:7  warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+/home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/apps/web/components/global-command-dialog.tsx:159:7
+  157 |   React.useEffect(() => {
+  158 |     if (!open) {
+> 159 |       setValue("");
+      |       ^^^^^^^^ Avoid calling setState() directly within an effect
+  160 |       setItems([]);
+  161 |       setSearching(false);
+  162 |       return;  react-hooks/set-state-in-effect
+
+/home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/apps/web/components/profile/__tests__/profile.test.tsx
+  51:47  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/apps/web/components/realtime/ConnectionStatus.tsx
+  11:5  warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+/home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/apps/web/components/realtime/ConnectionStatus.tsx:11:5
+   9 |
+  10 |   useEffect(() => {
+> 11 |     setIsClient(true);
+     |     ^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  12 |   }, []);
+  13 |
+  14 |   // Prevent hydration mismatch by only rendering on client  react-hooks/set-state-in-effect
+
+/home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/apps/web/components/search/search-view.tsx
+   78:5  warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+/home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/apps/web/components/search/search-view.tsx:78:5
+  76 |   // while a search runs must not be clobbered when the stream lands.
+  77 |   React.useEffect(() => {
+> 78 |     setDraft(view.q);
+     |     ^^^^^^^^ Avoid calling setState() directly within an effect
+  79 |   }, [view.q]);
+  80 |
+  81 |   const run = React.useCallback(  react-hooks/set-state-in-effect
+  163:7  warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+/home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/apps/web/components/search/search-view.tsx:163:7
+  161 |   React.useEffect(() => {
+  162 |     if (!q) {
+> 163 |       setPhase("idle");
+      |       ^^^^^^^^ Avoid calling setState() directly within an effect
+  164 |       setAnswering(false);
+  165 |       setItems([]);
+  166 |       setAnswer("");                           react-hooks/set-state-in-effect
+
+/home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/apps/web/components/social/comment-thread.tsx
+  133:10  warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+/home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/apps/web/components/social/comment-thread.tsx:133:10
+  131 |
+  132 |   React.useEffect(() => {
+> 133 |     void load();
+      |          ^^^^ Avoid calling setState() directly within an effect
+  134 |   }, [load]);
+  135 |
+  136 |   const submit = async (body: string, parentId?: string) => {  react-hooks/set-state-in-effect
+
+/home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/apps/web/components/social/handle-claim-prompt.tsx
+  63:5  warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+/home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/apps/web/components/social/handle-claim-prompt.tsx:63:5
+  61 |
+  62 |   useEffect(() => {
+> 63 |     setMounted(true);
+     |     ^^^^^^^^^^ Avoid calling setState() directly within an effect
+  64 |   }, []);
+  65 |
+  66 |   useEffect(() => {  react-hooks/set-state-in-effect
+
+/home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/apps/web/components/social/report-dialog.tsx
+  69:7  warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+/home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/apps/web/components/social/report-dialog.tsx:69:7
+  67 |   React.useEffect(() => {
+  68 |     if (!open) {
+> 69 |       setReason("");
+     |       ^^^^^^^^^ Avoid calling setState() directly within an effect
+  70 |       setError(null);
+  71 |     }
+  72 |   }, [open]);  react-hooks/set-state-in-effect
+
+/home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/apps/web/components/social/use-reshare.ts
+  73:25  warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+/home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/apps/web/components/social/use-reshare.ts:73:25
+  71 |   // Server truth wins whenever it arrives, exactly as `ActionRow` re-syncs its
+  72 |   // own optimistic like.
+> 73 |   React.useEffect(() => setSaved(savedFromServer), [savedFromServer]);
+     |                         ^^^^^^^^ Avoid calling setState() directly within an effect
+  74 |
+  75 |   const onSaveChange = React.useCallback(
+  76 |     (next: boolean) => {  react-hooks/set-state-in-effect
+
+/home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/apps/web/components/theme-switcher.tsx
+  20:5  warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+/home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/apps/web/components/theme-switcher.tsx:20:5
+  18 |
+  19 |   useEffect(() => {
+> 20 |     setMounted(true);
+     |     ^^^^^^^^^^ Avoid calling setState() directly within an effect
+  21 |   }, []);
+  22 |
+  23 |   if (!mounted) {  react-hooks/set-state-in-effect
+
+/home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/apps/web/components/ui/carousel.tsx
+  114:7  warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+/home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/apps/web/components/ui/carousel.tsx:114:7
+  112 |       }
+  113 |
+> 114 |       onSelect(api)
+      |       ^^^^^^^^ Avoid calling setState() directly within an effect
+  115 |       api.on("reInit", onSelect)
+  116 |       api.on("select", onSelect)
+  117 |  react-hooks/set-state-in-effect
+
+/home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/apps/web/components/ui/favicon-chip.tsx
+  54:11  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/apps/web/components/ui/toast.tsx
+  114:25  warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+/home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/apps/web/components/ui/toast.tsx:114:25
+  112 | }) {
+  113 |   const [mounted, setMounted] = React.useState(false);
+> 114 |   React.useEffect(() => setMounted(true), []);
+      |                         ^^^^^^^^^^ Avoid calling setState() directly within an effect
+  115 |   if (!mounted) return null;
+  116 |
+  117 |   return createPortal(  react-hooks/set-state-in-effect
+
+/home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/apps/web/hooks/use-mobile.tsx
+  14:5  warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+/home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/apps/web/hooks/use-mobile.tsx:14:5
+  12 |     }
+  13 |     mql.addEventListener("change", onChange)
+> 14 |     setIsMobile(window.innerWidth < MOBILE_BREAKPOINT)
+     |     ^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  15 |     return () => mql.removeEventListener("change", onChange)
+  16 |   }, [])
+  17 |  react-hooks/set-state-in-effect
+
+/home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/apps/web/lib/api/__tests__/bookmarks-client.test.ts
+  161:47  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  171:50  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  181:50  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  191:52  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/apps/web/lib/api/bookmarks-client.ts
+   13:3   warning  'DeleteBookmarkResponse' is defined but never used  @typescript-eslint/no-unused-vars
+   15:3   warning  'GetCollectionsResponse' is defined but never used  @typescript-eslint/no-unused-vars
+   64:10  warning  Unexpected any. Specify a different type            @typescript-eslint/no-explicit-any
+  146:8   warning  ES2015 module syntax is preferred over namespaces   @typescript-eslint/no-namespace
+  209:21  warning  Unexpected any. Specify a different type            @typescript-eslint/no-explicit-any
+  245:21  warning  Unexpected any. Specify a different type            @typescript-eslint/no-explicit-any
+  340:21  warning  Unexpected any. Specify a different type            @typescript-eslint/no-explicit-any
+  353:21  warning  Unexpected any. Specify a different type            @typescript-eslint/no-explicit-any
+  366:21  warning  Unexpected any. Specify a different type            @typescript-eslint/no-explicit-any
+  379:21  warning  Unexpected any. Specify a different type            @typescript-eslint/no-explicit-any
+  394:21  warning  Unexpected any. Specify a different type            @typescript-eslint/no-explicit-any
+  409:21  warning  Unexpected any. Specify a different type            @typescript-eslint/no-explicit-any
+  424:21  warning  Unexpected any. Specify a different type            @typescript-eslint/no-explicit-any
+  437:21  warning  Unexpected any. Specify a different type            @typescript-eslint/no-explicit-any
+  497:21  warning  Unexpected any. Specify a different type            @typescript-eslint/no-explicit-any
+  521:21  warning  Unexpected any. Specify a different type            @typescript-eslint/no-explicit-any
+
+/home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/apps/web/lib/api/bookmarks.ts
+   27:8   warning  ES2015 module syntax is preferred over namespaces  @typescript-eslint/no-namespace
+  141:46  warning  Unexpected any. Specify a different type           @typescript-eslint/no-explicit-any
+  141:60  warning  Unexpected any. Specify a different type           @typescript-eslint/no-explicit-any
+  150:21  warning  Unexpected any. Specify a different type           @typescript-eslint/no-explicit-any
+  171:8   warning  ES2015 module syntax is preferred over namespaces  @typescript-eslint/no-namespace
+
+/home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/apps/web/lib/api/comments-client.ts
+  67:8  warning  ES2015 module syntax is preferred over namespaces  @typescript-eslint/no-namespace
+
+/home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/apps/web/lib/api/explore-client.ts
+  13:8  warning  ES2015 module syntax is preferred over namespaces  @typescript-eslint/no-namespace
+
+/home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/apps/web/lib/api/explore.ts
+  51:8  warning  ES2015 module syntax is preferred over namespaces  @typescript-eslint/no-namespace
+
+/home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/apps/web/lib/api/feed-client.ts
+  24:8  warning  ES2015 module syntax is preferred over namespaces  @typescript-eslint/no-namespace
+
+/home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/apps/web/lib/api/feed.ts
+  46:8  warning  ES2015 module syntax is preferred over namespaces  @typescript-eslint/no-namespace
+
+/home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/apps/web/lib/api/profile-client.ts
+  22:8  warning  ES2015 module syntax is preferred over namespaces  @typescript-eslint/no-namespace
+
+/home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/apps/web/lib/api/profile.ts
+  49:8   warning  ES2015 module syntax is preferred over namespaces  @typescript-eslint/no-namespace
+  65:14  warning  'error' is defined but never used                  @typescript-eslint/no-unused-vars
+
+/home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/apps/web/lib/api/reading-client.ts
+  22:8  warning  ES2015 module syntax is preferred over namespaces  @typescript-eslint/no-namespace
+
+/home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/apps/web/lib/api/search-client.ts
+  48:8  warning  ES2015 module syntax is preferred over namespaces  @typescript-eslint/no-namespace
+
+/home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/apps/web/lib/api/social-client.ts
+  43:8  warning  ES2015 module syntax is preferred over namespaces  @typescript-eslint/no-namespace
+
+/home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/apps/web/lib/hooks/useBookmarkProcessingTimeline.test.ts
+   41:14  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  190:70  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  193:76  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/apps/web/lib/hooks/useBookmarkProcessingTimeline.ts
+  157:5  warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+/home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/apps/web/lib/hooks/useBookmarkProcessingTimeline.ts:157:5
+  155 |
+  156 |   useEffect(() => {
+> 157 |     setBookmark(initialBookmark);
+      |     ^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  158 |   }, [initialBookmark]);
+  159 |
+  160 |   useEffect(() => {              react-hooks/set-state-in-effect
+  166:7  warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+/home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/apps/web/lib/hooks/useBookmarkProcessingTimeline.ts:166:7
+  164 |       !shouldPollProcessingTimeline(initialBookmark)
+  165 |     ) {
+> 166 |       setIsPolling(false);
+      |       ^^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  167 |       return;
+  168 |     }
+  169 |  react-hooks/set-state-in-effect
+
+/home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/apps/web/lib/store/realtimeSelectors.ts
+  4:10  warning  'Session' is defined but never used      @typescript-eslint/no-unused-vars
+  4:28  warning  'MessagePart' is defined but never used  @typescript-eslint/no-unused-vars
+
+/home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/apps/web/lib/store/slices/bookmarksSlice.ts
+  238:19  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  261:21  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  273:21  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  285:21  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/apps/web/lib/store/slices/realtimeSlice.ts
+    7:3   warning  'Message' is defined but never used       @typescript-eslint/no-unused-vars
+  244:35  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  263:34  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/apps/web/lib/stream/StreamEventHandler.ts
+    3:10  warning  'SSEParser' is defined but never used     @typescript-eslint/no-unused-vars
+  156:55  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  157:40  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  170:26  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  171:7   warning  'getState' is defined but never used      @typescript-eslint/no-unused-vars
+  171:23  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/apps/web/lib/stream/StreamEventRegistry.ts
+   25:38  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   51:36  warning  '_event' is defined but never used        @typescript-eslint/no-unused-vars
+   51:44  warning  '_state' is defined but never used        @typescript-eslint/no-unused-vars
+   76:36  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  226:44  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/apps/web/lib/stream/parsers.ts
+  105:43  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  123:10  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/apps/web/lib/stream/types.ts
+    7:10  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   18:29  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   26:10  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   57:31  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   80:33  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  119:10  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  124:51  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/apps/web/lib/types/bookmark.ts
+  10:18  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/apps/web/lib/types/realtime.ts
+   61:28  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   91:9   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  176:30  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  186:31  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/apps/web/next.config.js
+  1:14  warning  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+
+/home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/apps/web/tailwind.config.ts
+  201:13  warning  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+
+/home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/apps/web/utils/supabase/middleware.ts
+  52:12  warning  'e' is defined but never used  @typescript-eslint/no-unused-vars
+
+/home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/apps/web/utils/supabase/server.ts
+  20:20  warning  'error' is defined but never used  @typescript-eslint/no-unused-vars
+
+✖ 110 problems (0 errors, 110 warnings)
+
+$ node scripts/lint-tokens.mjs
+lint:tokens — 186 files checked, no raw values.
+$ node scripts/lint-a11y.mjs
+lint:a11y — 126 files checked; focus rings, 32px targets and reduced-motion answers all present.
+$ node ../../scripts/generate-tokens.mjs --check
+tokens:check — 3 generated file(s) match docs/design-system/tokens.json.

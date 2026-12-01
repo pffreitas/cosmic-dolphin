@@ -1,0 +1,46 @@
+$ jest --runInBand "--testPathPatterns=feed.service"
+  console.log
+    Test database connected: 127.0.0.1:5433
+
+      at Object.<anonymous> (src/__tests__/setup.ts:35:11)
+
+FAIL src/__tests__/services/feed.service.test.ts (7.756 s)
+  ✓ warm ranked feed rechecks own snoozes and replaces a completed pending row without stale content (818 ms)
+  ✓ Unread remains own newest-first when an older snooze elapses on a warm head (349 ms)
+  ✓ recovers old and repeatedly served own reading, reserving limit one ahead of pending (196 ms)
+  ✓ applies complete dismissal before caps and keeps own partitions disjoint (639 ms)
+  ✕ selects one public identity, suppresses library identities in every state, and rechecks privacy (398 ms)
+  ✓ warm limit changes create a new reserved head while issued continuation positions stay finite (302 ms)
+
+  ● selects one public identity, suppresses library identities in every state, and rechecks privacy
+
+    error: value too long for type character varying(12)
+
+      83 |   const db = getTestDatabase(); const user = await reader(); const author = await reader(); const now = new Date();
+      84 |   const pub = (url: string) => ({ user_id: author, source_url: url, is_public: true, share_slug: crypto.randomUUID(), title: "Public reading", cosmic_brief_summary: "Ready brief", processing_status: "completed" as const });
+    > 85 |   const rows = await db.insertInto("bookmarks").values([pub("https://public.example/read"), pub("https://public.example/available"), pub("https://public.example/available")]).returningAll().execute();
+         |                ^
+      86 |   await db.insertInto("bookmarks").values({ user_id: user, source_url: rows[0].source_url, read_at: now, is_archived: true }).execute();
+      87 |   const repo = new FeedRepositoryImpl(db);
+      88 |   const found = await repo.findPublicForYouCandidates(user, { now: new Date(now.getTime() + 1000), since: new Date(now.getTime() - 86400000), limit: 1 });
+
+      at ../../node_modules/pg/lib/client.js:588:17
+      at PostgresConnection.executeQuery (../../node_modules/kysely/dist/cjs/dialect/postgres/postgres-driver.js:93:49)
+      at ../../node_modules/kysely/dist/cjs/query-executor/query-executor-base.js:37:28
+      at DefaultConnectionProvider.provideConnection (../../node_modules/kysely/dist/cjs/driver/default-connection-provider.js:12:20)
+      at DefaultQueryExecutor.executeQuery (../../node_modules/kysely/dist/cjs/query-executor/query-executor-base.js:36:16)
+      at InsertQueryBuilder.execute (../../node_modules/kysely/dist/cjs/query-builder/insert-query-builder.js:1108:24)
+      at Object.<anonymous> (src/__tests__/services/feed.service.test.ts:85:16)
+      at PostgresConnection.executeQuery (../../node_modules/kysely/dist/cjs/dialect/postgres/postgres-driver.js:105:69)
+      at ../../node_modules/kysely/dist/cjs/query-executor/query-executor-base.js:37:28
+      at DefaultConnectionProvider.provideConnection (../../node_modules/kysely/dist/cjs/driver/default-connection-provider.js:12:20)
+      at DefaultQueryExecutor.executeQuery (../../node_modules/kysely/dist/cjs/query-executor/query-executor-base.js:36:16)
+      at InsertQueryBuilder.execute (../../node_modules/kysely/dist/cjs/query-builder/insert-query-builder.js:1108:24)
+      at Object.<anonymous> (src/__tests__/services/feed.service.test.ts:85:16)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 5 passed, 6 total
+Snapshots:   0 total
+Time:        8.044 s, estimated 12 s
+Ran all test suites matching feed.service.
+error: script "test" exited with code 1

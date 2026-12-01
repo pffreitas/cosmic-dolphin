@@ -1,0 +1,18 @@
+Page: com.cosmicdolphin.app
+App: com.cosmicdolphin.app
+Snapshot: 14 visible nodes
+@e1 [application] "Cosmic Dolphin"
+@e2 [text-field] "Paste a link or search" [editable]
+@e3 [scroll-area] [scrollable]
+  [content below scroll-area hidden]
+@e4 [text] "Tuesday, December 1"
+@e5 [text] "Good afternoon, Proof"
+@e6 [text] "Ranked for what you're likely to finish · updated 17 min ago"
+@e7 [other] "Feed scope"
+@e8 [other] "For you" [checked]
+@e9 [other] "Following" [unchecked]
+@e10 [other] "Unread" [unchecked]
+@e11 [text] "Marked done"
+@e12 [button] "Undo"
+@e13 [button] "Close status"
+@e14 [button] "Open navigation"

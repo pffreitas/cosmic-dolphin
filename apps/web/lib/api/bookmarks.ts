@@ -134,7 +134,7 @@ export namespace BookmarksAPI {
       return await bookmarksApi.bookmarksFeed(query);
     } catch (error) {
       console.error("Error fetching bookmark feed", error);
-      return { items: [], computedAt: new Date(), error: "We couldn't reach your feed." };
+      throw error;
     }
   }
 

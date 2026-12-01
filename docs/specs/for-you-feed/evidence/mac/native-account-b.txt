@@ -1,0 +1,26 @@
+Page: com.cosmicdolphin.app
+App: com.cosmicdolphin.app
+Snapshot: 21 visible nodes (27 total)
+@e1 [application] "Cosmic Dolphin"
+@e2 [text-field] "Paste a link or search" [editable]
+@e3 [scroll-area] [scrollable]
+  [content below scroll-area hidden]
+@e4 [text] "Tuesday, December 1"
+@e5 [text] "Good afternoon, Proof"
+@e6 [text] "Ranked for what you're likely to finish · updated just now"
+@e7 [other] "Feed scope"
+@e8 [other] "For you" [checked]
+@e9 [other] "Following" [unchecked]
+@e10 [other] "Unread" [unchecked]
+@e11 [other] "swipe-card-96b7277a-a7f3-4961-9a25-5fe84ff3f1fe"
+@e12 [other] "feed-card-96b7277a-a7f3-4961-9a25-5fe84ff3f1fe"
+@e13 [link] "Open original source: example.invalid"
+@e14 [text] "just now"
+@e15 [button] "Open Account B private reading"
+@e16 [text] "Fictional reading for local feature validation."
+@e17 [button] "Like on Account B private reading"
+@e18 [button] "Comments on Account B private reading"
+@e19 [button] "More actions for Account B private reading"
+@e20 [text] "That's everything for now."
+@e21 [button] "Open navigation"
+[off-screen below] 6 interactive items: "Padding-Left", "Padding-Right"

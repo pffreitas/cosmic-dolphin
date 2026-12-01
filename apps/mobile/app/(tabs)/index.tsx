@@ -68,11 +68,19 @@ function HomeEdition() {
   });
   const visible = feed.items.filter(item => controller.isVisible(item)).map(item => ({ ...item, bookmark: item.bookmark ? controller.view(item.bookmark) : undefined }))
     .filter(item => (item.type !== "own_save" && item.type !== "pending") || !item.bookmark?.readAt);
+  const lastRefill = useRef<number>();
+  useEffect(() => {
+    const id = actionState.acknowledgedRemoval;
+    if (!id || id === lastRefill.current) return;
+    lastRefill.current = id;
+    if (scope !== "for_you" || visible.some(item => item.bookmark && item.type !== "pending")) return;
+    void feed.refresh({ retainItems: true, accepts: () => controller.acceptsAcknowledgement(id) });
+  }, [actionState.acknowledgedRemoval, scope, visible, controller, feed.refresh]);
   const edition = homeList(visible);
   const hasCaptures = captures?.some(capture => !capture.bookmark || capture.bookmark.processingStatus === "processing" || !feed.items.some(item => item.bookmark?.id === capture.bookmark?.id)) || edition.saving.length > 0;
-  const firstRun = scope === "for_you" && !hasCaptures && !feed.loading && !feed.error && feed.counts?.all === 0 && feed.counts.archived === 0;
+  const firstRun = scope === "for_you" && !actionState.pendingRemoval && !feed.refreshing && !hasCaptures && !visible.some(item => item.bookmark && item.type !== "pending") && !feed.loading && !feed.error && feed.counts?.all === 0 && feed.counts.archived === 0;
   const readerName = feed.readerName ?? user?.user_metadata?.full_name ?? user?.user_metadata?.name ?? user?.email?.split("@")[0];
-  const refresh = () => { void drain().catch(() => {}).then(feed.refresh); };
+  const refresh = () => { void drain().catch(() => {}).then(() => feed.refresh()); };
   const entries = feed.loading ? [] : edition.rows;
   const openScope = (next: FeedScope) => { if (next === scope) return; scopeGeneration.current++; setLikes(current => Object.fromEntries(Object.entries(current).filter(([, record]) => record.pending).map(([key, record]) => [key, { pending: record.pending }]))); setCommentsFor(undefined); setSelection(undefined); setError(undefined); setExpanded(new Set()); setScope(next); list.current?.scrollToOffset({ offset: 0, animated: false }); };
   const heartFor = (item: FeedItem) => {
@@ -127,7 +135,7 @@ function HomeEdition() {
             onCompleted={feed.refresh} failedActions={bookmark => actions({ type: "own_save", bookmark })} /> : null}
           {feed.resume.length ? <ContinueReading items={feed.resume.slice(0, 3)} /> : null}
           <View style={{ borderTopWidth: 1, borderColor: colors.border, paddingTop: feed.loading || !entries.length ? 28 : 0 }}>
-            {feed.loading ? <HomeSkeleton /> : !entries.length && !feed.error ? <ScopeEmpty scope={scope} onReset={() => openScope("for_you")} /> : null}
+            {(feed.loading || actionState.pendingRemoval || feed.refreshing && !entries.length) ? <HomeSkeleton /> : !entries.length && !feed.error ? <ScopeEmpty pending={!!hasCaptures} scope={scope} onReset={() => openScope("for_you")} /> : null}
           </View>
         </View>}
       </>}
@@ -171,18 +179,18 @@ function InlineNotice({ message, retry }: { message: string; retry?: () => void 
   const { colors } = useWebTheme();
   return <View accessibilityRole="alert" style={{ padding: 14, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, backgroundColor: colors.bgSubtle, gap: 8 }}><Copy>{message}</Copy>{retry ? <Action label="Retry" onPress={retry}>Retry</Action> : null}</View>;
 }
-function ScopeEmpty({ scope, onReset }: { scope: FeedScope; onReset: () => void }) {
+function ScopeEmpty({ scope, onReset, pending }: { scope: FeedScope; onReset: () => void; pending?: boolean }) {
   const router = useRouter();
   const { colors } = useWebTheme();
-  const title = scope === "following" ? "Nobody you follow has shared anything yet." : scope === "unread" ? "You're caught up." : "Nothing ranked for you right now.";
-  const description = scope === "following" ? "Following shows public saves from the people you follow. Explore is where you find them." : scope === "unread" ? "Unread is every save you haven't opened, newest first. Read ones stay in your library." : "For you mixes your unread saves, the people you follow, and this week's digests. Save something and it appears here.";
+  const title = scope === "following" ? "Nobody you follow has shared anything yet." : scope === "unread" ? "You're caught up." : pending ? "Your link is being prepared." : "You're caught up for now.";
+  const description = scope === "following" ? "Following shows public saves from the people you follow. Explore is where you find them." : scope === "unread" ? "Unread is every save you haven't opened, newest first. Read ones stay in your library." : pending ? "Reading picks will appear when available." : "No more reading picks right now. Save a link to bring something new into your library.";
   return <View style={{ paddingHorizontal: 24, paddingVertical: 48, backgroundColor: colors.bgSubtle, borderRadius: radius.md, gap: 12, alignItems: "center" }}>
     <Inbox size={20} strokeWidth={1.7} color={colors.fgTertiary} />
     <View style={{ gap: 6 }}><Copy role="title3" style={{ color: colors.fg, textAlign: "center" }}>{title}</Copy><Copy style={{ textAlign: "center" }}>{description}</Copy></View>
-    {scope !== "for_you" ? <View style={{ paddingTop: 4 }}><Action primary label={scope === "following" ? "Find people on Explore" : "Back to For you"} onPress={scope === "following" ? () => router.push("/explore") : onReset}>{scope === "following" ? "Find people on Explore" : "Back to For you"}</Action></View> : null}
+    {scope !== "for_you" ? <View style={{ paddingTop: 4 }}><Action primary label={scope === "following" ? "Find people on Explore" : "Back to For you"} onPress={scope === "following" ? () => router.push("/explore") : onReset}>{scope === "following" ? "Find people on Explore" : "Back to For you"}</Action></View> : !pending ? <FirstSave compact /> : null}
   </View>;
 }
-function FirstSave() {
+function FirstSave({ compact = false }: { compact?: boolean }) {
   const { colors } = useWebTheme();
   const { save } = useCaptures();
   const [url, setUrl] = useState("");
@@ -195,6 +203,14 @@ function FirstSave() {
     try { await save({ sourceUrl: normalized, captureSource: "save_sheet", capturePlatform: "unknown" }); }
     catch { setError("Couldn't save this link. Try again."); }
   };
+  const saveForm = <>
+      <View style={{ flexDirection: "row", gap: 8 }}><TextInput accessibilityLabel="Link to save" placeholder="https://" placeholderTextColor={colors.fgTertiary} value={url} onChangeText={text => { setUrl(text); setInvalid(false); }} onSubmitEditing={() => { void submit(); }} autoCapitalize="none" keyboardType="url" returnKeyType="go"
+        style={{ flex: 1, minWidth: 0, height: 40, paddingHorizontal: 12, paddingVertical: 10, borderWidth: 1, borderRadius: radius.md, backgroundColor: colors.bgPanel, borderColor: invalid ? colors.danger : colors.borderStrong, fontFamily: "Inter", fontSize: 14, color: colors.fg }} />
+        <Action label="Save link" primary onPress={() => { void submit(); }} style={{ paddingHorizontal: 24, minHeight: 40 }}><Copy maxFontSizeMultiplier={1.3} style={{ fontFamily: "InterMedium", fontSize: 14, lineHeight: 14, color: colors.accentFg }}>Save link</Copy></Action></View>
+      {invalid || error ? <Copy role="meta" style={{ color: colors.danger }}>{error || "That doesn't look like a link. It needs a domain, like example.com/article."}</Copy> : null}
+</>;
+  if (compact) return <View style={{ alignSelf: "stretch", gap: 8 }}>{saveForm}</View>;
+
   const steps = [
     { Icon: Link2, title: "It lands in your library", body: "A row appears the moment you paste — readable before anything else happens." },
     { Icon: FileText, title: "Cosmic writes a brief", body: "A short summary and the points worth keeping, naming the page it came from." },
@@ -204,10 +220,7 @@ function FirstSave() {
     <View style={{ gap: 24 }}>
       <View style={{ gap: 12 }}><Text accessibilityRole="header" style={[webText("display"), { color: colors.fg }]}>Save your first link.</Text>
         <Copy role="body" style={{ lineHeight: 24 }}>Paste a URL and it is yours in a second — summarised, tagged and filed while you carry on. Home fills in as you save.</Copy></View>
-      <View style={{ flexDirection: "row", gap: 8 }}><TextInput accessibilityLabel="Link to save" placeholder="https://" placeholderTextColor={colors.fgTertiary} value={url} onChangeText={text => { setUrl(text); setInvalid(false); }} onSubmitEditing={() => { void submit(); }} autoCapitalize="none" keyboardType="url" returnKeyType="go"
-        style={{ flex: 1, minWidth: 0, height: 40, paddingHorizontal: 12, paddingVertical: 10, borderWidth: 1, borderRadius: radius.md, backgroundColor: colors.bgPanel, borderColor: invalid ? colors.danger : colors.borderStrong, fontFamily: "Inter", fontSize: 14, color: colors.fg }} />
-        <Action label="Save link" primary onPress={() => { void submit(); }} style={{ paddingHorizontal: 24, minHeight: 40 }}><Copy maxFontSizeMultiplier={1.3} style={{ fontFamily: "InterMedium", fontSize: 14, lineHeight: 14, color: colors.accentFg }}>Save link</Copy></Action></View>
-      {invalid || error ? <Copy role="meta" style={{ color: colors.danger }}>{error || "That doesn't look like a link. It needs a domain, like example.com/article."}</Copy> : null}
+      {saveForm}
       <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8 }}><Copy role="meta" style={{ color: colors.fgTertiary }}>Try one of these</Copy>
         {["every.to", "stratechery.com", "arxiv.org"].map(source => <Action key={source} label={source} onPress={() => setUrl(`https://${source}`)} style={{ borderRadius: radius.pill, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bgSubtle, paddingHorizontal: 12 }}>{source}</Action>)}
       </View>

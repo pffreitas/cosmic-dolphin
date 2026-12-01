@@ -42,7 +42,7 @@ export function useHomeFeed(scope: FeedScope, options?: { edition?: boolean }) {
   const [computedAt, setComputedAt] = useState<Date>();
   /** When the read behind each item was issued; cached or unknown reads are absent. */
   const [readSeq, setReadSeq] = useState<Record<string, number>>({});
-  const refresh = useCallback(async () => {
+  const refresh = useCallback(async (options?: { retainItems?: boolean; accepts?: () => boolean }) => {
     if (fixture) return;
     if (activeKey.current !== `${userId}:${scope}:${edition}`) return;
     const token = ++generation.current;
@@ -64,6 +64,7 @@ export function useHomeFeed(scope: FeedScope, options?: { edition?: boolean }) {
       edition || scope === "for_you" ? MobileAPI.counts() : Promise.resolve(undefined),
     ]);
     if (token !== generation.current) return;
+    if (options?.accepts && !options.accepts()) { setRefreshing(false); return; }
     const [feed, daily, reading, totals] = results;
     setServerRead({ sequence: readSequence, bookmarks: [
       ...(feed.status === "fulfilled" ? feed.value.items.flatMap(item => item.bookmark ? [item.bookmark] : []) : []),
@@ -81,12 +82,12 @@ export function useHomeFeed(scope: FeedScope, options?: { edition?: boolean }) {
       result.status === "rejected" && !result.reason?.response?.status,
     );
     setOffline(!!previous && connectionFailed);
-    setItems(next.items); setCursor(next.cursor); setPicks(next.picks); setResume(next.resume); setCounts(next.counts);
+    if (!options?.retainItems) setItems(next.items); setCursor(next.cursor); setPicks(next.picks); setResume(next.resume); setCounts(next.counts);
     if (feed.status === "fulfilled" || daily.status === "fulfilled" && daily.value) {
       cached.current = next;
       void writeHomeFeedCache(next).catch(() => {});
     }
-    if (feed.status === "fulfilled") { setItems(feed.value.items); setCursor(feed.value.nextCursor); setComputedAt(feed.value.computedAt); setError(undefined); setReadSeq(stamp(feed.value.items, readSequence)); }
+    if (feed.status === "fulfilled") { setItems(previous => options?.retainItems ? [...previous.filter(item => !feed.value.items.some(next => homeKey(next) === homeKey(item))), ...feed.value.items] : feed.value.items); setCursor(feed.value.nextCursor); setComputedAt(feed.value.computedAt); setError(undefined); setReadSeq(stamp(feed.value.items, readSequence)); }
     else { setError("Some reading suggestions could not be loaded. Pull to refresh or try again."); setReadSeq({}); }
     if (daily.status === "fulfilled") { setPicks(daily.value); setPicksError(undefined); }
     else setPicksError("Today's picks couldn't load.");

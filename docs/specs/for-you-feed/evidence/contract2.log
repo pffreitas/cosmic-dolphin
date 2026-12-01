@@ -1,0 +1,6 @@
+$ cd packages/apispec && bun run compile
+$ tsp compile .
+TypeSpec compiler v0.61.2
+
+Compilation completed successfully.
+

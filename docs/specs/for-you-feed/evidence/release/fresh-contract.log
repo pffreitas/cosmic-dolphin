@@ -1,0 +1,231 @@
+openjdk version "17.0.21.1" 2026-11-17
+OpenJDK Runtime Environment Temurin-17.0.21.1+2 (build 17.0.21.1+2)
+OpenJDK 64-Bit Server VM Temurin-17.0.21.1+2 (build 17.0.21.1+2, mixed mode, sharing)
+1.3.11
+bun install v1.3.11 (af24e281)
+
+$ bun run apispec:build || echo 'API client build skipped - run bun run apispec to regenerate'
+$ cd packages/api-client && bun install --ignore-scripts && bun run build
+bun install v1.3.11 (af24e281)
+Saved lockfile
+
+Checked 2802 installs across 2303 packages (no changes) [97.00ms]
+$ tsc && tsc -p tsconfig.esm.json
+
+Checked 2802 installs across 2303 packages (no changes) [8.18s]
+$ bun run apispec:install && bun run apispec:compile && bun run apispec:generate && bun run apispec:build
+$ cd packages/apispec && bun install --ignore-scripts
+bun install v1.3.11 (af24e281)
+Saved lockfile
+
+Checked 2802 installs across 2303 packages (no changes) [100.00ms]
+$ cd packages/apispec && bun run compile
+$ tsp compile .
+TypeSpec compiler v0.61.2
+
+Compilation completed successfully.
+
+$ cd packages/apispec && bun run generate:client
+$ bunx @openapitools/openapi-generator-cli generate -i tsp-output/@typespec/openapi3/openapi.yaml -g typescript-fetch -t templates -o ../api-client/src --git-user-id=pffreitas --git-repo-id=cosmic-dolphin --additional-properties=npmName=@cosmic-dolphin/api-client,npmVersion=1.0.0,supportsES6=true,typescriptThreePlus=true
+Download 7.9.0 ...
+Downloaded 7.9.0
+[main] INFO  o.o.codegen.DefaultGenerator - Generating with dryRun=false
+[main] INFO  o.o.codegen.DefaultGenerator - OpenAPI Generator: typescript-fetch (client)
+[main] INFO  o.o.codegen.DefaultGenerator - Generator 'typescript-fetch' is considered stable.
+[main] INFO  o.o.c.l.AbstractTypeScriptClientCodegen - Hint: Environment variable 'TS_POST_PROCESS_FILE' (optional) not defined. E.g. to format the source code, please try 'export TS_POST_PROCESS_FILE="/usr/local/bin/prettier --write"' (Linux/Mac)
+[main] INFO  o.o.c.l.AbstractTypeScriptClientCodegen - Note: To enable file post-processing, 'enablePostProcessFile' must be set to `true` (--enable-post-process-file for CLI).
+[main] WARN  o.o.codegen.DefaultCodegen - The value (generator's option) must be either boolean or string. Default to `false`.
+[main] INFO  o.o.codegen.InlineModelResolver - Inline schema created as Bookmark_captureSource. To have complete control of the model name, set the `title` field or use the modelNameMapping option (e.g. --model-name-mappings Bookmark_captureSource=NewModel,ModelA=NewModelA in CLI) or inlineSchemaNameMapping option (--inline-schema-name-mappings Bookmark_captureSource=NewModel,ModelA=NewModelA in CLI).
+[main] INFO  o.o.codegen.InlineModelResolver - Inline schema created as Bookmark_capturePlatform. To have complete control of the model name, set the `title` field or use the modelNameMapping option (e.g. --model-name-mappings Bookmark_capturePlatform=NewModel,ModelA=NewModelA in CLI) or inlineSchemaNameMapping option (--inline-schema-name-mappings Bookmark_capturePlatform=NewModel,ModelA=NewModelA in CLI).
+[main] INFO  o.o.codegen.InlineModelResolver - Inline schema created as Bookmark_processingFailureCode. To have complete control of the model name, set the `title` field or use the modelNameMapping option (e.g. --model-name-mappings Bookmark_processingFailureCode=NewModel,ModelA=NewModelA in CLI) or inlineSchemaNameMapping option (--inline-schema-name-mappings Bookmark_processingFailureCode=NewModel,ModelA=NewModelA in CLI).
+[main] INFO  o.o.codegen.utils.URLPathUtils - 'host' (OAS 2.0) or 'servers' (OAS 3.0) not defined in the spec. Default to [http://localhost] for server URL [http://localhost/]
+[main] INFO  o.o.codegen.utils.URLPathUtils - 'host' (OAS 2.0) or 'servers' (OAS 3.0) not defined in the spec. Default to [http://localhost] for server URL [http://localhost/]
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/AcceptCollectionSuggestionResponse.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/BlockResponse.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/Bookmark.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/BookmarkCapturePlatform.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/BookmarkCaptureSource.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/BookmarkCollectionCount.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/BookmarkContent.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/BookmarkContentBlock.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/BookmarkCreateResponse.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/BookmarkError.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/BookmarkImage.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/BookmarkLibraryCounts.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/BookmarkLink.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/BookmarkMetadata.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/BookmarkProcessingEvent.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/BookmarkProcessingEventKind.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/BookmarkProcessingFailureCode.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/BookmarkProcessingPhase.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/BookmarkProcessingRun.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/BookmarkProcessingTimelineResponse.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/BookmarkProcessingTimelineStatus.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/BookmarkReadStatus.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/BookmarkScope.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/BookmarkSort.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/CapturePlatform.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/CaptureSource.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/Collection.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/CollectionPathItem.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/CollectionSuggestion.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/CollectionSuggestionResponse.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/CollectionSuggestionStatus.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/Comment.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/CommentAuthor.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/CommentError.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/CommentsResponse.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/ContinueReadingItem.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/ContinueReadingResponse.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/CosmicError.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/CreateBookmarkRequest.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/CreateBookmarkResponse.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/CreateCollectionRequest.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/CreateCommentRequest.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/CreateHighlightRequest.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/CreateNoteRequest.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/CreateReportRequest.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/CreateReportResponse.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/DailyPick.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/DeleteBookmarkResponse.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/DeleteCollectionResponse.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/DeleteCommentResponse.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/DeleteHighlightResponse.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/Digest.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/DigestError.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/DigestKeyPoint.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/DigestSource.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/ExploreError.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/ExploreRailResponse.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/ExploreResponse.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/ExploreTopic.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/FeedActor.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/FeedError.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/FeedFeedbackKind.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/FeedFeedbackRequest.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/FeedFeedbackResponse.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/FeedItem.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/FeedItemType.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/FeedRailPerson.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/FeedRailResponse.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/FeedRailTopic.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/FeedResponse.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/FeedScope.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/FollowResponse.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/GetBookmarksResponse.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/GetCollectionSuggestionsResponse.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/GetCollectionsResponse.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/GetHighlightsResponse.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/GetReadingProgressResponse.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/Highlight.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/HybridSearchResponse.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/HybridSearchResultItem.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/IssueShareKeyRequest.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/IssueShareKeyResponse.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/LikeResponse.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/Note.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/NoteSection.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/NoteSectionType.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/NoteType.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/OpenGraph.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/OpenGraphMetadata.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/PasteBookmarkContentRequest.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/Pipeline.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/PipelineStage.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/PipelineStatus.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/PreviewMetadata.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/PreviewRequest.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/PreviewResponse.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/ProcessingFailureCode.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/ProcessingStatus.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/Profile.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/PublicBookmark.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/PublicCollection.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/PublicCollectionListResponse.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/PublicProfile.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/PublicProfileCounts.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/PublicProfileListResponse.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/PublicSavesResponse.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/RankingSignal.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/ReadingProgress.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/RefileBookmarkRequest.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/ReprocessBookmarkRequest.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/ReprocessBookmarkResponse.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/Resource.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/ResourceType.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/SaveReadingProgressRequest.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/SaveReadingProgressResponse.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/SearchAnswerSource.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/SearchAskEvent.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/SearchAskRequest.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/SearchBookmarksResponse.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/SearchDateRange.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/SearchError.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/SearchMatchKind.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/SearchReadStatus.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/ShareBookmarkResponse.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/ShareDigestResponse.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/ShareSaveResponse.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/SocialError.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/TodayPicksResponse.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/TrendingCollection.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/TrendingPerson.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/UpdateBookmarkRequest.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/UpdateCollectionRequest.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/UpdateCommentRequest.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/UpdateHighlightRequest.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/UpdateProfileRequest.ts
+[main] INFO  o.o.codegen.utils.URLPathUtils - 'host' (OAS 2.0) or 'servers' (OAS 3.0) not defined in the spec. Default to [http://localhost] for server URL [http://localhost/]
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/apis/BookmarksApi.ts
+[main] INFO  o.o.codegen.utils.URLPathUtils - 'host' (OAS 2.0) or 'servers' (OAS 3.0) not defined in the spec. Default to [http://localhost] for server URL [http://localhost/]
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/apis/CollectionsApi.ts
+[main] INFO  o.o.codegen.utils.URLPathUtils - 'host' (OAS 2.0) or 'servers' (OAS 3.0) not defined in the spec. Default to [http://localhost] for server URL [http://localhost/]
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/apis/CommentsApi.ts
+[main] INFO  o.o.codegen.utils.URLPathUtils - 'host' (OAS 2.0) or 'servers' (OAS 3.0) not defined in the spec. Default to [http://localhost] for server URL [http://localhost/]
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/apis/DigestsApi.ts
+[main] INFO  o.o.codegen.utils.URLPathUtils - 'host' (OAS 2.0) or 'servers' (OAS 3.0) not defined in the spec. Default to [http://localhost] for server URL [http://localhost/]
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/apis/ExploreApi.ts
+[main] INFO  o.o.codegen.utils.URLPathUtils - 'host' (OAS 2.0) or 'servers' (OAS 3.0) not defined in the spec. Default to [http://localhost] for server URL [http://localhost/]
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/apis/FeedApi.ts
+[main] INFO  o.o.codegen.utils.URLPathUtils - 'host' (OAS 2.0) or 'servers' (OAS 3.0) not defined in the spec. Default to [http://localhost] for server URL [http://localhost/]
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/apis/NotesApi.ts
+[main] INFO  o.o.codegen.utils.URLPathUtils - 'host' (OAS 2.0) or 'servers' (OAS 3.0) not defined in the spec. Default to [http://localhost] for server URL [http://localhost/]
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/apis/PicksApi.ts
+[main] INFO  o.o.codegen.utils.URLPathUtils - 'host' (OAS 2.0) or 'servers' (OAS 3.0) not defined in the spec. Default to [http://localhost] for server URL [http://localhost/]
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/apis/PipelinesApi.ts
+[main] INFO  o.o.codegen.utils.URLPathUtils - 'host' (OAS 2.0) or 'servers' (OAS 3.0) not defined in the spec. Default to [http://localhost] for server URL [http://localhost/]
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/apis/ReadingApi.ts
+[main] INFO  o.o.codegen.utils.URLPathUtils - 'host' (OAS 2.0) or 'servers' (OAS 3.0) not defined in the spec. Default to [http://localhost] for server URL [http://localhost/]
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/apis/SearchApi.ts
+[main] INFO  o.o.codegen.utils.URLPathUtils - 'host' (OAS 2.0) or 'servers' (OAS 3.0) not defined in the spec. Default to [http://localhost] for server URL [http://localhost/]
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/apis/ShareKeysApi.ts
+[main] INFO  o.o.codegen.utils.URLPathUtils - 'host' (OAS 2.0) or 'servers' (OAS 3.0) not defined in the spec. Default to [http://localhost] for server URL [http://localhost/]
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/apis/SharedBookmarksApi.ts
+[main] INFO  o.o.codegen.utils.URLPathUtils - 'host' (OAS 2.0) or 'servers' (OAS 3.0) not defined in the spec. Default to [http://localhost] for server URL [http://localhost/]
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/apis/SocialApi.ts
+[main] INFO  o.o.codegen.utils.URLPathUtils - 'host' (OAS 2.0) or 'servers' (OAS 3.0) not defined in the spec. Default to [http://localhost] for server URL [http://localhost/]
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/index.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/runtime.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/README.md
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/package.json
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/tsconfig.json
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/tsconfig.esm.json
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/.npmignore
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/.gitignore
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/models/index.ts
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/src/apis/index.ts
+[main] INFO  o.o.codegen.TemplateManager - Skipped /app/packages/apispec/../api-client/src/.openapi-generator-ignore (Skipped by supportingFiles options supplied by user.)
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/.openapi-generator/VERSION
+[main] INFO  o.o.codegen.TemplateManager - writing file /app/packages/apispec/../api-client/src/.openapi-generator/FILES
+################################################################################
+# Thanks for using OpenAPI Generator.                                          #
+# Please consider donation to help us maintain this project 🙏                 #
+# https://opencollective.com/openapi_generator/donate                          #
+################################################################################
+$ cd packages/api-client && bun install --ignore-scripts && bun run build
+bun install v1.3.11 (af24e281)
+Saved lockfile
+
+Checked 2802 installs across 2303 packages (no changes) [102.00ms]
+$ tsc && tsc -p tsconfig.esm.json
+PASS: fresh tracked checkout, Bun 1.3.11, Java 17, full contract generation and client build

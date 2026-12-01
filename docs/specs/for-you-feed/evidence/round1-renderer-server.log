@@ -1,0 +1,45 @@
+SyntaxError: export 'BookmarkProcessingRepository' not found in './bookmark-processing.repository'
+
+Bun v1.3.14 (Linux x64)
+Disposable renderer fixture listening; seeded age=200 days, served_count=12.
+Internal error: directory mismatch for directory "/home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/apps/api/tsconfig.json", fd 4. You don't need to do anything, but this indicates a bug.
+Disposable renderer fixture listening; seeded age=200 days, served_count=12.
+{
+  user_id: "356b3f6f-8f1d-4b25-b41b-70b6c6d44e31",
+  local_date: "2026-11-30",
+  time_zone: "UTC",
+  eligible_count: 1,
+  picked_count: 1,
+  picks_ms: 154.2369699999981,
+} Picks computed
+{
+  user_id: "356b3f6f-8f1d-4b25-b41b-70b6c6d44e31",
+  local_date: "2026-11-30",
+  visible_count: 1,
+  done_count: 0,
+} Picks served
+{
+  user_id: "356b3f6f-8f1d-4b25-b41b-70b6c6d44e31",
+  local_date: "2026-11-30",
+  visible_count: 1,
+  done_count: 0,
+} Picks served
+{
+  user_id: "356b3f6f-8f1d-4b25-b41b-70b6c6d44e31",
+  local_date: "2026-11-30",
+  visible_count: 1,
+  done_count: 0,
+} Picks served
+{
+  user_id: "356b3f6f-8f1d-4b25-b41b-70b6c6d44e31",
+  local_date: "2026-11-30",
+  visible_count: 1,
+  done_count: 0,
+} Picks served
+{
+  user_id: "356b3f6f-8f1d-4b25-b41b-70b6c6d44e31",
+  local_date: "2026-11-30",
+  visible_count: 1,
+  done_count: 0,
+} Picks served
+Internal error: directory mismatch for directory "/home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/apps/api/tsconfig.json", fd 4. You don't need to do anything, but this indicates a bug.

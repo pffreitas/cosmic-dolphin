@@ -1,0 +1,310 @@
+$ vitest run components/feed/__tests__/home-view.dom.test.tsx -t "finishes recovery after replacement"
+
+ RUN  v4.0.18 /home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/apps/web
+
+ ❯ |dom| components/feed/__tests__/home-view.dom.test.tsx (63 tests | 1 failed | 62 skipped) 1320ms
+     ↓ 'own save with a multi-sentence brief …'
+     ↓ 'followed public save with a single-se…'
+     ↓ 'reshare keeps its own verb'
+     ↓ 'own public save offers Share and open…'
+     ↓ 'own save with a stale slug is not sha…'
+     ↓ 'publisher description is labelled and…'
+     ↓ 'headline only when there is no text'
+     ↓ 'failed extraction never borrows publi…'
+     ↓ 'private link is honest about what is …'
+     ↓ 'long legacy brief previews its long f…'
+     ↓ 'an uncertain abbreviation shows the w…'
+     ↓ 'a 300-character headline renders whole'
+     ↓ 'a public save without a slug has noth…'
+     ↓ 'an encoded slug never becomes a path'
+     ↓ 'a payload without viewer like state s…'
+     ↓ 'a non-web source scheme is not a link'
+     ↓ 'a long source domain wraps while the …'
+     ↓ 'a short source domain keeps the full …'
+     ↓ 'unbroken cosmic text wraps without hi…'
+     ↓ 'unbroken publisher text wraps without…'
+     ↓ renders one list: no lead, no More for you, digest in place after the promoted bookmark
+     ↓ keeps a digest's text, key points, all six sources and only its Like
+     ↓ reveals the rest of the brief in place, with no request, storage write or navigation
+     ↓ labels a publisher description's control as such
+     ↓ survives leaving Home and coming back, and a fresh read of the same entry
+     ↓ clears on a scope change, and does not come back with the first scope
+     ↓ clears for another account in the same render, and stays cleared on A → B → A
+     ↓ updates refreshed entries without losing expansion
+     ↓ hydrates collapsed from the server render, then restores browser memory
+     ↓ never commits another owner's server rows while the known SDK owner is still A
+     ↓ never submits the first-save form with the next owner's credentials
+     ↓ drops A's pending capture and late completion after B's feed and A's return, status=200
+     ↓ drops A's pending capture and late completion after B's feed and A's return, status=500
+     ↓ retains a pending capture and its acknowledgment on same-owner token refresh
+     ↓ purges Home state during A → B → A away from Home
+     ↓ rereads the session when server owner props change without an auth event
+     ↓ binds feedback to the captured owner before its auth lookup finishes
+     ↓ drops a Share completion after the auth owner changes
+     ↓ clears an active comment form and never posts its text as another owner
+     ↓ rejects an initial session read that finishes after a newer auth event
+     ↓ hides the old account's rows on the auth event before new server props arrive
+     ↓ open the original without marking the bookmark read or opening the bookmark
+     ↓ starts from viewer truth, holds one write, and reconciles to the reply
+     ↓ rolls back to confirmed truth and says so when the write fails
+     ↓ keeps a pending write through leaving Home, and an older read cannot overwrite the reply
+     ↓ refetches real server refreshes with an issued read boundary after an acknowledgment
+     ↓ rejects an earlier client refresh when newer server inputs have already been read
+     ↓ defers the owned refresh while offline and reads when connectivity returns
+     ↓ keeps loaded rows when the server refresh returns an error
+     ↓ keeps rows after a refreshed feed fails and retries the feed rather than its next page
+     ↓ keeps a newer acknowledgment over a refresh read issued while the write was pending
+     ↓ likes a digest through its own endpoint
+     ↓ clears scope-local optimism and rejects a held reply after For you → Following → For you
+     ↓ never sends A's write with B's credentials
+     ↓ drops a completion that lands after A → B and after A → B → A, without a toast
+     ↓ reshares as the captured owner and copies only an existing public link
+   ↓ refills exactly once after the last feedback acknowledgement through real client transport
+   ↓ settles independent feedback before refill and restores an earlier failed row, failure=false
+   ↓ settles independent feedback before refill and restores an earlier failed row, failure=true
+   ↓ keeps active owner captures out of first-save onboarding with pending copy
+   × finishes recovery after replacement props invalidate a held refill payload 1318ms
+   ↓ filters pending feedback from new props and fences a refill after a newer action
+   ↓ opens recovered reading from Home into the actual detail renderer and persists mark-read over HTTP
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |dom| components/feed/__tests__/home-view.dom.test.tsx > finishes recovery after replacement props invalidate a held refill payload
+TestingLibraryElementError: Unable to find an element with the text: You're caught up for now.. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<body[39m
+  [33mstyle[39m=[32m""[39m
+[36m>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"px-6 max-[640px]:px-0"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"mx-auto flex w-full max-w-[1100px] flex-col gap-7 pb-10 pt-4"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex flex-wrap items-end justify-between gap-4"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"flex min-w-0 flex-col gap-1.5"[39m
+          [36m>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"m-0 min-h-[14px] nums font-sans text-[13px] font-medium leading-none text-fg-tertiary"[39m
+            [36m>[39m
+              [0mMonday, November 30[0m
+            [36m</p>[39m
+            [36m<h1[39m
+              [33mclass[39m=[32m"m-0 font-serif text-[34px] font-semibold leading-[1.12] tracking-[-.022em] text-fg max-[640px]:text-[28px]"[39m
+            [36m>[39m
+              [0mGood morning[0m
+            [36m</h1>[39m
+            [36m<p[39m
+              [33maria-live[39m=[32m"off"[39m
+              [33mclass[39m=[32m"m-0 min-h-5 font-sans text-[13.5px] leading-[1.5] text-fg-secondary"[39m
+            [36m>[39m
+              [0mRanked for what you're likely to finish[0m
+              [36m<span[39m
+                [33mclass[39m=[32m"whitespace-nowrap"[39m
+              [36m>[39m
+                [0m · updated 2 days ago[0m
+              [36m</span>[39m
+            [36m</p>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33maria-label[39m=[32m"Feed scope"[39m
+            [33mclass[39m=[32m"inline-flex items-center gap-0.5 rounded-pill bg-bg-inset p-[3px]"[39m
+            [33mrole[39m=[32m"radiogroup"[39m
+          [36m>[39m
+            [36m<button[39m
+              [33maria-checked[39m=[32m"true"[39m
+              [33mclass[39m=[32m"inline-flex h-8 min-w-[64px] items-center justify-center rounded-pill px-3 font-sans text-[12.5px] font-medium leading-none transition-colors duration-cd-fast ease-cd text-fg-secondary hover:text-fg disabled:cursor-not-allowed disabled:opacity-45 data-[state=checked]:bg-bg-panel data-[state=checked]:text-fg data-[state=checked]:shadow-sm dark:data-[state=checked]:shadow-[inset_0_0_0_1px_var(--cd-border-strong)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--cd-focus)] focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--cd-bg)]"[39m
+              [33mdata-state[39m=[32m"checked"[39m
+              [33mdata-value[39m=[32m"for_you"[39m
+              [33mrole[39m=[32m"radio"[39m
+              [33mtabindex[39m=[32m"0"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [0mFor you[0m
+            [36m</button>[39m
+            [36m<button[39m
+              [33maria-checked[39m=[32m"false"[39m
+              [33mclass[39m=[32m"inline-flex h-8 min-w-[64px] items-center justify-center rounded-pill px-3 font-sans text-[12.5px] font-medium leading-none transition-colors duration-cd-fast ease-cd text-fg-secondary hover:text-fg disabled:cursor-not-allowed disabled:opacity-45 data-[state=checked]:bg-bg-panel data-[state=checked]:text-fg data-[state=checked]:shadow-sm dark:data-[state=checked]:shadow-[inset_0_0_0_1px_var(--cd-border-strong)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--cd-focus)] focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--cd-bg)]"[39m
+              [33mdata-state[39m=[32m"unchecked"[39m
+              [33mdata-value[39m=[32m"following"[39m
+              [33mrole[39m=[32m"radio"[39m
+              [33mtabindex[39m=[32m"-1"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [0mFollowing[0m
+            [36m</button>[39m
+            [36m<button[39m
+              [33maria-checked[39m=[32m"false"[39m
+              [33mclass[39m=[32m"inline-flex h-8 min-w-[64px] items-center justify-center rounded-pill px-3 font-sans text-[12.5px] font-medium leading-none transition-colors duration-cd-fast ease-cd text-fg-secondary hover:text-fg disabled:cursor-not-allowed disabled:opacity-45 data-[state=checked]:bg-bg-panel data-[state=checked]:text-fg data-[state=checked]:shadow-sm dark:data-[state=checked]:shadow-[inset_0_0_0_1px_var(--cd-border-strong)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--cd-focus)] focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--cd-bg)]"[39m
+              [33mdata-state[39m=[32m"unchecked"[39m
+              [33mdata-value[39m=[32m"unread"[39m
+              [33mrole[39m=[32m"radio"[39m
+              [33mtabindex[39m=[32m"-1"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [0mUnread[0m
+            [36m</button>[39m
+          [36m</div>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"grid grid-cols-1 gap-10 border-t border-line pt-7 min-[900px]:grid-cols-[minmax(0,720px)_260px] min-[900px]:justify-between"[39m
+        [36m>[39m
+          [36m<section[39m
+            [33maria-label[39m=[32m"Feed"[39m
+            [33mclass[39m=[32m"flex min-w-0 flex-col"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33maria-label[39m=[32m"Loading reading picks"[39m
+              [33mrole[39m=[32m"status"[39m
+            [36m>[39m
+              [36m<div[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mclass[39m=[32m"-mx-3 flex flex-col gap-2 border-b border-line px-3 pb-3 pt-3"[39m
+              [36m>[39m
+                [36m<div[39m
+                  [33maria-hidden[39m=[32m"true"[39m
+                  [33mclass[39m=[32m"relative isolate overflow-hidden bg-bg-inset after:absolute after:inset-0 after:animate-skeleton-sweep after:bg-[linear-gradient(90deg,transparent,var(--cd-bg-panel),transparent)] motion-reduce:after:hidden rounded-xs h-3 w-40"[39m
+                [36m/>[39m
+                [36m<div[39m
+                  [33maria-hidden[39m=[32m"true"[39m
+                  [33mclass[39m=[32m"relative isolate overflow-hidden bg-bg-inset after:absolute after:inset-0 after:animate-skeleton-sweep after:bg-[linear-gradient(90deg,transparent,var(--cd-bg-panel),transparent)] motion-reduce:after:hidden h-5 w-[78%] rounded-xs"[39m
+                [36m/>[39m
+                [36m<div[39m
+                  [33maria-hidden[39m=[32m"true"[39m
+                  [33mclass[39m=[32m"relative isolate overflow-hidden bg-bg-inset after:absolute after:inset-0 after:animate-skeleton-sweep after:bg-[linear-gradient(90deg,transparent,var(--cd-bg-panel),transparent)] motion-reduce:after:hidden h-5 w-[46%] rounded-xs"[39m
+                [36m/>[39m
+                [36m<div[39m
+       ...
+
+Ignored nodes: comments, script, style
+[36m<body[39m
+  [33mstyle[39m=[32m""[39m
+[36m>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"px-6 max-[640px]:px-0"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"mx-auto flex w-full max-w-[1100px] flex-col gap-7 pb-10 pt-4"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex flex-wrap items-end justify-between gap-4"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"flex min-w-0 flex-col gap-1.5"[39m
+          [36m>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"m-0 min-h-[14px] nums font-sans text-[13px] font-medium leading-none text-fg-tertiary"[39m
+            [36m>[39m
+              [0mMonday, November 30[0m
+            [36m</p>[39m
+            [36m<h1[39m
+              [33mclass[39m=[32m"m-0 font-serif text-[34px] font-semibold leading-[1.12] tracking-[-.022em] text-fg max-[640px]:text-[28px]"[39m
+            [36m>[39m
+              [0mGood morning[0m
+            [36m</h1>[39m
+            [36m<p[39m
+              [33maria-live[39m=[32m"off"[39m
+              [33mclass[39m=[32m"m-0 min-h-5 font-sans text-[13.5px] leading-[1.5] text-fg-secondary"[39m
+            [36m>[39m
+              [0mRanked for what you're likely to finish[0m
+              [36m<span[39m
+                [33mclass[39m=[32m"whitespace-nowrap"[39m
+              [36m>[39m
+                [0m · updated 2 days ago[0m
+              [36m</span>[39m
+            [36m</p>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33maria-label[39m=[32m"Feed scope"[39m
+            [33mclass[39m=[32m"inline-flex items-center gap-0.5 rounded-pill bg-bg-inset p-[3px]"[39m
+            [33mrole[39m=[32m"radiogroup"[39m
+          [36m>[39m
+            [36m<button[39m
+              [33maria-checked[39m=[32m"true"[39m
+              [33mclass[39m=[32m"inline-flex h-8 min-w-[64px] items-center justify-center rounded-pill px-3 font-sans text-[12.5px] font-medium leading-none transition-colors duration-cd-fast ease-cd text-fg-secondary hover:text-fg disabled:cursor-not-allowed disabled:opacity-45 data-[state=checked]:bg-bg-panel data-[state=checked]:text-fg data-[state=checked]:shadow-sm dark:data-[state=checked]:shadow-[inset_0_0_0_1px_var(--cd-border-strong)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--cd-focus)] focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--cd-bg)]"[39m
+              [33mdata-state[39m=[32m"checked"[39m
+              [33mdata-value[39m=[32m"for_you"[39m
+              [33mrole[39m=[32m"radio"[39m
+              [33mtabindex[39m=[32m"0"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [0mFor you[0m
+            [36m</button>[39m
+            [36m<button[39m
+              [33maria-checked[39m=[32m"false"[39m
+              [33mclass[39m=[32m"inline-flex h-8 min-w-[64px] items-center justify-center rounded-pill px-3 font-sans text-[12.5px] font-medium leading-none transition-colors duration-cd-fast ease-cd text-fg-secondary hover:text-fg disabled:cursor-not-allowed disabled:opacity-45 data-[state=checked]:bg-bg-panel data-[state=checked]:text-fg data-[state=checked]:shadow-sm dark:data-[state=checked]:shadow-[inset_0_0_0_1px_var(--cd-border-strong)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--cd-focus)] focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--cd-bg)]"[39m
+              [33mdata-state[39m=[32m"unchecked"[39m
+              [33mdata-value[39m=[32m"following"[39m
+              [33mrole[39m=[32m"radio"[39m
+              [33mtabindex[39m=[32m"-1"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [0mFollowing[0m
+            [36m</button>[39m
+            [36m<button[39m
+              [33maria-checked[39m=[32m"false"[39m
+              [33mclass[39m=[32m"inline-flex h-8 min-w-[64px] items-center justify-center rounded-pill px-3 font-sans text-[12.5px] font-medium leading-none transition-colors duration-cd-fast ease-cd text-fg-secondary hover:text-fg disabled:cursor-not-allowed disabled:opacity-45 data-[state=checked]:bg-bg-panel data-[state=checked]:text-fg data-[state=checked]:shadow-sm dark:data-[state=checked]:shadow-[inset_0_0_0_1px_var(--cd-border-strong)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--cd-focus)] focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--cd-bg)]"[39m
+              [33mdata-state[39m=[32m"unchecked"[39m
+              [33mdata-value[39m=[32m"unread"[39m
+              [33mrole[39m=[32m"radio"[39m
+              [33mtabindex[39m=[32m"-1"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [0mUnread[0m
+            [36m</button>[39m
+          [36m</div>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"grid grid-cols-1 gap-10 border-t border-line pt-7 min-[900px]:grid-cols-[minmax(0,720px)_260px] min-[900px]:justify-between"[39m
+        [36m>[39m
+          [36m<section[39m
+            [33maria-label[39m=[32m"Feed"[39m
+            [33mclass[39m=[32m"flex min-w-0 flex-col"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33maria-label[39m=[32m"Loading reading picks"[39m
+              [33mrole[39m=[32m"status"[39m
+            [36m>[39m
+              [36m<div[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mclass[39m=[32m"-mx-3 flex flex-col gap-2 border-b border-line px-3 pb-3 pt-3"[39m
+              [36m>[39m
+                [36m<div[39m
+                  [33maria-hidden[39m=[32m"true"[39m
+                  [33mclass[39m=[32m"relative isolate overflow-hidden bg-bg-inset after:absolute after:inset-0 after:animate-skeleton-sweep after:bg-[linear-gradient(90deg,transparent,var(--cd-bg-panel),transparent)] motion-reduce:after:hidden rounded-xs h-3 w-40"[39m
+                [36m/>[39m
+                [36m<div[39m
+                  [33maria-hidden[39m=[32m"true"[39m
+                  [33mclass[39m=[32m"relative isolate overflow-hidden bg-bg-inset after:absolute after:inset-0 after:animate-skeleton-sweep after:bg-[linear-gradient(90deg,transparent,var(--cd-bg-panel),transparent)] motion-reduce:after:hidden h-5 w-[78%] rounded-xs"[39m
+                [36m/>[39m
+                [36m<div[39m
+                  [33maria-hidden[39m=[32m"true"[39m
+                  [33mclass[39m=[32m"relative isolate overflow-hidden bg-bg-inset after:absolute after:inset-0 after:animate-skeleton-sweep after:bg-[linear-gradient(90deg,transparent,var(--cd-bg-panel),transparent)] motion-reduce:after:hidden h-5 w-[46%] rounded-xs"[39m
+                [36m/>[39m
+                [36m<div[39m
+       ...
+ ❯ waitForWrapper ../../node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ ../../node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ components/feed/__tests__/home-view.dom.test.tsx:911:16
+    909|   rendered.rerender(root([]));
+    910|   await act(async () => sent[1].resolve(200, { items: cases.rows.map(r…
+    911|   await screen.findByText("You're caught up for now.");
+       |                ^
+    912|   expect(screen.queryByRole("status", { name: "Loading reading picks" …
+    913|   expect(screen.queryByText(last.title)).toBeNull();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 62 skipped (63)
+   Start at  10:16:53
+   Duration  3.91s (transform 1.16s, setup 35ms, import 1.82s, tests 1.32s, environment 575ms)
+
+error: script "test" exited with code 1

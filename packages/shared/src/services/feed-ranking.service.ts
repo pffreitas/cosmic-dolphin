@@ -94,6 +94,11 @@ export interface FeedRankingMetrics {
   interestVectorMs: number;
   /** Milliseconds for the whole ranking, candidate query included. */
   totalMs: number;
+  readableCount?: number;
+  tierCounts?: { primary: number; resurfaced: number; public: number };
+  publicFetched?: boolean;
+  refilled?: boolean;
+  outcome?: "readable" | "exhausted";
 }
 
 export interface FeedPage {
@@ -234,6 +239,9 @@ interface SessionEntry {
 }
 
 interface RankedSession {
+  publicFetched?: boolean;
+  headLimit?: number;
+  resurfacedIds?: Set<string>;
   token: string;
   computedAt: Date;
   entries: SessionEntry[];
@@ -820,6 +828,7 @@ export class FeedRankingServiceImpl implements FeedRankingService {
    * itself. If the recomputation rate ever matters, this map is the thing to
    * move to Redis, and nothing above it changes.
    */
+  private editionSequence = 0;
   private sessions = new Map<string, RankedSession>();
   private currentToken = new Map<string, string>();
 
@@ -873,6 +882,9 @@ export class FeedRankingServiceImpl implements FeedRankingService {
         }, now);
       }
 
+      if (scope === "for_you") return { items: [], nextCursor: null, computedAt: now,
+        metrics: { cacheHit: false, candidateCount: 0, interestVectorMs: 0, totalMs: 0 } };
+
       // The session is gone — an expiry, a redeploy, a different container.
       // Recompute, and exclude what was served while it was alive, so the
       // reader gets the next thing rather than the first thing again.
@@ -890,7 +902,24 @@ export class FeedRankingServiceImpl implements FeedRankingService {
     }
 
     const current = this.currentSession(userId, scope, now);
-    if (current && now.getTime() < current.headExpiresAt) {
+    if (scope === "for_you" && current && now.getTime() < current.headExpiresAt) {
+      const own = await this.feedRepository.findOwnForYouCandidates(userId, {
+        now, windowSince: new Date(now.getTime() - config.parameters.ownUnreadWindowDays * DAY_MS),
+        seenDropAfter: config.parameters.seenDropAfter, limit: config.parameters.candidateCap,
+      });
+      const followed = current.publicFetched ? await this.feedRepository.findFollowedSaves(userId,
+        new Date(now.getTime() - config.parameters.followedWindowDays * DAY_MS), config.parameters.candidateCap,
+        { now, seenDropAfter: config.parameters.seenDropAfter }) : [];
+      const ids = new Set(current.entries.map(e => e.itemId));
+      const fresh = [...own.primary, ...own.resurfaced].some(row => !ids.has(row.id));
+      if (!fresh && !(current.publicFetched && own.primary.length + own.resurfaced.length + followed.length) && current.headLimit === limit) {
+        const page = await this.pageFrom(userId, current, 0, limit, scope, {
+          cacheHit: true, candidateCount: current.entries.length, interestVectorMs: 0, totalMs: 0,
+        }, now);
+        if (page.items.some(item => item.bookmark && item.type !== "pending")) return page;
+      }
+    }
+    if (scope !== "for_you" && current && now.getTime() < current.headExpiresAt) {
       // The head is warm. A save made since it was computed still has to reach
       // the top of the page — the user just made it and expects to see it —
       // so the cache is *prepended to*, not served past.
@@ -903,8 +932,10 @@ export class FeedRankingServiceImpl implements FeedRankingService {
       }, now);
     }
 
-    const built = await this.buildSession(userId, scope, config, now, {});
-    return this.pageFrom(userId, built.session, 0, limit, scope, built.metrics, now);
+    const built = await this.buildSession(userId, scope, config, now, { headLimit: limit });
+    const page = await this.pageFrom(userId, built.session, 0, limit, scope, built.metrics, now);
+    if (scope === "for_you") page.metrics.refilled = !!current;
+    return page;
   }
 
   async getRail(
@@ -1128,7 +1159,7 @@ export class FeedRankingServiceImpl implements FeedRankingService {
     scope: FeedScope,
     config: FeedRankingConfig,
     now: Date,
-    options: { exclude?: Set<string> }
+    options: { exclude?: Set<string>; headLimit?: number }
   ): Promise<{ session: RankedSession; metrics: FeedRankingMetrics }> {
     const startedAt = Date.now();
     const { parameters } = config;
@@ -1148,6 +1179,9 @@ export class FeedRankingServiceImpl implements FeedRankingService {
     // unread links, and an AI item in it would be neither unread nor a link.
     const wantsDigests = scope === "for_you";
 
+    const partitions = scope === "for_you" ? await this.feedRepository.findOwnForYouCandidates(userId, {
+      now, windowSince: ownSince, seenDropAfter: parameters.seenDropAfter, limit: parameters.candidateCap,
+    }) : null;
     const [
       feedbackRows,
       pendingRows,
@@ -1157,13 +1191,12 @@ export class FeedRankingServiceImpl implements FeedRankingService {
     ] = await Promise.all([
       // Read once, at the top, for every scope including Unread. An explicit
       // dismissal is not seen decay: there is no scope it does not apply to.
-      this.feedRepository
-        .findFeedback(userId, parameters.feedbackCap)
-        .catch(() => [] as FeedFeedbackRow[]),
+      scope === "for_you" ? this.feedRepository.findFeedback(userId, parameters.feedbackCap) : this.feedRepository
+        .findFeedback(userId, parameters.feedbackCap).catch(() => [] as FeedFeedbackRow[]),
       wantsOwn
-        ? this.feedRepository.findPending(userId, parameters.pageSize, now)
+        ? this.feedRepository.findPending(userId, parameters.pageSize, now, scope === "for_you")
         : Promise.resolve([]),
-      wantsOwn
+      partitions ? Promise.resolve([...partitions.primary, ...partitions.resurfaced]) : wantsOwn
         ? this.feedRepository.findOwnUnread(
             userId,
             // Unread does not rank, and it is where a decayed item stays
@@ -1177,7 +1210,8 @@ export class FeedRankingServiceImpl implements FeedRankingService {
         ? this.feedRepository.findFollowedSaves(
             userId,
             followedSince,
-            parameters.candidateCap
+            parameters.candidateCap,
+            scope === "for_you" ? { now, seenDropAfter: parameters.seenDropAfter } : undefined
           )
         : Promise.resolve([]),
       wantsDigests
@@ -1187,10 +1221,20 @@ export class FeedRankingServiceImpl implements FeedRankingService {
             // about a fortnight of reading, and one about the fortnight before
             // last is not news.
             followedSince,
-            parameters.maxDigestsPerSession * DIGEST_CANDIDATE_HEADROOM
+            parameters.maxDigestsPerSession * DIGEST_CANDIDATE_HEADROOM,
+            scope === "for_you"
           )
         : Promise.resolve([]),
     ]);
+
+    let publicFetched = false;
+    if (scope === "for_you" && ownRows.length === 0 && followedRows.length === 0) {
+      publicFetched = true;
+      followedRows.push(...await this.feedRepository.findPublicForYouCandidates(userId, {
+        now, since: new Date(now.getTime() - 30 * DAY_MS), limit: parameters.candidateCap,
+      }));
+    }
+    const resurfacedIds = new Set(partitions?.resurfaced.map(row => row.id) ?? []);
 
     // Block filtering, once per distinct author rather than once per item.
     // Blocking already drops both follow edges, so this normally removes
@@ -1251,7 +1295,7 @@ export class FeedRankingServiceImpl implements FeedRankingService {
       // The cap is on the candidate set, taken newest-first, so a very active
       // graph cannot make one request unboundedly expensive.
       .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
-      .slice(0, parameters.candidateCap);
+      .slice(0, scope === "for_you" ? parameters.candidateCap * 3 : parameters.candidateCap);
 
     // The Unread scope does not rank. It is a chronological list of the user's
     // own unread saves, and running six signals over it would make it a
@@ -1420,7 +1464,7 @@ export class FeedRankingServiceImpl implements FeedRankingService {
     // The ×0.6 half of seen decay is already in the scores above, because a
     // multiplier applied after the ordering would not move anything; what is
     // left for this pass is the drop.
-    const ordered = applySeenDrop(
+    let ordered = applySeenDrop(
       applyDigestSpacing(
         applyAuthorDiversity(merged, parameters.maxConsecutiveFromSource),
         parameters.digestSpacing,
@@ -1429,6 +1473,19 @@ export class FeedRankingServiceImpl implements FeedRankingService {
       scope,
       parameters.seenDropAfter
     );
+
+    if (scope === "for_you") {
+      const tier = (item: OrderedItem) => item.kind === "bookmark" && resurfacedIds.has(item.id) ? 1 : 0;
+      const recovered = merged.filter(item => item.kind === "bookmark" && (resurfacedIds.has(item.id) || publicFetched));
+      ordered = [...ordered.filter(item => !recovered.includes(item)), ...recovered]
+        .sort((a, b) => tier(a) - tier(b));
+      for (const item of ordered) {
+        if (item.kind !== "bookmark") continue;
+        if (publicFetched) item.reason = "Recently shared publicly.";
+        else if (resurfacedIds.has(item.id)) item.reason = item.unopenedServes >= parameters.seenDropAfter
+          ? "From your unread saves. You haven't marked this read." : "Saved earlier and still unread.";
+      }
+    }
 
     const entries: SessionEntry[] = [
       // `pending` pins to the top regardless of score, ahead of every pass
@@ -1449,8 +1506,23 @@ export class FeedRankingServiceImpl implements FeedRankingService {
       ),
     ];
 
+    if (scope === "for_you") {
+      const identities = new Set<string>();
+      for (let i = 0; i < entries.length;) {
+        const identity = entries[i].item.bookmark?.sourceUrl;
+        if (identity && identities.has(identity)) entries.splice(i, 1);
+        else { if (identity) identities.add(identity); i++; }
+      }
+      const firstReadable = entries.findIndex(e => e.item.bookmark && e.item.type !== "pending");
+      const reservation = (options.headLimit ?? parameters.pageSize) - 1;
+      if (firstReadable > reservation) entries.splice(reservation, 0, entries.splice(firstReadable, 1)[0]);
+    }
+    const session = this.materialise(userId, scope, config, now, entries, feedback);
+    session.publicFetched = publicFetched;
+    session.resurfacedIds = resurfacedIds;
+    session.headLimit = options.headLimit ?? parameters.pageSize;
     return {
-      session: this.materialise(userId, scope, config, now, entries, feedback),
+      session,
       metrics: {
         cacheHit: false,
         candidateCount: ranked.length + pending.length + digestRows.length,
@@ -1743,7 +1815,7 @@ export class FeedRankingServiceImpl implements FeedRankingService {
     feedback: FeedbackFilter
   ): RankedSession {
     const session: RankedSession = {
-      token: `${now.getTime()}`,
+      token: `${now.getTime()}-${++this.editionSequence}`,
       computedAt: now,
       entries,
       feedback,
@@ -1788,13 +1860,24 @@ export class FeedRankingServiceImpl implements FeedRankingService {
     // Cached ordering is stable; mutable owner state is read independently.
     // Keep original cursor positions even when a slot is temporarily hidden.
     const ownIds = session.entries.filter(entry => entry.item.type === "own_save" || entry.item.type === "pending").map(entry => entry.itemId);
-    const liveRows = this.feedRepository.findOwnState
-      ? await this.feedRepository.findOwnState(userId, ownIds) : undefined;
+    const liveRows = scope === "for_you"
+      ? await this.feedRepository.findLiveForYouBookmarks(userId, session.entries.filter(e => e.itemType === "bookmark").map(e => e.itemId), now)
+      : this.feedRepository.findOwnState ? await this.feedRepository.findOwnState(userId, ownIds) : undefined;
     const live = liveRows ? new Map(liveRows.map(row => [row.id, row])) : undefined;
+    const liveDigests = scope === "for_you" ? new Set(await this.feedRepository.findLiveForYouDigestIds(userId,
+      session.entries.filter(e => e.itemType === "digest").map(e => e.itemId))) : undefined;
     const slice: SessionEntry[] = [];
     let end = start;
     while (end < session.entries.length && slice.length < limit) {
       let entry = session.entries[end++];
+      if (liveDigests && entry.itemType === "digest" && !liveDigests.has(entry.itemId)) continue;
+      if (scope === "for_you" && entry.itemType === "bookmark" && entry.item.type !== "pending") {
+        const row = live?.get(entry.itemId);
+        if (!row || row.processing_status === "processing") continue;
+        if (session.publicFetched && (!row.title?.trim() || !row.cosmic_brief_summary?.trim() || row.processing_status !== "completed" || row.created_at < new Date(now.getTime() - 30 * DAY_MS))) continue;
+        entry = this.toSessionEntry(entry.item.type, row, null, entry.item.rankingReason, entry.item.signals);
+        entry.item.actor = session.entries[end - 1].item.actor;
+      }
       if (live && (entry.item.type === "own_save" || entry.item.type === "pending")) {
         const row = live.get(entry.itemId);
         if (!row || row.is_archived || row.read_at || row.later_until && row.later_until > now) continue;
@@ -1833,6 +1916,18 @@ export class FeedRankingServiceImpl implements FeedRankingService {
       }
     }
 
+    if (scope === "for_you" && start === 0) {
+      const readable = outgoing.filter(e => e.item.bookmark && e.item.type !== "pending");
+      metrics.readableCount = readable.length;
+      metrics.tierCounts = {
+        primary: session.publicFetched ? 0 : readable.filter(e => !session.resurfacedIds?.has(e.itemId)).length,
+        resurfaced: readable.filter(e => session.resurfacedIds?.has(e.itemId)).length,
+        public: session.publicFetched ? readable.length : 0,
+      };
+      metrics.publicFetched = !!session.publicFetched;
+      metrics.refilled = false;
+      metrics.outcome = readable.length ? "readable" : "exhausted";
+    }
     return {
       items: outgoing.map((entry) => entry.item),
       nextCursor:

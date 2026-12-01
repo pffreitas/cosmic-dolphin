@@ -329,7 +329,7 @@ const SUGGESTED_SOURCES = [
  * no topics, and nobody followed, and three empty sections next to "Save your
  * first link" would be a page apologising three times.
  */
-function NewUserHero({ offline, ownerId }: { offline: boolean; ownerId: string }) {
+function NewUserHero({ offline, ownerId, compact = false }: { offline: boolean; ownerId: string; compact?: boolean }) {
   const dispatch = useAppDispatch();
   const announce = useCaptureToast();
   const { toast } = useToast();
@@ -368,19 +368,7 @@ function NewUserHero({ offline, ownerId }: { offline: boolean; ownerId: string }
     });
   }
 
-  return (
-    <div className="grid items-center gap-12 py-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,400px)] lg:py-16">
-      <div className="flex flex-col items-start gap-6">
-        <div className="flex max-w-[40ch] flex-col gap-3">
-          <h1 className="m-0 font-serif text-[44px] font-semibold leading-[1.06] tracking-[-.028em] text-fg max-[640px]:text-[34px]">
-            Save your first link.
-          </h1>
-          <p className="m-0 font-sans text-[15px] leading-[1.6] text-fg-secondary">
-            Paste a URL and it is yours in a second — summarised, tagged and
-            filed while you carry on. Home fills in as you save.
-          </p>
-        </div>
-
+  const saveForm = <>
         <form
           className="flex w-full max-w-[520px] flex-wrap items-center gap-2"
           onSubmit={(event) => {
@@ -416,6 +404,24 @@ function NewUserHero({ offline, ownerId }: { offline: boolean; ownerId: string }
             example.com/article.
           </p>
         ) : null}
+
+</>;
+  if (compact) return <div className="flex flex-col gap-3">{saveForm}</div>;
+
+  return (
+    <div className="grid items-center gap-12 py-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,400px)] lg:py-16">
+      <div className="flex flex-col items-start gap-6">
+        <div className="flex max-w-[40ch] flex-col gap-3">
+          <h1 className="m-0 font-serif text-[44px] font-semibold leading-[1.06] tracking-[-.028em] text-fg max-[640px]:text-[34px]">
+            Save your first link.
+          </h1>
+          <p className="m-0 font-sans text-[15px] leading-[1.6] text-fg-secondary">
+            Paste a URL and it is yours in a second — summarised, tagged and
+            filed while you carry on. Home fills in as you save.
+          </p>
+        </div>
+
+        {saveForm}
 
         <div className="flex flex-wrap items-center gap-2">
           <span className="font-sans text-[12.5px] leading-[1.4] text-fg-tertiary">
@@ -539,13 +545,23 @@ function HomeEdition({
     resolveHomeHeart(entry.like, entry.readSeq, hydrated ? selectLikeRecord({ home: homeState }, viewerId, entry.key) : undefined, homeState.scopeGeneration);
 
   const [acceptedEntries, setAcceptedEntries] = React.useState(initialEntries);
-  const [entries, setEntries] = React.useState<HomeEntry[]>(initialEntries);
+  const [storedEntries, setEntries] = React.useState<HomeEntry[]>(initialEntries);
+  const removals = React.useRef(new Map<number, { matches: (entry: HomeEntry) => boolean; pending: boolean }>());
+  const [removalFilters, setRemovalFilters] = React.useState<((entry: HomeEntry) => boolean)[]>([]);
+  const withoutRemoved = React.useCallback((items: HomeEntry[]) => items.filter(entry => !Array.from(removals.current.values()).some(removal => removal.matches(entry))), []);
+  const entries = storedEntries.filter(entry => !removalFilters.some(matches => matches(entry)));
+  const latestEntries = React.useRef(storedEntries);
+  useIsomorphicLayoutEffect(() => { latestEntries.current = storedEntries; }, [storedEntries]);
+  const captures = useAppSelector(state => state.bookmarks.captures);
+  const hasActiveCaptures = captures.some(capture => capture.ownerId === viewerId);
   const [cursor, setCursor] = React.useState<string | undefined>(initialCursor);
   const [loadingMore, setLoadingMore] = React.useState(false);
   const [pageError, setPageError] = React.useState<HomeReadError | undefined>(error ? { kind: "server", message: error } : undefined);
   const [commentsFor, setCommentsFor] =
     React.useState<HomeBookmarkEntry | null>(null);
   const inputsVersion = React.useRef(0);
+  const actionVersion = React.useRef(0);
+  const [recovering, setRecovering] = React.useState(false);
   const [serverRead, setServerRead] = React.useState<HomeReadLease | null>(null);
   useIsomorphicLayoutEffect(() => { inputsVersion.current += 1; }, [initialEntries]);
   const acceptsRead = React.useCallback((lease: HomeReadLease) => {
@@ -701,37 +717,64 @@ function HomeEdition({
       send: () => Promise<unknown>;
       title: string;
     }) => {
-      const snapshot = entries;
-      const removed = snapshot.filter(options.matches);
+      const currentOwner = store.getState().home;
+      const lease = { inputsVersion: inputsVersion.current, ownerEpoch: currentOwner.ownerEpoch, scopeGeneration: currentOwner.scopeGeneration };
+      const acceptsAction = () => {
+        const current = store.getState().home;
+        return alive.current && current.ownerId === viewerId && current.ownerEpoch === lease.ownerEpoch && current.scopeGeneration === lease.scopeGeneration;
+      };
+      const removed = entries.filter(options.matches);
       if (removed.length === 0) return;
-
-      setEntries((current) =>
-        current.filter((entry) => !options.matches(entry)),
-      );
-
-      if (offline) {
-        toast({ title: options.title });
-        return;
-      }
-
+      const sourceOrder = latestEntries.current;
+      const version = ++actionVersion.current;
+      removals.current.set(version, { matches: options.matches, pending: true });
+      setRemovalFilters(Array.from(removals.current.values(), removal => removal.matches));
+      setRecovering(true);
+      let succeeded = false;
       try {
-        await options.send();
-        if (!alive.current) return;
+        if (!offline) await options.send();
+        if (!acceptsAction()) return;
+        succeeded = true;
         toast({ title: options.title });
-        // The rail's counts and the next ranking both move; refreshing the
-        // route is how the server-rendered half catches up with the click.
-        router.refresh();
       } catch {
-        if (!alive.current) return;
-        setEntries(snapshot);
-        toast({
-          title: "That didn't reach the ranker",
-          description: "Nothing was changed. Try again.",
-          variant: "danger",
-        });
+        if (!acceptsAction()) return;
+        removals.current.delete(version);
+        const restored = [...latestEntries.current];
+        for (const row of removed) {
+          if (!restored.some(entry => entry.key === row.key)) restored.splice(Math.min(sourceOrder.findIndex(entry => entry.key === row.key), restored.length), 0, row);
+        }
+        latestEntries.current = restored;
+        setEntries(restored);
+        setRemovalFilters(Array.from(removals.current.values(), removal => removal.matches));
+        toast({ title: "That didn't reach the ranker", description: "Nothing was changed. Try again.", variant: "danger" });
+      } finally {
+        const removal = removals.current.get(version);
+        if (removal) removal.pending = false;
+        if (acceptsAction() && !Array.from(removals.current.values()).some(item => item.pending)) {
+          const generation = actionVersion.current;
+          const refillInputs = inputsVersion.current;
+          const ownsRecovery = () => acceptsAction() && generation === actionVersion.current;
+          const accepts = () => ownsRecovery() && refillInputs === inputsVersion.current;
+          if (!offline && scope === FeedScope.ForYou && !withoutRemoved(latestEntries.current).some(entry => entry.kind === "bookmark" && !entry.processing)) {
+            try {
+              const page = await FeedClientAPI.page({ scope, limit: PAGE_SIZE }, viewerId);
+              if (!accepts()) return;
+              setEntries(toHomeEntries(page.items ?? [], new Date(), nextHomeSequence()));
+              setCursor(page.nextCursor);
+              setPageError(undefined);
+            } catch {
+              if (accepts()) setPageError({ kind: "server", message: "The feed couldn't be refreshed." });
+            } finally {
+              if (ownsRecovery()) setRecovering(false);
+            }
+          } else {
+            setRecovering(false);
+            if (succeeded && !offline) router.refresh();
+          }
+        }
       }
     },
-    [entries, offline, router, toast],
+    [entries, offline, router, toast, scope, viewerId, store, withoutRemoved],
   );
 
   const notInterested = (entry: HomeBookmarkEntry) =>
@@ -774,7 +817,7 @@ function HomeEdition({
 
   // A reader with no saves at all gets the hero and no rail. An empty *scope*
   // is a different thing and keeps both the control and the rail.
-  if (newUser && entries.length === 0 && !pageError) {
+  if (newUser && !hasActiveCaptures && entries.length === 0 && !pageError && !recovering) {
     return (
       <div className="px-6 py-6 max-[640px]:px-0">
         <div className="mx-auto w-full max-w-[1100px]">
@@ -822,7 +865,7 @@ function HomeEdition({
       />
     );
 
-  const empty = rows.length === 0 && !pageError;
+  const empty = rows.length === 0 && !pageError && !recovering;
 
   return (
     <div className="px-6 max-[640px]:px-0">
@@ -864,12 +907,12 @@ function HomeEdition({
 
         <div className={HOME_GRID}>
           <section aria-label="Feed" className={FEED_COLUMN}>
-            {empty ? (
+            {recovering && rows.length === 0 ? <div role="status" aria-label="Loading reading picks"><HomeRowSkeleton /></div> : empty ? (
               <EmptyState
                 ground
                 icon={Inbox}
-                title={feedEmptyCopy(scope).title}
-                description={feedEmptyCopy(scope).description}
+                title={scope === FeedScope.ForYou && (saving.length > 0 || hasActiveCaptures) ? "Your link is being prepared." : feedEmptyCopy(scope).title}
+                description={scope === FeedScope.ForYou && (saving.length > 0 || hasActiveCaptures) ? "Reading picks will appear when available." : feedEmptyCopy(scope).description}
                 action={
                   // The scope control is still right above, so "back" is
                   // already one click away. An empty Following is a reader
@@ -879,7 +922,7 @@ function HomeEdition({
                     <Button size="sm" asChild>
                       <Link href="/explore">Find people on Explore</Link>
                     </Button>
-                  ) : scope === FeedScope.ForYou ? null : (
+                  ) : scope === FeedScope.ForYou && !saving.length && !hasActiveCaptures ? <NewUserHero compact offline={writesOff} ownerId={viewerId} /> : scope === FeedScope.ForYou ? null : (
                     <Button
                       size="sm"
                       onClick={() => router.push(feedHref(FeedScope.ForYou))}

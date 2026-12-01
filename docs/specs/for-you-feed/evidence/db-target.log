@@ -1,0 +1,33 @@
+$ jest --runInBand "--testPathPatterns=feed.service"
+  console.log
+    Test database connected: 127.0.0.1:5433
+
+      at Object.<anonymous> (src/__tests__/setup.ts:35:11)
+
+FAIL src/__tests__/services/feed.service.test.ts (16.204 s)
+  ✕ warm ranked feed rechecks own snoozes and replaces a completed pending row without stale content (640 ms)
+  ✓ Unread remains own newest-first when an older snooze elapses on a warm head (242 ms)
+
+  ● warm ranked feed rechecks own snoozes and replaces a completed pending row without stale content
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      24 |   await db.updateTable("bookmarks").set({ processing_status: "completed", title: "Completed late", cosmic_brief_summary: "Fresh pipeline brief", processing_completed_at: new Date(now.getTime() + 2000) }).where("id", "=", pending.id).execute();
+      25 |   const refreshed = await feed.getFeed(user, { scope: "for_you", limit: 15, now: new Date(now.getTime() + 2000) });
+    > 26 |   expect(refreshed.metrics.cacheHit).toBe(true);
+         |                                      ^
+      27 |   expect(refreshed.items.map(item => item.bookmark?.id).sort()).toEqual([pending.id, future.id].sort());
+      28 |   const completed = refreshed.items.find(item => item.bookmark?.id === pending.id)!;
+      29 |   expect(completed.type).toBe("own_save");
+
+      at Object.<anonymous> (src/__tests__/services/feed.service.test.ts:26:38)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 1 passed, 2 total
+Snapshots:   0 total
+Time:        16.979 s
+Ran all test suites matching feed.service.
+error: script "test" exited with code 1

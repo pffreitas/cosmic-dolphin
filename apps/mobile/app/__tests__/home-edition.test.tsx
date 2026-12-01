@@ -12,7 +12,7 @@ jest.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: { id: "read
 jest.mock("@/contexts/PreferencesContext", () => ({ usePreferences: () => ({ appearance: "light" }) }));
 jest.mock("@/contexts/CaptureContext", () => ({ useCaptures: () => ({ captures: [], save: mockSave, confirm: jest.fn(), acknowledge: mockAcknowledge, revision: 0, drain: jest.fn(async () => {}) }) }));
 jest.mock("@/lib/mobile-api", () => ({ nativeBookmark: (value: unknown) => value, MobileAPI: {
-  feed: jest.fn(), picks: jest.fn(), counts: jest.fn(), resume: jest.fn(), collections: jest.fn(), like: jest.fn(), saveRecommendation: jest.fn(), comments: jest.fn(), comment: jest.fn(), digestLike: jest.fn(), digestShare: jest.fn(),
+  feed: jest.fn(), picks: jest.fn(), counts: jest.fn(), resume: jest.fn(), collections: jest.fn(), like: jest.fn(), saveRecommendation: jest.fn(), comments: jest.fn(), comment: jest.fn(), digestLike: jest.fn(), digestShare: jest.fn(), read: jest.fn(), update: jest.fn(), notInterested: jest.fn(),
 } }));
 const bookmark = (id: string, overrides: Partial<Bookmark> = {}): Bookmark => ({ id, userId: "reader", title: `Article ${id}`, sourceUrl: `https://${id}.example/article`, createdAt: new Date(), updatedAt: new Date(), processingStatus: "completed", cosmicBriefSummary: `Summary ${id}`, metadata: { readingTime: 5 }, likeCount: 0, isLikedByCurrentUser: false, ...overrides } as Bookmark);
 const item = (id: string, overrides: Partial<FeedItem> = {}): FeedItem => ({ type: "own_save", bookmark: bookmark(id), ...overrides });
@@ -107,7 +107,7 @@ it("validates the first-save field, then submits the URL through the real captur
 });
 it("shows a scope-specific empty state and keeps scope controls reachable", async () => {
   (MobileAPI.feed as jest.Mock).mockResolvedValue({ items: [] });
-  home(); await screen.findByText("Nothing ranked for you right now.");
+  home(); await screen.findByText("You're caught up for now.");
   fireEvent.press(screen.getByRole("radio", { name: "Following" }));
   expect(await screen.findByText("Nobody you follow has shared anything yet.")).toBeTruthy();
   fireEvent.press(screen.getByRole("button", { name: "Find people on Explore" }));
@@ -163,4 +163,68 @@ it("keeps digest likes owner-bound, rolls back a failure, and offers no Comment,
   expect(screen.queryByRole("button", { name: "Save digest" })).toBeNull();
   expect(screen.queryByRole("button", { name: /^Share on Across/ })).toBeNull();
   expect(MobileAPI.digestShare).not.toHaveBeenCalled();
+});
+
+it("shows public reading for a zero-library account instead of first-save onboarding", async () => {
+  (MobileAPI.counts as jest.Mock).mockResolvedValue({ all: 0, archived: 0 });
+  (MobileAPI.feed as jest.Mock).mockResolvedValue({ items: [item("public", { type: "followed_save", bookmark: bookmark("public", { userId: "stranger", shareSlug: "publicslug" }) })] });
+  home(); await screen.findByText("Article public");
+  expect(screen.queryByText("Save your first link.")).toBeNull();
+});
+it("waits for last-card acknowledgement, refills once without a tail, and preserves Undo", async () => {
+  let acknowledge!: () => void;
+  (MobileAPI.feed as jest.Mock).mockResolvedValueOnce({ items: [item("last")] }).mockResolvedValue({ items: [item("recovered")] });
+  (MobileAPI.read as jest.Mock).mockImplementationOnce(() => new Promise<void>(resolve => { acknowledge = resolve; })).mockResolvedValue(undefined);
+  home(); await screen.findByText("Article last");
+  fireEvent(screen.getByRole("button", { name: "Open Article last" }), "accessibilityAction", { nativeEvent: { actionName: "done" } });
+  await waitFor(() => expect(acknowledge).toBeDefined());
+  expect(MobileAPI.feed).toHaveBeenCalledTimes(1);
+  await act(async () => acknowledge());
+  await screen.findByText("Article recovered");
+  expect(MobileAPI.feed).toHaveBeenCalledTimes(2);
+  fireEvent.press(screen.getByRole("button", { name: "Undo" }));
+  await screen.findByText("Article last");
+  expect(screen.getAllByText("Article last")).toHaveLength(1);
+  expect(MobileAPI.feed).toHaveBeenCalledTimes(2);
+});
+it("restores the last card after a failed write without requesting another edition", async () => {
+  (MobileAPI.feed as jest.Mock).mockResolvedValue({ items: [item("last")] });
+  (MobileAPI.read as jest.Mock).mockRejectedValue(new Error("offline"));
+  home(); await screen.findByText("Article last");
+  fireEvent(screen.getByRole("button", { name: "Open Article last" }), "accessibilityAction", { nativeEvent: { actionName: "done" } });
+  await screen.findByText("Change was not saved. Check your connection.");
+  expect(screen.getByText("Article last")).toBeTruthy();
+  expect(MobileAPI.feed).toHaveBeenCalledTimes(1);
+});
+it.each([false, true])("waits for independent removals in reverse completion order, earlier failure=%s", async failure => {
+  let finishA!: () => void;
+  let finishB!: () => void;
+  (MobileAPI.read as jest.Mock).mockImplementation((id: string) => new Promise<void>((resolve, reject) => {
+    if (id === "lead") finishA = () => failure ? reject(new Error("offline")) : resolve();
+    else finishB = resolve;
+  }));
+  (MobileAPI.feed as jest.Mock).mockResolvedValueOnce({ items: [item("lead"), item("row")] }).mockResolvedValue({ items: [item("recovered")] });
+  home(); await screen.findByText("Article lead");
+  for (const id of ["lead", "row"]) fireEvent(screen.getByRole("button", { name: `Open Article ${id}` }), "accessibilityAction", { nativeEvent: { actionName: "done" } });
+  await waitFor(() => expect(finishB).toBeDefined());
+  await act(async () => finishB());
+  expect(MobileAPI.feed).toHaveBeenCalledTimes(1);
+  await act(async () => finishA());
+  await screen.findByText(failure ? "Article lead" : "Article recovered");
+  expect(MobileAPI.feed).toHaveBeenCalledTimes(failure ? 1 : 2);
+  expect(screen.queryByText("Article row")).toBeNull();
+});
+it("fences a held refill after Undo starts a newer action", async () => {
+  let finish!: (value: unknown) => void;
+  (MobileAPI.feed as jest.Mock).mockResolvedValueOnce({ items: [item("last")] }).mockImplementation(() => new Promise(resolve => { finish = resolve; }));
+  (MobileAPI.read as jest.Mock).mockResolvedValue(undefined);
+  home(); await screen.findByText("Article last");
+  fireEvent(screen.getByRole("button", { name: "Open Article last" }), "accessibilityAction", { nativeEvent: { actionName: "done" } });
+  await waitFor(() => expect(finish).toBeDefined());
+  fireEvent.press(screen.getByRole("button", { name: "Undo" }));
+  await screen.findByText("Article last");
+  await act(async () => finish({ items: [item("stale")] }));
+  expect(screen.getByText("Article last")).toBeTruthy();
+  expect(screen.queryByText("Article stale")).toBeNull();
+  expect(MobileAPI.feed).toHaveBeenCalledTimes(2);
 });

@@ -1,0 +1,115 @@
+bun test v1.4.5 (a7733435c)
+
+apps/api/src/tests/feed.test.ts:
+(pass) the ranker explains itself > gives every ranked item exactly one sentence [28.96ms]
+(pass) the ranker explains itself > writes the sentence from the two signals that actually moved the item [0.85ms]
+(pass) the ranker explains itself > never attaches a reason to a pinned item [0.34ms]
+(pass) the ranker explains itself > keeps the reason server-side by contract [2.63ms]
+(pass) the same item is not served indefinitely unopened > multiplies the score by 0.6 after 3 unopened impressions [0.03ms]
+(pass) the same item is not served indefinitely unopened > sinks a thrice-ignored item below an identical fresh one [2.14ms]
+507 |     repository.seen("exhausted", 5);
+508 | 
+509 |     const service = makeService(repository);
+510 | 
+511 |     const forYou = await service.getFeed(VIEWER, { scope: "for_you", now: NOW });
+512 |     expect(forYou.items.map((item) => item.bookmark!.id)).not.toContain(
+                                                                    ^
+error: expect(received).not.toContain(expected)
+
+Expected to not contain: "exhausted"
+Received: [ "other", "exhausted" ]
+
+      at <anonymous> (/home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/apps/api/src/tests/feed.test.ts:512:63)
+(fail) the same item is not served indefinitely unopened > drops an item from For you after 5, and keeps it reachable in Unread [1.83ms]
+(pass) the same item is not served indefinitely unopened > stops decaying an item the reader actually opened [1.70ms]
+(pass) the same item is not served indefinitely unopened > counts a serve for every item it hands out [0.31ms]
+(pass) no signal rewards engagement time or popularity alone > has exactly the six signals the spec names, and no seventh [0.13ms]
+(pass) no signal rewards engagement time or popularity alone > cannot be given a seventh signal by configuration [0.10ms]
+(pass) no signal rewards engagement time or popularity alone > saturates social proof, so a bigger crowd stops mattering [0.07ms]
+(pass) no signal rewards engagement time or popularity alone > loses to an item that wins on the reader's own signals [1.28ms]
+(pass) no signal rewards engagement time or popularity alone > counts only people the viewer follows [0.45ms]
+(pass) pending items > pin to the top regardless of score [0.77ms]
+(pass) author diversity > allows at most 2 consecutive items from one person or domain [0.12ms]
+(pass) author diversity > spaces a run of same-domain saves in a real ranking [0.42ms]
+(pass) digests in the feed > never places two digests within one screenful [2.63ms]
+(pass) digests in the feed > carries the digest instead of a bookmark, sources and all [0.51ms]
+(pass) digests in the feed > decays a digest through the same path as a bookmark [0.64ms]
+(pass) digests in the feed > records a digest impression under its own item type [0.18ms]
+(pass) digests in the feed > keeps digests out of Following and Unread [0.36ms]
+(pass) the candidate set > is capped at 500 [53.77ms]
+(pass) the candidate set > excludes authors the viewer has blocked [0.62ms]
+(pass) the cache > keeps the ranked head warm for five minutes [0.46ms]
+1006 | 
+1007 |     const page = await service.getFeed(VIEWER, { now: later });
+1008 | 
+1009 |     // Still a cache hit — the head was not recomputed — and the save the user
+1010 |     // just made is nevertheless first.
+1011 |     expect(page.metrics.cacheHit).toBe(true);
+                                         ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/apps/api/src/tests/feed.test.ts:1011:35)
+(fail) the cache > prepends a newly saved bookmark rather than serving past it [0.90ms]
+(pass) viewer like truth on every page > hydrates own, followed and digest subjects with live membership and counts [2.49ms]
+(pass) viewer like truth on every page > asks once per page, for exactly the returned typed subjects [3.52ms]
+(pass) viewer like truth on every page > makes no lookup for a page without subjects [0.43ms]
+(pass) viewer like truth on every page > rereads truth on a warm head without changing the cached session or earlier pages [1.09ms]
+(pass) viewer like truth on every page > omits a subject deleted before the lookup, keeping surviving order and the cursor [1.31ms]
+(pass) viewer like truth on every page > fails the page rather than inventing membership when the lookup fails [414.44ms]
+(pass) the feed cursor > round-trips, and pages without repeating an item [1.20ms]
+(pass) the feed cursor > refuses a cursor produced under a different scope [0.11ms]
+(pass) the feed cursor > is the only paging the query accepts [1.36ms]
+(pass) the feed cursor > is gone from the contract as an offset [0.52ms]
+(pass) the scopes > gives Unread the user's own saves, chronologically and unranked [0.50ms]
+(pass) the scopes > gives Following only followed saves [0.37ms]
+1314 |     repository.seen("seen-once", 1);
+1315 | 
+1316 |     const page = await makeService(repository).getFeed(VIEWER, { now: NOW });
+1317 | 
+1318 |     // The row moved a threshold without a deploy: one unopened serve now drops.
+1319 |     expect(page.items.map((item) => item.bookmark!.id)).toEqual(["unseen"]);
+                                                               ^
+error: expect(received).toEqual(expected)
+
+  [
+    "unseen",
++   "seen-once",
+  ]
+
+- Expected  - 0
++ Received  + 1
+
+      at <anonymous> (/home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/apps/api/src/tests/feed.test.ts:1319:57)
+(fail) the ranking configuration > takes its weights from the environment's row, falling back to the file [1.35ms]
+(pass) the ranking configuration > survives a row that is nonsense [0.18ms]
+(pass) marking a bookmark read > tells the ranker the reader went in [0.19ms]
+(pass) marking a bookmark read > never turns a failed impression write into a failed read [0.11ms]
+(pass) a dismissed item does not come back > is gone from the very next request [1.00ms]
+(pass) a dismissed item does not come back > stays gone in Unread, where seen decay leaves things reachable [1.22ms]
+(pass) a dismissed item does not come back > cannot be re-pinned by the fresh-save prepend on a warm cache [1.02ms]
+(pass) a dismissed item does not come back > is not reachable by paging deeper into the feed [0.84ms]
+(pass) a dismissed item does not come back > mutes a topic across every item carrying the tag [0.49ms]
+(pass) a dismissed item does not come back > silences a digest built on a muted topic [0.48ms]
+(pass) dismissal outweighs the equivalent positive three to one > counts one `fewer_domain` as three unfinished saves [0.09ms]
+(pass) dismissal outweighs the equivalent positive three to one > weights a domain down without banning it [0.41ms]
+(pass) dismissal outweighs the equivalent positive three to one > counts opinions rather than clicks [0.55ms]
+(pass) dismissal outweighs the equivalent positive three to one > is not a weight a tuning row could turn off [0.33ms]
+(pass) the feedback filter > folds rows into the three things the ranker does about them [0.08ms]
+(pass) POST /feed/feedback validation > requires the target the kind is about, and refuses the others [2.55ms]
+(pass) POST /feed/feedback validation > normalises a domain and a topic so one opinion is one row [1.85ms]
+(pass) GET /feed/rail > defaults to what the rail renders and refuses nonsense [0.61ms]
+(pass) GET /feed/rail > returns the week's topics and the people the reader follows [0.31ms]
+(pass) real ranked feed excludes own future snoozes and retains elapsed/null saves [647.85ms]
+
+3 tests failed:
+(fail) the same item is not served indefinitely unopened > drops an item from For you after 5, and keeps it reachable in Unread [1.83ms]
+(fail) the cache > prepends a newly saved bookmark rather than serving past it [0.90ms]
+(fail) the ranking configuration > takes its weights from the environment's row, falling back to the file [1.35ms]
+
+ 55 pass
+ 3 fail
+ 189 expect() calls
+Ran 58 tests across 1 file. [2.23s]

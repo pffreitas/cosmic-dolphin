@@ -125,6 +125,8 @@ class FakeFeedRepository implements FeedRepository {
   servedSince: string[] = [];
   rankingConfig: FeedRankingConfigOverrides | null = null;
   feedback: FeedFeedbackRow[] = [];
+  feedbackError?: Error;
+  liveError?: Error;
   topics: TopicCountRow[] = [];
   people: FollowedPersonRow[] = [];
 
@@ -162,6 +164,21 @@ class FakeFeedRepository implements FeedRepository {
   ownUnreadLimits: number[] = [];
   recorded: { itemType: FeedImpressionItemType; itemId: string }[] = [];
   opened: string[] = [];
+
+  async findOwnForYouCandidates(userId: string, options: { now: Date; windowSince: Date; seenDropAfter: number; limit: number }) {
+    this.ownUnreadLimits.push(options.limit);
+    const eligible = this.ownUnread.filter(row => !row.is_archived && !row.read_at && (!row.later_until || row.later_until <= options.now));
+    const primary = (row: BookmarkRow) => row.created_at >= options.windowSince &&
+      !((this.impressions.get(`bookmark:${row.id}`)?.served_count ?? 0) >= options.seenDropAfter && !this.impressions.get(`bookmark:${row.id}`)?.opened_at);
+    return { primary: eligible.filter(primary).slice(0, options.limit), resurfaced: eligible.filter(row => !primary(row)).slice(0, options.limit) };
+  }
+  async findPublicForYouCandidates() { return []; }
+  async findLiveForYouDigestIds(_userId: string, ids: string[]) { return ids; }
+  async findLiveForYouBookmarks(_userId: string, ids: string[], now: Date) {
+    if (this.liveError) throw this.liveError;
+    return [...this.ownUnread, ...this.pending, ...this.followed.map(f => f.bookmark)]
+      .filter(row => ids.includes(row.id) && !row.is_archived && !row.read_at && (!row.later_until || row.later_until <= now));
+  }
 
   async findOwnUnread(
     _userId: string,
@@ -249,6 +266,7 @@ class FakeFeedRepository implements FeedRepository {
     _userId: string,
     limit: number
   ): Promise<FeedFeedbackRow[]> {
+    if (this.feedbackError) throw this.feedbackError;
     return this.feedback.slice(0, limit);
   }
 
@@ -485,7 +503,7 @@ describe("the same item is not served indefinitely unopened", () => {
     ]);
   });
 
-  it("drops an item from For you after 5, and keeps it reachable in Unread", async () => {
+  it("demotes an item after 5 serves while keeping own unread reachable in both scopes", async () => {
     const repository = new FakeFeedRepository();
     repository.ownUnread = [
       bookmarkRow({ id: "exhausted" }),
@@ -496,7 +514,7 @@ describe("the same item is not served indefinitely unopened", () => {
     const service = makeService(repository);
 
     const forYou = await service.getFeed(VIEWER, { scope: "for_you", now: NOW });
-    expect(forYou.items.map((item) => item.bookmark!.id)).not.toContain(
+    expect(forYou.items.map((item) => item.bookmark!.id)).toContain(
       "exhausted"
     );
 
@@ -993,9 +1011,8 @@ describe("the cache", () => {
 
     const page = await service.getFeed(VIEWER, { now: later });
 
-    // Still a cache hit — the head was not recomputed — and the save the user
-    // just made is nevertheless first.
-    expect(page.metrics.cacheHit).toBe(true);
+    // New saves start an edition rather than shifting issued cursor positions.
+    expect(page.metrics.cacheHit).toBe(false);
     expect(page.items[0].bookmark!.id).toBe("brand-new");
   });
 });
@@ -1303,7 +1320,7 @@ describe("the ranking configuration", () => {
     const page = await makeService(repository).getFeed(VIEWER, { now: NOW });
 
     // The row moved a threshold without a deploy: one unopened serve now drops.
-    expect(page.items.map((item) => item.bookmark!.id)).toEqual(["unseen"]);
+    expect(page.items.map((item) => item.bookmark!.id)).toEqual(["unseen", "seen-once"]);
   });
 
   it("survives a row that is nonsense", () => {
@@ -1785,4 +1802,48 @@ it("real ranked feed excludes own future snoozes and retains elapsed/null saves"
   } finally {
     await app.close(); await sql`DELETE FROM auth.users WHERE id = ${owner}::uuid`.execute(db); await closeTestDatabase();
   }
+});
+
+it("generated client opens recovered old reading and acknowledges mark-read through HTTP", async () => {
+  const { default: Fastify } = await import("fastify");
+  const { sql } = await import("kysely");
+  const { createClient } = await import("@supabase/supabase-js");
+  const { createServiceContainer } = await import("@cosmic-dolphin/shared");
+  const { BookmarksApi, Configuration } = await import("@cosmic-dolphin/api-client");
+  const { registerBookmarkRoutes } = await import("../routes/bookmarks");
+  const { getTestDatabase, closeTestDatabase } = await import("@cosmic-dolphin/shared/dist/test-utils/database");
+  const db = getTestDatabase(); const owner = crypto.randomUUID(); const app = Fastify();
+  try {
+    await sql`INSERT INTO auth.users(id,email) VALUES (${owner}::uuid, ${owner + "@example.invalid"})`.execute(db);
+    const old = new Date(Date.now() - 200 * 86400000);
+    const saved = await db.insertInto("bookmarks").values({ user_id: owner, source_url: "https://recovered.example/reading", title: "Recovered reading", processing_status: "completed", created_at: old, updated_at: old }).returningAll().executeTakeFirstOrThrow();
+    const services = createServiceContainer(createClient("http://127.0.0.1:54321", "fictional-local-key"), db, "test");
+    const authenticate = async (request: { userId?: string }) => { request.userId = owner; return undefined; };
+    await registerFeedRoutes(app, services, authenticate, false);
+    await registerBookmarkRoutes(app, services, authenticate);
+    const address = await app.listen({ port: 0, host: "127.0.0.1" });
+    const client = new BookmarksApi(new Configuration({ basePath: address }));
+    const page = await client.bookmarksFeed({ scope: "for_you", limit: 1 });
+    expect(page.items[0].bookmark?.id).toBe(saved.id);
+    const opened = await client.bookmarksFindById({ id: saved.id });
+    expect(opened.title).toBe("Recovered reading");
+    const read = await client.bookmarksMarkRead({ id: saved.id });
+    expect(read.readAt).toBeInstanceOf(Date);
+    const persisted = await db.selectFrom("bookmarks").select("read_at").where("id", "=", saved.id).executeTakeFirstOrThrow();
+    expect(persisted.read_at).toBeInstanceOf(Date);
+    expect((await client.bookmarksFeed({ scope: "for_you", limit: 1 })).items).toEqual([]);
+  } finally {
+    await app.close(); await sql`DELETE FROM auth.users WHERE id = ${owner}::uuid`.execute(db); await closeTestDatabase();
+  }
+});
+
+it("For you rejects feedback and live-eligibility failures on cold and warm pages", async () => {
+  const repo = new FakeFeedRepository(); repo.ownUnread = [bookmarkRow({ id: "safe" })];
+  repo.feedbackError = new Error("feedback unavailable");
+  const service = makeService(repo);
+  await expect(service.getFeed(VIEWER, { now: NOW })).rejects.toThrow("feedback unavailable");
+  repo.feedbackError = undefined;
+  await service.getFeed(VIEWER, { now: NOW });
+  repo.liveError = new Error("live unavailable");
+  await expect(service.getFeed(VIEWER, { now: NOW })).rejects.toThrow("live unavailable");
 });

@@ -1,0 +1,132 @@
+$ jest --runInBand "--testPathPatterns=feed.service"
+  console.log
+    Test database connected: 127.0.0.1:5433
+
+      at Object.<anonymous> (src/__tests__/setup.ts:35:11)
+
+FAIL src/__tests__/services/feed.service.test.ts (11.771 s)
+  ✓ warm ranked feed rechecks own snoozes and replaces a completed pending row without stale content (1453 ms)
+  ✓ Unread remains own newest-first when an older snooze elapses on a warm head (499 ms)
+  ✕ recovers old and repeatedly served own reading, reserving limit one ahead of pending (415 ms)
+  ✕ applies complete dismissal before caps and keeps own partitions disjoint (233 ms)
+  ✕ selects one public identity, suppresses library identities in every state, and rechecks privacy (639 ms)
+  ✕ warm limit changes create a new reserved head while issued continuation positions stay finite (274 ms)
+
+  ● recovers old and repeatedly served own reading, reserving limit one ahead of pending
+
+    error: new row for relation "profiles" violates check constraint "profiles_handle_format"
+
+      47 |   const db = getTestDatabase(); const id = crypto.randomUUID(); users.push(id);
+      48 |   await sql`INSERT INTO auth.users(id,email) VALUES (${id}::uuid, ${id + "@example.invalid"})`.execute(db);
+    > 49 |   await db.updateTable("profiles").set({ handle: `reader${id.replace(/-/g, "")}` }).where("id", "=", id).execute();
+         |   ^
+      50 |   return id;
+      51 | }
+      52 | function ranker() {
+
+      at ../../node_modules/pg/lib/client.js:588:17
+      at PostgresConnection.executeQuery (../../node_modules/kysely/dist/cjs/dialect/postgres/postgres-driver.js:93:49)
+      at ../../node_modules/kysely/dist/cjs/query-executor/query-executor-base.js:37:28
+      at DefaultConnectionProvider.provideConnection (../../node_modules/kysely/dist/cjs/driver/default-connection-provider.js:12:20)
+      at DefaultQueryExecutor.executeQuery (../../node_modules/kysely/dist/cjs/query-executor/query-executor-base.js:36:16)
+      at UpdateQueryBuilder.execute (../../node_modules/kysely/dist/cjs/query-builder/update-query-builder.js:461:24)
+      at reader (src/__tests__/services/feed.service.test.ts:49:3)
+      at Object.<anonymous> (src/__tests__/services/feed.service.test.ts:57:46)
+      at PostgresConnection.executeQuery (../../node_modules/kysely/dist/cjs/dialect/postgres/postgres-driver.js:105:69)
+      at ../../node_modules/kysely/dist/cjs/query-executor/query-executor-base.js:37:28
+      at DefaultConnectionProvider.provideConnection (../../node_modules/kysely/dist/cjs/driver/default-connection-provider.js:12:20)
+      at DefaultQueryExecutor.executeQuery (../../node_modules/kysely/dist/cjs/query-executor/query-executor-base.js:36:16)
+      at UpdateQueryBuilder.execute (../../node_modules/kysely/dist/cjs/query-builder/update-query-builder.js:461:24)
+      at reader (src/__tests__/services/feed.service.test.ts:49:3)
+      at Object.<anonymous> (src/__tests__/services/feed.service.test.ts:57:46)
+
+  ● applies complete dismissal before caps and keeps own partitions disjoint
+
+    error: new row for relation "profiles" violates check constraint "profiles_handle_format"
+
+      47 |   const db = getTestDatabase(); const id = crypto.randomUUID(); users.push(id);
+      48 |   await sql`INSERT INTO auth.users(id,email) VALUES (${id}::uuid, ${id + "@example.invalid"})`.execute(db);
+    > 49 |   await db.updateTable("profiles").set({ handle: `reader${id.replace(/-/g, "")}` }).where("id", "=", id).execute();
+         |   ^
+      50 |   return id;
+      51 | }
+      52 | function ranker() {
+
+      at ../../node_modules/pg/lib/client.js:588:17
+      at PostgresConnection.executeQuery (../../node_modules/kysely/dist/cjs/dialect/postgres/postgres-driver.js:93:49)
+      at ../../node_modules/kysely/dist/cjs/query-executor/query-executor-base.js:37:28
+      at DefaultConnectionProvider.provideConnection (../../node_modules/kysely/dist/cjs/driver/default-connection-provider.js:12:20)
+      at DefaultQueryExecutor.executeQuery (../../node_modules/kysely/dist/cjs/query-executor/query-executor-base.js:36:16)
+      at UpdateQueryBuilder.execute (../../node_modules/kysely/dist/cjs/query-builder/update-query-builder.js:461:24)
+      at reader (src/__tests__/services/feed.service.test.ts:49:3)
+      at Object.<anonymous> (src/__tests__/services/feed.service.test.ts:74:46)
+      at PostgresConnection.executeQuery (../../node_modules/kysely/dist/cjs/dialect/postgres/postgres-driver.js:105:69)
+      at ../../node_modules/kysely/dist/cjs/query-executor/query-executor-base.js:37:28
+      at DefaultConnectionProvider.provideConnection (../../node_modules/kysely/dist/cjs/driver/default-connection-provider.js:12:20)
+      at DefaultQueryExecutor.executeQuery (../../node_modules/kysely/dist/cjs/query-executor/query-executor-base.js:36:16)
+      at UpdateQueryBuilder.execute (../../node_modules/kysely/dist/cjs/query-builder/update-query-builder.js:461:24)
+      at reader (src/__tests__/services/feed.service.test.ts:49:3)
+      at Object.<anonymous> (src/__tests__/services/feed.service.test.ts:74:46)
+
+  ● selects one public identity, suppresses library identities in every state, and rechecks privacy
+
+    error: new row for relation "profiles" violates check constraint "profiles_handle_format"
+
+      47 |   const db = getTestDatabase(); const id = crypto.randomUUID(); users.push(id);
+      48 |   await sql`INSERT INTO auth.users(id,email) VALUES (${id}::uuid, ${id + "@example.invalid"})`.execute(db);
+    > 49 |   await db.updateTable("profiles").set({ handle: `reader${id.replace(/-/g, "")}` }).where("id", "=", id).execute();
+         |   ^
+      50 |   return id;
+      51 | }
+      52 | function ranker() {
+
+      at ../../node_modules/pg/lib/client.js:588:17
+      at PostgresConnection.executeQuery (../../node_modules/kysely/dist/cjs/dialect/postgres/postgres-driver.js:93:49)
+      at ../../node_modules/kysely/dist/cjs/query-executor/query-executor-base.js:37:28
+      at DefaultConnectionProvider.provideConnection (../../node_modules/kysely/dist/cjs/driver/default-connection-provider.js:12:20)
+      at DefaultQueryExecutor.executeQuery (../../node_modules/kysely/dist/cjs/query-executor/query-executor-base.js:36:16)
+      at UpdateQueryBuilder.execute (../../node_modules/kysely/dist/cjs/query-builder/update-query-builder.js:461:24)
+      at reader (src/__tests__/services/feed.service.test.ts:49:3)
+      at Object.<anonymous> (src/__tests__/services/feed.service.test.ts:83:46)
+      at PostgresConnection.executeQuery (../../node_modules/kysely/dist/cjs/dialect/postgres/postgres-driver.js:105:69)
+      at ../../node_modules/kysely/dist/cjs/query-executor/query-executor-base.js:37:28
+      at DefaultConnectionProvider.provideConnection (../../node_modules/kysely/dist/cjs/driver/default-connection-provider.js:12:20)
+      at DefaultQueryExecutor.executeQuery (../../node_modules/kysely/dist/cjs/query-executor/query-executor-base.js:36:16)
+      at UpdateQueryBuilder.execute (../../node_modules/kysely/dist/cjs/query-builder/update-query-builder.js:461:24)
+      at reader (src/__tests__/services/feed.service.test.ts:49:3)
+      at Object.<anonymous> (src/__tests__/services/feed.service.test.ts:83:46)
+
+  ● warm limit changes create a new reserved head while issued continuation positions stay finite
+
+    error: new row for relation "profiles" violates check constraint "profiles_handle_format"
+
+      47 |   const db = getTestDatabase(); const id = crypto.randomUUID(); users.push(id);
+      48 |   await sql`INSERT INTO auth.users(id,email) VALUES (${id}::uuid, ${id + "@example.invalid"})`.execute(db);
+    > 49 |   await db.updateTable("profiles").set({ handle: `reader${id.replace(/-/g, "")}` }).where("id", "=", id).execute();
+         |   ^
+      50 |   return id;
+      51 | }
+      52 | function ranker() {
+
+      at ../../node_modules/pg/lib/client.js:588:17
+      at PostgresConnection.executeQuery (../../node_modules/kysely/dist/cjs/dialect/postgres/postgres-driver.js:93:49)
+      at ../../node_modules/kysely/dist/cjs/query-executor/query-executor-base.js:37:28
+      at DefaultConnectionProvider.provideConnection (../../node_modules/kysely/dist/cjs/driver/default-connection-provider.js:12:20)
+      at DefaultQueryExecutor.executeQuery (../../node_modules/kysely/dist/cjs/query-executor/query-executor-base.js:36:16)
+      at UpdateQueryBuilder.execute (../../node_modules/kysely/dist/cjs/query-builder/update-query-builder.js:461:24)
+      at reader (src/__tests__/services/feed.service.test.ts:49:3)
+      at Object.<anonymous> (src/__tests__/services/feed.service.test.ts:96:46)
+      at PostgresConnection.executeQuery (../../node_modules/kysely/dist/cjs/dialect/postgres/postgres-driver.js:105:69)
+      at ../../node_modules/kysely/dist/cjs/query-executor/query-executor-base.js:37:28
+      at DefaultConnectionProvider.provideConnection (../../node_modules/kysely/dist/cjs/driver/default-connection-provider.js:12:20)
+      at DefaultQueryExecutor.executeQuery (../../node_modules/kysely/dist/cjs/query-executor/query-executor-base.js:36:16)
+      at UpdateQueryBuilder.execute (../../node_modules/kysely/dist/cjs/query-builder/update-query-builder.js:461:24)
+      at reader (src/__tests__/services/feed.service.test.ts:49:3)
+      at Object.<anonymous> (src/__tests__/services/feed.service.test.ts:96:46)
+
+Test Suites: 1 failed, 1 total
+Tests:       4 failed, 2 passed, 6 total
+Snapshots:   0 total
+Time:        12.578 s
+Ran all test suites matching feed.service.
+error: script "test" exited with code 1

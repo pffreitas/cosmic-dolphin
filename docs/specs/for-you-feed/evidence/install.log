@@ -1,0 +1,20 @@
+bun install v1.4.5 (a7733435c)
+
+$ bun run apispec:build || echo 'API client build skipped - run bun run apispec to regenerate'
+$ cd packages/api-client && bun install --ignore-scripts && bun run build
+bun install v1.3.14 (0d9b296a)
+Resolving dependencies
+Resolved, downloaded and extracted [60]
+Saved lockfile
+
+22 packages installed [1146.00ms]
+$ tsc && tsc -p tsconfig.esm.json
+
++ concurrently@8.2.2
++ eslint@9.39.4
++ turbo@2.7.5
++ @openrouter/ai-sdk-provider@1.5.4
++ ai@5.0.121
++ zod-to-json-schema@3.25.1
+
+2191 packages installed [14.49s]

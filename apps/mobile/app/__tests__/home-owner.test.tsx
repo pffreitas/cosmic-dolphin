@@ -131,3 +131,37 @@ it("ignores held old-owner action and Move-list completions without changing B o
   expect(screen.getByText("Article b")).toBeTruthy();
   expect(writes).toEqual(["Bearer fixture-a"]);
 });
+
+it("fences an acknowledged last-card refill at A to B through the real API and action boundary", async () => {
+  renderRouter({ _layout: Layout, index: HomeScreen });
+  await act(async () => {});
+  await screen.findByText("Article a");
+  const transport = global.fetch;
+  let finishRead!: (value: Response) => void;
+  let finishRefill!: (value: Response) => void;
+  let acknowledged = false;
+  let refillCount = 0;
+  global.fetch = Object.assign(jest.fn((url: string | URL | Request, init?: RequestInit) => {
+    const ownerA = (init?.headers as Record<string, string>).Authorization.endsWith("fixture-a");
+    if (String(url).includes("/read")) return new Promise<Response>(resolve => { finishRead = resolve; });
+    if (ownerA && acknowledged && String(url).includes("/feed")) {
+      refillCount++;
+      expect(new URL(String(url), "https://fixture.invalid").searchParams.get("cursor")).toBeNull();
+      return new Promise<Response>(resolve => { finishRefill = resolve; });
+    }
+    return transport(url, init);
+  }), { preconnect: originalFetch.preconnect });
+  fireEvent(screen.getByRole("button", { name: "Open Article a" }), "accessibilityAction", { nativeEvent: { actionName: "done" } });
+  await waitFor(() => expect(finishRead).toBeDefined());
+  expect(refillCount).toBe(0);
+  await act(async () => { acknowledged = true; finishRead(response({ ...bookmark("a", "a", "Private A"), readAt: new Date().toISOString() })); });
+  await waitFor(() => expect(finishRefill).toBeDefined());
+  expect(refillCount).toBe(1);
+  await act(async () => { mockSession = session("b"); mockAuthChange("SIGNED_IN", mockSession); });
+  await screen.findByText("Article b");
+  await act(async () => finishRefill(response({ items: [{ type: "own_save", bookmark: bookmark("a-refill", "a", "Private A") }] })));
+  expect(screen.queryByText("Article a-refill")).toBeNull();
+  expect(screen.queryByText("Marked done")).toBeNull();
+  expect(screen.getByText("Article b")).toBeTruthy();
+  expect(refillCount).toBe(1);
+});

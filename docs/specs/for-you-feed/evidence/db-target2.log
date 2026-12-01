@@ -1,0 +1,15 @@
+$ jest --runInBand "--testPathPatterns=feed.service"
+  console.log
+    Test database connected: 127.0.0.1:5433
+
+      at Object.<anonymous> (src/__tests__/setup.ts:35:11)
+
+PASS src/__tests__/services/feed.service.test.ts (6.263 s)
+  ✓ warm ranked feed rechecks own snoozes and replaces a completed pending row without stale content (427 ms)
+  ✓ Unread remains own newest-first when an older snooze elapses on a warm head (245 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       2 passed, 2 total
+Snapshots:   0 total
+Time:        6.589 s, estimated 17 s
+Ran all test suites matching feed.service.

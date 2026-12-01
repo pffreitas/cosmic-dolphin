@@ -1,0 +1,68 @@
+Page: com.cosmicdolphin.app
+App: com.cosmicdolphin.app
+Snapshot: 63 visible nodes
+@e1 [application] "Cosmic Dolphin"
+@e2 [text-field] "Paste a link or search" [editable]
+@e3 [scroll-area] [scrollable]
+  [content below scroll-area hidden]
+@e4 [text] "Tuesday, December 1"
+@e5 [text] "Good afternoon, Proof"
+@e6 [text] "Ranked for what you're likely to finish"
+@e7 [other] "Feed scope"
+@e8 [other] "For you" [checked]
+@e9 [other] "Following" [unchecked]
+@e10 [other] "Unread" [unchecked]
+@e11 [button] "Open navigation"
+@e12 [scroll-area] [scrollable]
+  [content below scroll-area hidden]
+@e13 [text] "Save a link"
+@e14 [text] "Paste a URL. It appears in your library straight away — the summary catches up."
+@e15 [text-field] "https://" [focused] [editable]
+@e16 [button] "Save"
+@e17 [button] "Behind a login"
+@e18 [button] "Close"
+@e19 [other] "inputView"
+@e20 [keyboard]
+@e21 [other] "UIKeyboardLayoutStar Preview"
+@e22 [key] "Padding-Left" [unmeasured]
+@e23 [key] "Padding-Right" [unmeasured]
+@e24 [key] "Padding-Left" [unmeasured]
+@e25 [key] "Padding-Right" [unmeasured]
+@e26 [key] "Padding-Left" [unmeasured]
+@e27 [key] "Padding-Right" [unmeasured]
+@e28 [key] "q"
+@e29 [key] "w"
+@e30 [key] "e"
+@e31 [key] "r"
+@e32 [key] "t"
+@e33 [key] "y"
+@e34 [key] "u"
+@e35 [key] "i"
+@e36 [key] "o"
+@e37 [key] "p"
+@e38 [key] "a"
+@e39 [key] "s"
+@e40 [key] "d"
+@e41 [key] "f"
+@e42 [key] "g"
+@e43 [key] "h"
+@e44 [key] "j"
+@e45 [key] "k"
+@e46 [key] "l"
+@e47 [key] "maiúsculas"
+@e48 [key] "z"
+@e49 [key] "x"
+@e50 [key] "c"
+@e51 [key] "v"
+@e52 [key] "b"
+@e53 [key] "n"
+@e54 [key] "m"
+@e55 [key] "apagar"
+@e56 [key] "números"
+@e57 [key] "Emoji"
+@e58 [key] "."
+@e59 [key] "/"
+@e60 [key] ".com"
+@e61 [key] "ir"
+@e62 [button] "Next keyboard"
+@e63 [button] "Dictate" [disabled]

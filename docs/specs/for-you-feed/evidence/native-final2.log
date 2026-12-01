@@ -1,0 +1,132 @@
+FAIL app/__tests__/home-owner.test.tsx
+  ● Console
+
+    console.log
+      🔐 Generated Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:81:11)
+
+    console.log
+      🔐 AuthProvider: Initializing auth state...
+
+      at log (contexts/AuthContext.tsx:136:13)
+
+    console.log
+      🔐 Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:137:13)
+
+    console.log
+      🔐 AuthProvider: Got session { hasSession: true, userEmail: 'a@example.invalid', error: undefined }
+
+      at log (contexts/AuthContext.tsx:144:15)
+
+    console.log
+      🔐 Generated Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:81:11)
+
+    console.log
+      🔐 AuthProvider: Auth state changed {
+        event: 'SIGNED_IN',
+        hasSession: true,
+        userEmail: 'b@example.invalid'
+      }
+
+      at log (contexts/AuthContext.tsx:161:17)
+
+    console.log
+      🔐 Generated Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:81:11)
+
+    console.log
+      🔐 Generated Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:81:11)
+
+    console.log
+      🔐 AuthProvider: Initializing auth state...
+
+      at log (contexts/AuthContext.tsx:136:13)
+
+    console.log
+      🔐 Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:137:13)
+
+    console.log
+      🔐 AuthProvider: Got session { hasSession: true, userEmail: 'a@example.invalid', error: undefined }
+
+      at log (contexts/AuthContext.tsx:144:15)
+
+    console.log
+      🔐 Generated Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:81:11)
+
+    console.log
+      🔐 AuthProvider: Auth state changed {
+        event: 'SIGNED_IN',
+        hasSession: true,
+        userEmail: 'b@example.invalid'
+      }
+
+      at log (contexts/AuthContext.tsx:161:17)
+
+    console.log
+      🔐 Generated Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:81:11)
+
+    console.log
+      🔐 Generated Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:81:11)
+
+    console.log
+      🔐 AuthProvider: Initializing auth state...
+
+      at log (contexts/AuthContext.tsx:136:13)
+
+    console.log
+      🔐 Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:137:13)
+
+    console.log
+      🔐 AuthProvider: Got session { hasSession: true, userEmail: 'a@example.invalid', error: undefined }
+
+      at log (contexts/AuthContext.tsx:144:15)
+
+    console.log
+      🔐 Generated Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:81:11)
+
+  ● fences an acknowledged last-card refill at A to B through the real API and action boundary
+
+    expect(received).toBeDefined()
+
+    Received: undefined
+
+      156 |   expect(refillCount).toBe(0);
+      157 |   await act(async () => { acknowledged = true; finishRead(response({ ...bookmark("a", "a", "Private A"), readAt: new Date().toISOString() })); });
+    > 158 |   await waitFor(() => expect(finishRefill).toBeDefined());
+          |                ^
+      159 |   expect(refillCount).toBe(1);
+      160 |   await act(async () => { mockSession = session("b"); mockAuthChange("SIGNED_IN", mockSession); });
+      161 |   await screen.findByText("Article b");
+
+      at Object.<anonymous> (app/__tests__/home-owner.test.tsx:158:16)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+PASS app/__tests__/home-edition.test.tsx
+PASS lib/__tests__/bookmark-actions.test.ts
+
+Test Suites: 1 failed, 2 passed, 3 total
+Tests:       1 failed, 46 passed, 47 total
+Snapshots:   0 total
+Time:        7.413 s, estimated 25 s
+Ran all test suites within paths "app/__tests__/home-edition.test.tsx", "app/__tests__/home-owner.test.tsx", "lib/__tests__/bookmark-actions.test.ts".
