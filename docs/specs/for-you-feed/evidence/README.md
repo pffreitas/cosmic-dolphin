@@ -1,3 +1,5 @@
+Current full-send state: [Linux release-input proof](release/README.md) passes. PR creation and merge remain blocked by linked access and current review coverage. No publication or rollout occurred.
+
 # For you availability implementation evidence
 
 Current continuation: [Mac local proof and limits](mac/README.md), 13 simulator cases and 12 actual Next browser journeys pass. Ready-PR delivery is next; no release is authorized.

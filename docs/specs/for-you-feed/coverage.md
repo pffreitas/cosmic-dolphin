@@ -44,3 +44,7 @@ Fresh session discovery: Device hub/Agent access is ready, Android platform avai
 ## Mac continuation — 2026-12-01
 
 [Mac proof](evidence/mac/README.md) supersedes the historical no-device/browser-navigation gaps for G-3, public-slug/unavailable navigation, mixed/pending/caught-up/first-save/error states, acknowledged single-head refill, Undo/rollback and A→B active input/form/request journeys. Native source ran in the existing simulator shell with the current Metro bundle; it is not a newly signed artifact. Browser journeys use actual Next routes and local business endpoints. The inherited Save form leak was corrected and tested; native Undo-center overlap remains base-only. Actual browser network-disconnection, signed/physical/spoken accessibility, Linux release images and the remaining exhaustive/scale SQL rows are still unproved at those boundaries. No additional review round or hardware gate.
+
+## Full-send release inputs — 2026-12-01
+
+[Release proof](evidence/release/README.md) closes the previously missing actual Linux API/worker image and fresh contract-generation boundaries on `c7ce4678`. Packaged API startup/client import and worker extraction under the workflow limit pass. Remaining browser network-loss, signed/physical/spoken accessibility and partial SQL scale/permutation rows retain their documented limits. PR creation and merge remain blocked by T3 linked access and exhausted review coverage for the supplemental Save fix. No review round was reset or added.

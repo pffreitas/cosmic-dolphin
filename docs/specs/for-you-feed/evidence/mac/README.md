@@ -123,3 +123,7 @@ T3 `pull_request_create` rejected both explicit-Mac and default bindings with th
 restriction recorded in tasks.md. `t3_environment_links` returned `capability_denied`. Read-only
 thread state confirmed the correct Mac worktree/branch and no PR. The authorized publication step
 needs a local Mac session or full-access link; the prepared PR body requires no new user approval.
+
+## Later full-send proof
+
+[Release-input evidence](../release/README.md) now proves actual Linux API/worker images and fresh contract generation. This supersedes only that earlier release-input gap. PR publication and merge remain blocked by linked access and review coverage. Native/device and browser limits above remain unchanged.
