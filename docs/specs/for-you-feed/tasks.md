@@ -4,8 +4,8 @@
 
 - Outcome: local continuation feature proof complete: 13 native simulator cases and 12 actual Next browser journeys pass; [Mac evidence](evidence/mac/README.md). Native recovered old/12-served content and both clients' public-slug/read/refill/rollback/owner behavior are proved at those local boundaries. An inherited web Save form owner leak was reproduced and fixed with two red→green regressions plus actual browser proof.
 - Owner: requested local Mac primary continuation on `for-you-feed-mac-validation`, exact starting head `ceaf2bbb44db6fb2b8cbaa8c5e0903e6058bf7e9`. Untracked `.Jules/sentinel.md` preserved.
-- Next gate: create/link one ready PR, handle CI and merge under the existing full-send grant after required gates. Round 4 approved the current behavior. Reuse [prepared body](ready-pr.md) and existing proof.
-- Blocker: none in implementation/review. Local T3 PR read access works; publication capability is the next check. All four authorized rounds are used. No fifth round or extra verifier is authorized. No push, PR or merge occurred.
+- Next gate: operator/T3 must restore an authorized local publication binding or a link paired with full access. Then reconcile live main and create/link one ready PR, handle CI and merge under the existing full-send grant. Reuse [prepared body](ready-pr.md), round 4 approval and existing proof. No new review round.
+- Blocker: local T3 `pull_request_create` still rejects publication through the linked-origin capability guard. Round 4 APPROVE is complete; all four rounds are used. No fifth round or extra verifier is authorized. No feature-branch push, PR, CI or merge occurred. Full-send endpoint is BLOCKED, not complete.
 - Authorization: operator invoked `$cosmic-mode full send` on 2026-12-01. Continue implementation publication, PR/CI feedback and merge after required gates. Configured merge-triggered deployments are acknowledged. No manual production operation or TestFlight submission. The operator subsequently authorizes exactly one focused Sol high reviewer and extends the same ledger to four total rounds. Preserve all three prior rounds. No extra agents or fifth round.
 - Release state: not merged; backend/web not deployed by this task; no native binary built/submitted/distributed by this task.
 
@@ -149,3 +149,17 @@ One ready PR targets main. Use a merge commit to preserve the original commits a
 | Native distribution | Outside the full-send merge endpoint. Simulator bundle proof is not a signed build. | Separate authorized native build/submission/group verification through the release runbook. Release owner. |
 
 Task-owned servers, claims and proof containers were removed before pickup. The stopped owned Colima profile and tested images remain for delivery inspection. Shared default Colima and its eight containers remain untouched. Retain the active checkout and unrelated `.Jules/sentinel.md`.
+
+## Local publication rejection after final approval — 2026-12-01
+
+The requested local primary called T3 `pull_request_create` once with base main, `draft=false`, prepared body and title `feat(feed): recover available reading in For you`. T3 returned `isError=true` before publication:
+
+> This work was started from T3 Code · srv1743549 through a linked environment, so it cannot start work here that is not its link's. A link paired with full access is not limited this way.
+
+The local thread is full-access and uses this existing Mac worktree, but that runtime setting did not remove the origin restriction. No alternate connector, CLI publishing route or further retry was used. Read-only T3 PR list returns no PR. Thread state has no linked PR and no pending delegate. `git ls-remote` confirms no `for-you-feed-mac-validation` remote branch and main still `9c0b90f27b7fbe73d748bd756dff34ced518443e`. Publication did not happen.
+
+The fourth reviewer APPROVE and five passing focused tests are durable in [round4-review.md](evidence/round4-review.md). Review notes were committed as `fee7ea72c87baba7482fc4875e2aa5d625b88034`; subsequent blocker bookkeeping is documentation only. No code changed since reviewed `ceaf2bbb`, and no required proof was rerun or weakened. Approval covers the current behavior; budget exhaustion is not the present blocker.
+
+Completion verdict: BLOCKED. Implementation, local UI/HTTP proof, Linux release inputs and four-round review are complete at their stated boundaries. The required ready PR, CI/review feedback and authorized merge remain unfinished. Backend/web deployment and native internal preview have not been triggered by this task. No TestFlight action occurred.
+
+Cleanup: no server, preview, device claim, container or watch was opened in this local primary. The review delegate completed. Colima inventory confirms default running at 2 GiB and the owned `for-you-release-c7ce4678` profile stopped at 8 GiB. Retain its tested images for delivery inspection, the active checkout and every original/unpublished commit. Preserve unrelated `.Jules/sentinel.md`, environment files and hooks. The task and thread remain open. Access restoration is the next owner's first dependency; fetch/read live state before the next publication attempt.

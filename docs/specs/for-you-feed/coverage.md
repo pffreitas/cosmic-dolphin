@@ -2,7 +2,7 @@
 
 Contract: [Approved r1](2026-11-28-for-you-feed.md). Task state: [tasks](tasks.md).
 
-Latest review: [round 4 APPROVE](evidence/round4-review.md) on `ceaf2bbb44db6fb2b8cbaa8c5e0903e6058bf7e9`, same base `9c0b90f`. All four authorized rounds are used. Supplemental Save behavior is now covered. Linux inputs and Mac proof pass at their recorded boundaries. PR/CI/merge are next. The table retains historical proof status, superseded only by the dated continuation sections below.
+Latest review: [round 4 APPROVE](evidence/round4-review.md) on `ceaf2bbb44db6fb2b8cbaa8c5e0903e6058bf7e9`, same base `9c0b90f`. All four authorized rounds are used. Supplemental Save behavior is now covered. Linux inputs and Mac proof pass at their recorded boundaries. Local T3 publication is still capability-blocked after approval; no push/PR/CI/merge occurred. The table retains historical proof status, superseded only by the dated continuation sections below.
 
 Historical reviewed candidate `226c0662537f5e3f910d44f182f3b8062ea29739`. Evidence links below are retained logs, not claims of rendered or device acceptance. Partial and pending rows remain unfinished. Whole-feature Sol review approved after 3 rounds on that head. [Mac continuation](evidence/mac/README.md) adds 13 simulator and 12 actual-browser journeys plus a locally verified inherited Save owner fix; that supplemental fix was not included in the earlier reviewed head. Other partial proof rows remain explicit.
 
