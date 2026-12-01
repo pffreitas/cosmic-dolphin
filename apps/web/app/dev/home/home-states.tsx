@@ -7,11 +7,11 @@ import { Provider } from "react-redux";
 import { makeStore } from "@/lib/store";
 import comparison from "../../../../mobile/dev/home-fixture.json";
 import rowCases from "../../../../mobile/dev/home-row-cases.json";
-import { FeedItemFromJSON, FeedScope, type FeedItem } from "@cosmic-dolphin/api-client";
+import { FeedItemFromJSON, FeedScope, HomeSectionFromJSON, type FeedItem } from "@cosmic-dolphin/api-client";
 
 import { DevShell } from "@/app/dev/dev-shell";
 import { HomeFallback, HomeView } from "@/components/feed/home-view";
-import { toHomeEntries, type HomeEntry } from "@/components/feed/home-data";
+import { toHomeEntries, toHomeShelves, type HomeEntry } from "@/components/feed/home-data";
 import type { HomeRailProps } from "@/components/feed/home-rail";
 
 /* ---------------------------------------------------------------------------
@@ -42,6 +42,22 @@ const ROW_CASES = entries(
   rowCases.now
 );
 
+/** "Your last saves" as the API sends it: the row cases' own saves, newest first. */
+const SECTIONS = toHomeShelves(
+  [
+    HomeSectionFromJSON({
+      kind: "recent_saves",
+      title: "Your last saves",
+      items: rowCases.rows
+        .map((row) => row.item)
+        .filter((item) => item.type === "own_save")
+        .sort((a, b) => Date.parse(b.bookmark!.createdAt) - Date.parse(a.bookmark!.createdAt))
+        .slice(0, 15),
+    }),
+  ],
+  new Date(rowCases.now)
+);
+
 const RAIL: HomeRailProps = {
   continueReading: comparison.resume.map((item) => ({
     bookmarkId: item.bookmark.id,
@@ -65,11 +81,12 @@ const EMPTY_RAIL: HomeRailProps = { continueReading: [], topics: [], people: [] 
 
 const COMPUTED_AT = new Date(Date.now() - 4 * 60 * 1000);
 
-type StateKey = "populated" | "row-cases" | "paging" | "loading" | "new-user" | "empty-scope" | "error" | "offline";
+type StateKey = "populated" | "row-cases" | "sections" | "paging" | "loading" | "new-user" | "empty-scope" | "error" | "offline";
 
 const STATES: { value: StateKey; label: string }[] = [
   { value: "populated", label: "Populated" },
   { value: "row-cases", label: "Row cases" },
+  { value: "sections", label: "Sections" },
   { value: "paging", label: "Paging" },
   { value: "loading", label: "Loading" },
   { value: "new-user", label: "New user" },
@@ -125,7 +142,8 @@ export function HomeStates() {
           viewerId={VIEWER}
           forceOffline={state === "offline"}
           scope={state === "empty-scope" ? FeedScope.Following : FeedScope.ForYou}
-          entries={state === "new-user" || state === "empty-scope" ? [] : state === "row-cases" ? ROW_CASES : POPULATED}
+          entries={state === "new-user" || state === "empty-scope" ? [] : state === "row-cases" || state === "sections" ? ROW_CASES : POPULATED}
+          sections={state === "sections" ? SECTIONS : undefined}
           nextCursor={state === "paging" ? "cursor-fixture" : undefined}
           computedAt={COMPUTED_AT}
           newUser={state === "new-user"}

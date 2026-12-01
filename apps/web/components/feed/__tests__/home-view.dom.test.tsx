@@ -6,13 +6,13 @@ import { act } from "react-dom/test-utils";
 import { fireEvent as domEvent, screen, waitFor, within } from "@testing-library/dom";
 import { Provider } from "react-redux";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { FeedItemFromJSON, FeedScope, type FeedItem } from "@cosmic-dolphin/api-client";
+import { FeedItemFromJSON, FeedScope, HomeSectionFromJSON, type FeedItem } from "@cosmic-dolphin/api-client";
 
 import cases from "../../../../mobile/dev/home-row-cases.json";
 import { makeStore, type AppStore } from "@/lib/store";
 import { ToastProvider } from "@/components/ui/toast";
 import { HomeView, type HomeViewProps } from "../home-view";
-import { toHomeEntries, type HomeEntry } from "../home-data";
+import { toHomeEntries, toHomeShelves, type HomeEntry } from "../home-data";
 import { FeedClientAPI } from "@/lib/api/feed-client";
 import { AccountObserver } from "@/components/providers/account-observer";
 import { nextHomeSequence } from "@/lib/store/slices/homeSlice";
@@ -268,6 +268,66 @@ describe("every Home row case", () => {
     expect(sources.map((link) => link.getAttribute("title"))).toEqual([1, 2, 3, 4, 5, 6].map((n) => `Source title ${n}`));
     expect(digest.textContent).not.toContain("more");
     expect(controlsOf(digest)).toEqual(["like"]);
+  });
+});
+
+describe("Home sections", () => {
+  const caseItem = (id: string) => cases.rows.find((row) => row.item.bookmark!.id === id)!.item;
+  const shelves = (...sections: { kind: string; title: string; ids: string[] }[]) =>
+    toHomeShelves(sections.map(({ kind, title, ids }) => HomeSectionFromJSON({ kind, title, items: ids.map(caseItem) })), NOW);
+  const listed = () => [...document.querySelectorAll("[data-home-row]")].map((el) => el.getAttribute("data-home-row"));
+  const CAUGHT_UP = "You're caught up for now.";
+
+  it("renders every server shelf in order, titled by the server, above the ranked list", () => {
+    mount(makeStore(), view({
+      sections: shelves(
+        { kind: "recent_saves", title: "Your last saves", ids: ["own-public", "own-multi"] },
+        { kind: "a_future_kind", title: "Back in rotation", ids: ["no-text"] },
+      ),
+    }));
+
+    const titles = screen.getAllByRole("heading", { level: 2 }).map((heading) => heading.textContent);
+    expect(titles.slice(0, 2)).toEqual(["Your last saves", "Back in rotation"]);
+    const recent = screen.getByRole("region", { name: "Your last saves" });
+    const cards = within(recent).getAllByRole("link");
+    expect(cards.map((card) => card.getAttribute("href"))).toEqual(["/bookmarks/own-public", "/bookmarks/own-multi"]);
+    expect(cards.map(spoken)).toEqual([
+      "Why protected bike lanes are cheaper than they look own-public.example 2d ago",
+      "Main streets that banished cars didn’t lose shoppers. Most gained them. own-multi.example 3w ago",
+    ]);
+    expect(within(screen.getByRole("region", { name: "Back in rotation" })).getAllByRole("link").map((card) => card.getAttribute("href"))).toEqual(["/bookmarks/no-text"]);
+    const feed = screen.getByRole("region", { name: "Feed" });
+    expect(recent.compareDocumentPosition(feed) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("does not repeat a shelved bookmark in the ranked list", () => {
+    mount(makeStore(), view({ sections: shelves({ kind: "recent_saves", title: "Your last saves", ids: ["own-multi", "own-public"] }) }));
+
+    const shown = listed();
+    expect(shown).not.toContain("bookmark:own-multi");
+    expect(shown).not.toContain("bookmark:own-public");
+    expect(shown).toEqual(ALL_ROWS.map((entry) => entry.key).filter((key) => key !== "bookmark:own-multi" && key !== "bookmark:own-public"));
+  });
+
+  it("shows no empty panel when every ranked row is already on a shelf", () => {
+    mount(makeStore(), view({
+      entries: entriesFor([caseItem("own-multi"), caseItem("own-public")]),
+      sections: shelves({ kind: "recent_saves", title: "Your last saves", ids: ["own-public", "own-multi"] }),
+    }));
+
+    expect(listed()).toEqual([]);
+    expect(screen.queryByText(CAUGHT_UP)).toBeNull();
+    expect(screen.getByText("That's everything for now.")).toBeTruthy();
+  });
+
+  it("still says caught up when nothing was ranked at all", () => {
+    mount(makeStore(), view({
+      entries: [],
+      sections: shelves({ kind: "recent_saves", title: "Your last saves", ids: ["own-multi"] }),
+    }));
+
+    expect(screen.getByText(CAUGHT_UP)).toBeTruthy();
+    expect(screen.getByRole("region", { name: "Your last saves" })).toBeTruthy();
   });
 });
 

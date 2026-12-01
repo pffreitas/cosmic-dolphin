@@ -1,4 +1,4 @@
-import type { Bookmark, Digest, FeedItem as ApiFeedItem } from "@cosmic-dolphin/api-client";
+import type { Bookmark, Digest, FeedItem as ApiFeedItem, HomeSection } from "@cosmic-dolphin/api-client";
 
 import { shareUrlForSlug } from "@/components/bookmark/detail/detail-data";
 import { extractDomain, formatSavedAt } from "@/components/bookmark/library/row-data";
@@ -192,6 +192,24 @@ export function toHomeEntries(
     }
   }
   return entries;
+}
+
+/** One shelf above the ranked list. Clients render every kind the same way. */
+export interface HomeShelfSection {
+  kind: string;
+  title: string;
+  /** Never empty, and every entry has somewhere to open. */
+  entries: HomeBookmarkEntry[];
+}
+
+/** Server sections into shelves, through the same adapter as the ranked rows. */
+export function toHomeShelves(sections: HomeSection[], now: Date = new Date()): HomeShelfSection[] {
+  return sections.flatMap((section) => {
+    const entries = toHomeEntries(section.items, now).filter(
+      (entry): entry is HomeBookmarkEntry => entry.kind === "bookmark" && entry.href !== undefined,
+    );
+    return entries.length > 0 ? [{ kind: section.kind, title: section.title, entries }] : [];
+  });
 }
 
 export function dedupeHomeEntries(entries: HomeEntry[]): HomeEntry[] {
