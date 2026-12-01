@@ -5,6 +5,7 @@ import {
   FeedItem,
   FeedResponse,
   FeedScope,
+  HomeSection,
   ServiceContainer,
   createDatabase,
   createServiceContainer,
@@ -221,7 +222,7 @@ export default async function feedRoutes(fastify: FastifyInstance) {
 
 export async function registerFeedRoutes(
   fastify: FastifyInstance,
-  services: Pick<ServiceContainer, "feed">,
+  services: Pick<ServiceContainer, "feed" | "homeSections">,
   authenticate: preHandlerHookHandler,
   includeSignals: boolean
 ) {
@@ -378,6 +379,28 @@ export async function registerFeedRoutes(
       const errorMessage =
         error instanceof Error ? error.message : String(error);
       fastify.log.error({ errorMessage }, "Get feed rail error");
+      return reply.status(500).send({ error: "Internal server error" });
+    }
+  });
+
+  /**
+   * Home's sections, the shelves above the ranked For you feed. A section
+   * that failed to load is omitted and logged by kind; the rest still arrive.
+   */
+  fastify.get<{
+    Reply: { sections: HomeSection[] } | { error: string };
+  }>("/feed/sections", { preHandler: authenticate }, async (request, reply) => {
+    try {
+      const { sections, failures } = await services.homeSections.getSections(request.userId!);
+      for (const { kind, error } of failures) {
+        const errorMessage = error instanceof Error ? error.message : String(error);
+        fastify.log.error({ kind, user_id: request.userId, errorMessage }, "Home section dropped");
+      }
+      return reply.send({ sections });
+    } catch (error) {
+      const errorMessage =
+        error instanceof Error ? error.message : String(error);
+      fastify.log.error({ errorMessage }, "Get home sections error");
       return reply.status(500).send({ error: "Internal server error" });
     }
   });

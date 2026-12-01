@@ -5,6 +5,7 @@ import {
   DEFAULT_FEED_WEIGHTS,
   FEED_SIGNAL_NAMES,
   FeedRankingServiceImpl,
+  HomeSectionsServiceImpl,
   applyAuthorDiversity,
   mergeFeedRankingConfig,
   seenDecayMultiplier,
@@ -14,6 +15,7 @@ import {
   type FeedImpressionRow,
   type FeedRankingConfigOverrides,
   type FeedRepository,
+  type HomeSectionsService,
   type FinishedReadRow,
   type FollowedSaveRow,
   type RecentlyServedRow,
@@ -1148,7 +1150,7 @@ describe("viewer like truth on every page", () => {
     repository.ownUnread = [bookmarkRow({ id: "a", created_at: new Date(), updated_at: new Date() })];
     const { default: Fastify } = await import("fastify");
     const app = Fastify();
-    await registerFeedRoutes(app, { feed: makeService(repository) }, async (request) => { request.userId = VIEWER; }, false);
+    await registerFeedRoutes(app, { feed: makeService(repository), homeSections: new HomeSectionsServiceImpl(repository) }, async (request) => { request.userId = VIEWER; }, false);
     try {
       const address = await app.listen({ port: 0, host: "127.0.0.1" });
       const response = await fetch(`${address}/bookmarks/feed`);
@@ -1779,6 +1781,103 @@ describe("GET /feed/rail", () => {
   });
 });
 
+describe("GET /feed/sections", () => {
+  const signedIn = async (request: { userId?: string }) => { request.userId = VIEWER; };
+
+  async function serve(
+    homeSections: HomeSectionsService,
+    authenticate: Parameters<typeof registerFeedRoutes>[2] = signedIn,
+  ) {
+    const { default: Fastify } = await import("fastify");
+    const logs: { msg: string; kind?: string; errorMessage?: string }[] = [];
+    const app = Fastify({ logger: { stream: { write: (line: string) => logs.push(JSON.parse(line)) } } });
+    await registerFeedRoutes(app, { feed: makeService(new FakeFeedRepository()), homeSections }, authenticate, false);
+    const address = await app.listen({ port: 0, host: "127.0.0.1" });
+    return { app, address, logs };
+  }
+
+  it("serves the reader's last saves through the generated client, in server order", async () => {
+    const repository = new FakeFeedRepository();
+    repository.recentSaves = [
+      bookmarkRow({ id: "newest", title: "Newest save", created_at: daysAgo(0.1) }),
+      bookmarkRow({ id: "older", title: "Older save", read_at: daysAgo(0.5), created_at: daysAgo(2) }),
+    ];
+    const { app, address } = await serve(new HomeSectionsServiceImpl(repository));
+    try {
+      const { FeedApi, Configuration } = await import("@cosmic-dolphin/api-client");
+      const body = await new FeedApi(new Configuration({ basePath: address })).feedSections();
+
+      expect(body.sections.map(({ kind, title }) => ({ kind, title }))).toEqual([{ kind: "recent_saves", title: "Your last saves" }]);
+      const items = body.sections[0].items;
+      expect(items.map((item) => [item.type, item.bookmark?.id, item.bookmark?.title])).toEqual([
+        ["own_save", "newest", "Newest save"],
+        ["own_save", "older", "Older save"],
+      ]);
+      expect(items[1].bookmark?.isRead).toBe(true);
+      expect(items.some((item) => item.rankingReason || item.actor || item.signals)).toBe(false);
+    } finally {
+      await app.close();
+    }
+  });
+
+  it("omits an empty section rather than sending an empty shelf", async () => {
+    const { app, address } = await serve(new HomeSectionsServiceImpl(new FakeFeedRepository()));
+    try {
+      const response = await fetch(`${address}/feed/sections`);
+      expect(response.status).toBe(200);
+      expect(await response.json()).toEqual({ sections: [] });
+    } finally {
+      await app.close();
+    }
+  });
+
+  it("reads nothing for a request the auth hook refuses", async () => {
+    let reads = 0;
+    const counting: HomeSectionsService = { getSections: async () => { reads += 1; return { sections: [], failures: [] }; } };
+    const { app, address } = await serve(counting, async (_request, reply) => {
+      await reply.status(401).send({ error: "Unauthorized" });
+    });
+    try {
+      const response = await fetch(`${address}/feed/sections`);
+      expect(response.status).toBe(401);
+      expect(reads).toBe(0);
+    } finally {
+      await app.close();
+    }
+  });
+
+  it("answers 500 when the sections read itself fails", async () => {
+    const failing: HomeSectionsService = { getSections: async () => { throw new Error("pool exhausted"); } };
+    const { app, address } = await serve(failing);
+    try {
+      const response = await fetch(`${address}/feed/sections`);
+      expect(response.status).toBe(500);
+      expect(await response.json()).toEqual({ error: "Internal server error" });
+    } finally {
+      await app.close();
+    }
+  });
+
+  it("serves the sections that loaded and logs a dropped one by kind", async () => {
+    const service = new HomeSectionsServiceImpl(new FakeFeedRepository(), [
+      { kind: "recent_saves", title: "Broken shelf", load: async () => { throw new Error("shelf query failed"); } },
+      { kind: "recent_saves", title: "Working shelf", load: async () => [{ type: "own_save" }] },
+    ]);
+    const { app, address, logs } = await serve(service);
+    try {
+      const response = await fetch(`${address}/feed/sections`);
+      expect(response.status).toBe(200);
+      const body = await response.json() as { sections: { title: string }[] };
+      expect(body.sections.map((section) => section.title)).toEqual(["Working shelf"]);
+      expect(logs.filter((line) => line.msg === "Home section dropped")).toEqual([
+        expect.objectContaining({ kind: "recent_saves", errorMessage: "shelf query failed" }),
+      ]);
+    } finally {
+      await app.close();
+    }
+  });
+});
+
 // Real HTTP + PostgreSQL + ranker; fictional auth exists only at the route
 // registration boundary, never in normal middleware.
 it("real ranked feed excludes own future snoozes and retains elapsed/null saves", async () => {
@@ -1796,7 +1895,7 @@ it("real ranked feed excludes own future snoozes and retains elapsed/null saves"
       { user_id: owner, source_url: "https://null.example/one", processing_status: "completed", later_until: null },
     ]).returning(["id", "source_url"]).execute();
     const feed = new FeedRankingServiceImpl(new FeedRepositoryImpl(db), new SocialServiceImpl(new SocialRepositoryImpl(db)), "test");
-    await registerFeedRoutes(app, { feed }, async request => { request.userId = owner; }, false);
+    await registerFeedRoutes(app, { feed, homeSections: new HomeSectionsServiceImpl(new FeedRepositoryImpl(db)) }, async request => { request.userId = owner; }, false);
     const address = await app.listen({ port: 0, host: "127.0.0.1" });
     const response = await fetch(`${address}/bookmarks/feed?scope=for_you&limit=15`);
     expect(response.status).toBe(200);
