@@ -1,4 +1,4 @@
-Current delivery: [ready PR #273](https://github.com/pffreitas/cosmic-dolphin/pull/273) is published and linked. CI and authorized merge remain pending. [Round 4 APPROVE](../round4-review.md) covers the unchanged application inputs, including the supplemental Save correction on `ceaf2bbb`. All four rounds are used. Existing proof and limits below retain their stated boundaries. Earlier delivery restrictions below are historical.
+Current delivery: [feature PR #273](https://github.com/pffreitas/cosmic-dolphin/pull/273) merged into main at `c7fd5abe37d22f6817bde2279b35fb6b15bf5af6` after both PR checks passed on `2cca2de4`. [Round 4 APPROVE](../round4-review.md) covers the unchanged application inputs, including the supplemental Save correction on `ceaf2bbb`. All four rounds are used. Deployment and native distribution remain separate and unverified. Existing proof and limits below retain their stated boundaries. Earlier delivery restrictions below are historical.
 
 # Mac continuation proof · 2026-12-01
 

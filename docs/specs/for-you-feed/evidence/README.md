@@ -1,6 +1,6 @@
-Current delivery: [ready PR #273](https://github.com/pffreitas/cosmic-dolphin/pull/273) is published and linked. CI and authorized merge remain pending. [Round 4 APPROVE](round4-review.md) covers the unchanged application inputs, including the supplemental Save correction on `ceaf2bbb`. All four rounds are used. Existing proof and limits below retain their stated boundaries. Earlier delivery restrictions below are historical.
+Current delivery: [feature PR #273](https://github.com/pffreitas/cosmic-dolphin/pull/273) merged into main at `c7fd5abe37d22f6817bde2279b35fb6b15bf5af6` after both PR checks passed on `2cca2de4`. [Round 4 APPROVE](round4-review.md) covers the unchanged application inputs, including the supplemental Save correction on `ceaf2bbb`. All four rounds are used. Deployment and native distribution remain separate and unverified. Existing proof and limits below retain their stated boundaries. Earlier delivery restrictions below are historical.
 
-Current full-send state: [Linux release-input proof](release/README.md) passes. Publication succeeded on 2026-12-01. No merge or rollout has occurred.
+Current full-send state: [Linux release-input proof](release/README.md) passes. Feature publication and merge succeeded on 2026-12-01. The final documentation receipt completes housekeeping when integrated into main. [Tasks](../tasks.md) records the triggered workflows, one post-merge Maven HTTP 429 retry, cleanup and follow-ups.
 
 # For you availability implementation evidence
 
