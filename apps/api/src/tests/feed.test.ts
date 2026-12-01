@@ -205,6 +205,11 @@ class FakeFeedRepository implements FeedRepository {
     return this.pending.slice(0, limit);
   }
 
+  recentSaves: BookmarkRow[] = [];
+  async findRecentSaves(_userId: string, limit: number): Promise<BookmarkRow[]> {
+    return this.recentSaves.slice(0, limit);
+  }
+
   async findEligibleDigests(
     _userId: string,
     since: Date,

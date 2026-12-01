@@ -158,6 +158,15 @@ export interface FeedRepository {
   findOwnState?(userId: string, ids: string[]): Promise<BookmarkRow[]>;
 
   /**
+   * Home's "Your last saves": the viewer's own saves, newest first, capped.
+   *
+   * Read and Later saves are included, because a save is a save. Archived
+   * saves are not, and neither are saves still processing: Saving now owns
+   * those.
+   */
+  findRecentSaves(userId: string, limit: number): Promise<BookmarkRow[]>;
+
+  /**
    * Live counts and the viewer's own membership for one returned page, in one
    * query. A subject whose row no longer exists is absent from the result.
    */
@@ -429,6 +438,19 @@ export class FeedRepositoryImpl
         .limit(limit)
         .execute();
     }, "findOwnUnread");
+  }
+
+  async findRecentSaves(userId: string, limit: number): Promise<BookmarkRow[]> {
+    return this.executeQuery(() => this.db
+      .selectFrom("bookmarks")
+      .selectAll()
+      .where("user_id", "=", userId)
+      .where("is_archived", "=", false)
+      .where("processing_status", "!=", "processing")
+      .orderBy("created_at", "desc")
+      .orderBy("id", "desc")
+      .limit(limit)
+      .execute(), "findRecentSaves");
   }
 
   async findOwnState(userId: string, ids: string[]): Promise<BookmarkRow[]> {
