@@ -1,0 +1,54 @@
+[
+  {
+    "case": "acknowledged refill and Undo without duplicate",
+    "passed": true
+  },
+  {
+    "case": "failed ordinary write restores card and SQL unread",
+    "passed": true
+  },
+  {
+    "case": "pending plus reading",
+    "passed": true
+  },
+  {
+    "case": "pending-only processing copy",
+    "passed": true
+  },
+  {
+    "case": "returning caught-up",
+    "passed": true
+  },
+  {
+    "case": "first-save onboarding",
+    "passed": true
+  },
+  {
+    "case": "zero-library public slug navigation",
+    "passed": true
+  },
+  {
+    "case": "public unavailable without private fallback",
+    "passed": true
+  },
+  {
+    "case": "same-account cached feed failure retained",
+    "passed": true
+  },
+  {
+    "case": "account switch clears active private input and cards",
+    "passed": true
+  },
+  {
+    "case": "held feed completion fences account switch",
+    "passed": true
+  },
+  {
+    "case": "active save form fences account switch",
+    "passed": true
+  },
+  {
+    "case": "uncached initial error never claims exhaustion",
+    "passed": true
+  }
+]

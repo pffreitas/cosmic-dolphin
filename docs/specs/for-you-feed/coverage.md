@@ -2,7 +2,7 @@
 
 Contract: [Approved r1](2026-11-28-for-you-feed.md). Task state: [tasks](tasks.md).
 
-Reviewed candidate `226c0662537f5e3f910d44f182f3b8062ea29739`. Evidence links below are retained logs, not claims of rendered or device acceptance. Partial and pending rows remain unfinished. Whole-feature Sol review approved after 3 rounds. Incomplete proof rows remain explicit; review approval does not certify those surfaces.
+Reviewed candidate `226c0662537f5e3f910d44f182f3b8062ea29739`. Evidence links below are retained logs, not claims of rendered or device acceptance. Partial and pending rows remain unfinished. Whole-feature Sol review approved after 3 rounds on that head. [Mac continuation](evidence/mac/README.md) adds 13 simulator and 12 actual-browser journeys plus a locally verified inherited Save owner fix; that supplemental fix was not included in the earlier reviewed head. Other partial proof rows remain explicit.
 
 | Contract | Required observable proof | Evidence / state |
 | --- | --- | --- |
@@ -40,3 +40,7 @@ S5 replacement-props cleanup is covered by the test-first [failure](evidence/rou
 Fresh session discovery: Device hub/Agent access is ready, Android platform available, zero devices. `device_open` failed with `No android devices were found on host local. Call device_list to see why.` Follow-up list remains empty. This replaces the earlier disabled-access diagnosis. Linux image builds remain required before release, independently of PR creation.
 
 [Current-app browser fixture evidence](evidence/fresh-session-validation.md) records compact/desktop light/dark rendering, keyboard focus and general states. It does not close recovered/public navigation, acknowledged refill/Undo, pending-only/caught-up, or account-switch acceptance in a live browser/native binary. Existing renderer and HTTP proofs remain the evidence for those behaviors.
+
+## Mac continuation — 2026-12-01
+
+[Mac proof](evidence/mac/README.md) supersedes the historical no-device/browser-navigation gaps for G-3, public-slug/unavailable navigation, mixed/pending/caught-up/first-save/error states, acknowledged single-head refill, Undo/rollback and A→B active input/form/request journeys. Native source ran in the existing simulator shell with the current Metro bundle; it is not a newly signed artifact. Browser journeys use actual Next routes and local business endpoints. The inherited Save form leak was corrected and tested; native Undo-center overlap remains base-only. Actual browser network-disconnection, signed/physical/spoken accessibility, Linux release images and the remaining exhaustive/scale SQL rows are still unproved at those boundaries. No additional review round or hardware gate.

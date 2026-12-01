@@ -1,0 +1,86 @@
+{
+  "results": [
+    {
+      "case": "failed Home feedback restores card",
+      "passed": true,
+      "text": "Skip to content\nCosmic Dolphin\nHome\nExplore\nSearch\nLibrary\nAll saves\n1\nInbox\n1\nRead later\n1\nArchive\n0\nCollections\n\nCollections appear here as Cosmic finds groupings worth keeping.\n\nPA\nProof A\na@example.invalid\nPaste a link to save it, or search your library\n⌘K\n\nTuesday, December 1\n\nGood afternoon, Proof\n\nRanked for what you're likely to finish · updated just now\n\nFor you\nFollowing\nUnread\nexample.invalid\n28w ago\nRecovered old reading\n\nFictional reading for local feature validation.\n\nThat's everything for now.\n\nYour topics this week\n\nTopics appear once the pipeline has tagged a few saves.\n\nPeople you follow\n\nYou're not following anyone yet. Explore is where you find people.\n\nThat didn't reach the ranker\n\nNothing was changed. Try again."
+    },
+    {
+      "case": "mixed",
+      "passed": true,
+      "text": "Skip to content\nCosmic Dolphin\nHome\nExplore\nSearch\nLibrary\nAll saves\n2\nInbox\n2\nRead later\n2\nArchive\n0\nCollections\n\nCollections appear here as Cosmic finds groupings worth keeping.\n\nPA\nProof A\na@example.invalid\nPaste a link to save it, or search your library\n⌘K\n\nTuesday, December 1\n\nGood afternoon, Proof\n\nRanked for what you're likely to finish · updated just now\n\nFor you\nFollowing\nUnread\nE\nPreparing local reading\njust now\n\nPreparing local reading: Tagging\n\nExtracted content\nSummarising…\nTagging\nFiling into a collection\nexample.invalid\n28w ago\nRecovered old reading\n\nFictional reading for local feature validation.\n\nThat's everything for now.\n\nYour topics this week\n\nTopics appear once the pipeline has tagged a few saves.\n\nPeople you follow\n\nYou're not following anyone yet. Explore is where you find people."
+    },
+    {
+      "case": "pending",
+      "passed": true,
+      "text": "Skip to content\nCosmic Dolphin\nHome\nExplore\nSearch\nLibrary\nAll saves\n1\nInbox\n1\nRead later\n1\nArchive\n0\nCollections\n\nCollections appear here as Cosmic finds groupings worth keeping.\n\nPA\nProof A\na@example.invalid\nPaste a link to save it, or search your library\n⌘K\n\nTuesday, December 1\n\nGood afternoon, Proof\n\nRanked for what you're likely to finish · updated just now\n\nFor you\nFollowing\nUnread\nE\nPreparing local reading\njust now\n\nPreparing local reading: Tagging\n\nExtracted content\nSummarising…\nTagging\nFiling into a collection\n\nYour link is being prepared.\n\nReading picks will appear when available.\n\nYour topics this week\n\nTopics appear once the pipeline has tagged a few saves.\n\nPeople you follow\n\nYou're not following anyone yet. Explore is where you find people."
+    },
+    {
+      "case": "empty",
+      "passed": true,
+      "text": "Skip to content\nCosmic Dolphin\nHome\nExplore\nSearch\nLibrary\nAll saves\n1\nInbox\n1\nRead later\n0\nArchive\n0\nCollections\n\nCollections appear here as Cosmic finds groupings worth keeping.\n\nPA\nProof A\na@example.invalid\nPaste a link to save it, or search your library\n⌘K\n\nTuesday, December 1\n\nGood afternoon, Proof\n\nRanked for what you're likely to finish · updated just now\n\nFor you\nFollowing\nUnread\n\nYou're caught up for now.\n\nNo more reading picks right now. Save a link to bring something new into your library.\n\nSave link\nYour topics this week\n\nTopics appear once the pipeline has tagged a few saves.\n\nPeople you follow\n\nYou're not following anyone yet. Explore is where you find people."
+    },
+    {
+      "case": "new",
+      "passed": true,
+      "text": "Skip to content\nCosmic Dolphin\nHome\nExplore\nSearch\nLibrary\nAll saves\n0\nInbox\n0\nRead later\n0\nArchive\n0\nCollections\n\nCollections appear here as Cosmic finds groupings worth keeping.\n\nPA\nProof A\na@example.invalid\nPaste a link to save it, or search your library\n⌘K\nSave your first link.\n\nPaste a URL and it is yours in a second — summarised, tagged and filed while you carry on. Home fills in as you save.\n\nSave link\nTry one of these\nevery.to\nstratechery.com\narxiv.org\n1. It lands in your library\nA row appears the moment you paste — readable before anything else happens.\n2. Cosmic writes a brief\nA short summary and the points worth keeping, naming the page it came from.\n3. It gets filed, and Home fills in\nCollections form as you save; move anything and it stays where you put it."
+    },
+    {
+      "case": "error",
+      "passed": true,
+      "text": "Skip to content\nCosmic Dolphin\nHome\nExplore\nSearch\nLibrary\nAll saves\n0\nInbox\n0\nRead later\n0\nArchive\n0\nCollections\n\nCollections appear here as Cosmic finds groupings worth keeping.\n\nPA\nProof A\na@example.invalid\nPaste a link to save it, or search your library\n⌘K\n\nTuesday, December 1\n\nGood afternoon, Proof\n\nRanked for what you're likely to finish · updated just now\n\nFor you\nFollowing\nUnread\n\nWe couldn't reach your feed.\n\nRetry\nYour topics this week\n\nTopics appear once the pipeline has tagged a few saves.\n\nPeople you follow\n\nYou're not following anyone yet. Explore is where you find people."
+    },
+    {
+      "case": "zero-library public slug navigation",
+      "passed": true,
+      "text": "Skip to content\nCosmic Dolphin\nHome\nExplore\nSearch\nLibrary\nAll saves\n0\nInbox\n0\nRead later\n0\nArchive\n0\nCollections\n\nCollections appear here as Cosmic finds groupings worth keeping.\n\nPA\nProof A\na@example.invalid\nPaste a link to save it, or search your library\n⌘K\nPublic fallback reading\nPA\nProof AUTHOR\nshared\nE\nexample.invalid\njust now\nSave to your library\nOpen original\nCosmic brief\n\nFictional reading for local feature validation.\n\nE\nexample.invalid\nsummarised from the full article\nSave\nComments\n\nNo comments yet.\n\nComment"
+    },
+    {
+      "case": "unavailable public detail no private fallback",
+      "passed": true,
+      "text": "Skip to content\nCosmic Dolphin\nHome\nExplore\nSearch\nLibrary\nAll saves\n0\nInbox\n0\nRead later\n0\nArchive\n0\nCollections\n\nCollections appear here as Cosmic finds groupings worth keeping.\n\nPA\nProof A\na@example.invalid\nPaste a link to save it, or search your library\n⌘K\n\nThis link isn't shared any more\n\nThe person who shared it may have made it private, or deleted the save.\n\nGo to Cosmic Dolphin"
+    },
+    {
+      "case": "recovered detail read and Undo",
+      "passed": true,
+      "text": "Skip to content\nCosmic Dolphin\nHome\nExplore\nSearch\nLibrary\nAll saves\n1\nInbox\n1\nRead later\n1\nArchive\n0\nCollections\n\nCollections appear here as Cosmic finds groupings worth keeping.\n\nPA\nProof A\na@example.invalid\nPaste a link to save it, or search your library\n⌘K\nLibrary\nRecovered old reading\nE\nexample.invalid\nyou saved this\n28w ago\nMark as read\nOpen original\nShare\nCosmic brief\n\nFictional reading for local feature validation.\n\nE\nexample.invalid\nsummarised from the full article\nRegenerate\nSaved\nComments\n\nNo comments yet.\n\nComment"
+    },
+    {
+      "case": "A to B with actual refill held",
+      "passed": true,
+      "text": "Skip to content\nCosmic Dolphin\nHome\nExplore\nSearch\nLibrary\nAll saves\n1\nInbox\n1\nRead later\n1\nArchive\n0\nCollections\n\nCollections appear here as Cosmic finds groupings worth keeping.\n\nPB\nProof B\nb@example.invalid\nPaste a link to save it, or search your library\n⌘K\n\nTuesday, December 1\n\nGood afternoon, Proof\n\nRanked for what you're likely to finish · updated just now\n\nFor you\nFollowing\nUnread\nexample.invalid\njust now\nAccount B private reading\n\nFictional reading for local feature validation.\n\nThat's everything for now.\n\nYour topics this week\n\nTopics appear once the pipeline has tagged a few saves.\n\nPeople you follow\n\nYou're not following anyone yet. Explore is where you find people.\n\nYou won't see that again"
+    },
+    {
+      "case": "active private save form A to B",
+      "passed": true,
+      "text": "Skip to content\nPaste a link to save it, or search your library\n\nTuesday, December 1\n\nGood afternoon, Proof\n\nRanked for what you're likely to finish · updated just now\n\nFor you\nFollowing\nUnread\nexample.invalid\n7m ago\nAccount B private reading\n\nFictional reading for local feature validation.\n\nThat's everything for now.",
+      "fields": {
+        "dialogs": [],
+        "fields": [
+          ""
+        ]
+      }
+    },
+    {
+      "case": "last-card held acknowledgement and exactly one refill",
+      "passed": true,
+      "text": "Skip to content\nCosmic Dolphin\nHome\nExplore\nSearch\nLibrary\nAll saves\n1\nInbox\n1\nRead later\n1\nArchive\n0\nCollections\n\nCollections appear here as Cosmic finds groupings worth keeping.\n\nPA\nProof A\na@example.invalid\nPaste a link to save it, or search your library\n⌘K\n\nTuesday, December 1\n\nGood afternoon, Proof\n\nRanked for what you're likely to finish · updated just now\n\nFor you\nFollowing\nUnread\n\nYou're caught up for now.\n\nNo more reading picks right now. Save a link to bring something new into your library.\n\nSave link\nYour topics this week\n\nTopics appear once the pipeline has tagged a few saves.\n\nPeople you follow\n\nYou're not following anyone yet. Explore is where you find people.\n\nYou won't see that again"
+    }
+  ],
+  "observations": {
+    "held": "Skip to content\nCosmic Dolphin\nHome\nExplore\nSearch\nLibrary\nAll saves\n1\nInbox\n1\nRead later\n1\nArchive\n0\nCollections\n\nCollections appear here as Cosmic finds groupings worth keeping.\n\nPA\nProof A\na@example.invalid\nPaste a link to save it, or search your library\n⌘K\n\nTuesday, December 1\n\nGood afternoon, Proof\n\nRanked for what you're likely to finish · updated just now\n\nFor you\nFollowing\nUnread\n\nThat's everything for now.\n\nYour topics this week\n\nTopics appear once the pipeline has tagged a few saves.\n\nPeople you follow\n\nYou're not following anyone yet. Explore is where you find people.",
+    "public": "Skip to content\nCosmic Dolphin\nHome\nExplore\nSearch\nLibrary\nAll saves\n0\nInbox\n0\nRead later\n0\nArchive\n0\nCollections\n\nCollections appear here as Cosmic finds groupings worth keeping.\n\nPA\nProof A\na@example.invalid\nPaste a link to save it, or search your library\n⌘K\nPublic fallback reading\nPA\nProof AUTHOR\nshared\nE\nexample.invalid\njust now\nSave to your library\nOpen original\nCosmic brief\n\nFictional reading for local feature validation.\n\nE\nexample.invalid\nsummarised from the full article\nSave\nComments\n\nNo comments yet.\n\nComment",
+    "unavailable": "Skip to content\nCosmic Dolphin\nHome\nExplore\nSearch\nLibrary\nAll saves\n0\nInbox\n0\nRead later\n0\nArchive\n0\nCollections\n\nCollections appear here as Cosmic finds groupings worth keeping.\n\nPA\nProof A\na@example.invalid\nPaste a link to save it, or search your library\n⌘K\n\nThis link isn't shared any more\n\nThe person who shared it may have made it private, or deleted the save.\n\nGo to Cosmic Dolphin",
+    "read": "Skip to content\nCosmic Dolphin\nHome\nExplore\nSearch\nLibrary\nAll saves\n1\nInbox\n1\nRead later\n1\nArchive\n0\nCollections\n\nCollections appear here as Cosmic finds groupings worth keeping.\n\nPA\nProof A\na@example.invalid\nPaste a link to save it, or search your library\n⌘K\nLibrary\nRecovered old reading\nE\nexample.invalid\nyou saved this\n28w ago\nMark as unread\nOpen original\nShare\nCosmic brief\n\nFictional reading for local feature validation.\n\nE\nexample.invalid\nsummarised from the full article\nRegenerate\nSaved\nComments\n\nNo comments yet.\n\nComment\n\nMarked as read\n\nUndo",
+    "undo": "Skip to content\nCosmic Dolphin\nHome\nExplore\nSearch\nLibrary\nAll saves\n1\nInbox\n1\nRead later\n1\nArchive\n0\nCollections\n\nCollections appear here as Cosmic finds groupings worth keeping.\n\nPA\nProof A\na@example.invalid\nPaste a link to save it, or search your library\n⌘K\nLibrary\nRecovered old reading\nE\nexample.invalid\nyou saved this\n28w ago\nMark as read\nOpen original\nShare\nCosmic brief\n\nFictional reading for local feature validation.\n\nE\nexample.invalid\nsummarised from the full article\nRegenerate\nSaved\nComments\n\nNo comments yet.\n\nComment",
+    "privateFormFailure": "Skip to content\nPaste a link to save it, or search your library\n\nTuesday, December 1\n\nGood afternoon, Proof\n\nRanked for what you're likely to finish · updated 4 min ago\n\nFor you\nFollowing\nUnread\nexample.invalid\njust now\nAccount B private reading\n\nFictional reading for local feature validation.\n\nThat's everything for now.\n\nSave private link\n\nWe can't read or summarize this page, but we can keep it at hand. Add a short note and Cosmic Dolphin will organize it for quick access.\n\nLink\n\nAccount A Secret\nBrief description\nCancel\nSave\nClose",
+    "privateFormA": "Skip to content\nPaste a link to save it, or search your library\n\nTuesday, December 1\n\nGood afternoon, Proof\n\nRanked for what you're likely to finish · updated just now\n\nFor you\nFollowing\nUnread\nexample.invalid\n28w ago\nRecovered old reading\n\nFictional reading for local feature validation.\n\nThat's everything for now.\n\nSave private link\n\nWe can't read or summarize this page, but we can keep it at hand. Add a short note and Cosmic Dolphin will organize it for quick access.\n\nLink\n\nAccount A Secret\nBrief description\nCancel\nSave\nClose",
+    "privateFormB": "Skip to content\nPaste a link to save it, or search your library\n\nTuesday, December 1\n\nGood afternoon, Proof\n\nRanked for what you're likely to finish · updated just now\n\nFor you\nFollowing\nUnread\nexample.invalid\n7m ago\nAccount B private reading\n\nFictional reading for local feature validation.\n\nThat's everything for now.",
+    "privateFormFields": {
+      "dialogs": [],
+      "fields": [
+        ""
+      ]
+    }
+  }
+}

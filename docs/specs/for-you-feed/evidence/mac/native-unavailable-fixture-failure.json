@@ -1,0 +1,35 @@
+[
+  {
+    "case": "acknowledged refill and Undo without duplicate",
+    "passed": true
+  },
+  {
+    "case": "failed ordinary write restores card and SQL unread",
+    "passed": true
+  },
+  {
+    "case": "pending plus reading",
+    "passed": true
+  },
+  {
+    "case": "pending-only processing copy",
+    "passed": true
+  },
+  {
+    "case": "returning caught-up",
+    "passed": true
+  },
+  {
+    "case": "first-save onboarding",
+    "passed": true
+  },
+  {
+    "case": "zero-library public slug navigation",
+    "passed": true
+  },
+  {
+    "case": "failure",
+    "passed": false,
+    "error": "Missing Bookmark not found\nPage: com.cosmicdolphin.app\nApp: com.cosmicdolphin.app\nSnapshot: 7 nodes\nHint: React Native warning/error overlay detected. It overlays part of the app and should be handled before interacting.\nRun: agent-device react-native dismiss-overlay\nThe command verifies the overlay is gone. Run agent-device snapshot -i afterward only when you need fresh refs for the next action.\n@e1 [application] \"Cosmic Dolphin\"\n@e2 [text-field] \"Paste a link or search\" [editable]\n@e3 [text] \"Something went wrong\"\n@e4 [text] \"Response returned an error code\"\n@e5 [button] \"Try again\"\n@e6 [button] \"Open navigation\"\n@e7 [other] \"!, Error fetching bookmark: ResponseError: Response returned an error code\"\n\nWarning: Hint: React Native warning/error overlay detected. It overlays part of the app and should be handled before interacting. Run: agent-device react-native dismiss-overlay The command verifies the overlay is gone. Run agent-device snapshot -i afterward only when you need fresh refs for the next action.\n"
+  }
+]

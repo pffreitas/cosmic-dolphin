@@ -2,10 +2,10 @@
 
 ## Current outcome and next gate
 
-- Outcome: implementation review APPROVED after 3 Sol high rounds on `226c0662537f5e3f910d44f182f3b8062ea29739`. All S1–S5 resolved. Native device acceptance remains incomplete; 36 current-app browser fixture layout cases and eight states passed; see [evidence](evidence/fresh-session-validation.md). No complete feature acceptance or ready PR is claimed.
-- Owner: operator requested transfer to the linked MacBook on 2026-12-01. Mac continuation owns remaining feature validation and ready-PR preparation after launch; Linux session stops implementation/evidence edits after handoff. All review delegates finished. No new review round is authorized.
-- Next gate: on the linked MacBook, discover and open an available iOS simulator or Android emulator through Device Hub, finish remaining feature-specific browser/native journeys, then open one ready PR targeting main. Linux API/worker image proof is a separate before-release gate, not a prerequisite to PR creation. No new implementation review round is authorized by this record.
-- Blocker: native acceptance remains incomplete. Android Emulator 37.3.10 and Android 15 Google APIs x86_64 image are now installed; `Cosmic_Pixel_4_API_35` appears in local Device Hub. Opening fails before coming online. The tool-advised diagnostic confirms `x86_64 emulation currently requires hardware acceleration!` and `KVM requires a CPU that supports vmx or svm`. This VM exposes neither vmx/svm nor `/dev/kvm`; host virtualization support is needed. iOS remains unavailable on Linux. Feature-specific browser journeys also remain incomplete. No known unresolved reviewed implementation finding.
+- Outcome: local continuation feature proof complete: 13 native simulator cases and 12 actual Next browser journeys pass; [Mac evidence](evidence/mac/README.md). Native recovered old/12-served content and both clients' public-slug/read/refill/rollback/owner behavior are proved at those local boundaries. An inherited web Save form owner leak was reproduced and fixed with two red→green regressions plus actual browser proof.
+- Owner: MacBook primary continuation on `for-you-feed-mac-validation`, exact starting head `e98e3a9efe6f64bb84086fd0aaea858688624321`. Untracked `.Jules/sentinel.md` preserved.
+- Next gate: open one ready PR targeting live main after final source/evidence bookkeeping. No merge/release/TestFlight authorization. Linux image proof remains before release.
+- Blocker: none for the authorized local feature/ready-PR scope. Native Undo center is covered by inherited floating navigation (base-only); visible-edge Undo works. Actual browser network loss, signed/physical/spoken accessibility and the broader partial SQL matrix remain separate proof gaps, not newly added gates.
 - Authorization: implement and prepare PR. No merge, production deployment or TestFlight authorization.
 - Release state: not merged; backend/web not deployed by this task; no native binary built/submitted/distributed by this task.
 
@@ -73,7 +73,7 @@ Review also identified base-only feedback cascade and web active-capture onboard
 
 ## Delivery handoff
 
-- Final reviewed application/package/script diff: 23 files, 1,008 insertions, 116 deletions against effective base. Code remained unchanged after approval. Final bookkeeping is documentation only.
+- Final reviewed application/package/script diff: 23 files, 1,008 insertions, 116 deletions against effective base. Code remained unchanged after approval through the Linux handoff. The later Mac continuation adds the explicitly recorded inherited Save owner correction and local evidence.
 - Spec/prototype approval hashes remain identical to original handoff. Remote main re-fetched after approval and remains `9c0b90f27b7fbe73d748bd756dff34ced518443e`.
 - Sol rounds reproduced and fixed five findings. No declined implementation findings. Review usage was not exposed.
 - No branch push, PR, merge, deployment or TestFlight occurred. file-pr requires required tasks/local proof before filing; native device acceptance remains incomplete. Linux image proof is not a PR blocker. Linux images remain mandatory before release even after PR readiness.
@@ -93,3 +93,7 @@ Review also identified base-only feedback cascade and web active-capture onboard
 Operator requested moving the work to the MacBook where simulator/emulator support is available. Source handoff starts from clean `c88c924e2b9bceb5383f181a9eca8e11c32f1b96`; all source/evidence are committed. Live `origin/main` fetched before transfer remains `9c0b90f27b7fbe73d748bd756dff34ced518443e`. Transfer uses the published feature branch, preserving approved implementation head `226c066` and the 3/3 APPROVE review ledger. No environment files or secrets are transferred.
 
 Linked destination: macOS project `/Users/paulo.freitas/ws/cosmic-dolphin`, environment `4718b5fe-85e1-4755-8df6-92d7be5488df`. T3 prepares its isolated continuation worktree from the published feature head. Destination must verify source and device availability afresh; Linux's KVM blocker does not establish Mac device state. Existing renderer/HTTP/browser-fixture proof remains valid at its documented boundaries. No broad gate rerun without a new change, failure or unresolved concern; no additional review round, merge, production deployment or TestFlight authorization.
+
+## Mac local acceptance — 2026-12-01
+
+See [the compact Mac record](evidence/mac/README.md) for current proof, failures, limits and reproduction. Original approved artifacts and all commits are preserved. The persistent Sol ledger remains 3/3 APPROVE on `226c066`; no new agent or review round was used. The supplemental web Save owner fix was locally verified after that review and is explicitly outside its reviewed head. Local fixture/auth changes do not alter production configuration. Shared infrastructure/database was left intact. No full backend/native gate was repeated without a source reason. Final web types/lint/build and two form regressions pass. PR creation remains the final authorized delivery step.

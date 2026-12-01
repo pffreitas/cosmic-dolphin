@@ -1,0 +1,135 @@
+{
+  "mode": "recovered",
+  "ids": {
+    "a": "dcb999d8-5775-4cb9-a2ca-54fb8dd13d5b",
+    "b": "553612d0-3708-4981-a5ef-f291d106c50d",
+    "author": "6fd5fae7-ba42-4875-832d-b91487566213"
+  },
+  "held": {},
+  "events": [
+    {
+      "method": "GET",
+      "path": "/api/v1/bookmarks/continue-reading",
+      "owner": "dcb999d8-5775-4cb9-a2ca-54fb8dd13d5b",
+      "phase": "issued"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/bookmarks/continue-reading",
+      "owner": "dcb999d8-5775-4cb9-a2ca-54fb8dd13d5b",
+      "status": 200,
+      "phase": "acknowledged"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/bookmarks/feed",
+      "owner": "dcb999d8-5775-4cb9-a2ca-54fb8dd13d5b",
+      "phase": "issued"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/bookmarks/counts",
+      "owner": "dcb999d8-5775-4cb9-a2ca-54fb8dd13d5b",
+      "phase": "issued"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/share-keys",
+      "owner": "dcb999d8-5775-4cb9-a2ca-54fb8dd13d5b",
+      "phase": "issued"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/share-keys",
+      "owner": "dcb999d8-5775-4cb9-a2ca-54fb8dd13d5b",
+      "status": 404,
+      "phase": "acknowledged"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/bookmarks/counts",
+      "owner": "dcb999d8-5775-4cb9-a2ca-54fb8dd13d5b",
+      "status": 200,
+      "phase": "acknowledged"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/bookmarks/feed",
+      "owner": "dcb999d8-5775-4cb9-a2ca-54fb8dd13d5b",
+      "status": 200,
+      "phase": "acknowledged"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/bookmarks/552fdcf5-2201-4182-9b61-0f1e1d297e9a/read",
+      "owner": "dcb999d8-5775-4cb9-a2ca-54fb8dd13d5b",
+      "phase": "issued"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/bookmarks/552fdcf5-2201-4182-9b61-0f1e1d297e9a/read",
+      "owner": "dcb999d8-5775-4cb9-a2ca-54fb8dd13d5b",
+      "status": 200,
+      "phase": "acknowledged"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/bookmarks/continue-reading",
+      "owner": "dcb999d8-5775-4cb9-a2ca-54fb8dd13d5b",
+      "phase": "issued"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/bookmarks/counts",
+      "owner": "dcb999d8-5775-4cb9-a2ca-54fb8dd13d5b",
+      "phase": "issued"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/bookmarks/feed",
+      "owner": "dcb999d8-5775-4cb9-a2ca-54fb8dd13d5b",
+      "phase": "issued"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/bookmarks/continue-reading",
+      "owner": "dcb999d8-5775-4cb9-a2ca-54fb8dd13d5b",
+      "status": 200,
+      "phase": "acknowledged"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/bookmarks/counts",
+      "owner": "dcb999d8-5775-4cb9-a2ca-54fb8dd13d5b",
+      "status": 200,
+      "phase": "acknowledged"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/bookmarks/feed",
+      "owner": "dcb999d8-5775-4cb9-a2ca-54fb8dd13d5b",
+      "status": 200,
+      "phase": "acknowledged"
+    }
+  ],
+  "bookmarks": [
+    {
+      "id": "858d6268-7cd6-4662-8044-f4d21315a15f",
+      "user_id": "553612d0-3708-4981-a5ef-f291d106c50d",
+      "title": "Account B private reading",
+      "read_at": null,
+      "created_at": "2026-12-01T19:51:40.207Z",
+      "is_public": false,
+      "share_slug": null
+    },
+    {
+      "id": "552fdcf5-2201-4182-9b61-0f1e1d297e9a",
+      "user_id": "dcb999d8-5775-4cb9-a2ca-54fb8dd13d5b",
+      "title": "Recovered old reading",
+      "read_at": "2026-12-01T19:51:47.251Z",
+      "created_at": "2026-05-15T19:51:40.200Z",
+      "is_public": false,
+      "share_slug": null
+    }
+  ]
+}

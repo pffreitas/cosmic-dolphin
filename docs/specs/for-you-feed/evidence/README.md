@@ -1,5 +1,7 @@
 # For you availability implementation evidence
 
+Current continuation: [Mac local proof and limits](mac/README.md), 13 simulator cases and 12 actual Next browser journeys pass. Ready-PR delivery is next; no release is authorized.
+
 Implementation owner handoff, 2026-11-30. Whole-feature review completed APPROVE after three rounds; native device acceptance and release proof remain open. No PR, merge, deployment or TestFlight action occurred.
 
 Original base `738681fde4e81154d0508f794629b50e2234b024`. Effective implementation base `9c0b90f27b7fbe73d748bd756dff34ced518443e` after the parent requested rebase. Starting state contained only untracked approved feature artifacts. Environment files and hooks were preserved.

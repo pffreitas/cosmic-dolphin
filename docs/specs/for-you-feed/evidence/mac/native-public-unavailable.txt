@@ -1,0 +1,15 @@
+Page: com.cosmicdolphin.app
+App: com.cosmicdolphin.app
+Snapshot: 7 nodes
+Hint: React Native warning/error overlay detected. It overlays part of the app and should be handled before interacting.
+Run: agent-device react-native dismiss-overlay
+The command verifies the overlay is gone. Run agent-device snapshot -i afterward only when you need fresh refs for the next action.
+@e1 [application] "Cosmic Dolphin"
+@e2 [text-field] "Paste a link or search" [editable]
+@e3 [text] "Something went wrong"
+@e4 [text] "Response returned an error code"
+@e5 [button] "Try again"
+@e6 [button] "Open navigation"
+@e7 [other] "!, Error fetching bookmark: ResponseError: Response returned an error code"
+
+Warning: Hint: React Native warning/error overlay detected. It overlays part of the app and should be handled before interacting. Run: agent-device react-native dismiss-overlay The command verifies the overlay is gone. Run agent-device snapshot -i afterward only when you need fresh refs for the next action.

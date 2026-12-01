@@ -1,0 +1,27 @@
+Page: com.cosmicdolphin.app
+App: com.cosmicdolphin.app
+Snapshot: 23 visible nodes
+@e1 [application] "Cosmic Dolphin"
+@e2 [text-field] "Paste a link or search" [editable]
+@e3 [scroll-area] [scrollable]
+  [content below scroll-area hidden]
+@e4 [text] "Tuesday, December 1"
+@e5 [text] "Good afternoon, Proof"
+@e6 [text] "Ranked for what you're likely to finish · updated just now"
+@e7 [other] "Feed scope"
+@e8 [other] "For you" [checked]
+@e9 [other] "Following" [unchecked]
+@e10 [other] "Unread" [unchecked]
+@e11 [other] "swipe-card-46956dc8-4e7a-4d0d-ac06-50d3f952e0a9"
+@e12 [other] "feed-card-46956dc8-4e7a-4d0d-ac06-50d3f952e0a9"
+@e13 [link] "Open original source: example.invalid"
+@e14 [text] "28w ago"
+@e15 [button] "Open Recovered old reading"
+@e16 [text] "Fictional reading for local feature validation."
+@e17 [button] "Like on Recovered old reading"
+@e18 [button] "Comments on Recovered old reading"
+@e19 [button] "More actions for Recovered old reading"
+@e20 [text] "That's everything for now."
+@e21 [text] "Change was not saved. Check your connection."
+@e22 [button] "Close status"
+@e23 [button] "Open navigation"
