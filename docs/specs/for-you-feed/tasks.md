@@ -4,8 +4,8 @@
 
 - Outcome: local continuation feature proof complete: 13 native simulator cases and 12 actual Next browser journeys pass; [Mac evidence](evidence/mac/README.md). Native recovered old/12-served content and both clients' public-slug/read/refill/rollback/owner behavior are proved at those local boundaries. An inherited web Save form owner leak was reproduced and fixed with two red→green regressions plus actual browser proof.
 - Owner: MacBook primary continuation on `for-you-feed-mac-validation`, exact starting head `e98e3a9efe6f64bb84086fd0aaea858688624321`. Untracked `.Jules/sentinel.md` preserved.
-- Next gate: open one ready PR targeting live main after final source/evidence bookkeeping. No merge/release/TestFlight authorization. Linux image proof remains before release.
-- Blocker: none for the authorized local feature/ready-PR scope. Native Undo center is covered by inherited floating navigation (base-only); visible-edge Undo works. Actual browser network loss, signed/physical/spoken accessibility and the broader partial SQL matrix remain separate proof gaps, not newly added gates.
+- Next gate: open ONE ready PR titled `fix(feed): keep unread saves available in For you`, head `for-you-feed-mac-validation`, base `main`, using [prepared body](ready-pr.md), from an allowed local Mac session or full-access link. No additional review round or confirmation of the existing authorization is needed.
+- Blocker: T3 linked-origin capability guard rejected `pull_request_create` with both explicit Mac environment and default binding: “This work was started from T3 Code · srv1743549 through a linked environment, so it cannot start work here that is not its link's. A link paired with full access is not limited this way.” Environment link discovery is also `capability_denied`. Thread read confirms the intended Mac worktree/branch and no linked PR. PR creation/push did not occur. Native Undo center overlap is inherited base-only; browser network loss, signed/physical/spoken accessibility, release images and broader partial SQL rows remain separate proof gaps.
 - Authorization: implement and prepare PR. No merge, production deployment or TestFlight authorization.
 - Release state: not merged; backend/web not deployed by this task; no native binary built/submitted/distributed by this task.
 
@@ -97,3 +97,11 @@ Linked destination: macOS project `/Users/paulo.freitas/ws/cosmic-dolphin`, envi
 ## Mac local acceptance — 2026-12-01
 
 See [the compact Mac record](evidence/mac/README.md) for current proof, failures, limits and reproduction. Original approved artifacts and all commits are preserved. The persistent Sol ledger remains 3/3 APPROVE on `226c066`; no new agent or review round was used. The supplemental web Save owner fix was locally verified after that review and is explicitly outside its reviewed head. Local fixture/auth changes do not alter production configuration. Shared infrastructure/database was left intact. No full backend/native gate was repeated without a source reason. Final web types/lint/build and two form regressions pass. PR creation remains the final authorized delivery step.
+
+## Ready-PR delivery capability block — 2026-12-01
+
+- Local source/evidence committed: supplemental form fix `13b0dad974ce4a4d5a7fd41c7319b99f48fb8e05`; complete Mac fixture/proof record `5190f76cf22f63950173db62978faab030bb3ac7`. Original implementation `226c066` and handoff `e98e3a9` remain ancestors. Approved artifact hashes match. Only pre-existing untracked `.Jules/sentinel.md` remains outside task commits.
+- Live fetched main remains `9c0b90f27b7fbe73d748bd756dff34ced518443e`; published `origin/for-you-feed-fallback` remains `e98e3a9efe6f64bb84086fd0aaea858688624321`. Mac continuation commits are local, not pushed.
+- Two T3 PR-create attempts were denied before creating a PR, by the linked-origin guard quoted above. Read-only thread state confirms `for-you-feed-mac-validation` at the intended Mac path, `linkedPullRequest: null`, no PRs. No alternate publishing route was used to bypass the guard.
+- [Ready PR body](ready-pr.md) is prepared; title/head/base are at the top. T3 should create/link from an authorized local session or full-access link, then record its live URL/head/checks. No merge or watch is requested.
+- Task-owned Metro 8087, Next 3001 and fixture 3039 stopped; both task preview tabs and fresh device claim released without shutting down the simulator. Fixture auth.users count was zero before dropping only `for_you_mac_e98e3a9`. Shared Docker resources/data remain intact.

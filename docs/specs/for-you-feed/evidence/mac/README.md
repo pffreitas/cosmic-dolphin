@@ -1,7 +1,7 @@
 # Mac continuation proof · 2026-12-01
 
 Local feature journeys are complete: **13 native cases and 12 real Next browser cases pass**.
-One ready PR is the next delivery step. Task-owned Metro/Fastify/Next servers and browser/device claims have been released; the fixture server removed all fictional users before the task database was dropped. Shared workloads remain running. No merge, deployment or native distribution is authorized.
+Ready-PR creation is blocked by T3’s linked-origin capability guard; no push or PR occurred. The exact blocker and prepared body are in tasks.md / ready-pr.md. Task-owned Metro/Fastify/Next servers and browser/device claims have been released; the fixture server removed all fictional users before the task database was dropped. Shared workloads remain running. No merge, deployment or native distribution is authorized.
 The review ledger remains 3/3, APPROVE on `226c0662537f5e3f910d44f182f3b8062ea29739`.
 No further agent/review round was started. A small inherited web Save owner fix was added during
 this continuation and verified directly; it was not part of that earlier Sol-reviewed head.
@@ -116,3 +116,10 @@ The native runner executes all cases by default. `FOR_YOU_RESUME=1` is only for 
 partial run. Browser UI journeys use T3 preview tools and the fictional `/dev/session` driver, with
 `NEXT_PUBLIC_API_URL=http://127.0.0.1:3039/api/v1` and the same fictional auth URL/key on port 3001.
 Stop task servers and remove only the task-owned database after the fixture exits and cleans its users.
+
+## Delivery capability receipt
+
+T3 `pull_request_create` rejected both explicit-Mac and default bindings with the linked-origin
+restriction recorded in tasks.md. `t3_environment_links` returned `capability_denied`. Read-only
+thread state confirmed the correct Mac worktree/branch and no PR. The authorized publication step
+needs a local Mac session or full-access link; the prepared PR body requires no new user approval.
