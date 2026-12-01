@@ -1,10 +1,10 @@
-Current local continuation: [round 4 APPROVE](round4-review.md) covers the supplemental Save correction on `ceaf2bbb`. All four rounds are used. Local T3 publication still rejects the linked-origin binding after approval. Ready PR, CI and authorized merge are blocked; no push or PR occurred. Existing proof and limits below retain their source boundaries. Earlier delivery restrictions below are historical.
+Current delivery: [ready PR #273](https://github.com/pffreitas/cosmic-dolphin/pull/273) is published and linked. CI and authorized merge remain pending. [Round 4 APPROVE](round4-review.md) covers the unchanged application inputs, including the supplemental Save correction on `ceaf2bbb`. All four rounds are used. Existing proof and limits below retain their stated boundaries. Earlier delivery restrictions below are historical.
 
-Current full-send state: [Linux release-input proof](release/README.md) passes. PR creation and merge remain blocked by linked access and current review coverage. No publication or rollout occurred.
+Current full-send state: [Linux release-input proof](release/README.md) passes. Publication succeeded on 2026-12-01. No merge or rollout has occurred.
 
 # For you availability implementation evidence
 
-Current continuation: [Mac local proof and limits](mac/README.md), 13 simulator cases and 12 actual Next browser journeys pass. Ready-PR delivery is next; no release is authorized.
+Local proof: [Mac evidence and limits](mac/README.md) records 13 simulator cases and 12 actual Next browser journeys. The current full-send grant authorizes merge after the required gates. Manual rollout and TestFlight remain outside scope.
 
 Implementation owner handoff, 2026-11-30. Whole-feature review completed APPROVE after three rounds; native device acceptance and release proof remain open. No PR, merge, deployment or TestFlight action occurred.
 

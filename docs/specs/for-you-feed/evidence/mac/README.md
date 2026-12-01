@@ -1,4 +1,4 @@
-Current local continuation: [round 4 APPROVE](../round4-review.md) covers the supplemental Save correction on `ceaf2bbb`. All four rounds are used. Local T3 publication still rejects the linked-origin binding after approval. Ready PR, CI and authorized merge are blocked; no push or PR occurred. Existing proof and limits below retain their source boundaries. Earlier delivery restrictions below are historical.
+Current delivery: [ready PR #273](https://github.com/pffreitas/cosmic-dolphin/pull/273) is published and linked. CI and authorized merge remain pending. [Round 4 APPROVE](../round4-review.md) covers the unchanged application inputs, including the supplemental Save correction on `ceaf2bbb`. All four rounds are used. Existing proof and limits below retain their stated boundaries. Earlier delivery restrictions below are historical.
 
 # Mac continuation proof · 2026-12-01
 

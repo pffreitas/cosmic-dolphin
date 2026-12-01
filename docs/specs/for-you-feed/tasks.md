@@ -3,9 +3,9 @@
 ## Current outcome and next gate
 
 - Outcome: local continuation feature proof complete: 13 native simulator cases and 12 actual Next browser journeys pass; [Mac evidence](evidence/mac/README.md). Native recovered old/12-served content and both clients' public-slug/read/refill/rollback/owner behavior are proved at those local boundaries. An inherited web Save form owner leak was reproduced and fixed with two red→green regressions plus actual browser proof.
-- Owner: requested local Mac primary continuation on `for-you-feed-mac-validation`, exact starting head `ceaf2bbb44db6fb2b8cbaa8c5e0903e6058bf7e9`. Untracked `.Jules/sentinel.md` preserved.
-- Next gate: operator/T3 must restore an authorized local publication binding or a link paired with full access. Then reconcile live main and create/link one ready PR, handle CI and merge under the existing full-send grant. Reuse [prepared body](ready-pr.md), round 4 approval and existing proof. No new review round.
-- Blocker: local T3 `pull_request_create` still rejects publication through the linked-origin capability guard. Round 4 APPROVE is complete; all four rounds are used. No fifth round or extra verifier is authorized. No feature-branch push, PR, CI or merge occurred. Full-send endpoint is BLOCKED, not complete.
+- Owner: local Mac primary on `for-you-feed-mac-validation`. This pickup starts at `fc73ecddefb0922d44e0a9fc75d06d929c5f56df`. Untracked `.Jules/sentinel.md` is preserved.
+- Next gate: [ready PR #273](https://github.com/pffreitas/cosmic-dolphin/pull/273) is published and linked. The coordinator handles CI and review events, verifies the live head/base, then merges with a merge commit under the existing full-send grant. No new review round.
+- Blocker: publication access now succeeds. Rule ten and Mobile lint, types and Jest are pending. Round 4 APPROVE remains applicable; all four rounds are used. No fifth round or extra verifier is authorized. A behavioral fix needing fresh review would exhaust the authorized budget. The merge endpoint remains unfinished.
 - Authorization: operator invoked `$cosmic-mode full send` on 2026-12-01. Continue implementation publication, PR/CI feedback and merge after required gates. Configured merge-triggered deployments are acknowledged. No manual production operation or TestFlight submission. The operator subsequently authorizes exactly one focused Sol high reviewer and extends the same ledger to four total rounds. Preserve all three prior rounds. No extra agents or fifth round.
 - Release state: not merged; backend/web not deployed by this task; no native binary built/submitted/distributed by this task.
 
@@ -14,7 +14,7 @@
 - Branch: `for-you-feed-fallback`.
 - Original HEAD: `738681fde4e81154d0508f794629b50e2234b024`.
 - Starting state: only `?? docs/specs/for-you-feed/`; preserve approved artifacts, environment and hooks.
-- Current remote fetched 2026-11-30: `origin/main` at `9c0b90f27b7fbe73d748bd756dff34ced518443e`.
+- Current remote fetched 2026-12-01: `origin/main` remains `9c0b90f27b7fbe73d748bd756dff34ced518443e`.
 - Effective implementation base: rebased onto `9c0b90f27b7fbe73d748bd756dff34ced518443e` before implementation. Its #270 Home changes and account-state fixes must be preserved.
 - [Approved spec](2026-11-28-for-you-feed.md), Paulo 2026-11-29, SHA256 `7c922a8d4c18028e6ee3e2af956d9e8f04828b13b129010deef86ad3d21f06ef`.
 - [Prototype](prototype.html), SHA256 `dbf65e99c46bd8130c1245de02f254312c92df2478128aa148d924e6f3d31488`.
@@ -163,3 +163,11 @@ The fourth reviewer APPROVE and five passing focused tests are durable in [round
 Completion verdict: BLOCKED. Implementation, local UI/HTTP proof, Linux release inputs and four-round review are complete at their stated boundaries. The required ready PR, CI/review feedback and authorized merge remain unfinished. Backend/web deployment and native internal preview have not been triggered by this task. No TestFlight action occurred.
 
 Cleanup: no server, preview, device claim, container or watch was opened in this local primary. The review delegate completed. Colima inventory confirms default running at 2 GiB and the owned `for-you-release-c7ce4678` profile stopped at 8 GiB. Retain its tested images for delivery inspection, the active checkout and every original/unpublished commit. Preserve unrelated `.Jules/sentinel.md`, environment files and hooks. The task and thread remain open. Access restoration is the next owner's first dependency; fetch/read live state before the next publication attempt.
+
+## Publication succeeds and CI begins — 2026-12-01
+
+The operator renewed `$cosmic-mode full send`. Starting head is `fc73ecddefb0922d44e0a9fc75d06d929c5f56df`, with only unrelated `.Jules/sentinel.md` untracked. Fresh fetch confirms main remains `9c0b90f27b7fbe73d748bd756dff34ced518443e`. The approved spec, prototype and approval-page SHA256 values match. All changes since reviewed `ceaf2bbb` are documentation and evidence. Application, package, script, lockfile and workflow inputs are unchanged. Existing review and local/release proof remain applicable. No new agent, review round or broad test rerun occurred.
+
+T3 `pull_request_create` now succeeds through the same local path and publishes [ready PR #273](https://github.com/pffreitas/cosmic-dolphin/pull/273). The next call confirms it is linked to this thread. This supersedes the previous publication blocker. The initial live read reports head `fc73ecdd`, base main, zero commits behind, mergeable, no review threads or comments, and two pending checks: Rule ten and Mobile lint, types and Jest. Both remain task merge gates despite GitHub reporting them as not required by protection.
+
+This delivery-record update changes documentation only. The coordinator pushes it before arming T3's PR watcher through merge. On each event, inspect the exact live candidate, checks, review feedback and main before the authorized merge commit. Preserve the four-round cap. No merge, deployment, manual rollout or TestFlight action has occurred at this checkpoint.
