@@ -1,3 +1,5 @@
+Current local continuation: [round 4 APPROVE](round4-review.md) covers the supplemental Save correction on `ceaf2bbb`. All four rounds are used. Ready PR, CI and authorized merge are next; publication capability has not yet been tested locally. Existing proof and limits below retain their source boundaries. Earlier delivery restrictions below are historical.
+
 Current full-send state: [Linux release-input proof](release/README.md) passes. PR creation and merge remain blocked by linked access and current review coverage. No publication or rollout occurred.
 
 # For you availability implementation evidence

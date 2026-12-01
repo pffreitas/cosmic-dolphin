@@ -17,6 +17,8 @@ Shared feed ranking and both Home clients. The Save correction also applies outs
 - [Mac evidence](docs/specs/for-you-feed/evidence/mac/README.md) records 13 simulator and 12 actual Next browser journeys through fictional auth and real HTTP, services and SQL.
 - Backend serial and affected client gates retain their source boundaries. Supplemental form regressions, web types, lint, tokens and Next build pass.
 - [Release inputs](docs/specs/for-you-feed/evidence/release/README.md) prove actual Linux API/worker images, packaged startup/browser checks and fresh Bun 1.3.11 / Java 17 contract generation. Generated client source is unchanged.
-- Sol approved 226c066 in round 3 of 3. Supplemental Save fix 13b0dad has local proof but lies outside that reviewed head. Current coverage must be resolved before merge. No extra round is authorized.
+- [Final review](docs/specs/for-you-feed/evidence/round4-review.md) approved ceaf2bbb. S1–S5 resolved; no new findings.
+
+Reviewed with sol-loop: 4 rounds with GPT-6.1 Sol on high. Sol verdict: approved.
 
 Created with GPT-6.1 Sol high in Codex and T3 Code.

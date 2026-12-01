@@ -3,9 +3,9 @@
 ## Current outcome and next gate
 
 - Outcome: local continuation feature proof complete: 13 native simulator cases and 12 actual Next browser journeys pass; [Mac evidence](evidence/mac/README.md). Native recovered old/12-served content and both clients' public-slug/read/refill/rollback/owner behavior are proved at those local boundaries. An inherited web Save form owner leak was reproduced and fixed with two red→green regressions plus actual browser proof.
-- Owner: MacBook primary continuation on `for-you-feed-mac-validation`, exact starting head `e98e3a9efe6f64bb84086fd0aaea858688624321`. Untracked `.Jules/sentinel.md` preserved.
-- Next gate: launch the user-requested local Mac T3 continuation in this existing worktree. Run one focused GPT-6.1 Sol high fourth review, then create/link one ready PR, handle CI and merge under the existing full-send grant after required gates. Reuse [prepared body](ready-pr.md) and existing proof.
-- Blocker: T3 linked-origin access still blocks PR creation from this run. The operator now explicitly requests a local Mac thread on the existing worktree and authorizes one focused fourth Sol high review to cover the post-review Save correction. Round 4 has not run yet. No fifth round or extra verifier is authorized. No push, PR or merge occurred.
+- Owner: requested local Mac primary continuation on `for-you-feed-mac-validation`, exact starting head `ceaf2bbb44db6fb2b8cbaa8c5e0903e6058bf7e9`. Untracked `.Jules/sentinel.md` preserved.
+- Next gate: create/link one ready PR, handle CI and merge under the existing full-send grant after required gates. Round 4 approved the current behavior. Reuse [prepared body](ready-pr.md) and existing proof.
+- Blocker: none in implementation/review. Local T3 PR read access works; publication capability is the next check. All four authorized rounds are used. No fifth round or extra verifier is authorized. No push, PR or merge occurred.
 - Authorization: operator invoked `$cosmic-mode full send` on 2026-12-01. Continue implementation publication, PR/CI feedback and merge after required gates. Configured merge-triggered deployments are acknowledged. No manual production operation or TestFlight submission. The operator subsequently authorizes exactly one focused Sol high reviewer and extends the same ledger to four total rounds. Preserve all three prior rounds. No extra agents or fifth round.
 - Release state: not merged; backend/web not deployed by this task; no native binary built/submitted/distributed by this task.
 
@@ -43,13 +43,14 @@ See [coverage matrix](coverage.md). Linked logs record completed checks at their
 - Cold/warm timing and query-plan evidence on identical fixtures; no production performance claim.
 - Linux API/worker image proofs before release, without disturbing shared resources.
 
-Whole-feature Sol review ledger: 3 of 3 default rounds used; APPROVE, no open findings. No review budget remains under the default cap. One ledger persists through subsequent fixes. Extension to at most 5 only under sol-loop's stated security/state conditions. Usage not reported.
+Whole-feature Sol review ledger: 4 of 4 explicitly authorized rounds used. Round 4 APPROVE on `ceaf2bbb44db6fb2b8cbaa8c5e0903e6058bf7e9` covers the supplemental Save fix and related dev support. S1–S5 remain resolved; no new findings. No fifth round or extra verifier is authorized. One ledger persists through delivery. Usage not reported. [Final focused review](evidence/round4-review.md).
 
 | Round | Base / reviewed head | Model | Verdict |
 | --- | --- | --- | --- |
 | 1 | `9c0b90f` / `a9897d1` | GPT-6.1 Sol high, Codex | CHANGES REQUESTED |
 | 2 | `9c0b90f` / `e5af1ff` | GPT-6.1 Sol high, Codex | CHANGES REQUESTED; S1–S4 resolved, S5 new |
 | 3 | `9c0b90f` / `226c066` | GPT-6.1 Sol high, Codex | APPROVE; S5 resolved; no new findings |
+| 4 | `9c0b90f` / `ceaf2bbb` | GPT-6.1 Sol high, Codex | APPROVE; supplemental Save fix and six post-review files; no new findings |
 
 | ID | Severity / criterion | Finding | Outcome |
 | --- | --- | --- | --- |
@@ -123,3 +124,28 @@ All four task proof containers were removed. The dedicated 8 GB build profile is
 The operator explicitly asked to execute the proposed two steps: create a local Mac T3 thread using the existing `for-you-feed-mac-validation` worktree, then run full send there so the focused Sol review can run. This authorizes one new primary top-level continuation and exactly one focused GPT-6.1 Sol high reviewer. The same review ledger now has a cap of four total rounds, with three used and one available. Round 4 reviews changed code and post-review Save owner behavior, with the approved whole-feature contract and resolved S1–S5 as context. No fifth round or independent verification agent is authorized. Existing full-send implementation/commit/push/PR/CI/merge authority persists; no manual release or TestFlight.
 
 The existing worktree is `/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/for-you-feed-mac-valida-40e26557c7e15949`. Starting delivery record is `41071b96eb2f43f2e3393a378296ed2891b70e46`. Preserve all unpublished commits and `.Jules/sentinel.md`. The current primary stops edits after a successful handoff.
+
+## Requested local primary preflight — 2026-12-01
+
+- Actual starting HEAD `ceaf2bbb44db6fb2b8cbaa8c5e0903e6058bf7e9`; fetched main and merge base both remain `9c0b90f27b7fbe73d748bd756dff34ced518443e`. Approved spec/prototype/approval hashes match. Only unrelated `.Jules/sentinel.md` was untracked. All original commits remain ancestors.
+- Revalidated saved Mac and Linux proof inputs. Changes since release source `c7ce4678` are documentation/evidence only. No broad suite, device journey or image build repeated. Application/package/script diff is 29 files, 1,386 insertions and 119 deletions. Its whitespace check passes; raw historical evidence logs retain whitespace emitted by their runners.
+- Live repository settings allow merge commits, squash and rebase. GitHub reports main unprotected, with no branch rules. Accessibility Rule ten and Mobile lint/types/Jest workflows are still package merge gates. Existing main path triggers and no-manual-rollout/TestFlight scope are understood.
+- Local T3 PR list succeeds and returns no PR for this branch. No publishing fallback or capability bypass was used. Ready-PR creation follows the review verdict.
+- Round 4 launched once on standard `codex`, model `gpt-6.1-sol`, `reasoningEffort=high`, `serviceTier=default`, shared checkout, review-only. [Review continuation](t3-thread://v2/4718b5fe-85e1-4755-8df6-92d7be5488df/thread:delegated-task:command%3Amcp%3A3266cd70-d87c-4074-8e96-1ca9fd6962fd%3Adelegate-task%3Afor-you-feed-round-4-local-mac-20261201). Task ID `node:delegated-task:command%3Amcp%3A3266cd70-d87c-4074-8e96-1ca9fd6962fd%3Adelegate-task%3Afor-you-feed-round-4-local-mac-20261201`. Completion wakes the primary; do not poll. No approval is inferred while it runs.
+
+## Round 4 completion and ready publication — 2026-12-01
+
+The final focused reviewer returned APPROVE on `ceaf2bbb44db6fb2b8cbaa8c5e0903e6058bf7e9`, with the same base `9c0b90f27b7fbe73d748bd756dff34ced518443e`. All six post-approval code/test/fixture files and their callers were reviewed. Five focused Save tests pass. No S6+ finding, source edit or fifth round occurred. [Review receipt](evidence/round4-review.md) retains the model, boundaries and base-only observation. Live main still matches the effective base. Subsequent changes are documentation only; review, local/render proof and Linux image inputs remain applicable.
+
+One ready PR targets main. Use a merge commit to preserve the original commits and review history, as the operator requested. All three methods are enabled, and no branch rule requires another method. Before merge, read the exact live head/base, CI, review threads and mergeability. No protection bypass, manual rollout or TestFlight submission. If a behavioral delivery fix requires another Sol approval, the exhausted four-round cap remains a blocker.
+
+### Existing limitations and follow-ups
+
+| Item | Disposition and evidence | Next action / owner |
+| --- | --- | --- |
+| Native Undo center covered by floating navigation | Base-only UI defect; [Mac evidence](evidence/mac/README.md). Kept outside this continuation. | Reconcile the shared navigation and toast hit regions in a separate UI change; prove center and edge activation. Unassigned. |
+| HeaderOmnibox and root ToastProvider account-local state | Base-only reviewer observation; [round 4](evidence/round4-review.md). No change in this patch. | Reproduce active omnibox and root toast A→B cases, then reset by authoritative owner in a separate change. Unassigned. |
+| Browser network loss, signed/physical/spoken accessibility, SQL scale/permutations | Existing proof limits remain in [coverage](coverage.md). No new hardware gate or production performance claim. | Use those records for the corresponding future validation/release request. Unassigned. |
+| Native distribution | Outside the full-send merge endpoint. Simulator bundle proof is not a signed build. | Separate authorized native build/submission/group verification through the release runbook. Release owner. |
+
+Task-owned servers, claims and proof containers were removed before pickup. The stopped owned Colima profile and tested images remain for delivery inspection. Shared default Colima and its eight containers remain untouched. Retain the active checkout and unrelated `.Jules/sentinel.md`.

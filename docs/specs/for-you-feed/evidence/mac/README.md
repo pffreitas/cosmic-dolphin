@@ -1,3 +1,5 @@
+Current local continuation: [round 4 APPROVE](../round4-review.md) covers the supplemental Save correction on `ceaf2bbb`. All four rounds are used. Ready PR, CI and authorized merge are next; publication capability has not yet been tested locally. Existing proof and limits below retain their source boundaries. Earlier delivery restrictions below are historical.
+
 # Mac continuation proof · 2026-12-01
 
 Local feature journeys are complete: **13 native cases and 12 real Next browser cases pass**.
