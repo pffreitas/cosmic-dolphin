@@ -2,19 +2,19 @@
 
 ## Current outcome and next gate
 
-- Outcome: local continuation feature proof complete: 13 native simulator cases and 12 actual Next browser journeys pass; [Mac evidence](evidence/mac/README.md). Native recovered old/12-served content and both clients' public-slug/read/refill/rollback/owner behavior are proved at those local boundaries. An inherited web Save form owner leak was reproduced and fixed with two red→green regressions plus actual browser proof.
-- Owner: local Mac primary on `for-you-feed-mac-validation`. This pickup starts at `fc73ecddefb0922d44e0a9fc75d06d929c5f56df`. Untracked `.Jules/sentinel.md` is preserved.
-- Next gate: [ready PR #273](https://github.com/pffreitas/cosmic-dolphin/pull/273) is published and linked. The coordinator handles CI and review events, verifies the live head/base, then merges with a merge commit under the existing full-send grant. No new review round.
-- Blocker: publication access now succeeds. Rule ten and Mobile lint, types and Jest are pending. Round 4 APPROVE remains applicable; all four rounds are used. No fifth round or extra verifier is authorized. A behavioral fix needing fresh review would exhaust the authorized budget. The merge endpoint remains unfinished.
+- Outcome: [feature PR #273](https://github.com/pffreitas/cosmic-dolphin/pull/273) merged into main at `c7fd5abe37d22f6817bde2279b35fb6b15bf5af6`. Both PR checks pass. The original implementation and all four review rounds are preserved. [Mac evidence](evidence/mac/README.md) records 13 simulator cases and 12 actual Next browser journeys at their stated boundaries.
+- Owner: local Mac primary. The final receipt uses `docs/for-you-feed-delivery` from the feature merge. Untracked `.Jules/sentinel.md` is preserved.
+- Next gate: main integration of this documentation receipt completes housekeeping at the authorized merge endpoint. Production serving and native distribution have separate release gates and are outside this request.
+- Blocker: no implementation or feature-merge blocker. The documentation receipt requires its own PR checks and integration. The post-merge Rule ten run hit a Maven HTTP 429 before tests; one failed-job retry is requested and is not counted as a pass. All four authorized Sol rounds remain used. No additional agent or review occurred.
 - Authorization: operator invoked `$cosmic-mode full send` on 2026-12-01. Continue implementation publication, PR/CI feedback and merge after required gates. Configured merge-triggered deployments are acknowledged. No manual production operation or TestFlight submission. The operator subsequently authorizes exactly one focused Sol high reviewer and extends the same ledger to four total rounds. Preserve all three prior rounds. No extra agents or fifth round.
-- Release state: not merged; backend/web not deployed by this task; no native binary built/submitted/distributed by this task.
+- Release state: source merged. The merge triggered backend, web and mobile workflows, initially observed in progress. Deployment, serving and native binary completion are unverified. No manual production operation or TestFlight submission occurred.
 
 ## Source and approval
 
 - Branch: `for-you-feed-fallback`.
 - Original HEAD: `738681fde4e81154d0508f794629b50e2234b024`.
 - Starting state: only `?? docs/specs/for-you-feed/`; preserve approved artifacts, environment and hooks.
-- Current remote fetched 2026-12-01: `origin/main` remains `9c0b90f27b7fbe73d748bd756dff34ced518443e`.
+- Current remote fetched after merge 2026-12-01: `origin/main` is `c7fd5abe37d22f6817bde2279b35fb6b15bf5af6`.
 - Effective implementation base: rebased onto `9c0b90f27b7fbe73d748bd756dff34ced518443e` before implementation. Its #270 Home changes and account-state fixes must be preserved.
 - [Approved spec](2026-11-28-for-you-feed.md), Paulo 2026-11-29, SHA256 `7c922a8d4c18028e6ee3e2af956d9e8f04828b13b129010deef86ad3d21f06ef`.
 - [Prototype](prototype.html), SHA256 `dbf65e99c46bd8130c1245de02f254312c92df2478128aa148d924e6f3d31488`.
@@ -147,6 +147,7 @@ One ready PR targets main. Use a merge commit to preserve the original commits a
 | HeaderOmnibox and root ToastProvider account-local state | Base-only reviewer observation; [round 4](evidence/round4-review.md). No change in this patch. | Reproduce active omnibox and root toast A→B cases, then reset by authoritative owner in a separate change. Unassigned. |
 | Browser network loss, signed/physical/spoken accessibility, SQL scale/permutations | Existing proof limits remain in [coverage](coverage.md). No new hardware gate or production performance claim. | Use those records for the corresponding future validation/release request. Unassigned. |
 | Native distribution | Outside the full-send merge endpoint. Simulator bundle proof is not a signed build. | Separate authorized native build/submission/group verification through the release runbook. Release owner. |
+| Generator download rate limiting | Post-merge Rule ten run [46767677078](https://github.com/pffreitas/cosmic-dolphin/actions/runs/46767677078) fails downloading pinned generator 7.9.0 with Maven HTTP 429 before tests. External dependency availability; unchanged generator inputs passed PR CI and saved fresh/Linux proof. | Unassigned. One failed-job retry requested. If recurring, verify a checksum-bound generator cache or supported repository configuration separately. Keep contract generation and all checks mandatory. |
 
 Task-owned servers, claims and proof containers were removed before pickup. The stopped owned Colima profile and tested images remain for delivery inspection. Shared default Colima and its eight containers remain untouched. Retain the active checkout and unrelated `.Jules/sentinel.md`.
 
@@ -171,3 +172,17 @@ The operator renewed `$cosmic-mode full send`. Starting head is `fc73ecddefb0922
 T3 `pull_request_create` now succeeds through the same local path and publishes [ready PR #273](https://github.com/pffreitas/cosmic-dolphin/pull/273). The next call confirms it is linked to this thread. This supersedes the previous publication blocker. The initial live read reports head `fc73ecdd`, base main, zero commits behind, mergeable, no review threads or comments, and two pending checks: Rule ten and Mobile lint, types and Jest. Both remain task merge gates despite GitHub reporting them as not required by protection.
 
 This delivery-record update changes documentation only. The coordinator pushes it before arming T3's PR watcher through merge. On each event, inspect the exact live candidate, checks, review feedback and main before the authorized merge commit. Preserve the four-round cap. No merge, deployment, manual rollout or TestFlight action has occurred at this checkpoint.
+
+## Feature merge and final receipt — 2026-12-01
+
+T3's check event reports both checks passed on `2cca2de4fa134bad80ca80198f4183fb886eb250`. The coordinator reads the live PR and fetches main before merging. Rule ten and Mobile lint, types and Jest both report success. The PR is ready, mergeable and zero commits behind, with no comments or unresolved threads. Main remains the tested base `9c0b90f27b7fbe73d748bd756dff34ced518443e`. Application inputs still match round 4's reviewed `ceaf2bbb`. No source change, new review or additional test run was needed.
+
+T3 merges [PR #273](https://github.com/pffreitas/cosmic-dolphin/pull/273) with method `merge`, `auto=false` and the exact expected head. A fresh PR read confirms merged into main. Fresh fetch confirms merge SHA `c7fd5abe37d22f6817bde2279b35fb6b15bf5af6`, with parents `9c0b90f27b7fbe73d748bd756dff34ced518443e` and `2cca2de4fa134bad80ca80198f4183fb886eb250`. Ancestry verifies the full feature and previously delivered documentation are integrated. The feature PR watch is stopped.
+
+Configured [backend](https://github.com/pffreitas/cosmic-dolphin/actions/runs/46767677122), [web](https://github.com/pffreitas/cosmic-dolphin/actions/runs/46767677007) and [mobile](https://github.com/pffreitas/cosmic-dolphin/actions/runs/46767676949) workflows start automatically. Their initial observed state is in progress. Source merge does not prove deployment or native availability. The separate push-triggered [Rule ten run](https://github.com/pffreitas/cosmic-dolphin/actions/runs/46767677078) compiles TypeSpec, then fails the pinned 7.9.0 JAR download with Maven HTTP 429. It never runs the tests. Exactly one retry of failed job `143072638075` is requested. No workflow, generator version or check is weakened. The passing pre-merge gates remain the feature merge evidence.
+
+The final documentation receipt is prepared on `docs/for-you-feed-delivery`, based on the actual feature merge, for a focused follow-up PR. Only these feature records change. Existing architecture, proof limits and follow-ups remain in this document, [coverage](coverage.md), and the linked evidence. No extra implementation or review agent is used. The required endpoint is feature and documentation integration into main, not production activation or TestFlight.
+
+Cleanup inventory confirms eight shared Docker containers remain running and are untouched. No listener is reported on task ports 3039, 8087 or 3001; lsof reports an unrelated mount warning, so prior server-stop receipts remain the ownership evidence. No new server, preview, device claim or delegate is opened during delivery. The task-owned `for-you-release-c7ce4678` profile remains stopped with its tested images, retained for inspection until the automatically triggered backend rollout is independently verified. Its immutable image IDs and logs are already in [release evidence](evidence/release/README.md). Remove only that owned profile after its images are no longer useful. Preserve the active checkout, original branch refs, environment, hooks and unrelated `.Jules/sentinel.md`.
+
+The merge endpoint is ready to close once this final receipt reaches main and its PR watch is stopped. Deployments and native distribution retain the separate unverified states above. Existing follow-ups are outside this continuation and remain actionable in the table. Do not add another bookkeeping commit solely to record this receipt's own SHA; the closing response records its actual PR and integration revision.
