@@ -200,15 +200,31 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          SUPADATA_API_KEY: ${{ secrets.SUPADATA_API_KEY }}
         run: |
-          envsubst '${IMAGE_TAG} ${DATABASE_URL} ${SUPABASE_URL} ${SUPABASE_SERVICE_ROLE_KEY} ${OPENROUTER_API_KEY}' < .do/worker-app.yml > /tmp/worker-app-resolved.yml
+          : "${SUPADATA_API_KEY:?SUPADATA_API_KEY must be configured before deploying the worker}"
+          umask 077
+          WORKER_SPEC=$(mktemp)
+          trap 'rm -f "$WORKER_SPEC"' EXIT
+          envsubst '${IMAGE_TAG} ${DATABASE_URL} ${SUPABASE_URL} ${SUPABASE_SERVICE_ROLE_KEY} ${OPENROUTER_API_KEY} ${SUPADATA_API_KEY}' < .do/worker-app.yml > "$WORKER_SPEC"
           APP_ID=$(doctl apps list --format ID,Spec.Name --no-header | grep cosmic-dolphin-worker-nodejs | awk '{print $1}')
           if [ -n "$APP_ID" ]; then
-            doctl apps update "$APP_ID" --spec /tmp/worker-app-resolved.yml --wait
+            doctl apps update "$APP_ID" --spec "$WORKER_SPEC" --wait
           else
-            doctl apps create --spec /tmp/worker-app-resolved.yml --wait
+            doctl apps create --spec "$WORKER_SPEC" --wait
             APP_ID=$(doctl apps list --format ID,Spec.Name --no-header | grep cosmic-dolphin-worker-nodejs | awk '{print $1}')
           fi
+
+          # Read the active deployment, rather than only the desired app spec.
+          # Project safe fields only: the full response contains encrypted secrets.
+          doctl apps get "$APP_ID" --output json | jq -e --arg tag "$IMAGE_TAG" '
+            .[0].active_deployment
+            | select(.phase == "ACTIVE")
+            | select(.spec.workers[0].image.tag == $tag)
+            | select(any(.spec.envs[]; .key == "SUPADATA_API_KEY" and .type == "SECRET" and .scope == "RUN_TIME" and (.value | length) > 0 and .value != "${SUPADATA_API_KEY}"))
+            | select(any(.spec.envs[]; .key == "YOUTUBE_TRANSCRIPT_MODE" and .value == "native" and .scope == "RUN_TIME"))
+            | {id, phase, imageTag: .spec.workers[0].image.tag, supadata: "configured", transcriptMode: "native", logDestinations: [.spec.workers[0].log_destinations[]?.name]}
+          '
 
           # App Platform can report a successful spec deployment even when the
           # worker process immediately crash-loops. Preserve logs and require
