@@ -3,6 +3,7 @@ import {
   ContinueReadingItem,
   FeedApi,
   FeedRailResponse,
+  HomeSection,
   ReadingApi,
 } from "@cosmic-dolphin/api-client";
 import { createClient } from "@/utils/supabase/server";
@@ -51,6 +52,16 @@ export namespace FeedAPI {
     } catch (error) {
       console.error("Error fetching feed rail", error);
       return EMPTY_RAIL;
+    }
+  }
+
+  /** Home's shelves, For you only. A failure is no shelves, never an error. */
+  export async function sections(): Promise<HomeSection[]> {
+    try {
+      return (await new FeedApi(await configuration()).feedSections()).sections;
+    } catch (error) {
+      console.error("Error fetching home sections", error);
+      return [];
     }
   }
 

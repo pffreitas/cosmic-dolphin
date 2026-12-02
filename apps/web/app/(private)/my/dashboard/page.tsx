@@ -5,7 +5,7 @@ import { BookmarksAPI } from "@/lib/api/bookmarks";
 import { FeedAPI } from "@/lib/api/feed";
 import { HomeFallback, HomeView } from "@/components/feed/home-view";
 import { parseFeedScope } from "@/components/feed/feed-data";
-import { toHomeEntries } from "@/components/feed/home-data";
+import { toHomeEntries, toHomeShelves } from "@/components/feed/home-data";
 import type { HomeRailProps } from "@/components/feed/home-rail";
 import { createClient } from "@/utils/supabase/server";
 
@@ -78,16 +78,17 @@ async function HomeData({
   readerName?: string;
   viewerId: string;
 }) {
-  // Four independent reads, one round trip's worth of waiting. The rail cannot
+  // Independent reads, one round trip's worth of waiting. The rail cannot
   // render without its own data and the column cannot render without the feed,
   // so serialising them would only make the page slower.
-  const [feed, counts, rail, continueReading] = await Promise.all([
+  const [feed, counts, rail, continueReading, sections] = await Promise.all([
     BookmarksAPI.feed({ scope }).then(page => ({ ...page, error: undefined as string | undefined }), () => ({ items: [], computedAt: new Date(), nextCursor: undefined, error: "We couldn't reach your feed." })),
     // How the hero is told apart from an empty scope: one is a person who has
     // not started, the other is a filter with nothing behind it.
     BookmarksAPI.counts(),
     FeedAPI.rail(),
     FeedAPI.continueReading(3),
+    scope === FeedScope.ForYou ? FeedAPI.sections() : Promise.resolve([]),
   ]);
 
   const now = new Date();
@@ -139,6 +140,7 @@ async function HomeData({
           : undefined)
       }
       rail={railProps}
+      sections={toHomeShelves(sections, now)}
       readerName={readerName}
     />
   );

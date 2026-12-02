@@ -27,6 +27,7 @@ export * from "./digest.prompt";
 export * from "./digest.service";
 export * from "./feed-ranking.config";
 export * from "./feed-ranking.service";
+export * from "./home-sections.service";
 export * from "./picks.service";
 export * from "./http-client";
 export * from "./content-extraction";
@@ -54,6 +55,7 @@ import {
   FeedRankingService,
   FeedRankingServiceImpl,
 } from "./feed-ranking.service";
+import { HomeSectionsService, HomeSectionsServiceImpl } from "./home-sections.service";
 import { DigestService, DigestServiceImpl } from "./digest.service";
 import { EmbeddingServiceImpl } from "./embedding.service";
 import { SupabaseClient } from "@supabase/supabase-js";
@@ -93,6 +95,7 @@ export interface ServiceContainer {
   social: SocialService;
   comment: CommentService;
   feed: FeedRankingService;
+  homeSections: HomeSectionsService;
   digest: DigestService;
   explore: ExploreService;
 }
@@ -160,6 +163,7 @@ export function createServiceContainer(
     // once per author rather than once per item — so it takes the service, not
     // a second copy of the repository.
     feed,
+    homeSections: new HomeSectionsServiceImpl(feedRepository),
     // The generation half of this service runs in the worker; the API only
     // ever reaches its read, like and share paths. Same object either way —
     // the AI call lives in `packages/shared`, never in an app.

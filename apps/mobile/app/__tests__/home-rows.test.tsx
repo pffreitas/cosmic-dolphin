@@ -48,6 +48,7 @@ beforeEach(async () => {
     const url = String(input);
     const method = init?.method ?? "GET";
     const auth = (init?.headers as Record<string, string> | undefined)?.Authorization;
+    if (url.includes("/feed/sections")) return Promise.resolve(json(200, { sections: [] }));
     if (url.includes("/bookmarks/feed")) {
       const response = json(200, { items: feedItems(), nextCursor, computedAt: cases.now });
       return holdFeed ? new Promise<Response>(resolve => heldFeeds.push({ response, resolve })) : Promise.resolve(response);

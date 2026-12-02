@@ -19,6 +19,7 @@ import type {
   FeedFeedbackRequest,
   FeedFeedbackResponse,
   FeedRailResponse,
+  HomeSectionsResponse,
 } from '../models/index';
 import {
     FeedErrorFromJSON,
@@ -29,6 +30,8 @@ import {
     FeedFeedbackResponseToJSON,
     FeedRailResponseFromJSON,
     FeedRailResponseToJSON,
+    HomeSectionsResponseFromJSON,
+    HomeSectionsResponseToJSON,
 } from '../models/index';
 
 export interface FeedFeedbackOperationRequest {
@@ -128,6 +131,40 @@ export class FeedApi extends runtime.BaseAPI {
      */
     async feedRail(requestParameters: FeedRailRequest = {}, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<FeedRailResponse> {
         const response = await this.feedRailRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Home\'s sections, shown above the ranked For you feed and only there - docs/functional-spec/05-feed.md § Sections.  Ordered by the server, empty sections omitted. Clients render every returned section generically as a shelf. Not load-bearing: a client that cannot reach this route shows the ranked feed alone.
+     */
+    async feedSectionsRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<HomeSectionsResponse>> {
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("BearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+        const response = await this.request({
+            path: `/feed/sections`,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => HomeSectionsResponseFromJSON(jsonValue));
+    }
+
+    /**
+     * Home\'s sections, shown above the ranked For you feed and only there - docs/functional-spec/05-feed.md § Sections.  Ordered by the server, empty sections omitted. Clients render every returned section generically as a shelf. Not load-bearing: a client that cannot reach this route shows the ranked feed alone.
+     */
+    async feedSections(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<HomeSectionsResponse> {
+        const response = await this.feedSectionsRaw(initOverrides);
         return await response.value();
     }
 

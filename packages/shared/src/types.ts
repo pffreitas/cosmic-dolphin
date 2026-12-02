@@ -732,6 +732,19 @@ export interface FeedItem {
   signals?: RankingSignal[];
 }
 
+/**
+ * Which shelf a Home section is. Identity only (React keys, analytics):
+ * clients render every kind the same way.
+ */
+export type HomeSectionKind = "recent_saves";
+
+/** One shelf above the ranked For you feed. Never empty. */
+export interface HomeSection {
+  kind: HomeSectionKind;
+  title: string;
+  items: FeedItem[];
+}
+
 export interface FeedResponse {
   items: FeedItem[];
   /** Opaque. Carries the ranking session, not a position in a list. */

@@ -12,7 +12,7 @@ jest.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: { id: "read
 jest.mock("@/contexts/PreferencesContext", () => ({ usePreferences: () => ({ appearance: "light" }) }));
 jest.mock("@/contexts/CaptureContext", () => ({ useCaptures: () => ({ captures: [], save: mockSave, confirm: jest.fn(), acknowledge: mockAcknowledge, revision: 0, drain: jest.fn(async () => {}) }) }));
 jest.mock("@/lib/mobile-api", () => ({ nativeBookmark: (value: unknown) => value, MobileAPI: {
-  feed: jest.fn(), picks: jest.fn(), counts: jest.fn(), resume: jest.fn(), collections: jest.fn(), like: jest.fn(), saveRecommendation: jest.fn(), comments: jest.fn(), comment: jest.fn(), digestLike: jest.fn(), digestShare: jest.fn(), read: jest.fn(), update: jest.fn(), notInterested: jest.fn(),
+  feed: jest.fn(), picks: jest.fn(), counts: jest.fn(), resume: jest.fn(), sections: jest.fn(), collections: jest.fn(), like: jest.fn(), saveRecommendation: jest.fn(), comments: jest.fn(), comment: jest.fn(), digestLike: jest.fn(), digestShare: jest.fn(), read: jest.fn(), update: jest.fn(), notInterested: jest.fn(),
 } }));
 const bookmark = (id: string, overrides: Partial<Bookmark> = {}): Bookmark => ({ id, userId: "reader", title: `Article ${id}`, sourceUrl: `https://${id}.example/article`, createdAt: new Date(), updatedAt: new Date(), processingStatus: "completed", cosmicBriefSummary: `Summary ${id}`, metadata: { readingTime: 5 }, likeCount: 0, isLikedByCurrentUser: false, ...overrides } as Bookmark);
 const item = (id: string, overrides: Partial<FeedItem> = {}): FeedItem => ({ type: "own_save", bookmark: bookmark(id), ...overrides });
@@ -22,6 +22,7 @@ beforeEach(async () => {
   (MobileAPI.feed as jest.Mock).mockResolvedValue({ items: [item("lead"), item("row")], computedAt: new Date() });
   (MobileAPI.counts as jest.Mock).mockResolvedValue({ all: 2, unread: 2, archived: 0, inbox: 0, collections: [] });
   (MobileAPI.resume as jest.Mock).mockResolvedValue({ items: [] });
+  (MobileAPI.sections as jest.Mock).mockResolvedValue([]);
   (MobileAPI.collections as jest.Mock).mockResolvedValue([]);
 });
 it("renders the web edition and server scopes instead of topic chips and daily picks", async () => {
@@ -43,6 +44,22 @@ it("keeps all ranked items, without the old ten-item cap", async () => {
   expect(list.props.data).toHaveLength(15);
   expect(list.props.data[14].bookmark.id).toBe("14");
   expect(screen.queryByText("More for you")).toBeNull();
+});
+it("shows recent saves only in For you and keeps the ranked feed below them", async () => {
+  (MobileAPI.sections as jest.Mock).mockResolvedValue([{
+    kind: "recent_saves",
+    title: "Your last saves",
+    items: [item("lead"), item("older", { bookmark: bookmark("older", { readAt: new Date() }) })],
+  }]);
+  home();
+  await screen.findByText("Your last saves");
+  expect(screen.getAllByText("Article lead")).toHaveLength(1);
+  expect(screen.getByText("Article older")).toBeTruthy();
+  expect(screen.getByTestId("feed-card-row")).toBeTruthy();
+  fireEvent.press(screen.getByRole("radio", { name: "Unread" }));
+  await screen.findByTestId("feed-card-lead");
+  expect(screen.queryByText("Your last saves")).toBeNull();
+  expect(MobileAPI.sections).toHaveBeenCalledTimes(1);
 });
 it("fetches Following and ignores a held response after switching to Unread", async () => {
   let finish!: (value: unknown) => void;

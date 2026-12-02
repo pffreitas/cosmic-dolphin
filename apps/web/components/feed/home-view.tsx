@@ -66,9 +66,11 @@ import {
   toHomeEntries,
   type HomeBookmarkEntry,
   type HomeEntry,
+  type HomeShelfSection,
 } from "./home-data";
 import { HomeBookmarkRow, HomeDigestRow, HomeRowSkeleton } from "./home-row";
 import { HomeRail, HomeRailProps, HomeRailSkeleton, PickUp } from "./home-rail";
+import { HomeShelf } from "./home-shelf";
 
 /**
  * Home — `/my/dashboard`, docs/design-system/pages.md § Home.
@@ -114,6 +116,11 @@ export interface HomeViewProps {
    */
   newUser: boolean;
   rail: HomeRailProps;
+  /**
+   * Server-ordered shelves above the ranked list, For you only. A ranked row
+   * already on a shelf is not repeated below it.
+   */
+  sections?: HomeShelfSection[];
   /** The reader's display name, for the greeting. */
   readerName?: string;
   /** Suppresses every network call — the states gallery and the tests. */
@@ -522,6 +529,7 @@ function HomeEdition({
   error,
   newUser,
   rail,
+  sections = [],
   readerName,
   offline = false,
   forceOffline = false,
@@ -828,6 +836,9 @@ function HomeEdition({
   }
 
   const { saving, rows } = homeRows(entries);
+  // Display only. The empty state still reads `rows`; refill and paging read the stored entries.
+  const shelved = new Set(sections.flatMap((section) => section.entries.map((entry) => entry.key)));
+  const listed = rows.filter((row) => !shelved.has(row.key));
   const writesOff = offline || isOffline;
 
   const like = (entry: HomeEntry) => {
@@ -905,6 +916,10 @@ function HomeEdition({
 
         <PickUp entries={rail.continueReading} />
 
+        {sections.map((section) => (
+          <HomeShelf key={section.kind} section={section} />
+        ))}
+
         <div className={HOME_GRID}>
           <section aria-label="Feed" className={FEED_COLUMN}>
             {recovering && rows.length === 0 ? <div role="status" aria-label="Loading reading picks"><HomeRowSkeleton /></div> : empty ? (
@@ -933,7 +948,7 @@ function HomeEdition({
                 }
               />
             ) : (
-              <div className="flex flex-col">{rows.map(renderRow)}</div>
+              <div className="flex flex-col">{listed.map(renderRow)}</div>
             )}
 
             {/*

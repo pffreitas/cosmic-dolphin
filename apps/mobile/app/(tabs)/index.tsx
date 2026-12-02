@@ -2,7 +2,7 @@ import React, { useCallback, useContext, useEffect, useRef, useState } from "rea
 import { HomeFeedFixtureContext } from "@/hooks/HomeFeedFixtureContext";
 import { FlatList, Platform, RefreshControl, ScrollView, StatusBar, Text, TextInput, View, useWindowDimensions } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useFocusEffect, useRouter } from "expo-router";
+import { useFocusEffect, useRouter, type Href } from "expo-router";
 import type { ContinueReadingItem, FeedItem, FeedScope, LikeResponse } from "@cosmic-dolphin/api-client";
 import { Inbox, Link2, FileText, FolderTree } from "lucide-react-native";
 import { radius } from "@/constants/theme";
@@ -11,6 +11,7 @@ import { useCaptures } from "@/contexts/CaptureContext";
 import { useHomeFeed } from "@/hooks/useHomeFeed";
 import { useBookmarkActions } from "@/lib/bookmark-actions";
 import { MobileAPI, nativeBookmark } from "@/lib/mobile-api";
+import { bookmarkRoute } from "@/lib/bookmark-route";
 import { nextReadingSequence } from "@/lib/reading-sequence";
 import { CaptureStatus } from "@/components/CaptureStatus";
 import { CaptureFailureToast } from "@/components/CaptureFailureToast";
@@ -21,7 +22,7 @@ import { FloatingNavigation } from "@/components/web-home/FloatingNavigation";
 import { HomeToolbar } from "@/components/web-home/Chrome";
 import { Action, Copy, Segmented } from "@/components/web-home/Primitives";
 import { NativeFeedItem } from "@/components/web-home/FeedItem";
-import { HOME_SCOPES, captureUrl, greeting, homeKey, homeList, resolveHeart, scopeCopy, updatedAt, type HomeLikeRecord } from "@/components/web-home/data";
+import { HOME_SCOPES, captureUrl, greeting, homeKey, homeList, homeRow, resolveHeart, scopeCopy, updatedAt, type HomeLikeRecord, type HomeRow } from "@/components/web-home/data";
 import { useWebTheme, webText } from "@/components/web-home/theme";
 
 /** Key every private field/request/confirmation by owner before the next paint. */
@@ -82,6 +83,15 @@ function HomeEdition() {
   const readerName = feed.readerName ?? user?.user_metadata?.full_name ?? user?.user_metadata?.name ?? user?.email?.split("@")[0];
   const refresh = () => { void drain().catch(() => {}).then(() => feed.refresh()); };
   const entries = feed.loading ? [] : edition.rows;
+  const shelves = feed.sections.flatMap(section => {
+    const cards = section.items.flatMap(item => {
+      const row = homeRow(item, now);
+      return row && row.opens !== "unavailable" ? [{ row, href: bookmarkRoute(item) }] : [];
+    });
+    return cards.length ? [{ kind: section.kind, title: section.title, cards }] : [];
+  });
+  const shelved = new Set(shelves.flatMap(section => section.cards.map(({ row }) => row.key)));
+  const listed = entries.filter(item => !shelved.has(homeKey(item)!));
   const openScope = (next: FeedScope) => { if (next === scope) return; scopeGeneration.current++; setLikes(current => Object.fromEntries(Object.entries(current).filter(([, record]) => record.pending).map(([key, record]) => [key, { pending: record.pending }]))); setCommentsFor(undefined); setSelection(undefined); setError(undefined); setExpanded(new Set()); setScope(next); list.current?.scrollToOffset({ offset: 0, animated: false }); };
   const heartFor = (item: FeedItem) => {
     const key = homeKey(item)!;
@@ -115,7 +125,7 @@ function HomeEdition() {
   };
   return <SafeAreaView edges={["top", "left", "right"]} style={{ flex: 1, backgroundColor: colors.bg }}>
     <HomeToolbar onError={setError} />
-    <FlatList ref={list} data={entries} keyExtractor={item => homeKey(item)!} extraData={{ expanded, likes, offline: feed.offline }}
+    <FlatList ref={list} data={listed} keyExtractor={item => homeKey(item)!} extraData={{ expanded, likes, offline: feed.offline }}
       style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: firstRun ? 48 : 40, paddingBottom: 112, backgroundColor: colors.bg }}
       refreshControl={<RefreshControl refreshing={feed.refreshing && !feed.loading} onRefresh={refresh} tintColor={colors.accent} />}
       onEndReached={() => { if (!feed.error) void feed.loadMore(); }} onEndReachedThreshold={0.5}
@@ -134,6 +144,7 @@ function HomeEdition() {
             pendingBookmarks={edition.saving.flatMap(item => item.bookmark ? [nativeBookmark(item.bookmark)] : [])}
             onCompleted={feed.refresh} failedActions={bookmark => actions({ type: "own_save", bookmark })} /> : null}
           {feed.resume.length ? <ContinueReading items={feed.resume.slice(0, 3)} /> : null}
+          {shelves.map(section => <HomeShelf key={section.kind} section={section} />)}
           <View style={{ borderTopWidth: 1, borderColor: colors.border, paddingTop: feed.loading || !entries.length ? 28 : 0 }}>
             {(feed.loading || actionState.pendingRemoval || feed.refreshing && !entries.length) ? <HomeSkeleton /> : !entries.length && !feed.error ? <ScopeEmpty pending={!!hasCaptures} scope={scope} onReset={() => openScope("for_you")} /> : null}
           </View>
@@ -172,6 +183,30 @@ function ContinueReading({ items }: { items: ContinueReadingItem[] }) {
           </View>
         </View>;
       })}
+    </ScrollView>
+  </View>;
+}
+function HomeShelf({ section }: { section: {
+  title: string;
+  cards: { row: HomeRow; href: Href }[];
+} }) {
+  const { colors } = useWebTheme();
+  const { width } = useWindowDimensions();
+  const router = useRouter();
+  const card = (width - 32) * 0.68;
+  return <View style={{ gap: 12 }}>
+    <Text accessibilityRole="header" style={[webText("section"), { color: colors.fg }]}>{section.title}</Text>
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} snapToInterval={card + 12} decelerationRate="fast" style={{ marginHorizontal: -16 }} contentContainerStyle={{ paddingHorizontal: 16, gap: 12 }}>
+      {section.cards.map(({ row, href }) => <View key={row.key} style={{ flexShrink: 0, width: card, borderWidth: 1, borderRadius: radius.md, borderColor: colors.border, backgroundColor: colors.bgPanel }}>
+        <Action label={[row.title, row.source.label, row.age].filter(Boolean).join(", ")} onPress={() => router.push(href)} hitSlop={0}
+          style={{ flex: 1, minHeight: 100, flexDirection: "column", alignItems: "stretch", justifyContent: "flex-start", gap: 14, paddingHorizontal: 16, paddingVertical: 14, borderRadius: radius.md }}>
+          <Text numberOfLines={2} style={[webText("title3"), { color: colors.fg }]}>{row.title}</Text>
+          <View style={{ marginTop: "auto", flexDirection: "row", alignItems: "center", gap: 8 }}>
+            <Copy role="meta" lines={1} style={{ flexShrink: 1, lineHeight: 12.5, color: colors.fgTertiary }}>{row.source.label}</Copy>
+            {row.age ? <><View style={{ width: 3, height: 3, borderRadius: radius.pill, backgroundColor: colors.fgTertiary }} /><Copy role="meta" lines={1} style={{ flexShrink: 0, lineHeight: 12.5, color: colors.fgTertiary }}>{row.age}</Copy></> : null}
+          </View>
+        </Action>
+      </View>)}
     </ScrollView>
   </View>;
 }
