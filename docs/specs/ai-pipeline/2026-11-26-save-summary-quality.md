@@ -57,7 +57,7 @@ Paths are under `packages/shared/src/services/` unless prefixed.
 | ID | Requirement | Acceptance |
 |---|---|---|
 | FR-1 | Restore X extraction, quotes, photos and provenance | Example uses FxTwitter and the chart thumbnail. No stale short/media URLs, generated engagement/source lines, duplicate focal post or unavailable quote. |
-| FR-2 | Summarise the article and attribute material framing or dissent | For a rebuttal, the brief or first key point conveys the poster’s stance. Use the article language when the post differs. |
+| FR-2 | Summarise the article and attribute material framing or dissent | For a rebuttal, the brief or first key point conveys the poster’s stance. The 2026-12-02 language fix supersedes the original source-language rule: generate English prose regardless of source language. |
 | FR-3 | Complete usable posts when a follow fails or yields an unreadable page | A deterministic teaser fixture persists the §8.6 post-only result. |
 | FR-4 | Store the quoted post before the readable article | Read shows both and search finds an article-only term. |
 | FR-5 | Apply §8.4 title precedence | Example takes article title, plain and fallback posts get model titles, and direct articles keep their page titles, including generic ones. Owner edits survive fetch, Retry and Regenerate. |

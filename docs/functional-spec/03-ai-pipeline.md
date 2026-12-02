@@ -44,7 +44,7 @@ title, brief and key points; that turn applies the same source rules.
 
 **Source kinds** — the prompt treats the source as untrusted data and names its kind: `article`,
 `youtube`, `tweet` or `link_post`. An X post whose one eligible link was read is a `link_post`: the
-summary covers the article, in the article's language, and attributes the poster's framing or
+summary covers the article, uses English regardless of source language, and attributes the poster's framing or
 dissent to the poster; a rebuttal's stance is in the brief or the first key point. When the linked
 read failed, or the `link_post` turn finds a paywall, consent or error page, the post is summarised
 as a `tweet` and the brief names the unread host. In the second case the row first keeps only the

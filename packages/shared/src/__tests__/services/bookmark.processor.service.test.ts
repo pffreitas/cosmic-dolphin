@@ -1353,17 +1353,13 @@ describe("BookmarkProcessorService", () => {
       mockBookmarkService.updateProcessingStatus.mockResolvedValue(testBookmark);
       mockBookmarkService.update.mockResolvedValue(testBookmark);
       mockAI.newSession.mockResolvedValue({ sessionID: "test-session-id", refID: testBookmark.id });
-      const original = mockAI.generateObjectWithUsage.getMockImplementation()!;
-      (mockAI.generateObjectWithUsage as jest.Mock<any>).mockImplementation(async (input: any) => {
-        if (recoverBrief && input.schema === SUMMARY_SCHEMA) {
-          throw new NoObjectGeneratedError({
-            response: { id: "generation-1", timestamp: new Date(), modelId: input.modelId },
-            usage: { inputTokens: 10, outputTokens: 2, totalTokens: 12 },
-            finishReason: "length",
-          });
-        }
-        return original(input);
-      });
+      if (recoverBrief) {
+        mockAI.generateObjectWithUsage.mockRejectedValueOnce(new NoObjectGeneratedError({
+          response: { id: "generation-1", timestamp: new Date(), modelId: BOOKMARK_MODEL_IDS.large },
+          usage: { inputTokens: 10, outputTokens: 2, totalTokens: 12 },
+          finishReason: "length",
+        }));
+      }
 
       await service.process(testBookmark.id, testBookmark.userId, { phase: "summarise" });
 
