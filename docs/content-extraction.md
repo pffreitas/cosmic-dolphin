@@ -37,6 +37,11 @@ The transcript ladder is:
 4. Optional Supadata retrieval. `auto` mode first tries captions, then speech
    transcription when necessary. `native` mode limits this to existing captions.
 
+Supadata requests prefer English captions. If English is unavailable, the
+provider's readable fallback and its actual language remain valid source content.
+Generated summaries use English regardless of the transcript's language. This
+also applies when regeneration reuses cached non-English content.
+
 Requests have deadlines. Managed transcription can return a job ID instead of
 text. That ID is stored in the content row's metadata, and the next queue
 delivery polls the same job, including after a worker restart. A failed or

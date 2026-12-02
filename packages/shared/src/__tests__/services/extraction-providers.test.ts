@@ -74,11 +74,11 @@ describe("extraction provider contracts", () => {
     },
   );
 
-  it("supports managed captions and automatic speech transcription without forcing English", async () => {
+  it("prefers English in both managed modes and retains a readable non-English fallback", async () => {
     request.mockResolvedValue({
       ok: true,
       status: 200,
-      json: async () => ({ content: "Transcript text", lang: "pt" }),
+      json: async () => ({ content: "يتحدث أحمد عن تخزين الطاقة.", lang: "ar" }),
     });
     for (const mode of ["native", "auto"]) {
       const result = await new SupadataTranscriptProvider(
@@ -87,13 +87,27 @@ describe("extraction provider contracts", () => {
       ).fetchTranscript("https://youtube.com/watch?v=dQw4w9WgXcQ");
       expect(result).toMatchObject({
         status: "complete",
-        text: "Transcript text",
-        language: "pt",
+        text: "يتحدث أحمد عن تخزين الطاقة.",
+        language: "ar",
       });
       const url = request.mock.calls.at(-1)![0] as URL;
       expect(url.searchParams.get("mode")).toBe(mode);
-      expect(url.searchParams.has("lang")).toBe(false);
+      expect(url.searchParams.get("lang")).toBe("en");
     }
+  });
+
+  it.each([
+    [401, "provider", false],
+    [402, "provider", false],
+    [404, "unavailable", false],
+    [429, "provider", true],
+    [503, "provider", true],
+  ])("preserves managed HTTP %s classification", async (status, code, shouldRetry) => {
+    request.mockResolvedValueOnce({ ok: false, status });
+    await expect(
+      new SupadataTranscriptProvider("test-key", "native").fetchTranscript("https://youtube.com/watch?v=dQw4w9WgXcQ"),
+    ).rejects.toMatchObject({ code, shouldRetry });
+    expect(request).toHaveBeenCalledTimes(1);
   });
 
   it("handles async creation, polling, completion, and failure", async () => {

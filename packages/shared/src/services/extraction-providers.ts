@@ -155,6 +155,7 @@ export class SupadataTranscriptProvider implements TranscriptProvider {
       endpoint.searchParams.set("url", url);
       endpoint.searchParams.set("text", "true");
       endpoint.searchParams.set("mode", this.mode);
+      endpoint.searchParams.set("lang", "en");
     }
     return withFetchDeadline(30_000, async (request) => {
       const response = await request(endpoint, {

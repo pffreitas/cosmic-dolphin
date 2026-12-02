@@ -1337,6 +1337,46 @@ describe("BookmarkProcessorService", () => {
       );
     });
 
+    it.each([false, true])("requests English directly from cached Arabic content (brief recovery: %s)", async (recoverBrief) => {
+      const sourceText = "يتحدث أحمد عن تخزين الطاقة واستخدام البطاريات في المنازل.";
+      testBookmark.metadata = {
+        ...testBookmark.metadata,
+        openGraph: { ...testBookmark.metadata?.openGraph, site_name: "YouTube" },
+      };
+      testScrapedContent.content = sourceText;
+      testScrapedContent.metadata.extraction = {
+        status: "complete", provider: "supadata", language: "ar", fetchedAt: new Date().toISOString(),
+      };
+      const sourceBefore = JSON.stringify(testScrapedContent);
+      mockBookmarkService.findByIdAndUser.mockResolvedValue(testBookmark);
+      mockBookmarkService.ensureScrapedContent.mockResolvedValue(testScrapedContent);
+      mockBookmarkService.updateProcessingStatus.mockResolvedValue(testBookmark);
+      mockBookmarkService.update.mockResolvedValue(testBookmark);
+      mockAI.newSession.mockResolvedValue({ sessionID: "test-session-id", refID: testBookmark.id });
+      if (recoverBrief) {
+        mockAI.generateObjectWithUsage.mockRejectedValueOnce(new NoObjectGeneratedError({
+          response: { id: "generation-1", timestamp: new Date(), modelId: BOOKMARK_MODEL_IDS.large },
+          usage: { inputTokens: 10, outputTokens: 2, totalTokens: 12 },
+          finishReason: "length",
+        }));
+      }
+
+      await service.process(testBookmark.id, testBookmark.userId, { phase: "summarise" });
+
+      const calls = mockAI.generateObjectWithUsage.mock.calls.map(([input]) => input);
+      expect(calls).toHaveLength(recoverBrief ? 2 : 1);
+      expect(calls.map((input) => input.schema)).toEqual(recoverBrief ? [SUMMARY_SCHEMA, BRIEF_ONLY_SCHEMA] : [SUMMARY_SCHEMA]);
+      for (const input of calls) {
+        expect(input.prompt).toContain("Write all generated prose in English, regardless of the source language");
+        expect(input.prompt).toContain(sourceText);
+        expect(input.prompt).toContain("Kind: youtube");
+      }
+      expect(mockAI.generateText).not.toHaveBeenCalled();
+      expect(mockAI.generateObject).not.toHaveBeenCalled();
+      expect(JSON.stringify(testScrapedContent)).toBe(sourceBefore);
+      expect(mockBookmarkService.updateProcessingStatus).toHaveBeenLastCalledWith(testBookmark.id, "completed");
+    });
+
     it("recovers brief and key points when the full object is incomplete", async () => {
       const mockSession: Session = { sessionID: "test-session-id", refID: testBookmark.id };
       mockBookmarkService.findByIdAndUser.mockResolvedValue(testBookmark);
