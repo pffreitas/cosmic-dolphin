@@ -2,7 +2,7 @@ import { homeKey } from "@/components/web-home/data";
 import { HomeFeedFixtureContext } from "./HomeFeedFixtureContext";
 import { useCallback, useContext, useRef, useState } from "react";
 import { useFocusEffect } from "expo-router";
-import type { Bookmark, BookmarkLibraryCounts, ContinueReadingItem, FeedItem, FeedScope, TodayPicksResponse } from "@cosmic-dolphin/api-client";
+import type { Bookmark, BookmarkLibraryCounts, ContinueReadingItem, FeedItem, FeedScope, HomeSection, TodayPicksResponse } from "@cosmic-dolphin/api-client";
 import { useCaptures } from "@/contexts/CaptureContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { readHomeFeedCache, writeHomeFeedCache, type HomeFeedCache } from "@/lib/home-feed-cache";
@@ -32,6 +32,7 @@ export function useHomeFeed(scope: FeedScope, options?: { edition?: boolean }) {
   const [picks, setPicks] = useState<TodayPicksResponse>();
   const [counts, setCounts] = useState<BookmarkLibraryCounts>();
   const [resume, setResume] = useState<ContinueReadingItem[]>([]);
+  const [sections, setSections] = useState<HomeSection[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [more, setMore] = useState(false);
@@ -62,10 +63,11 @@ export function useHomeFeed(scope: FeedScope, options?: { edition?: boolean }) {
       !edition && scope === "for_you" ? MobileAPI.picks() : Promise.resolve(undefined),
       edition || scope === "for_you" ? MobileAPI.resume() : Promise.resolve({ items: [] }),
       edition || scope === "for_you" ? MobileAPI.counts() : Promise.resolve(undefined),
+      edition && scope === "for_you" ? MobileAPI.sections(userId) : Promise.resolve([]),
     ]);
     if (token !== generation.current) return;
     if (options?.accepts && !options.accepts()) { setRefreshing(false); return; }
-    const [feed, daily, reading, totals] = results;
+    const [feed, daily, reading, totals, shelves] = results;
     setServerRead({ sequence: readSequence, bookmarks: [
       ...(feed.status === "fulfilled" ? feed.value.items.flatMap(item => item.bookmark ? [item.bookmark] : []) : []),
       ...(daily.status === "fulfilled" ? daily.value?.items.map(pick => pick.bookmark) ?? [] : []),
@@ -76,13 +78,14 @@ export function useHomeFeed(scope: FeedScope, options?: { edition?: boolean }) {
       cursor: feed.status === "fulfilled" ? feed.value.nextCursor : previous?.cursor,
       picks: daily.status === "fulfilled" ? daily.value : previous?.picks,
       resume: reading.status === "fulfilled" ? reading.value.items : (previous?.resume ?? []),
+      sections: shelves.status === "fulfilled" ? shelves.value : (previous?.sections ?? []),
       counts: totals.status === "fulfilled" ? totals.value : previous?.counts,
     };
     const connectionFailed = [feed, daily].some(result =>
       result.status === "rejected" && !result.reason?.response?.status,
     );
     setOffline(!!previous && connectionFailed);
-    if (!options?.retainItems) setItems(next.items); setCursor(next.cursor); setPicks(next.picks); setResume(next.resume); setCounts(next.counts);
+    if (!options?.retainItems) setItems(next.items); setCursor(next.cursor); setPicks(next.picks); setResume(next.resume); setSections(next.sections); setCounts(next.counts);
     if (feed.status === "fulfilled" || daily.status === "fulfilled" && daily.value) {
       cached.current = next;
       void writeHomeFeedCache(next).catch(() => {});
@@ -99,7 +102,7 @@ export function useHomeFeed(scope: FeedScope, options?: { edition?: boolean }) {
     const key = `${userId}:${scope}:${edition}`;
     if (currentKey.current !== key) {
       currentKey.current = key; cached.current = undefined;
-      setLoading(true); setItems([]); setPicks(undefined); setResume([]); setCursor(undefined); setCounts(undefined); setOffline(false); setError(undefined); setPicksError(undefined); setReadSeq({});
+      setLoading(true); setItems([]); setPicks(undefined); setResume([]); setSections([]); setCursor(undefined); setCounts(undefined); setOffline(false); setError(undefined); setPicksError(undefined); setReadSeq({});
       setServerRead(undefined);
       setComputedAt(undefined);
     }
@@ -126,7 +129,7 @@ export function useHomeFeed(scope: FeedScope, options?: { edition?: boolean }) {
   const owned = currentKey.current === key;
   return { items: owned ? items : [], picks: owned ? picks : undefined,
     picksError: owned ? picksError : undefined, counts: owned ? counts : undefined,
-    offline: owned && offline, resume: owned ? resume : [], serverRead: owned ? serverRead : undefined,
+    offline: owned && offline, resume: owned ? resume : [], sections: owned ? sections : [], serverRead: owned ? serverRead : undefined,
     loading: !owned || loading, refreshing: owned && refreshing, refresh, loadMore,
     computedAt: owned ? computedAt : undefined, readSeq: owned && !fixture ? readSeq : {},
     more: owned && more, hasMore: owned && Boolean(cursor) && (edition || scope !== "for_you"), error: owned ? error : undefined,

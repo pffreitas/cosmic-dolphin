@@ -30,7 +30,7 @@ function CommitAudit() {
   useLayoutEffect(() => {
     if (user?.id !== "b") return;
     commits.push({ owner: user.id, oldTopic: !!screen.queryByRole("button", { name: "Private A" }),
-      oldContent: screen.queryAllByText(/^(Article (a|pick-a|resume-a)|Private A reason|91 unread saves are in your Library\.)$/).length > 0,
+      oldContent: screen.queryAllByText(/^(Article (a|pick-a|resume-a|shelf-a)|Private A reason|91 unread saves are in your Library\.)$/).length > 0,
       allSelected: screen.queryByRole("radio", { name: "For you" })?.props.accessibilityState.checked });
   });
   return null;
@@ -44,7 +44,9 @@ beforeEach(async () => {
   mockSession = session("a"); commits = [];
   global.fetch = Object.assign(jest.fn(async (url: string | URL | Request, init?: RequestInit) => {
     const owner = (init?.headers as Record<string, string>).Authorization.endsWith("fixture-a") ? "a" : "b";
-    if (String(url).includes("/feed")) return response({ items: [{ type: "own_save", bookmark: bookmark(owner, owner, owner === "a" ? "Private A" : "B topic") }], nextCursor: "must-not-page" });
+    if (String(url).includes("/feed/sections")) return response({ sections: [{ kind: "recent_saves", title: "Your last saves",
+      items: [{ type: "own_save", bookmark: bookmark(`shelf-${owner}`, owner, "Shelf topic") }] }] });
+    if (String(url).includes("/bookmarks/feed")) return response({ items: [{ type: "own_save", bookmark: bookmark(owner, owner, owner === "a" ? "Private A" : "B topic") }], nextCursor: "must-not-page" });
     if (String(url).includes("/picks/today")) return response({ localDate: "2026-11-12", refreshesAt: "2026-11-13T06:00:00Z", computedAt: "2026-11-12T10:00:00Z", items: [
       { position: 1, bookmark: bookmark(`pick-${owner}`, owner, "Pick topic"), reason: owner === "a" ? "Private A reason" : "B reason" },
     ] });
@@ -60,11 +62,12 @@ it("fences selected scopes and content synchronously at A→B, including an open
   renderRouter({ _layout: Layout, index: HomeScreen });
   await act(async () => {});
   await screen.findByText("Article a");
+  expect(screen.getByText("Article shelf-a")).toBeTruthy();
   fireEvent.press(screen.getByRole("radio", { name: "Following" }));
   await screen.findByTestId("feed-card-a");
   const transport = global.fetch;
   let finish!: (value: Response) => void;
-  global.fetch = Object.assign(jest.fn((url: string | URL | Request, init?: RequestInit) => String(url).includes("/feed") && (init?.headers as Record<string, string>).Authorization.endsWith("fixture-a")
+  global.fetch = Object.assign(jest.fn((url: string | URL | Request, init?: RequestInit) => String(url).includes("/bookmarks/feed") && (init?.headers as Record<string, string>).Authorization.endsWith("fixture-a")
     ? new Promise<Response>(resolve => { finish = resolve; }) : transport(url, init)), { preconnect: originalFetch.preconnect });
   fireEvent(screen.UNSAFE_getByType(RefreshControl), "refresh");
   await waitFor(() => expect(finish).toBeDefined());
@@ -73,6 +76,7 @@ it("fences selected scopes and content synchronously at A→B, including an open
   expect(screen.getByText("Tomorrow morning")).toBeTruthy();
   await act(async () => { mockSession = session("b"); mockAuthChange("SIGNED_IN", mockSession); });
   await screen.findByText("Article b");
+  expect(screen.getByText("Article shelf-b")).toBeTruthy();
   expect(commits.length).toBeGreaterThan(0);
   expect(commits).toEqual(expect.arrayContaining([{ owner: "b", oldTopic: false, oldContent: false, allSelected: true }]));
   expect(commits.every(commit => !commit.oldTopic && !commit.oldContent && commit.allSelected)).toBe(true);
@@ -82,7 +86,7 @@ it("fences selected scopes and content synchronously at A→B, including an open
   expect(screen.queryByRole("button", { name: "Private A" })).toBeNull();
   expect(screen.getByRole("radio", { name: "For you" }).props.accessibilityState.checked).toBe(true);
   expect(screen.getByText("Article b")).toBeTruthy();
-  const feedCalls = jest.mocked(transport).mock.calls.filter(([url]) => String(url).includes("/feed"));
+  const feedCalls = jest.mocked(transport).mock.calls.filter(([url]) => String(url).includes("/bookmarks/feed"));
   expect(feedCalls).toHaveLength(3); // A initial, A scope change, B initial; held refresh bypasses this fixture.
   for (const [url] of feedCalls) {
     const query = new URL(String(url), "https://fixture.invalid").searchParams;
@@ -144,7 +148,7 @@ it("fences an acknowledged last-card refill at A to B through the real API and a
   global.fetch = Object.assign(jest.fn((url: string | URL | Request, init?: RequestInit) => {
     const ownerA = (init?.headers as Record<string, string>).Authorization.endsWith("fixture-a");
     if (String(url).includes("/read")) return new Promise<Response>(resolve => { finishRead = resolve; });
-    if (ownerA && acknowledged && String(url).includes("/feed")) {
+    if (ownerA && acknowledged && String(url).includes("/bookmarks/feed")) {
       refillCount++;
       expect(new URL(String(url), "https://fixture.invalid").searchParams.get("cursor")).toBeNull();
       return new Promise<Response>(resolve => { finishRefill = resolve; });
