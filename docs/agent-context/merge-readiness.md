@@ -55,18 +55,11 @@ An initial staged whitespace probe compared the merge against the old branch HEA
 inherited main logs/generated whitespace. Comparing against the actual PR base (`origin/main`)
 passes after the three cleanup EOF fixes; inherited evidence/generated source was not rewritten.
 
-## Final local gate
+## Local review
 
-Bun 1.3.11 / Node 22 / Java 17. Full contract generation, all six TypeScript workspace checks
-(eight successful Turbo tasks, no cache hits), documentation check (144 documents), 48 checker
-tests, 11 token-generator tests, three-output token consistency, frontend lint and full frontend
-tests pass. Web has 549 passing tests and one existing skip. Mobile has 421 passing tests and
-two existing skips. Lint warnings remain 110 web / 18 mobile; no errors. No source assertion,
-timeout or skip was changed. Current fetched main remains `c15339c`.
-
-The local implementation review confirmed no application runtime/schema diff relative to main.
-The branch only changes context documents, generator README/template, checker/CI and explicit
-compile-only workspace scripts. Exact remote PR checks and reviews remain the next gate.
+Application runtime sources and migrations match current main. Web lint has 110 existing warnings;
+mobile has 18. No lint errors. No assertion, timeout or skip changed. The summary's Evidence row
+records all final local gates; their earlier failures remain above.
 
 ## Publication checkpoint
 
