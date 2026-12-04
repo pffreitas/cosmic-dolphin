@@ -1,14 +1,16 @@
 # Product
 
+> Context: **active** — Maintained task entry or operational guidance; scope via the documentation router.
+
 <!-- impeccable:product-schema 1 -->
 
 ## Platform
 
 web
 
-The Next.js app (`apps/web`) is the product surface and the subject of the current revamp. The Expo
-app (`apps/mobile`) is a secondary client that shares the token source and the API; it does not have
-a design language of its own, and parity beyond token adoption is out of scope for this revamp.
+This positioning document describes the web product. Mobile is an implemented Expo client with
+its own approved Plum palette and reading/capture flows. The old web-revamp mobile-parity
+exclusion is historical; [the mobile feature map](docs/README.md#mobile-feature-map) defines later scope.
 
 ## Users
 
@@ -44,7 +46,7 @@ not by popularity.
 - **Pipeline:** extract → summarise → tag → file, run in the background and shown as quiet staged
   progress inside the item, never as a blocking spinner.
 - The full behaviour lives in `docs/functional-spec/`; the interface specification lives in
-  `docs/design-system/`. Both are binding for any UI or feature work.
+  `docs/design-system/`. Read the relevant sections and later amendments through [the task router](docs/README.md).
 
 ## Capabilities and Constraints
 
@@ -54,18 +56,20 @@ not by popularity.
 - **Non-negotiables** (functional-spec README): saving never blocks; AI never destroys user intent;
   every AI output names its sources; private by default; ranking optimises for usefulness, not
   engagement (no outrage metrics, no "trending", no autoplay); the Library is chronological first.
-- **Exists vs new:** the functional spec marks each capability as existing or new. Existing
-  capabilities are not rebuilt.
+- **Exists vs new:** functional-spec labels describe its historical planning baseline. Confirm
+  implementation against current contracts, migrations and source; do not rebuild shipped features.
 - **Out of scope for this revamp:** teams and shared collections, notifications and email digests,
-  full-text reader mode for paywalled sources, mobile parity beyond tokens, monetisation.
+  full-text reader mode for paywalled sources, mobile parity beyond tokens (historical web-revamp scope), monetisation. Later mobile requirements
+  are recorded separately in the mobile feature map.
 - **Technical:** API contract first (`packages/apispec` → generated `@cosmic-dolphin/api-client`);
   AI calls live in `packages/shared`; background work goes through pgmq. See `CLAUDE.md`.
 
 ## Brand Commitments
 
 - **Name:** Cosmic Dolphin. "Cosmic" is a quiet metaphor for depth and connection: subtle brand,
-  serious product. The current brandmark is the teal dolphin, luminous violet orbit, and guiding star,
-  shared across headers, icons, and splash screens in both themes on the Plum shadow gradient capsule (October 24, 2026 selection).
+  serious product. The approved identity is the flat Gargantua v0 mark.
+  Follow the [current identity standards](docs/design-system/logo-study/README.md) for lockups,
+  platform assets and placement. Earlier dolphin artwork and capsule selections are historical.
   Illustration stays within these brand placements; emoji is not used as the brandmark.
 - **Voice:** calm, plain, sentence case everywhere. Explanations are one sentence, in the second
   person, in plain language ("why this appeared"). Errors name the problem and the way back.

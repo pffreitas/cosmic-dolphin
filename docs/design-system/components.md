@@ -1,5 +1,7 @@
 # Reusable components
 
+> Context: **reference** — Scoped reference; read only for the affected task.
+
 Source baseline: current web at `4c8d362`. Paths below are relative to
 `apps/web/components/`. These are **observed defaults**, including exceptions to earlier guidance.
 Caller overrides are part of a pattern's contract and take precedence over a primitive default.

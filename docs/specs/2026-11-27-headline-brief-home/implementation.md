@@ -1,5 +1,7 @@
 # Headline and brief Home — implementation record
 
+> Context: **reference** — Dated requirements or evidence from current main; inspect its named source revision and later amendments before acting.
+
 | | Current state, 2026-11-28 |
 |---|---|
 | Outcome | Web/native implementation committed locally. All required local gates pass, including fresh inputs, serial DB suites, actual AMD64 images/startups and the exact packaged-browser script at 512 MiB/one CPU. Independent Sol review approved all behavior after3rounds. [PR270](https://github.com/pffreitas/cosmic-dolphin/pull/270) is merged; [production continuation](./production-release.md) owns current web/backend/TestFlight state. |

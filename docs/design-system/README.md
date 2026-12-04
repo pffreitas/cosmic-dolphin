@@ -1,11 +1,14 @@
 # Cosmic Dolphin — Design System
 
+> Context: **active** — Maintained task entry or operational guidance; scope via the documentation router.
+
 **Current web is the visual source of truth.** This directory records its reusable design system
 as of `4c8d362` (2026-11-26), so native clients can reproduce the same surfaces. If a recorded
 measurement disagrees with the current web component's rendered styles, preserve web and reconcile
 the record. Do not “fix” web to match a historical prototype.
 
-Start with [cross-platform parity](./parity.md), then foundations, components and patterns.
+Use [the task router](../README.md) to select the affected scope. For parity work read
+[cross-platform parity](./parity.md), then only the affected foundation/component/pattern sections.
 [The source inventory](./inventory.md) identifies the reusable implementation behind every family.
 [The reconciliation record](./reconciliation/tasks.md) records scope and verification.
 
@@ -27,7 +30,14 @@ For web parity use the generated `webColors`, `webType`, and `webTypeCompact`, n
 existing native `colors`/`type` exports. Those retain shipped Plum and compatibility typography.
 This makes the difference explicit without silently restyling the current native app.
 
-## Read in this order
+Base `color.light/dark` values also flow into native compatibility colors unless overridden by
+`color.mobile.light/dark`. Native parity renderers can instead opt into explicit web exports.
+Identify the actual renderer, aliases and overrides before a platform-only change. Run
+`bun run tokens` and inspect all three generated outputs against the requested scope, then run
+`bun run tokens:check` and affected platform/contrast checks. Resolve unexpected cross-platform
+changes rather than adding an override automatically.
+
+## Reference map — read only what the task needs
 
 | Document | What it settles |
 | --- | --- |

@@ -1,5 +1,7 @@
 # Search production DigitalOcean logs in Grafana
 
+> Context: **active** — Maintained task entry or operational guidance; scope via the documentation router.
+
 Open the [production log dashboard](https://tenderlimpet2779.grafana.net/d/cosmic-production-logs). Select API, worker, web, or save-monitor and the incident time range. The [save dashboard](https://tenderlimpet2779.grafana.net/d/cosmic-save-bookmarks) shows queue and observer health for the same period.
 
 ## Search an incident

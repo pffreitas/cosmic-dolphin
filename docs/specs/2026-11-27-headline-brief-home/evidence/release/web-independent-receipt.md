@@ -1,5 +1,7 @@
 PASS+NOTES — independent PR271 runtime shipping verification.
 
+> Context: **historical** — Dated implementation, review or release evidence; recorded grants and pending states are not new execution instructions.
+
 Candidate fecd37bbb63bc8019c7fa181e2a50bec0af59108; base main d70f739067a4951a50256e50a1b9a4c1ecb63565.
 
 Only production packaging behavior changes: apps/web/Dockerfile includes apps/mobile/dev/home-row-cases.json in the existing COPY list. App source equals merged main and original Sol-approved feature ee102c3f. All tracked build inputs match recorded image build source 5548e6762aa1b4bec95e8d7c2fe6ee1777981510. Independent git diff --exit-code comparisons returned 0.

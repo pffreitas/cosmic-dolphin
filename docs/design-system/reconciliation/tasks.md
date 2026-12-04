@@ -1,5 +1,7 @@
 # Web-reference reconciliation · 2026-11-26
 
+> Context: **reference** — Dated task/handoff record with original proof limits; current user scope and later source take precedence. No new grant or live result is implied.
+
 - **Outcome:** source reconciliation complete — current web is documented as the parity reference; web appearance and shipped native defaults are unchanged. Rendered native parity is not claimed.
 - **Next gate:** subsequent native implementation uses the parity contracts and supplies matched screenshot evidence. No code/release action is pending for this reconciliation.
 - **Owner:** Codex, requested by Paulo.

@@ -1,5 +1,7 @@
 # Headline and Brief Home production release
 
+> Context: **reference** — Dated task/handoff record with original proof limits; current user scope and later source take precedence. No new grant or live result is implied.
+
 | Field | Final result, November 28, 2026 |
 |---|---|
 | Outcome | Production delivery is complete. Web, API and worker are ACTIVE and healthy. iOS 1.0.0 (32) is processed and available to the existing internal Beta group in TestFlight. |

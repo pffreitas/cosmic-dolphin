@@ -1,5 +1,7 @@
 # Backend and TestFlight release
 
+> Context: **active** — Maintained task entry or operational guidance; scope via the documentation router.
+
 Use this runbook for an authorized release of this monorepo. It records the release boundaries exposed by [Save + Today's 5](../retrospectives/2026-11-12-save-and-todays-5.md). Inspect the current workflows and CLI help before using commands; versions and interfaces can change.
 
 ## Establish the candidate

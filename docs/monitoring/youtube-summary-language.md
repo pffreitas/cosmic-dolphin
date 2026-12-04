@@ -1,5 +1,7 @@
 # YouTube transcript and summary language fix
 
+> Context: **reference** — Dated task/handoff record with original proof limits; current user scope and later source take precedence. No new grant or live result is implied.
+
 | State | Value |
 | --- | --- |
 | Goal | Produce English summaries from any readable source language and prefer English YouTube captions. |

@@ -1,5 +1,7 @@
 # Save parity fixtures and continuation
 
+> Context: **active** — Maintained platform or identity implementation guidance; read only for this feature scope.
+
 Start at [the native handoff](../native-parity-handoff.md) and [current Save tasks](tasks.md).
 The task record owns outcome/next gate/owner/blocker; this page makes its proof reproducible.
 The previously outstanding render and omnibox/duplicate checks passed in the [release recheck](release-2026-11-27/evidence.json). Build/submission/Apple state now lives in [the release receipt](testflight-evidence.json); the steps below are the reproduction recipe, not a claim those checks remain blocked.

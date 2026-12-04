@@ -1,5 +1,7 @@
 # Share sheet implementation history
 
+> Context: **historical** — Dated implementation, review or release evidence; recorded grants and pending states are not new execution instructions.
+
 - Meshy plugin search returned no plugin. Cached `meshy-cli` 0.4.0 discovered; `doctor --check-api` failed with `401 Invalid access token` and directs a new login. No paid request submitted yet.
 - Blender interactive connector unavailable at localhost:9876. Installed Blender 5.2 can build/render an isolated background file without modifying another scene.
 - T3 opened owned iOS simulator `17E84CCF-C501-4CBF-B3C2-6A818C8B96CF` on local host. All UI operations must use its bound agent-device command.

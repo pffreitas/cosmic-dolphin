@@ -1,5 +1,7 @@
 # PR270 independent shipping verification
 
+> Context: **historical** — Dated implementation, review or release evidence; recorded grants and pending states are not new execution instructions.
+
 Goal: headline and Cosmic Brief drive bookmark opening in compact authenticated Home rows on web and native, across For you, Following and Unread.
 
 Verdict: PASS+NOTES. No observed feature regression. This is runtime shipping verification, not a fourth Sol/code-review round.

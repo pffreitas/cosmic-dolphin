@@ -1,5 +1,7 @@
 # Design System Prototype Notes
 
+> Context: **exploratory** — Proposal or visual exploration; not authority for shipped behavior.
+
 ## Question
 
 Which visual direction should become the canonical Cosmic Dolphin design system for future web and mobile work?

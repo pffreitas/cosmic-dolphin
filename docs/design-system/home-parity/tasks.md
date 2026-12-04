@@ -1,5 +1,7 @@
 # Native Home web parity · 2026-11-26
 
+> Context: **reference** — Dated task/handoff record with original proof limits; current user scope and later source take precedence. No new grant or live result is implied.
+
 - Outcome: **Home/sidebar migration is included in current iOS 1.0.0 (26), available in the existing internal TestFlight Beta group with Save and corrected saved detail**. The Home-only correction originally shipped in build 24; its artifact/history below are retained. [Current combined build 26 receipt](../bookmark-detail-parity/testflight-evidence.json).
 - Next gate: physical-device/signed-session acceptance of build 26, including successful sign-out and spoken accessibility. No remaining binary-delivery gate; [integration/cleanup](../native-parity-wrap-up.md) is tracked separately.
 - Owner: this MacBook T3 thread completed delivery; next acceptance belongs to device QA/user. Blocker: none for delivery. Simulator sign-out capability/launch limitations are retained below.

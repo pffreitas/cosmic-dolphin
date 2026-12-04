@@ -1,5 +1,7 @@
 # Round 1 client corrections
 
+> Context: **historical** — Dated implementation, review or release evidence; recorded grants and pending states are not new execution instructions.
+
 Goal: eligible reading remains available after concurrent last-card actions, with independent failed-write rollback and owner fences.
 
 Started on `for-you-feed-fallback` at `a9897d171ab760e10d714f0ba47495e59b072d54`, effective base `9c0b90f27b7fbe73d748bd756dff34ced518443e`. Starting changes were only the untracked approved spec, approval, prototype, tasks and coverage artifacts. Those files were preserved. This worker did not change tasks, coverage or the review ledger and did not request another review, open a PR or release.

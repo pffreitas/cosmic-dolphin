@@ -1,5 +1,7 @@
 # Native web-parity continuation · 2026-11-27
 
+> Context: **reference** — Dated task/handoff record with original proof limits; current user scope and later source take precedence. No new grant or live result is implied.
+
 Read `AGENTS.md`, this guide, then the current feature task record. This is a continuation map;
 the feature records retain detailed evidence and history. Current production web remains the
 visual authority under [parity.md](parity.md). Read the approved mobile behavior spec before

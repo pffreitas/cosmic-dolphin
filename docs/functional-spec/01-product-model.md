@@ -1,5 +1,10 @@
 # 01 · Product model
 
+> Context: **reference** — Original revamp behavior requirements; new/exists labels are historical baseline, not implementation inventory.
+
+> Baseline labels (`new`, `exists`, “today”) refer to the original revamp, not this checkout.
+> Check contracts/migrations/source before implementing; see [scope and amendments](../README.md).
+
 ## What Cosmic Dolphin is
 
 A bookmark tool that makes saved links consumable. Saving is the easy part and every product solves

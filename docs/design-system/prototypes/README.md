@@ -1,5 +1,7 @@
 # Historical prototypes
 
+> Context: **reference** — Scoped reference; read only for the affected task.
+
 These are exploration artifacts, not the current web reference. In particular `index.html`'s
 Signal mode still shows the retired blue palette and older typography. Ember and Graphite were
 never adopted. Mobile explorations also predate the approved Save + Today’s 5 scope.

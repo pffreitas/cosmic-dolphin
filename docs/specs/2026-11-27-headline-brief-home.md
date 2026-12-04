@@ -1,5 +1,7 @@
 # Headline and brief Home bookmarks
 
+> Context: **reference** — Dated requirements or evidence from current main; inspect its named source revision and later amendments before acting.
+
 | | |
 |---|---|
 | Status | Approved, revision 4 |

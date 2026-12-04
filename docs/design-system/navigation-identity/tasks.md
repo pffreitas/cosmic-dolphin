@@ -1,5 +1,7 @@
 # Side-sheet identity placement · 2026-11-28
 
+> Context: **reference** — Dated task/handoff record with original proof limits; current user scope and later source take precedence. No new grant or live result is implied.
+
 **Current outcome:** identity-kit lockup live on web and iOS 1.0.0 (30) available in the existing internal TestFlight Beta group; source `738681fd` pushed.
 **Active gate:** production delivery complete; signed assets/font, exact web source and Apple/Beta membership verified.
 **Next gate / owner:** physical signed-session/spoken accessibility acceptance remains separate / device QA or user.

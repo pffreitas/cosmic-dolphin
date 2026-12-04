@@ -1,5 +1,7 @@
 # Saved bookmark detail continuation
 
+> Context: **active** — Maintained platform or identity implementation guidance; read only for this feature scope.
+
 Read `AGENTS.md`, [tasks.md](tasks.md), [parity.md](../parity.md), the approved mobile
 reading spec and the release runbook. **This is the saved detail screen**, native
 `/bookmark/[id]` and web `/bookmarks/[bookmarkId]`. `/save` and `/dev/save` are the

@@ -1,5 +1,7 @@
 # Implementation and reuse
 
+> Context: **active** — Maintained task entry or operational guidance; scope via the documentation router.
+
 Current web defines the reference; this is a maintenance workflow, not the original revamp plan.
 Historical phases remain in `docs/plans/signal-revamp-plan.md` and must not be rerun to reconstruct
 current web. In particular, never copy historical CSS or HTML prototypes into an application.

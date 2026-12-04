@@ -1,5 +1,7 @@
 # Pages
 
+> Context: **reference** — Scoped reference; read only for the affected task.
+
 Route-by-route composition observed in web at `4c8d362`. Replication preserves these arrangements
 and the reusable [patterns](./patterns.md), including caller overrides. State requirements are not
 proof of state coverage: [inventory](./inventory.md) and the historical audit distinguish implemented

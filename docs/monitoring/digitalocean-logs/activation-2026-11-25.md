@@ -1,5 +1,7 @@
 # Production log activation, 2026-11-25
 
+> Context: **reference** — Scoped reference; read only for the affected task.
+
 Live in [Grafana](https://tenderlimpet2779.grafana.net/d/cosmic-production-logs): native API, worker and web runtime logs, plus one direct snapshot from each scheduled save-monitor run. The existing save metrics and alerts continue operating. The worker dispatcher defect remains unrepaired.
 
 ## Deployed versions

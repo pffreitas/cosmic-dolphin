@@ -1,5 +1,7 @@
 VERDICT APPROVE
 
+> Context: **historical** — Dated implementation, review or release evidence; recorded grants and pending states are not new execution instructions.
+
 Base: f134c2afd8e14a399f7e6eb097a912a5cc028f38
 Reviewed HEAD: 4ced725fede8d045ea800c2983830b45b0647123
 Prior reviewed HEAD: a937a19b0c64fac0243d235cd80ad629c798e686

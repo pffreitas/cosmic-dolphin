@@ -1,5 +1,7 @@
 # For you availability implementation
 
+> Context: **reference** — Dated task/handoff record with original proof limits; current user scope and later source take precedence. No new grant or live result is implied.
+
 ## Current outcome and next gate
 
 - Outcome: [feature PR #273](https://github.com/pffreitas/cosmic-dolphin/pull/273) merged into main at `c7fd5abe37d22f6817bde2279b35fb6b15bf5af6`. Both PR checks pass. The original implementation and all four review rounds are preserved. [Mac evidence](evidence/mac/README.md) records 13 simulator cases and 12 actual Next browser journeys at their stated boundaries.

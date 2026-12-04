@@ -1,5 +1,7 @@
 # Rich share-to-save sheet release
 
+> Context: **reference** — Dated task/handoff record with original proof limits; current user scope and later source take precedence. No new grant or live result is implied.
+
 ## Current outcome and next gate
 
 - Outcome: the approved rich iOS share sheet is merged. The signed production build and its single submission finished. Apple processed build 31 as valid and assigned it to the existing internal Beta group.

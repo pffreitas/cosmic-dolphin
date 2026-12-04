@@ -1,5 +1,7 @@
 # Final focused Sol review
 
+> Context: **historical** — Dated implementation, review or release evidence; recorded grants and pending states are not new execution instructions.
+
 Goal: finish the For you package through one ready PR and authorized merge.
 
 VERDICT: APPROVE, round 4 of the same four-round ledger.

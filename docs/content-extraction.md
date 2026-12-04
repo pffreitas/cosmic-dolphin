@@ -1,5 +1,7 @@
 # Saved-link content extraction
 
+> Context: **reference** — Scoped reference; read only for the affected task.
+
 Saving a link creates the bookmark first and puts processing on the existing
 `bookmarks` pgmq queue. The API does not wait for scraping or transcription.
 URL-card previews use an eight-second request timeout without starting paid

@@ -1,5 +1,7 @@
 # Runtime log bridge
 
+> Context: **active** — Maintained task entry or operational guidance; scope via the documentation router.
+
 Dependency-free Bun HTTP receiver for DigitalOcean App Platform's configurable
 Datadog destination. It converts an authenticated batch into Grafana OTLP logs.
 Application source code and DigitalOcean credentials are not needed by the bridge.

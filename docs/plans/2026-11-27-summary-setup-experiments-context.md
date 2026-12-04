@@ -1,5 +1,7 @@
 # Summary setup experiments: context for the next session
 
+> Context: **historical** — Dated implementation, review or release evidence; recorded grants and pending states are not new execution instructions.
+
 Written 2026-11-27 at the end of the save summary quality work on `feat/save-summary-quality`. This is a briefing, not a spec. The next session runs its own spec process. Paths are under `packages/shared/src/` unless they start with `apps/`, `docs/` or `supabase/`.
 
 The owner's goal, in their words: "build calibration into the product, we will then use different models and even summarization prompts and pipelines and use user feedback (engagement) to promote or demote model + pipeline setups."

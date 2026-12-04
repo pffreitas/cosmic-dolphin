@@ -1,5 +1,7 @@
 # Supadata production enablement
 
+> Context: **reference** — Dated task/handoff record with original proof limits; current user scope and later source take precedence. No new grant or live result is implied.
+
 | State | Value |
 | --- | --- |
 | Outcome | GitHub repository secret configured; worker deployment wiring prepared with explicit native-caption mode. Production rollout pending. |

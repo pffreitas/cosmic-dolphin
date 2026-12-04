@@ -1,5 +1,7 @@
 # Gargantua Ring — approved v0 master
 
+> Context: **active** — Maintained platform or identity implementation guidance; read only for this feature scope.
+
 The five artwork files in this directory form the approved flat identity. Use the [client identity standards](../surface-guide.pdf) for placement and reproduction.
 
 Rebuilt from the hand-edited reference (`reference/ring-colour-ref.svg`) with exact geometry.

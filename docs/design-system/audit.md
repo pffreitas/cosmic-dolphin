@@ -1,5 +1,7 @@
 # Accessibility audit — D20
 
+> Context: **reference** — Scoped reference; read only for the affected task.
+
 > Historical D20 audit. This is not a fresh audit of the 2026-11-26 web reference.
 > Component usage and mobile capability statements below describe that audit date; current
 > visual contracts and verification limits live in [parity.md](./parity.md) and [inventory.md](./inventory.md).

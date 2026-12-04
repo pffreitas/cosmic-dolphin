@@ -1,5 +1,7 @@
 Current delivery: [feature PR #273](https://github.com/pffreitas/cosmic-dolphin/pull/273) merged into main at `c7fd5abe37d22f6817bde2279b35fb6b15bf5af6` after both PR checks passed on `2cca2de4`. [Round 4 APPROVE](../round4-review.md) covers the unchanged application inputs, including the supplemental Save correction on `ceaf2bbb`. All four rounds are used. Deployment and native distribution remain separate and unverified. Existing proof and limits below retain their stated boundaries. Earlier delivery restrictions below are historical.
 
+> Context: **historical** — Dated implementation, review or release evidence; recorded grants and pending states are not new execution instructions.
+
 # Mac continuation proof · 2026-12-01
 
 Local feature journeys are complete: **13 native cases and 12 real Next browser cases pass**.

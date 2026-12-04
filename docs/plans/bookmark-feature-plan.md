@@ -1,5 +1,7 @@
 # Bookmark Feature Development Plan
 
+> Context: **historical** — Earlier baseline, execution history or migration recipe; not current execution instructions.
+
 ## Overview
 This plan outlines the implementation of a comprehensive bookmark management system with URL processing, metadata extraction, and background processing capabilities.
 

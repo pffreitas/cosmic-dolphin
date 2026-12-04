@@ -1,5 +1,7 @@
 # Floating mobile navigation · 2026-11-27
 
+> Context: **reference** — Dated task/handoff record with original proof limits; current user scope and later source take precedence. No new grant or live result is implied.
+
 **Current outcome:** implemented, committed and pushed to `origin/main` at source
 `5098b62a0e28b1d79013f863e39b3675fb548c1d`; integrated checks pass.
 **Next gate / owner:** any separately requested distribution or device QA / user.

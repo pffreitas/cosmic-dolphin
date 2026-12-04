@@ -1,5 +1,7 @@
 # Native Save web parity · 2026-11-27
 
+> Context: **reference** — Dated task/handoff record with original proof limits; current user scope and later source take precedence. No new grant or live result is implied.
+
 - Outcome: **Save-a-link form first delivered in iOS 1.0.0 (25), retained in current build 26 in the existing internal TestFlight Beta group**. Signed app/extension verified; submission FINISHED; Apple VALID / IN_BETA_TESTING / unexpired; actual Beta membership confirmed. Final Save render/omnibox/duplicate simulator rechecks passed; historical form gate was 40 suites / 324 tests, 1 skipped. The current combined mobile regression gate passes 42 suites / 338 tests, 1 skipped.
 - Current shared binary: **iOS 1.0.0 (26)** includes this form and corrected saved detail. [Current binary receipt](../bookmark-detail-parity/testflight-evidence.json); this record retains the original form implementation/build-25 proof.
 - Next gate: physical/signed-session and spoken accessibility acceptance of build 26, including modal focus and existing sign-out/share-extension capabilities. No remaining binary-delivery gate; [integration/cleanup](../native-parity-wrap-up.md) is tracked separately.

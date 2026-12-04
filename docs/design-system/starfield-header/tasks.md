@@ -1,5 +1,7 @@
 # Star-field mobile header · 2026-11-27
 
+> Context: **reference** — Dated task/handoff record with original proof limits; current user scope and later source take precedence. No new grant or live result is implied.
+
 **Current outcome:** source `0837ab7c` pushed; production web ACTIVE; iOS 1.0.0 (28) available in the existing internal TestFlight Beta group.
 **Active gate:** production delivery complete, exact source/artifact/Apple membership verified.
 **Next gate / owner:** physical signed-session and spoken-accessibility acceptance remain separate / device QA or user.

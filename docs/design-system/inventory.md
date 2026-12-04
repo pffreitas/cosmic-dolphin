@@ -1,5 +1,7 @@
 # Source and coverage inventory
 
+> Context: **reference** — Source ownership inventory at its stated baseline; verify current paths and caller behavior before adaptation.
+
 Baseline: web `4c8d362`, 2026-11-26. Links are current source owners, not independent alternative
 specs. All component paths below are under `apps/web/components`. Detailed visual contracts:
 [components](./components.md), [patterns](./patterns.md); verification: [parity](./parity.md).
@@ -21,7 +23,7 @@ specs. All component paths below are under `apps/web/components`. Detailed visua
 | Identity/profile | [ProfileView](../../apps/web/components/profile/profile-view.tsx), [FollowButton](../../apps/web/components/profile/follow-button.tsx), [EditProfileDialog](../../apps/web/components/profile/edit-profile-dialog.tsx), [HandleClaimPrompt](../../apps/web/components/social/handle-claim-prompt.tsx) | self/other/blocked, save/collection/like tabs, follow states, validation and claim prompt |
 | Search | [SearchView](../../apps/web/components/search/search-view.tsx), [SearchRow](../../apps/web/components/search/search-row.tsx), [SearchAnswer](../../apps/web/components/search/search-answer.tsx), [GlobalCommandDialog](../../apps/web/components/global-command-dialog.tsx) | literal/semantic, filters, source-first streaming answer, independent list/answer errors, palette actions |
 | Explore | [ExploreView](../../apps/web/components/explore/explore-view.tsx), [ExploreRail](../../apps/web/components/explore/explore-rail.tsx) | topic selection including outside top four, empty graph/topic, pagination and comment drawer |
-| Compact nav | [BottomNavigation](../../apps/web/components/mobile/bottom-nav.tsx) | web compact tabs/actions, active routes, safe areas; not Expo tab implementation |
+| Compact nav | [AppShell](../../apps/web/components/shell/app-shell.tsx) | floating menu control, active routes and safe areas; replaces historical bottom navigation |
 | Brand | [Logo](../../apps/web/components/brand/logo.tsx), [Logo CSS](../../apps/web/components/brand/logo.module.css), [asset guide](../../assets/branding/README.md) | capsule/tile, compact public header, both themes, native assets |
 | Marketing | [LandingPage](../../apps/web/components/marketing/landing-page.tsx), [landing CSS](../../apps/web/components/marketing/landing-page.css), [module](../../apps/web/components/marketing/landing.module.css), [frame](../../apps/web/components/marketing/landing-frame.tsx), [demo](../../apps/web/components/marketing/reading-demo.tsx) | forced light; interactive local samples/media; responsive crop; separate marketing typography |
 | Auth | [AuthShell](../../apps/web/app/(auth-pages)/auth-shell.tsx), [FormMessage](../../apps/web/components/form-message.tsx) | sign-in/up/forgot/reset, provider actions, form errors; shared brand/primitives |

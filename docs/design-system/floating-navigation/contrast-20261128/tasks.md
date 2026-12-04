@@ -1,5 +1,7 @@
 # Floating navigation contrast · 2026-11-28
 
+> Context: **reference** — Dated task/handoff record with original proof limits; current user scope and later source take precedence. No new grant or live result is implied.
+
 **Current outcome:** contrast refinement live on web and iOS 1.0.0 (29) available in the existing internal TestFlight Beta group; source `9aa23ebf` pushed.
 **Active gate:** production delivery complete; exact source, signed artifact, Apple state and Beta membership verified.
 **Next gate / owner:** physical signed-session/spoken accessibility acceptance remains separately open / device QA or user.

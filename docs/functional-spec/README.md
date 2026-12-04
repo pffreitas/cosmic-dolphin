@@ -1,14 +1,17 @@
 # Cosmic Dolphin — Functional Specification
 
+> Context: **reference** — Original revamp behavior requirements; new/exists labels are historical baseline, not implementation inventory.
+
 The revamp changes what the product *does*, not only how it looks. This directory specifies the
 behaviour; [`docs/design-system/`](../design-system/) specifies the interface. Neither is enough on
 its own to build a screen.
 
-Written to be read by coding agents as well as people. Where a document says **exists**, the
-capability is already in the codebase and must not be rebuilt. Where it says **new**, it is part of
-this revamp.
+These are the original revamp requirements, not a current implementation inventory. **Exists**
+and **new** describe the baseline at planning time; many “new” capabilities are now implemented.
+Check TypeSpec, migrations and source before building anything. Read only the relevant chapter
+via [the task router](../README.md); later scoped feature amendments are listed there.
 
-## Read in this order
+## Behavior reference map
 
 | Document | Scope |
 | --- | --- |

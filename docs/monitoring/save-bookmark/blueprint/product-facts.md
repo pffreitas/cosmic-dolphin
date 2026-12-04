@@ -1,5 +1,7 @@
 # Architecture blueprint source facts
 
+> Context: **reference** — Scoped reference; read only for the affected task.
+
 This artifact explains implementation `14ade67810e155dfbea33d2b0f5ffa02d94beee9` in PR #260. It does not redesign the system or read production telemetry.
 
 - The API creates a bookmark and queues processing in one transaction through the shared bookmark service; budget-deferred saves stay idle. Source: `apps/api/src/routes/bookmarks.ts` and `packages/shared/src/services/bookmark.service.ts`.

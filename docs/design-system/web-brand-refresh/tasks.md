@@ -1,5 +1,7 @@
 # Web identity and neutral header · 2026-11-28
 
+> Context: **reference** — Dated task/handoff record with original proof limits; current user scope and later source take precedence. No new grant or live result is implied.
+
 **Current outcome:** all web logo components use the kit; web headers share the page ground.
 **Active gate:** local web checks/render proof pass; source push and production deployment next.
 **Next gate / owner:** production web delivery under the standing grant / release agent.

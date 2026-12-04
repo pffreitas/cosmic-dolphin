@@ -1,5 +1,7 @@
 # Purple-black capsule refinement
 
+> Context: **exploratory** — Proposal or visual exploration; not authority for shipped behavior.
+
 Open purple-black-capsule-study.html in any browser. The interactive study is self-contained. Select a finish and switch application themes to review all web and mobile placements.
 
 ## Finishes

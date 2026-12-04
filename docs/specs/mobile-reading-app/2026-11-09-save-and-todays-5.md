@@ -1,5 +1,7 @@
 # Save + Today’s 5
 
+> Context: **reference** — Scoped reference; read only for the affected task.
+
 | | |
 |---|---|
 | Status | Approved by Paulo Freitas on 2026-11-10 |

@@ -1,5 +1,10 @@
 # 02 · Capture
 
+> Context: **reference** — Original revamp behavior requirements; new/exists labels are historical baseline, not implementation inventory.
+
+> Baseline labels (`new`, `exists`, “today”) refer to the original revamp, not this checkout.
+> Check contracts/migrations/source before implementing; see [scope and amendments](../README.md).
+
 Saving a link. The single most-used action in the product, and the one where latency is least
 acceptable.
 

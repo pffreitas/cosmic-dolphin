@@ -1,5 +1,10 @@
 # 08 · API surface
 
+> Context: **reference** — Original revamp behavior requirements; new/exists labels are historical baseline, not implementation inventory.
+
+> Baseline labels (`new`, `exists`, “today”) refer to the original revamp, not this checkout.
+> Check contracts/migrations/source before implementing; see [scope and amendments](../README.md).
+
 Contract-first. **Every endpoint change starts in `packages/apispec/*.tsp`**, then
 `bun run apispec` regenerates the OpenAPI document and the TypeScript client. Never hand-edit
 `packages/api-client` — it is generated.

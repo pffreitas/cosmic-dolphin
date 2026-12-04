@@ -1,5 +1,7 @@
 VERDICT CHANGES
 
+> Context: **historical** — Dated implementation, review or release evidence; recorded grants and pending states are not new execution instructions.
+
 Base: f134c2afd8e14a399f7e6eb097a912a5cc028f38
 Reviewed HEAD: a937a19b0c64fac0243d235cd80ad629c798e686
 Round: 2 of the existing standalone three-round ledger. Same bounded scope: git diff BASE -- apps packages scripts bun.lock docs/design-system. Reviewed round1 fixes and the explicitly requested changed-path live-count access trace; did not restart the feature review. No repository edits, commits, pushes, comments, delegates or user questions. Unrelated untracked .Jules/sentinel.md excluded; final git status unchanged.

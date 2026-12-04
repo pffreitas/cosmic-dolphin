@@ -1,5 +1,7 @@
 # Evidence for Home headline and brief rows
 
+> Context: **historical** — Dated implementation, review or release evidence; recorded grants and pending states are not new execution instructions.
+
 [implementation.md](../implementation.md) records ownership, source lineage and coverage. [gates.json](./gates.json) indexes commands, results and logs. Source implementation is local only; independent review and delivery are parent-owned.
 
 The required packaged-browser check passed all eight assertion groups in the unchanged AMD64 worker image at 512 MiB and one CPU. [worker-browser-pass.json](./worker-browser-pass.json) binds the script hash, image, limits, networking and exit 0/no-OOM state. Execution used existing Rosetta support in a new task-owned ARM64 VZ VM; it does not establish native cloud performance.

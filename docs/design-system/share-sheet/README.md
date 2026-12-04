@@ -1,5 +1,7 @@
 # Rich share-to-save sheet
 
+> Context: **active** — Maintained platform or identity implementation guidance; read only for this feature scope.
+
 The maintained iOS share renderer is `apps/mobile/ios/ShareExtension/ShareViewController.swift`, separate from the in-app `/save` form. The article title, source, optional thumbnail and description appear in a compact preview. Safari supplies its document metadata via the existing preprocessor; other apps can use optional Apple Link Presentation. Neither waits in the durable save path, sends metadata in a share-key body, nor delays completion.
 
 The latest user scope defers animation and uses only the approved static Gargantua logo. The sheet loads the existing `navigation-mark-charcoal.png` and `navigation-mark-white.png` resources, preserves their proportions and switches with appearance. There is no decorative animation component, atlas or custom illustration in the app. Existing native loading/status behavior remains intact.

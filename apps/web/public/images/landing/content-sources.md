@@ -1,5 +1,7 @@
 # Saved-content examples
 
+> Context: **reference** — Scoped reference; read only for the affected task.
+
 These are real public links displayed as illustrative saves, not user activity or endorsements.
 Briefs in `components/marketing/reading-samples.ts` are hand-written paraphrases.
 

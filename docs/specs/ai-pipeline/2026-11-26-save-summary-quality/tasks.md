@@ -1,5 +1,7 @@
 # Save Summary Quality tasks
 
+> Context: **reference** — Dated task/handoff record with original proof limits; current user scope and later source take precedence. No new grant or live result is implied.
+
 | | |
 |---|---|
 | Spec | [Approved spec](../2026-11-26-save-summary-quality.md) · sha256:9b45b2cdfda518c1be5cdb5c853b06790ed4b77c44cd3a1251f04a24b0136725 |

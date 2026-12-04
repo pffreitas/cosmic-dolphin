@@ -1,5 +1,7 @@
 # Comments audit
 
+> Context: **historical** — Dated implementation, review or release evidence; recorded grants and pending states are not new execution instructions.
+
 Base: `f134c2afd8e14a399f7e6eb097a912a5cc028f38`
 Head verified: `7718c83542bcaa5f3f7e2847b56aae384895bb84`
 Scope: newly added/modified comments and suppressions from `git diff BASE -- apps packages scripts bun.lock`; surrounding code read only to judge exceptions.

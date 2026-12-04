@@ -1,5 +1,7 @@
 # Signal Revamp — Delivery Plan
 
+> Context: **historical** — Earlier baseline, execution history or migration recipe; not current execution instructions.
+
 The revamp specified in [`docs/design-system/`](../design-system/) and
 [`docs/functional-spec/`](../functional-spec/), broken into 20 deliverables that each leave the app
 shippable. The two specs say *what*; this file says *in what order, in which files, and how we know

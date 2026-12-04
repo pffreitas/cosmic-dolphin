@@ -1,5 +1,7 @@
 # Fresh-session validation — 2026-11-30
 
+> Context: **historical** — Dated implementation, review or release evidence; recorded grants and pending states are not new execution instructions.
+
 Source: clean `for-you-feed-fallback` at `3f8d07a0fc07ffc50259516a8fe9e3348f37cb96`. Only documentation and proof artifacts changed during this continuation. Effective base and fetched main remain `9c0b90f27b7fbe73d748bd756dff34ced518443e`. Approved spec/prototype/approval hashes remain unchanged.
 
 ## Current Home browser proof

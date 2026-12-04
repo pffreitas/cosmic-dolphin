@@ -1,5 +1,7 @@
 # Dark backdrop concepts
 
+> Context: **exploratory** — Proposal or visual exploration; not authority for shipped behavior.
+
 Open dark-backdrop-study.html in a browser. It is self-contained, including the original dark logo and Inter fonts. Use the three tabs to change the backdrop system and the theme switch to test it against light and dark application surfaces. Arrow keys move between tabs.
 
 ## Directions

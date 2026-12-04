@@ -1,5 +1,7 @@
 # Patterns
 
+> Context: **reference** — Scoped reference; read only for the affected task.
+
 The composite patterns that carry Cosmic Dolphin's identity, reconciled to web `4c8d362`. Each ships as a shared component
 in `apps/web/components/` and is reused verbatim — a page never re-implements one of these inline.
 

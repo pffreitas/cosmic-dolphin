@@ -1,5 +1,7 @@
 # Save summary quality
 
+> Context: **reference** — Dated requirements or evidence from current main; inspect its named source revision and later amendments before acting.
+
 | | |
 |---|---|
 | Status | Approved |

@@ -1,5 +1,7 @@
 # Native web-parity integration and cleanup · 2026-11-27
 
+> Context: **reference** — Dated task/handoff record with original proof limits; current user scope and later source take precedence. No new grant or live result is implied.
+
 - Outcome: **implementation merged into `main` by PR #266 at `0eb3f751`**. Home, sidebar,
   Save-a-link form and actual saved-bookmark detail are implemented;
   corrected iOS **1.0.0 (26)** is processed and available in the existing internal TestFlight

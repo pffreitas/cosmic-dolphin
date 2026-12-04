@@ -1,5 +1,7 @@
 VERDICT CHANGES
 
+> Context: **historical** — Dated implementation, review or release evidence; recorded grants and pending states are not new execution instructions.
+
 Base: f134c2afd8e14a399f7e6eb097a912a5cc028f38
 Reviewed HEAD: dab3729fbc0ac2ac4b1df816f85e18cf65bab9e8
 Scope: git diff BASE -- apps packages scripts bun.lock docs/design-system. Status contains only unrelated untracked .Jules/sentinel.md, excluded. No source edits, commits, pushes, PR comments or delegates.

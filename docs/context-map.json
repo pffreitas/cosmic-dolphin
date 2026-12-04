@@ -1,0 +1,862 @@
+{
+  "version": 1,
+  "documents": {
+    "AGENTS.md": {
+      "status": "active",
+      "purpose": "Maintained task entry or operational guidance; scope via the documentation router.",
+      "maxBytes": 6000,
+      "code": [
+        "apps/api/src/index.ts",
+        "apps/web/package.json",
+        "docs/README.md"
+      ],
+      "commands": [
+        {
+          "cwd": ".",
+          "script": "dev:fullstack"
+        },
+        {
+          "cwd": ".",
+          "script": "dev:backend"
+        },
+        {
+          "cwd": ".",
+          "script": "dev:mobile"
+        },
+        {
+          "cwd": ".",
+          "script": "typecheck"
+        },
+        {
+          "cwd": ".",
+          "script": "docs:check"
+        },
+        {
+          "cwd": ".",
+          "script": "build"
+        },
+        {
+          "cwd": ".",
+          "script": "test"
+        },
+        {
+          "cwd": ".",
+          "script": "lint"
+        },
+        {
+          "cwd": ".",
+          "script": "apispec"
+        },
+        {
+          "cwd": ".",
+          "script": "tokens"
+        },
+        {
+          "cwd": ".",
+          "script": "tokens:check"
+        }
+      ]
+    },
+    "CLAUDE.md": {
+      "status": "active",
+      "purpose": "Maintained task entry or operational guidance; scope via the documentation router."
+    },
+    "PRODUCT.md": {
+      "status": "active",
+      "purpose": "Maintained task entry or operational guidance; scope via the documentation router."
+    },
+    "README.md": {
+      "status": "active",
+      "purpose": "Maintained task entry or operational guidance; scope via the documentation router."
+    },
+    "apps/mobile/IMPLEMENTATION-history.md": {
+      "status": "historical",
+      "purpose": "Earlier baseline, execution history or migration recipe; not current execution instructions."
+    },
+    "apps/mobile/IMPLEMENTATION.md": {
+      "status": "active",
+      "purpose": "Maintained task entry or operational guidance; scope via the documentation router."
+    },
+    "apps/mobile/MEASUREMENTS.md": {
+      "status": "reference",
+      "purpose": "Read-only measurement definitions and dated local observations; not current production results."
+    },
+    "apps/mobile/README.md": {
+      "status": "active",
+      "purpose": "Maintained task entry or operational guidance; scope via the documentation router.",
+      "code": [
+        "apps/mobile/lib/api.ts",
+        "apps/mobile/ios/CosmicDolphin.xcodeproj"
+      ],
+      "commands": [
+        {
+          "cwd": ".",
+          "script": "dev:mobile"
+        },
+        {
+          "cwd": ".",
+          "script": "apispec:build"
+        },
+        {
+          "cwd": "apps/mobile",
+          "script": "lint"
+        },
+        {
+          "cwd": "apps/mobile",
+          "script": "test"
+        },
+        {
+          "cwd": "apps/mobile",
+          "script": "typecheck"
+        }
+      ]
+    },
+    "apps/web/components/design-system-prototype/NOTES.md": {
+      "status": "exploratory",
+      "purpose": "Proposal or visual exploration; not authority for shipped behavior."
+    },
+    "apps/web/docs/plans/realtime-ai-events-restructure.md": {
+      "status": "historical",
+      "purpose": "Earlier baseline, execution history or migration recipe; not current execution instructions."
+    },
+    "apps/web/docs/plans/session-loading-flag-implementation.md": {
+      "status": "historical",
+      "purpose": "Earlier baseline, execution history or migration recipe; not current execution instructions."
+    },
+    "apps/web/public/images/landing/brand/README.md": {
+      "status": "reference",
+      "purpose": "Scoped reference; read only for the affected task."
+    },
+    "apps/web/public/images/landing/content-sources.md": {
+      "status": "reference",
+      "purpose": "Scoped reference; read only for the affected task."
+    },
+    "assets/branding/README.md": {
+      "status": "reference",
+      "purpose": "Scoped reference; read only for the affected task."
+    },
+    "assets/branding/dark-backdrop-design-notes.md": {
+      "status": "exploratory",
+      "purpose": "Proposal or visual exploration; not authority for shipped behavior."
+    },
+    "assets/branding/purple-black-capsule-notes.md": {
+      "status": "exploratory",
+      "purpose": "Proposal or visual exploration; not authority for shipped behavior."
+    },
+    "docs/README.md": {
+      "status": "active",
+      "purpose": "Maintained task entry or operational guidance; scope via the documentation router.",
+      "code": [
+        "apps/api/src/routes",
+        "packages/shared/src",
+        "apps/worker/src/queue",
+        "apps/mobile/app",
+        "apps/mobile/contexts",
+        "apps/mobile/lib",
+        "apps/web/app",
+        "apps/web/components",
+        "scripts/monitoring",
+        "scripts/log-forwarding"
+      ],
+      "commands": [
+        {
+          "cwd": ".",
+          "script": "docs:check"
+        },
+        {
+          "cwd": ".",
+          "script": "docs:test"
+        },
+        {
+          "cwd": ".",
+          "script": "apispec"
+        }
+      ]
+    },
+    "docs/agents/backend.md": {
+      "status": "active",
+      "purpose": "Maintained task entry or operational guidance; scope via the documentation router.",
+      "code": [
+        "apps/api/src/index.ts",
+        "packages/shared/src/repositories/pgmq.repository.ts",
+        "packages/apispec",
+        "packages/shared/src",
+        "apps/worker/src/queue"
+      ],
+      "commands": [
+        {
+          "cwd": ".",
+          "script": "apispec"
+        },
+        {
+          "cwd": ".",
+          "script": "apispec:compile"
+        },
+        {
+          "cwd": ".",
+          "script": "apispec:build"
+        },
+        {
+          "cwd": ".",
+          "script": "db:test:up"
+        },
+        {
+          "cwd": ".",
+          "script": "db:test:reset"
+        },
+        {
+          "cwd": ".",
+          "script": "db:test:down"
+        },
+        {
+          "cwd": ".",
+          "script": "test:backend"
+        }
+      ]
+    },
+    "docs/agents/documentation.md": {
+      "status": "active",
+      "purpose": "Maintained task entry or operational guidance; scope via the documentation router."
+    },
+    "docs/agents/execution.md": {
+      "status": "active",
+      "purpose": "Maintained task entry or operational guidance; scope via the documentation router."
+    },
+    "docs/agents/history/execution-protocol-v0.md": {
+      "status": "historical",
+      "purpose": "Earlier baseline, execution history or migration recipe; not current execution instructions."
+    },
+    "docs/agents/mobile.md": {
+      "status": "active",
+      "purpose": "Maintained task entry or operational guidance; scope via the documentation router.",
+      "commands": [
+        {
+          "cwd": "apps/mobile",
+          "script": "lint"
+        },
+        {
+          "cwd": "apps/mobile",
+          "script": "test"
+        },
+        {
+          "cwd": "apps/mobile",
+          "script": "typecheck"
+        }
+      ],
+      "code": [
+        "apps/mobile/app/save.tsx",
+        "apps/mobile/contexts/CaptureContext.tsx",
+        "apps/mobile/lib/save-queue.ts",
+        "apps/mobile/lib/api.ts",
+        "apps/mobile/lib/mobile-api.ts",
+        "apps/mobile/app/__tests__/save-durable.test.tsx",
+        "apps/mobile/contexts/__tests__/CaptureContext.test.tsx",
+        "apps/mobile/lib/__tests__/save-queue.test.ts"
+      ]
+    },
+    "docs/agents/regressions.md": {
+      "status": "active",
+      "purpose": "Maintained task entry or operational guidance; scope via the documentation router."
+    },
+    "docs/agents/task-template.md": {
+      "status": "active",
+      "purpose": "Maintained task entry or operational guidance; scope via the documentation router."
+    },
+    "docs/agents/verification.md": {
+      "status": "active",
+      "purpose": "Maintained task entry or operational guidance; scope via the documentation router.",
+      "code": [
+        "turbo.json"
+      ],
+      "commands": [
+        {
+          "cwd": ".",
+          "script": "typecheck"
+        },
+        {
+          "cwd": ".",
+          "script": "build"
+        },
+        {
+          "cwd": ".",
+          "script": "test"
+        },
+        {
+          "cwd": ".",
+          "script": "lint"
+        },
+        {
+          "cwd": ".",
+          "script": "docs:check"
+        },
+        {
+          "cwd": ".",
+          "script": "docs:test"
+        },
+        {
+          "cwd": ".",
+          "script": "apispec"
+        },
+        {
+          "cwd": ".",
+          "script": "tokens"
+        },
+        {
+          "cwd": ".",
+          "script": "tokens:check"
+        }
+      ]
+    },
+    "docs/agents/web.md": {
+      "status": "active",
+      "purpose": "Maintained task entry or operational guidance; scope via the documentation router.",
+      "commands": [
+        {
+          "cwd": "apps/web",
+          "script": "lint"
+        },
+        {
+          "cwd": "apps/web",
+          "script": "test"
+        },
+        {
+          "cwd": "apps/web",
+          "script": "typecheck"
+        }
+      ]
+    },
+    "docs/content-extraction.md": {
+      "status": "reference",
+      "purpose": "Scoped reference; read only for the affected task."
+    },
+    "docs/conversations/2026-08-25-design-system-transcript.md": {
+      "status": "historical",
+      "purpose": "Earlier baseline, execution history or migration recipe; not current execution instructions."
+    },
+    "docs/design-system/README.md": {
+      "status": "active",
+      "purpose": "Maintained task entry or operational guidance; scope via the documentation router."
+    },
+    "docs/design-system/audit.md": {
+      "status": "reference",
+      "purpose": "Scoped reference; read only for the affected task."
+    },
+    "docs/design-system/components.md": {
+      "status": "reference",
+      "purpose": "Scoped reference; read only for the affected task."
+    },
+    "docs/design-system/decisions.md": {
+      "status": "reference",
+      "purpose": "Scoped reference; read only for the affected task."
+    },
+    "docs/design-system/foundations.md": {
+      "status": "reference",
+      "purpose": "Scoped reference; read only for the affected task."
+    },
+    "docs/design-system/implementation-history.md": {
+      "status": "historical",
+      "purpose": "Earlier baseline, execution history or migration recipe; not current execution instructions.",
+      "supersededBy": [
+        "docs/design-system/implementation.md"
+      ]
+    },
+    "docs/design-system/implementation.md": {
+      "status": "active",
+      "purpose": "Maintained task entry or operational guidance; scope via the documentation router.",
+      "code": [
+        "scripts/generate-tokens.mjs",
+        "docs/design-system/tokens.json"
+      ],
+      "commands": [
+        {
+          "cwd": ".",
+          "script": "tokens"
+        },
+        {
+          "cwd": ".",
+          "script": "tokens:check"
+        }
+      ],
+      "allowHistoricalLinks": [
+        "docs/design-system/implementation-history.md"
+      ]
+    },
+    "docs/design-system/pages.md": {
+      "status": "reference",
+      "purpose": "Scoped reference; read only for the affected task."
+    },
+    "docs/design-system/patterns.md": {
+      "status": "reference",
+      "purpose": "Scoped reference; read only for the affected task."
+    },
+    "docs/design-system/prototypes/README.md": {
+      "status": "reference",
+      "purpose": "Scoped reference; read only for the affected task."
+    },
+    "docs/design-system/prototypes/mobile/README.md": {
+      "status": "exploratory",
+      "purpose": "Proposal or visual exploration; not authority for shipped behavior."
+    },
+    "docs/functional-spec/01-product-model.md": {
+      "status": "reference",
+      "purpose": "Original revamp behavior requirements; new/exists labels are historical baseline, not implementation inventory."
+    },
+    "docs/functional-spec/02-capture.md": {
+      "status": "reference",
+      "purpose": "Original revamp behavior requirements; new/exists labels are historical baseline, not implementation inventory."
+    },
+    "docs/functional-spec/03-ai-pipeline.md": {
+      "status": "reference",
+      "purpose": "Original revamp behavior requirements; new/exists labels are historical baseline, not implementation inventory."
+    },
+    "docs/functional-spec/04-library.md": {
+      "status": "reference",
+      "purpose": "Original revamp behavior requirements; new/exists labels are historical baseline, not implementation inventory."
+    },
+    "docs/functional-spec/05-feed.md": {
+      "status": "reference",
+      "purpose": "Original revamp behavior requirements; new/exists labels are historical baseline, not implementation inventory."
+    },
+    "docs/functional-spec/06-social.md": {
+      "status": "reference",
+      "purpose": "Original revamp behavior requirements; new/exists labels are historical baseline, not implementation inventory."
+    },
+    "docs/functional-spec/07-data-model.md": {
+      "status": "reference",
+      "purpose": "Original revamp behavior requirements; new/exists labels are historical baseline, not implementation inventory."
+    },
+    "docs/functional-spec/08-api-surface.md": {
+      "status": "reference",
+      "purpose": "Original revamp behavior requirements; new/exists labels are historical baseline, not implementation inventory."
+    },
+    "docs/functional-spec/README.md": {
+      "status": "reference",
+      "purpose": "Original revamp behavior requirements; new/exists labels are historical baseline, not implementation inventory."
+    },
+    "docs/monitoring/digitalocean-logs/activation-2026-11-25.md": {
+      "status": "reference",
+      "purpose": "Scoped reference; read only for the affected task."
+    },
+    "docs/monitoring/digitalocean-logs/tasks-history.md": {
+      "status": "historical",
+      "purpose": "Earlier baseline, execution history or migration recipe; not current execution instructions."
+    },
+    "docs/monitoring/digitalocean-logs/tasks.md": {
+      "status": "active",
+      "purpose": "Maintained task entry or operational guidance; scope via the documentation router.",
+      "task": true,
+      "maxBytes": 6000
+    },
+    "docs/monitoring/save-bookmark/blueprint/product-facts.md": {
+      "status": "reference",
+      "purpose": "Scoped reference; read only for the affected task."
+    },
+    "docs/monitoring/save-bookmark/production-incident-2026-11-25.md": {
+      "status": "reference",
+      "purpose": "Scoped reference; read only for the affected task."
+    },
+    "docs/monitoring/save-bookmark/repair-tasks-history.md": {
+      "status": "historical",
+      "purpose": "Earlier baseline, execution history or migration recipe; not current execution instructions."
+    },
+    "docs/monitoring/save-bookmark/repair-tasks.md": {
+      "status": "active",
+      "purpose": "Maintained task entry or operational guidance; scope via the documentation router.",
+      "task": true,
+      "maxBytes": 6000
+    },
+    "docs/monitoring/save-bookmark/synthesis.md": {
+      "status": "reference",
+      "purpose": "Scoped reference; read only for the affected task."
+    },
+    "docs/monitoring/save-bookmark/tasks-history.md": {
+      "status": "historical",
+      "purpose": "Earlier baseline, execution history or migration recipe; not current execution instructions."
+    },
+    "docs/monitoring/save-bookmark/tasks.md": {
+      "status": "active",
+      "purpose": "Maintained task entry or operational guidance; scope via the documentation router.",
+      "task": true,
+      "maxBytes": 6000
+    },
+    "docs/monitoring/save-bookmark/verification.md": {
+      "status": "reference",
+      "purpose": "Scoped reference; read only for the affected task."
+    },
+    "docs/plans/2026-11-15-save-pipeline-backend.md": {
+      "status": "historical",
+      "purpose": "Earlier baseline, execution history or migration recipe; not current execution instructions."
+    },
+    "docs/plans/2026-11-15-save-pipeline-backend/tasks-2-history.md": {
+      "status": "historical",
+      "purpose": "Earlier baseline, execution history or migration recipe; not current execution instructions."
+    },
+    "docs/plans/2026-11-15-save-pipeline-backend/tasks-2.md": {
+      "status": "active",
+      "purpose": "Maintained task entry or operational guidance; scope via the documentation router.",
+      "task": true,
+      "maxBytes": 6000
+    },
+    "docs/plans/2026-11-15-save-pipeline-backend/tasks-history.md": {
+      "status": "historical",
+      "purpose": "Earlier baseline, execution history or migration recipe; not current execution instructions."
+    },
+    "docs/plans/2026-11-15-save-pipeline-backend/tasks.md": {
+      "status": "active",
+      "purpose": "Maintained task entry or operational guidance; scope via the documentation router.",
+      "task": true,
+      "maxBytes": 6000
+    },
+    "docs/plans/bookmark-feature-plan.md": {
+      "status": "historical",
+      "purpose": "Earlier baseline, execution history or migration recipe; not current execution instructions."
+    },
+    "docs/plans/bookmarks-refactoring-plan.md": {
+      "status": "historical",
+      "purpose": "Earlier baseline, execution history or migration recipe; not current execution instructions."
+    },
+    "docs/plans/signal-revamp-plan.md": {
+      "status": "historical",
+      "purpose": "Earlier baseline, execution history or migration recipe; not current execution instructions."
+    },
+    "docs/retrospectives/2026-11-12-save-and-todays-5.md": {
+      "status": "reference",
+      "purpose": "Scoped reference; read only for the affected task."
+    },
+    "docs/runbooks/backend-and-testflight-release.md": {
+      "status": "active",
+      "purpose": "Maintained task entry or operational guidance; scope via the documentation router."
+    },
+    "docs/runbooks/digitalocean-logs.md": {
+      "status": "active",
+      "purpose": "Maintained task entry or operational guidance; scope via the documentation router."
+    },
+    "docs/runbooks/save-bookmark-monitoring.md": {
+      "status": "active",
+      "purpose": "Maintained task entry or operational guidance; scope via the documentation router."
+    },
+    "docs/specs/mobile-reading-app/2026-11-09-save-and-todays-5.md": {
+      "status": "reference",
+      "purpose": "Scoped reference; read only for the affected task."
+    },
+    "docs/specs/mobile-reading-app/2026-11-09-save-and-todays-5/tasks-history.md": {
+      "status": "historical",
+      "purpose": "Earlier baseline, execution history or migration recipe; not current execution instructions."
+    },
+    "docs/specs/mobile-reading-app/2026-11-09-save-and-todays-5/tasks.md": {
+      "status": "active",
+      "purpose": "Maintained task entry or operational guidance; scope via the documentation router.",
+      "task": true,
+      "maxBytes": 6000
+    },
+    "docs/specs/mobile-reading-app/2026-11-12-unified-timeline.md": {
+      "status": "reference",
+      "purpose": "Scoped reference; read only for the affected task."
+    },
+    "docs/specs/mobile-reading-app/2026-11-12-unified-timeline/tasks-history.md": {
+      "status": "historical",
+      "purpose": "Earlier baseline, execution history or migration recipe; not current execution instructions."
+    },
+    "docs/specs/mobile-reading-app/2026-11-12-unified-timeline/tasks.md": {
+      "status": "active",
+      "purpose": "Maintained task entry or operational guidance; scope via the documentation router.",
+      "task": true,
+      "maxBytes": 6000
+    },
+    "docs/specs/mobile-reading-app/2026-11-13-ios-scene-lifecycle/tasks-history.md": {
+      "status": "historical",
+      "purpose": "Earlier baseline, execution history or migration recipe; not current execution instructions."
+    },
+    "docs/specs/mobile-reading-app/2026-11-13-ios-scene-lifecycle/tasks.md": {
+      "status": "active",
+      "purpose": "Maintained task entry or operational guidance; scope via the documentation router.",
+      "task": true,
+      "maxBytes": 6000
+    },
+    "docs/specs/mobile-reading-app/BACKLOG.md": {
+      "status": "reference",
+      "purpose": "Scoped reference; read only for the affected task."
+    },
+    "docs/superpowers/plans/2026-04-05-bookmark-save-optimization.md": {
+      "status": "historical",
+      "purpose": "Historical plan/spec at its named date; current scope comes from the task router, not required skills below.",
+      "supersededBy": [
+        "docs/README.md"
+      ]
+    },
+    "docs/superpowers/plans/2026-06-22-cosmic-dolphin-header.md": {
+      "status": "historical",
+      "purpose": "Historical plan/spec at its named date; current scope comes from the task router, not required skills below.",
+      "supersededBy": [
+        "docs/README.md"
+      ]
+    },
+    "docs/superpowers/plans/2026-08-24-smart-home-brief.md": {
+      "status": "historical",
+      "purpose": "Historical plan/spec at its named date; current scope comes from the task router, not required skills below.",
+      "supersededBy": [
+        "docs/README.md"
+      ]
+    },
+    "docs/superpowers/specs/2026-04-05-bookmark-save-optimization-design.md": {
+      "status": "historical",
+      "purpose": "Historical plan/spec at its named date; current scope comes from the task router, not required skills below.",
+      "supersededBy": [
+        "docs/README.md"
+      ]
+    },
+    "docs/superpowers/specs/2026-06-22-cosmic-dolphin-header-design.md": {
+      "status": "historical",
+      "purpose": "Historical plan/spec at its named date; current scope comes from the task router, not required skills below.",
+      "supersededBy": [
+        "docs/README.md"
+      ]
+    },
+    "docs/superpowers/specs/2026-08-24-smart-home-brief-design.md": {
+      "status": "historical",
+      "purpose": "Historical plan/spec at its named date; current scope comes from the task router, not required skills below.",
+      "supersededBy": [
+        "docs/README.md"
+      ]
+    },
+    "packages/README.md": {
+      "status": "active",
+      "purpose": "Maintained task entry or operational guidance; scope via the documentation router."
+    },
+    "packages/api-client/README.md": {
+      "status": "active",
+      "purpose": "Maintained task entry or operational guidance; scope via the documentation router."
+    },
+    "packages/shared/README.md": {
+      "status": "active",
+      "purpose": "Maintained task entry or operational guidance; scope via the documentation router."
+    },
+    "scripts/log-forwarding/README.md": {
+      "status": "active",
+      "purpose": "Maintained task entry or operational guidance; scope via the documentation router."
+    },
+    "scripts/log-forwarding/verification.md": {
+      "status": "reference",
+      "purpose": "Scoped reference; read only for the affected task."
+    },
+    "docs/agent-context/tasks.md": {
+      "status": "active",
+      "purpose": "Current documentation cleanup and isolated evaluation state.",
+      "task": true,
+      "maxBytes": 6000
+    },
+    "docs/agent-context/evaluation-round-1.md": {
+      "status": "reference",
+      "purpose": "Independent isolated evaluation of c3d9e60, subjective ratings, proof limits and proposed next round."
+    },
+    "docs/agent-context/round-2.md": {
+      "status": "active",
+      "purpose": "Authorized second context-improvement round and isolated evaluation state.",
+      "task": true,
+      "maxBytes": 6000
+    },
+    "docs/agent-context/evaluation-round-2.md": {
+      "status": "reference",
+      "purpose": "Fresh isolated evaluation of 3627529 / e9fc019: 8.9 subjective score, four observed planning outcomes, remaining nonblocking findings."
+    },
+    "docs/design-system/bookmark-detail-parity/README.md": {
+      "status": "active",
+      "purpose": "Maintained platform or identity implementation guidance; read only for this feature scope."
+    },
+    "docs/design-system/bookmark-detail-parity/tasks.md": {
+      "status": "reference",
+      "purpose": "Dated task/handoff record with original proof limits; current user scope and later source take precedence. No new grant or live result is implied."
+    },
+    "docs/design-system/floating-navigation/contrast-20261128/tasks.md": {
+      "status": "reference",
+      "purpose": "Dated task/handoff record with original proof limits; current user scope and later source take precedence. No new grant or live result is implied."
+    },
+    "docs/design-system/floating-navigation/tasks.md": {
+      "status": "reference",
+      "purpose": "Dated task/handoff record with original proof limits; current user scope and later source take precedence. No new grant or live result is implied."
+    },
+    "docs/design-system/home-parity/tasks.md": {
+      "status": "reference",
+      "purpose": "Dated task/handoff record with original proof limits; current user scope and later source take precedence. No new grant or live result is implied."
+    },
+    "docs/design-system/home-rows/README.md": {
+      "status": "active",
+      "purpose": "Maintained platform or identity implementation guidance; read only for this feature scope."
+    },
+    "docs/design-system/inventory.md": {
+      "status": "reference",
+      "purpose": "Source ownership inventory at its stated baseline; verify current paths and caller behavior before adaptation."
+    },
+    "docs/design-system/logo-study/README.md": {
+      "status": "active",
+      "purpose": "Maintained platform or identity implementation guidance; read only for this feature scope."
+    },
+    "docs/design-system/logo-study/ring-gargantua/README.md": {
+      "status": "active",
+      "purpose": "Maintained platform or identity implementation guidance; read only for this feature scope."
+    },
+    "docs/design-system/native-parity-handoff.md": {
+      "status": "reference",
+      "purpose": "Dated task/handoff record with original proof limits; current user scope and later source take precedence. No new grant or live result is implied."
+    },
+    "docs/design-system/native-parity-wrap-up.md": {
+      "status": "reference",
+      "purpose": "Dated task/handoff record with original proof limits; current user scope and later source take precedence. No new grant or live result is implied."
+    },
+    "docs/design-system/navigation-identity/tasks.md": {
+      "status": "reference",
+      "purpose": "Dated task/handoff record with original proof limits; current user scope and later source take precedence. No new grant or live result is implied."
+    },
+    "docs/design-system/parity.md": {
+      "status": "active",
+      "purpose": "Maintained platform or identity implementation guidance; read only for this feature scope."
+    },
+    "docs/design-system/reconciliation/tasks.md": {
+      "status": "reference",
+      "purpose": "Dated task/handoff record with original proof limits; current user scope and later source take precedence. No new grant or live result is implied."
+    },
+    "docs/design-system/save-parity/README.md": {
+      "status": "active",
+      "purpose": "Maintained platform or identity implementation guidance; read only for this feature scope."
+    },
+    "docs/design-system/save-parity/tasks.md": {
+      "status": "reference",
+      "purpose": "Dated task/handoff record with original proof limits; current user scope and later source take precedence. No new grant or live result is implied."
+    },
+    "docs/design-system/share-sheet/README.md": {
+      "status": "active",
+      "purpose": "Maintained platform or identity implementation guidance; read only for this feature scope."
+    },
+    "docs/design-system/share-sheet/history.md": {
+      "status": "historical",
+      "purpose": "Dated implementation, review or release evidence; recorded grants and pending states are not new execution instructions."
+    },
+    "docs/design-system/share-sheet/tasks.md": {
+      "status": "reference",
+      "purpose": "Dated task/handoff record with original proof limits; current user scope and later source take precedence. No new grant or live result is implied."
+    },
+    "docs/design-system/splash/README.md": {
+      "status": "active",
+      "purpose": "Maintained platform or identity implementation guidance; read only for this feature scope."
+    },
+    "docs/design-system/starfield-header/tasks.md": {
+      "status": "reference",
+      "purpose": "Dated task/handoff record with original proof limits; current user scope and later source take precedence. No new grant or live result is implied."
+    },
+    "docs/design-system/web-brand-refresh/tasks.md": {
+      "status": "reference",
+      "purpose": "Dated task/handoff record with original proof limits; current user scope and later source take precedence. No new grant or live result is implied."
+    },
+    "docs/monitoring/supadata-production-enablement.md": {
+      "status": "reference",
+      "purpose": "Dated task/handoff record with original proof limits; current user scope and later source take precedence. No new grant or live result is implied."
+    },
+    "docs/monitoring/youtube-summary-language.md": {
+      "status": "reference",
+      "purpose": "Dated task/handoff record with original proof limits; current user scope and later source take precedence. No new grant or live result is implied."
+    },
+    "docs/plans/2026-11-27-summary-setup-experiments-context.md": {
+      "status": "historical",
+      "purpose": "Dated implementation, review or release evidence; recorded grants and pending states are not new execution instructions."
+    },
+    "docs/specs/2026-11-27-headline-brief-home.md": {
+      "status": "reference",
+      "purpose": "Dated requirements or evidence from current main; inspect its named source revision and later amendments before acting."
+    },
+    "docs/specs/2026-11-27-headline-brief-home/evidence/README.md": {
+      "status": "historical",
+      "purpose": "Dated implementation, review or release evidence; recorded grants and pending states are not new execution instructions."
+    },
+    "docs/specs/2026-11-27-headline-brief-home/evidence/parent-review/comments-audit.md": {
+      "status": "historical",
+      "purpose": "Dated implementation, review or release evidence; recorded grants and pending states are not new execution instructions."
+    },
+    "docs/specs/2026-11-27-headline-brief-home/evidence/parent-review/sol-round1.md": {
+      "status": "historical",
+      "purpose": "Dated implementation, review or release evidence; recorded grants and pending states are not new execution instructions."
+    },
+    "docs/specs/2026-11-27-headline-brief-home/evidence/parent-review/sol-round2.md": {
+      "status": "historical",
+      "purpose": "Dated implementation, review or release evidence; recorded grants and pending states are not new execution instructions."
+    },
+    "docs/specs/2026-11-27-headline-brief-home/evidence/parent-review/sol-round3.md": {
+      "status": "historical",
+      "purpose": "Dated implementation, review or release evidence; recorded grants and pending states are not new execution instructions."
+    },
+    "docs/specs/2026-11-27-headline-brief-home/evidence/release/failed-release-observations.md": {
+      "status": "historical",
+      "purpose": "Dated implementation, review or release evidence; recorded grants and pending states are not new execution instructions."
+    },
+    "docs/specs/2026-11-27-headline-brief-home/evidence/release/shipping-verdict.md": {
+      "status": "historical",
+      "purpose": "Dated implementation, review or release evidence; recorded grants and pending states are not new execution instructions."
+    },
+    "docs/specs/2026-11-27-headline-brief-home/evidence/release/web-independent-receipt.md": {
+      "status": "historical",
+      "purpose": "Dated implementation, review or release evidence; recorded grants and pending states are not new execution instructions."
+    },
+    "docs/specs/2026-11-27-headline-brief-home/implementation.md": {
+      "status": "reference",
+      "purpose": "Dated requirements or evidence from current main; inspect its named source revision and later amendments before acting."
+    },
+    "docs/specs/2026-11-27-headline-brief-home/production-release.md": {
+      "status": "reference",
+      "purpose": "Dated task/handoff record with original proof limits; current user scope and later source take precedence. No new grant or live result is implied."
+    },
+    "docs/specs/ai-pipeline/2026-11-26-save-summary-quality.md": {
+      "status": "reference",
+      "purpose": "Dated requirements or evidence from current main; inspect its named source revision and later amendments before acting."
+    },
+    "docs/specs/ai-pipeline/2026-11-26-save-summary-quality/tasks.md": {
+      "status": "reference",
+      "purpose": "Dated task/handoff record with original proof limits; current user scope and later source take precedence. No new grant or live result is implied."
+    },
+    "docs/specs/for-you-feed/2026-11-28-for-you-feed.md": {
+      "status": "reference",
+      "purpose": "Dated requirements or evidence from current main; inspect its named source revision and later amendments before acting."
+    },
+    "docs/specs/for-you-feed/coverage.md": {
+      "status": "reference",
+      "purpose": "Dated requirements or evidence from current main; inspect its named source revision and later amendments before acting."
+    },
+    "docs/specs/for-you-feed/evidence/README.md": {
+      "status": "historical",
+      "purpose": "Dated implementation, review or release evidence; recorded grants and pending states are not new execution instructions."
+    },
+    "docs/specs/for-you-feed/evidence/fresh-session-validation.md": {
+      "status": "historical",
+      "purpose": "Dated implementation, review or release evidence; recorded grants and pending states are not new execution instructions."
+    },
+    "docs/specs/for-you-feed/evidence/mac/README.md": {
+      "status": "historical",
+      "purpose": "Dated implementation, review or release evidence; recorded grants and pending states are not new execution instructions."
+    },
+    "docs/specs/for-you-feed/evidence/release/README.md": {
+      "status": "historical",
+      "purpose": "Dated implementation, review or release evidence; recorded grants and pending states are not new execution instructions."
+    },
+    "docs/specs/for-you-feed/evidence/round1-client-fixes.md": {
+      "status": "historical",
+      "purpose": "Dated implementation, review or release evidence; recorded grants and pending states are not new execution instructions."
+    },
+    "docs/specs/for-you-feed/evidence/round4-review.md": {
+      "status": "historical",
+      "purpose": "Dated implementation, review or release evidence; recorded grants and pending states are not new execution instructions."
+    },
+    "docs/specs/for-you-feed/ready-pr.md": {
+      "status": "historical",
+      "purpose": "Dated implementation, review or release evidence; recorded grants and pending states are not new execution instructions."
+    },
+    "docs/specs/for-you-feed/tasks.md": {
+      "status": "reference",
+      "purpose": "Dated task/handoff record with original proof limits; current user scope and later source take precedence. No new grant or live result is implied."
+    },
+    "docs/agent-context/merge-readiness.md": {
+      "status": "active",
+      "purpose": "Current main integration, exact candidate verification and PR-readiness state.",
+      "task": true,
+      "maxBytes": 6000
+    }
+  },
+  "typecheckExceptions": {}
+}

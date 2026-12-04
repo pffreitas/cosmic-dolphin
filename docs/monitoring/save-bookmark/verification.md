@@ -1,5 +1,7 @@
 # Save-bookmark monitoring verification
 
+> Context: **reference** — Scoped reference; read only for the affected task.
+
 PR #260 prepared alerts for server-accepted saves. The user authorized production activation after merging it. The separate collector and Grafana resources are now active, and real production backlog alerts reached the configured inbox. Production observation confirms four stuck saves; the worker's underlying failure remains under investigation.
 
 ## Local checks

@@ -1,5 +1,7 @@
 # Foundations
 
+> Context: **reference** — Scoped reference; read only for the affected task.
+
 Adopted direction: **Signal**. Canonical values live in [`tokens.json`](./tokens.json) and are
 compiled by `scripts/generate-tokens.mjs` into both clients at once:
 

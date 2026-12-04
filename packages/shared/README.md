@@ -1,5 +1,7 @@
 # Cosmic Dolphin Shared Package
 
+> Context: **active** — Maintained task entry or operational guidance; scope via the documentation router.
+
 This package contains shared utilities, types, database schemas, repositories, and services used across the Cosmic Dolphin project.
 
 ## Architecture

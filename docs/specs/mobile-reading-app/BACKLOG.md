@@ -1,5 +1,7 @@
 # Mobile reading app: backlog
 
+> Context: **reference** — Scoped reference; read only for the affected task.
+
 Spec each numbered item independently, in this order. The first spec covers Save + Today’s 5; the remaining items preserve the full approved product direction without expanding that release.
 
 ## 1. Save + Today’s 5

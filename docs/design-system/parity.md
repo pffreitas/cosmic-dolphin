@@ -1,5 +1,7 @@
 # Cross-platform web parity
 
+> Context: **active** — Maintained platform or identity implementation guidance; read only for this feature scope.
+
 ## Authority and scope
 
 Current web is the reference, not the historical HTML prototypes, an old task brief or a native

@@ -1,5 +1,7 @@
 # Cosmic Dolphin Header Implementation Plan
 
+> Context: **historical** — Historical plan/spec at its named date; current scope comes from the task router, not required skills below. Current guidance: [README.md](../../README.md).
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Build the Craft-style public desktop header using Cosmic Dolphin branding.

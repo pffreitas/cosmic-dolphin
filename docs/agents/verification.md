@@ -1,0 +1,38 @@
+# Verification coverage
+
+> Context: **active** — Maintained task entry or operational guidance; scope via the documentation router.
+
+Use Bun from the repository root unless a row names another working directory.
+Read workspace manifests and workflow files when changing their commands; they are executable truth.
+
+| Check | Coverage / setup / side effects |
+| --- | --- |
+| `bun run docs:check` | Dependency-free documentation metadata, routing, links, declared code/command references and task-table structure. Discovers TS workspace script/config presence; does not execute compilers or prove prose/evidence true. No external services. |
+| `bun run docs:test` | Positive/negative parser and real-repository fixtures, including environment drift, workspace discovery, generated README and task-state boundaries; no external services. |
+| `bun run apispec` | TypeSpec compile → generator → client build. Requires Java; writes generated client source/build output. Required for TypeSpec/template changes. |
+| `bun run typecheck` | Turbo runs explicit scripts for shared, API, worker, web, mobile and api-client. Builds dependency workspaces first; does not typecheck tests excluded by each tsconfig or TypeSpec itself. Before this context cleanup only web exposed this script. |
+| `bun run build` | Workspace build tasks; native signed apps are not produced. |
+| `bun run test` | All workspace test tasks; requires generated contracts and an owned disposable DB for backend tests. Not the serial backend release gate. |
+| `bun run test:backend -- --env-mode=loose --concurrency=1` | Shared/API/worker suites serially. Supply the explicit local environment and ownership/setup in [backend guidance](backend.md). |
+| `bun run lint` | Available workspace lint tasks; **worker lint uses `--fix` and mutates files**. For read-only worker lint use `bun x eslint "src/**/*.ts"` from `apps/worker`. Shared/client have no lint script. |
+| `bun run tokens:check` | Checks canonical JSON against both client themes and the generated reference stylesheet. `bun run tokens` writes them. |
+| Mobile | From `apps/mobile`: `bun x tsc --noEmit`, `bun run lint`, `bun run test -- --runInBand`. Native changes need affected native build/runtime proofs too. |
+| Web | From `apps/web`: `bun run typecheck`, `bun run lint`, `bun run test -- <pattern>`. Vitest; lint includes tokens and accessibility. |
+
+## Fresh checkout
+
+Install the pinned Bun dependencies with `bun install --frozen-lockfile`; root postinstall may
+mask a failed client build. Explicitly compile/build inputs before relying on checks:
+
+```bash
+bun run apispec:compile
+bun run apispec:build
+bun run --cwd packages/shared build
+bun run typecheck
+```
+
+Use the full `bun run apispec` pipeline after contract/template changes or when client source is
+missing. No hosted credentials are required for documentation checks or compile-only checks.
+For backend tests use [the disposable database instructions](backend.md#disposable-database-gate).
+For deployment/image/native signing gates use [the release runbook](../runbooks/backend-and-testflight-release.md).
+Passing local checks does not establish live deployment or TestFlight availability.

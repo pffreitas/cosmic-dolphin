@@ -1,5 +1,7 @@
 # Saved bookmark detail parity · 2026-11-27
 
+> Context: **reference** — Dated task/handoff record with original proof limits; current user scope and later source take precedence. No new grant or live result is implied.
+
 - Outcome: **saved bookmark detail migrated and delivered in iOS 1.0.0 (26), available in the existing internal TestFlight Beta group**. Source `ff57248c`; production build + submission FINISHED; Apple VALID / IN_BETA_TESTING / unexpired; actual Beta membership verified. 338 tests pass. Final simulator/physical parity acceptance remains open.
 - Next gate: render the final source in default and larger Dynamic Type, verify the full reader/table/code/images/comments and real simulator flows; then physical signed-session/spoken accessibility acceptance. No remaining binary-delivery gate.
 - Owner: this MacBook T3 thread completed code/binary delivery; device QA/user owns remaining acceptance. Blocker: none for delivery. T3's advised `alert get` and `--debug` retry both returned `ALERT_NOT_FOUND` (2026-11-27 15:57 UTC), so device interaction stopped. No need to re-ask composition or release permission for this correction.

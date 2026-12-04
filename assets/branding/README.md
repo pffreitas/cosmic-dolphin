@@ -6,6 +6,8 @@ live Inter Semibold names and page-background headers. Run
 delegates its web outputs there. Native keeps its existing artwork/header behavior.
 The older production-asset history below is retained for its native/research outputs.
 
+> Context: **reference** — Scoped reference; read only for the affected task.
+
 The selected teal dolphin, luminous violet orbit, and guiding star sit on a
 purple-black gradient in **both** application themes. The wordmark is white
 Inter. This selection supersedes the earlier light recoloring and flat navy

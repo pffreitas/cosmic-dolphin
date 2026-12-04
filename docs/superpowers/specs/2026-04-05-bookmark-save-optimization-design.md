@@ -1,5 +1,7 @@
 # Design Spec: Bookmark Save Optimization (Mobile)
 
+> Context: **historical** — Historical plan/spec at its named date; current scope comes from the task router, not required skills below. Current guidance: [README.md](../../README.md).
+
 **Date:** 2026-04-05
 **Topic:** Optimize the mobile app's "Save Bookmark" page, fix state management bugs, and modernize UI/UX.
 

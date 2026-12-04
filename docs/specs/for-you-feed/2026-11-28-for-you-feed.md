@@ -1,5 +1,7 @@
 # For you feed availability
 
+> Context: **reference** — Dated requirements or evidence from current main; inspect its named source revision and later amendments before acting.
+
 | | |
 |---|---|
 | Status | Approved r1 |
