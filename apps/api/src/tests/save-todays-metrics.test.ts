@@ -31,7 +31,7 @@ afterAll(async () => {
   }
 });
 async function query(name: string, zone = "UTC") {
-  const doc = await readFile(resolve(__dirname, "../../../mobile/IMPLEMENTATION.md"), "utf8");
+  const doc = await readFile(resolve(__dirname, "../../../mobile/MEASUREMENTS.md"), "utf8");
   const match = doc.match(new RegExp("<!-- " + name + " -->\\s*```sql\\n([\\s\\S]*?)\\n```"));
   expect(match, "Operator SQL definition must exist").not.toBeNull();
   const statement = match![1];
