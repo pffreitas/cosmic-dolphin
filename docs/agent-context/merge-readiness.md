@@ -5,19 +5,19 @@
 | Current state | Recorded result |
 | --- | --- |
 | Observation | 2026-12-04; clean starting branch `agent-context-optimization` at `90e05e6d9562e91a02b53d6291e16eaf5353cc69`; fetched main `c15339c8cb3995c5ebc4e09ca21825c350a97d48` |
-| Candidate | `90e05e6d9562e91a02b53d6291e16eaf5353cc69`; pre-integration candidate; current merge work will receive its own source identity |
+| Candidate | `42a0e902b27717aef1f7835f09f0cc092f498680`; combined implementation based on main `c15339c`; later verification/PR bookkeeping is separate |
 | Approval | Paulo requested “get these changes ready for merge”; integration, fixes and a ready PR are in scope; target merge and production operations are not |
 | Execution | in-progress |
-| Implementation | pending; conflict resolution and merged-candidate checks underway |
-| Merge | pending; main merged locally without commit while validating; no target merge |
+| Implementation | complete; conflicts resolved and current-main requirements preserved |
+| Merge | pending; main integration committed locally; target PR/merge not yet published |
 | Deployment | not-applicable; no production deployment requested |
 | Acceptance | pending; final-head local proof and PR checks/review state |
 | Outcome | Resolved 11 conflicts, retained main's newer parity/Home/identity requirements and token workflow, classified 48 newly inherited Markdown records |
 | Owner | Context integration coordinator — owns integration, PR checks and ready handback |
-| Next action | Complete generation/types and frontend gates, commit combined source, open/reuse PR and handle its checks |
-| Blocker / uncertainty | No known code blocker; final local gates and remote checks still pending |
+| Next action | Publish the verified candidate as a ready PR and handle final-head checks/reviews; do not merge |
+| Blocker / uncertainty | No local blocker. Initial mobile bootstrap failure is retained; unchanged focused and full serial reruns passed. Remote checks/reviews are still pending |
 | Review | Prior isolated evaluations remain source-bound historical evidence; they are not approval of this integration |
-| Evidence | Documentation check passes 143 inherited/maintained documents; 48 checker fixtures and 11 token-generator tests pass; three generated token outputs match. Full generation passed under Bun 1.3.11; remaining gates are running |
+| Evidence | Documentation check passes 144 inherited/maintained documents; 48 checker fixtures and 11 token-generator tests pass; three generated token outputs match. Full generation and eight typecheck/dependency-build tasks passed under Bun 1.3.11 with no cached tasks. Web lint and 549 tests passed with one existing skip; mobile lint passed with 18 warnings. Full serial mobile rerun passed 421 tests with two existing skips; focused durable suite passed 30/30. Whitespace check against actual PR base passes |
 
 ## Integration decisions
 
@@ -42,3 +42,28 @@ commands use Bun 1.3.11. No global runtime or another task's environment was cha
 This task does not re-run historical database, device, release or Apple proofs. PR quality checks
 are distinct from deployment checks. Earlier 8.2/8.9 context ratings are subjective and apply only
 to their named candidates. The original visual walkthrough remains a historical snapshot.
+
+## Retained verification attempts
+
+The first full mobile run overlapped the web/compiler gates. It passed 420 tests and failed the
+cold-root Save bootstrap owner assertion, with two existing skipped tests. The unchanged focused
+durable suite then passed all 30 tests in 9.426 seconds. No assertion, timeout, skip or app source
+was changed. The full serial mobile rerun establishes the final local gate; the failed run remains
+reported rather than silently treated as a pass.
+
+An initial staged whitespace probe compared the merge against the old branch HEAD and reported
+inherited main logs/generated whitespace. Comparing against the actual PR base (`origin/main`)
+passes after the three cleanup EOF fixes; inherited evidence/generated source was not rewritten.
+
+## Final local gate
+
+Bun 1.3.11 / Node 22 / Java 17. Full contract generation, all six TypeScript workspace checks
+(eight successful Turbo tasks, no cache hits), documentation check (144 documents), 48 checker
+tests, 11 token-generator tests, three-output token consistency, frontend lint and full frontend
+tests pass. Web has 549 passing tests and one existing skip. Mobile has 421 passing tests and
+two existing skips. Lint warnings remain 110 web / 18 mobile; no errors. No source assertion,
+timeout or skip was changed. Current fetched main remains `c15339c`.
+
+The local implementation review confirmed no application runtime/schema diff relative to main.
+The branch only changes context documents, generator README/template, checker/CI and explicit
+compile-only workspace scripts. Exact remote PR checks and reviews remain the next gate.
