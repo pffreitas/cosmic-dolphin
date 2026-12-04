@@ -1,0 +1,40 @@
+{
+  "sourcePR": "https://github.com/pffreitas/cosmic-dolphin/pull/268",
+  "mergedSHA": "157efd6f4bac9f89244010738e9a924f5624952d",
+  "reviewedSHA": "2088eaf55e5e1fbd5f00134da4d8904374a5045e",
+  "version": "1.0.0",
+  "buildNumber": "31",
+  "buildPath": "local EAS production",
+  "signedArtifactVerified": true,
+  "ipaSHA256": "aa224d0ee903914e08fccd76963ea72c757f627627c69a7dbd2ad7e7ab01be7d",
+  "submissionID": "5dc4f38c-faeb-465f-bd3a-5b8f89795ff9",
+  "submissionState": "FINISHED",
+  "apple": {
+    "ascAppIdentifier": "6758127357",
+    "checkedAt": "2026-11-28T15:33:37.416Z",
+    "build": {
+      "id": "047ba9dc-dd1d-4768-9f93-3daa0ecfafec",
+      "appVersion": "1.0.0",
+      "buildNumber": "31",
+      "processingState": "VALID",
+      "internalState": "IN_BETA_TESTING",
+      "expired": false,
+      "uploadedDate": "2026-11-28T07:32:12-08:00"
+    },
+    "betaGroup": {
+      "id": "2cec83b6-864f-41ef-9434-652ba953e18c",
+      "name": "Beta",
+      "isInternalGroup": true,
+      "hasAccessToAllBuilds": true,
+      "buildID": "047ba9dc-dd1d-4768-9f93-3daa0ecfafec",
+      "membershipVerified": true
+    }
+  },
+  "backendUnchanged": true,
+  "proofLimits": [
+    "real Safari host emission",
+    "normal production session",
+    "physical device",
+    "spoken VoiceOver"
+  ]
+}

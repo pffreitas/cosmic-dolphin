@@ -123,7 +123,24 @@ export interface SocialProofRow {
   likes: number;
 }
 
+/** One social subject on a returned feed page. */
+export interface PageLikeSubject {
+  type: "bookmark" | "digest";
+  id: string;
+}
+
+/** Live like truth for one subject, scoped to one viewer. */
+export interface PageLikeState extends PageLikeSubject {
+  likeCount: number;
+  isLikedByCurrentUser: boolean;
+}
+
 export interface FeedRepository {
+  findOwnForYouCandidates(userId: string, options: { now: Date; windowSince: Date; seenDropAfter: number; limit: number }): Promise<{ primary: BookmarkRow[]; resurfaced: BookmarkRow[] }>;
+  findPublicForYouCandidates(userId: string, options: { now: Date; since: Date; limit: number }): Promise<FollowedSaveRow[]>;
+  findLiveForYouBookmarks(userId: string, ids: string[], now: Date): Promise<BookmarkRow[]>;
+  findLiveForYouDigestIds(userId: string, ids: string[]): Promise<string[]>;
+
   /**
    * Own unread saves inside the window, newest first, capped.
    *
@@ -141,6 +158,24 @@ export interface FeedRepository {
   findOwnState?(userId: string, ids: string[]): Promise<BookmarkRow[]>;
 
   /**
+   * Home's "Your last saves": the viewer's own saves, newest first, capped.
+   *
+   * Read and Later saves are included, because a save is a save. Archived
+   * saves are not, and neither are saves still processing: Saving now owns
+   * those.
+   */
+  findRecentSaves(userId: string, limit: number): Promise<BookmarkRow[]>;
+
+  /**
+   * Live counts and the viewer's own membership for one returned page, in one
+   * query. A subject whose row no longer exists is absent from the result.
+   */
+  findPageLikeState(
+    viewerId: string,
+    subjects: PageLikeSubject[]
+  ): Promise<PageLikeState[]>;
+
+  /**
    * Public saves from the people the viewer follows, newest first, capped.
    *
    * Block filtering is *not* done here. Blocking drops both follow edges in
@@ -152,11 +187,12 @@ export interface FeedRepository {
   findFollowedSaves(
     userId: string,
     since: Date,
-    limit: number
+    limit: number,
+    forYou?: { now: Date; seenDropAfter: number }
   ): Promise<FollowedSaveRow[]>;
 
   /** The user's saves that are still being processed. Pinned, never ranked. */
-  findPending(userId: string, limit: number, now?: Date): Promise<BookmarkRow[]>;
+  findPending(userId: string, limit: number, now?: Date, forYou?: boolean): Promise<BookmarkRow[]>;
 
   /**
    * Digests eligible for this user's feed, newest first.
@@ -169,7 +205,8 @@ export interface FeedRepository {
   findEligibleDigests(
     userId: string,
     since: Date,
-    limit: number
+    limit: number,
+    forYou?: boolean
   ): Promise<EligibleDigestRow[]>;
 
   /**
@@ -297,6 +334,82 @@ export class FeedRepositoryImpl
     super(db);
   }
 
+  private feedbackGuard(userId: string) {
+    return sql`NOT EXISTS (
+      SELECT 1 FROM feed_feedback f
+      WHERE f.user_id = ${userId} AND (
+        (f.kind = 'not_interested' AND (f.bookmark_id = b.id OR
+          (b.user_id <> ${userId} AND EXISTS (
+            SELECT 1 FROM bookmarks target WHERE target.id = f.bookmark_id
+              AND target.user_id <> ${userId} AND target.source_url = b.source_url))))
+        OR (f.kind = 'mute_topic' AND EXISTS (
+          SELECT 1 FROM unnest(b.cosmic_tags) tag WHERE lower(tag) = lower(f.topic)))
+      ))`;
+  }
+
+  private ownGuard(userId: string, now: Date) {
+    return sql`b.user_id = ${userId} AND b.read_at IS NULL AND NOT b.is_archived
+      AND (b.later_until IS NULL OR b.later_until <= ${now})
+      AND b.processing_status <> 'processing' AND ${this.feedbackGuard(userId)}`;
+  }
+
+  private sharedGuard(userId: string) {
+    return sql`b.user_id <> ${userId} AND b.is_public AND NOT b.is_archived
+      AND NOT b.is_private_link AND nullif(trim(b.share_slug), '') IS NOT NULL
+      AND EXISTS (SELECT 1 FROM profiles p WHERE p.id = b.user_id AND nullif(p.handle, '') IS NOT NULL)
+      AND NOT EXISTS (SELECT 1 FROM user_blocks WHERE
+        (blocker_id = ${userId} AND blocked_id = b.user_id) OR
+        (blocked_id = ${userId} AND blocker_id = b.user_id))
+      AND NOT EXISTS (SELECT 1 FROM bookmarks own WHERE own.user_id = ${userId} AND own.source_url = b.source_url)
+      AND ${this.feedbackGuard(userId)}`;
+  }
+
+  async findOwnForYouCandidates(userId: string, options: { now: Date; windowSince: Date; seenDropAfter: number; limit: number }) {
+    const primary = sql`(b.created_at >= ${options.windowSince} OR b.updated_at >= ${options.windowSince}
+      OR b.processing_completed_at >= ${options.windowSince}
+      OR (b.later_until >= ${options.windowSince} AND b.later_until <= ${options.now}))
+      AND NOT EXISTS (SELECT 1 FROM feed_impressions i WHERE i.user_id = ${userId}
+        AND i.item_type = 'bookmark' AND i.item_id = b.id AND i.opened_at IS NULL AND i.served_count >= ${options.seenDropAfter})`;
+    const fetch = async (isPrimary: boolean) => (await sql<BookmarkRow>`SELECT b.* FROM bookmarks b
+      WHERE ${this.ownGuard(userId, options.now)} AND ${isPrimary ? sql`coalesce((${primary}), false)` : sql`NOT coalesce((${primary}), false)`}
+      ORDER BY b.created_at DESC, b.id DESC LIMIT ${options.limit}`.execute(this.db)).rows;
+    const [current, resurfaced] = await Promise.all([fetch(true), fetch(false)]);
+    return { primary: current, resurfaced };
+  }
+
+  async findPublicForYouCandidates(userId: string, options: { now: Date; since: Date; limit: number }): Promise<FollowedSaveRow[]> {
+    const result = await sql<{ bookmark: BookmarkRow; author: PublicProfileRow }>`
+      WITH representatives AS (
+        SELECT DISTINCT ON (b.source_url) b.* FROM bookmarks b
+        WHERE ${this.sharedGuard(userId)} AND b.processing_status = 'completed'
+          AND nullif(trim(b.title), '') IS NOT NULL AND nullif(trim(b.cosmic_brief_summary), '') IS NOT NULL
+          AND b.created_at >= ${options.since} AND b.created_at <= ${options.now}
+        ORDER BY b.source_url, b.created_at DESC, b.id DESC
+      )
+      SELECT to_jsonb(b) AS bookmark, jsonb_build_object('id', p.id, 'handle', p.handle,
+        'name', p.name, 'picture_url', p.picture_url, 'created_at', p.created_at) AS author
+      FROM representatives b JOIN profiles p ON p.id = b.user_id
+      ORDER BY b.created_at DESC, b.id DESC LIMIT ${options.limit}`.execute(this.db);
+    return result.rows.map(({ bookmark, author }) => ({ bookmark: restoreBookmarkDates(bookmark), author: { ...author, created_at: new Date(author.created_at) } }));
+  }
+
+  async findLiveForYouBookmarks(userId: string, ids: string[], now: Date): Promise<BookmarkRow[]> {
+    if (!ids.length) return [];
+    return (await sql<BookmarkRow>`SELECT b.* FROM bookmarks b
+      WHERE b.id = ANY(${ids}::uuid[]) AND ((b.user_id = ${userId} AND NOT b.is_archived
+        AND b.read_at IS NULL AND (b.later_until IS NULL OR b.later_until <= ${now}) AND ${this.feedbackGuard(userId)}) OR
+        (${this.sharedGuard(userId)} AND b.processing_status <> 'processing'))`.execute(this.db)).rows;
+  }
+
+  async findLiveForYouDigestIds(userId: string, ids: string[]): Promise<string[]> {
+    if (!ids.length) return [];
+    const result = await sql<{ id: string }>`SELECT d.id FROM feed_digests d
+      WHERE d.user_id = ${userId} AND d.id = ANY(${ids}::uuid[])
+      AND NOT EXISTS (SELECT 1 FROM bookmarks b WHERE b.id = ANY(d.source_bookmark_ids)
+        AND NOT (${this.feedbackGuard(userId)}))`.execute(this.db);
+    return result.rows.map(row => row.id);
+  }
+
   async findOwnUnread(
     userId: string,
     since: Date,
@@ -327,16 +440,97 @@ export class FeedRepositoryImpl
     }, "findOwnUnread");
   }
 
+  async findRecentSaves(userId: string, limit: number): Promise<BookmarkRow[]> {
+    return this.executeQuery(() => this.db
+      .selectFrom("bookmarks")
+      .selectAll()
+      .where("user_id", "=", userId)
+      .where("is_archived", "=", false)
+      .where("processing_status", "!=", "processing")
+      .orderBy("created_at", "desc")
+      .orderBy("id", "desc")
+      .limit(limit)
+      .execute(), "findRecentSaves");
+  }
+
   async findOwnState(userId: string, ids: string[]): Promise<BookmarkRow[]> {
     if (!ids.length) return [];
     return this.db.selectFrom("bookmarks").selectAll().where("user_id", "=", userId).where("id", "in", ids).execute();
   }
 
+  async findPageLikeState(
+    viewerId: string,
+    subjects: PageLikeSubject[]
+  ): Promise<PageLikeState[]> {
+    const bookmarkIds = subjects.filter((s) => s.type === "bookmark").map((s) => s.id);
+    const digestIds = subjects.filter((s) => s.type === "digest").map((s) => s.id);
+    if (bookmarkIds.length === 0 && digestIds.length === 0) return [];
+
+    return this.executeQuery(async () => {
+      const bookmarks = this.db
+        .selectFrom("bookmarks as b")
+        .select((eb) => [
+          sql<PageLikeSubject["type"]>`'bookmark'`.as("type"),
+          "b.id as id",
+          "b.like_count as like_count",
+          eb
+            .exists(
+              eb
+                .selectFrom("bookmark_likes as l")
+                .select(sql`1`.as("one"))
+                .whereRef("l.bookmark_id", "=", "b.id")
+                .where("l.user_id", "=", viewerId)
+            )
+            .as("liked"),
+        ])
+        .where((eb) => (bookmarkIds.length ? eb("b.id", "in", bookmarkIds) : eb.lit(false)))
+        .where((eb) => eb.or([eb("b.user_id", "=", viewerId), eb("b.is_public", "=", true)]));
+      const digests = this.db
+        .selectFrom("feed_digests as d")
+        .select((eb) => [
+          sql<PageLikeSubject["type"]>`'digest'`.as("type"),
+          "d.id as id",
+          "d.like_count as like_count",
+          eb
+            .exists(
+              eb
+                .selectFrom("feed_digest_likes as l")
+                .select(sql`1`.as("one"))
+                .whereRef("l.digest_id", "=", "d.id")
+                .where("l.user_id", "=", viewerId)
+            )
+            .as("liked"),
+        ])
+        .where((eb) => (digestIds.length ? eb("d.id", "in", digestIds) : eb.lit(false)));
+
+      const rows = await bookmarks.unionAll(digests).execute();
+      return rows.map((row) => ({
+        type: row.type,
+        id: row.id,
+        likeCount: Number(row.like_count),
+        isLikedByCurrentUser: Boolean(row.liked),
+      }));
+    }, "findPageLikeState");
+  }
+
   async findFollowedSaves(
     userId: string,
     since: Date,
-    limit: number
+    limit: number,
+    forYou?: { now: Date; seenDropAfter: number }
   ): Promise<FollowedSaveRow[]> {
+    if (forYou) {
+      const rows = await sql<BookmarkRow>`SELECT b.* FROM bookmarks b
+        WHERE ${this.sharedGuard(userId)} AND b.created_at >= ${since}
+          AND b.processing_status <> 'processing'
+          AND EXISTS (SELECT 1 FROM follows WHERE follower_id = ${userId} AND following_id = b.user_id)
+          AND NOT EXISTS (SELECT 1 FROM feed_impressions i WHERE i.user_id = ${userId}
+            AND i.item_id = b.id AND i.item_type = 'bookmark' AND i.opened_at IS NULL
+            AND i.served_count >= ${forYou.seenDropAfter})
+        ORDER BY b.created_at DESC, b.id DESC LIMIT ${limit}`.execute(this.db);
+      const authors = rows.rows.length ? await this.db.selectFrom("profiles").selectAll().where("id", "in", rows.rows.map(b => b.user_id)).execute() : [];
+      return rows.rows.map(bookmark => ({ bookmark, author: authors.find(p => p.id === bookmark.user_id)! }));
+    }
     return this.executeQuery(async () => {
       const rows = await this.db
         .selectFrom("bookmarks")
@@ -385,7 +579,11 @@ export class FeedRepositoryImpl
     }, "findFollowedSaves");
   }
 
-  async findPending(userId: string, limit: number, now: Date = new Date()): Promise<BookmarkRow[]> {
+  async findPending(userId: string, limit: number, now: Date = new Date(), forYou = false): Promise<BookmarkRow[]> {
+    if (forYou) return (await sql<BookmarkRow>`SELECT b.* FROM bookmarks b
+      WHERE b.user_id = ${userId} AND NOT b.is_archived AND b.read_at IS NULL
+        AND b.processing_status = 'processing' AND (b.later_until IS NULL OR b.later_until <= ${now})
+        AND ${this.feedbackGuard(userId)} ORDER BY b.created_at DESC, b.id DESC LIMIT ${limit}`.execute(this.db)).rows;
     return this.executeQuery(async () => {
       return await this.db
         .selectFrom("bookmarks")
@@ -404,7 +602,8 @@ export class FeedRepositoryImpl
   async findEligibleDigests(
     userId: string,
     since: Date,
-    limit: number
+    limit: number,
+    forYou?: boolean
   ): Promise<EligibleDigestRow[]> {
     return this.executeQuery(async () => {
       const digests = await this.db
@@ -412,6 +611,10 @@ export class FeedRepositoryImpl
         .selectAll()
         .where("user_id", "=", userId)
         .where("created_at", ">=", since)
+        .$if(!!forYou, query => query.where(sql<boolean>`NOT EXISTS (
+          SELECT 1 FROM bookmarks b WHERE b.id = ANY(feed_digests.source_bookmark_ids)
+          AND NOT (${this.feedbackGuard(userId)})
+        )`))
         .orderBy("created_at", "desc")
         .limit(limit)
         .execute();
@@ -917,4 +1120,16 @@ function toFiniteNumber(value: string | number | null): number | null {
   if (value === null || value === undefined) return null;
   const numeric = typeof value === "number" ? value : Number(value);
   return Number.isFinite(numeric) ? numeric : null;
+}
+
+function restoreBookmarkDates(row: BookmarkRow): BookmarkRow {
+  return {
+    ...row,
+    created_at: new Date(row.created_at), updated_at: new Date(row.updated_at),
+    read_at: row.read_at ? new Date(row.read_at) : null,
+    later_until: row.later_until ? new Date(row.later_until) : null,
+    processing_started_at: row.processing_started_at ? new Date(row.processing_started_at) : null,
+    processing_completed_at: row.processing_completed_at ? new Date(row.processing_completed_at) : null,
+    capture_queued_at: row.capture_queued_at ? new Date(row.capture_queued_at) : null,
+  };
 }

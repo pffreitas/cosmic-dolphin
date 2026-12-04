@@ -28,6 +28,17 @@ A segmented control, always with a default selected:
 | **Following** | Only saves from followed users, ranked. |
 | **Unread** | Only the user's own unread saves, chronological. No ranking, no social items. |
 
+## Sections
+
+For you shows a horizontal **Your last saves** shelf above the ranked feed. It contains up to
+15 of the viewer's non-archived saves, newest first by save date. Read saves and saves set
+aside for Later are included. Saves still processing appear in Saving now.
+
+`GET /feed/sections` provides the ordered sections, their titles and their items. Both clients
+use the same shelf layout for each section and show an item in the shelf only once when it also
+appears in the ranked feed. Empty or failed sections are omitted. Following and Unread display
+their existing lists.
+
 ## Item types
 
 | Type | Source | Frequency cap |

@@ -168,4 +168,3 @@ including G-1 under a New York session across spring DST.
 They prove seven-day edges, UTC edges, both DST lengths, all stored user-day/original-slot
 denominators (including hidden/deleted), absent Undo feedback, platform attribution, activity
 union and the strict queue-age boundary. Fictional fixture values are not baseline measurements.
-

@@ -12,6 +12,8 @@ Bun/Turborepo monorepo: `apps/api` (Fastify), `apps/worker` (NestJS), `apps/web`
    Read the current task summary and approved feature requirements before changing behavior.
    Do not load every spec, prototype or historical ledger. Stop reading when scope, constraints,
    code entry points and verification are clear; inspect more only to resolve a concrete question.
+   For native web-parity continuations, read [the dated handoff](docs/design-system/native-parity-handoff.md)
+   and the affected current feature record. Keep render proof separate from binary-release evidence.
 3. Check assertions against this checkout. Current user instructions govern scope and authorization;
    old plans and historical grants do not authorize new work. Check live remote state when resuming delivery.
 4. Keep current task state separate from history: outcome, next action, owner, blocker, candidate,

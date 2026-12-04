@@ -13,6 +13,7 @@ import ProfileRedirect from "../(tabs)/profile";
 import TabLayout from "../(tabs)/_layout";
 import HomeScreen from "../(tabs)/index";
 import { useHomeFeed } from "@/hooks/useHomeFeed";
+import { FloatingNavigation } from "@/components/web-home/FloatingNavigation";
 
 jest.mock("@/contexts/AuthContext", () => ({
   useAuth: () => ({ user: { id: "reader", email: "reader@example.com" }, signOut: jest.fn(async () => {}) }),
@@ -27,6 +28,7 @@ jest.mock("@/contexts/PreferencesContext", () => ({
 }));
 jest.mock("@/components/CopiedLink", () => ({ CopiedLink: () => null }));
 jest.mock("@/contexts/CaptureContext", () => ({ useCaptures: () => ({ captures: [], acknowledge: jest.fn(), drain: jest.fn(async () => {}), save: jest.fn(async () => "capture"), confirm: jest.fn(async () => {}), revision: 0 }) }));
+jest.mock("@/hooks/useReducedMotion", () => ({ useReducedMotion: () => true }));
 jest.mock("@/hooks/useHomeFeed", () => ({ useHomeFeed: jest.fn() }));
 jest.mock("@/hooks/useBookmarks", () => ({ useBookmarks: jest.fn(() => ({ bookmarks: [], isLoading: false, refresh: jest.fn(), loadMore: jest.fn() })) }));
 jest.mock("@/lib/api", () => ({ BookmarksAPI: {} }));
@@ -43,41 +45,34 @@ const bookmark = (id: string, topic: string) => ({
   updatedAt: "2026-10-01T00:00:00Z",
   cosmicTags: [topic],
 });
-it("restores the full local tail through All topics without changing the feed scope", async () => {
-  (useHomeFeed as jest.Mock).mockImplementation(() => ({
-    loading: false,
-    refreshing: false,
-    resume: [],
-    refresh: jest.fn(),
-    loadMore: jest.fn(),
-    more: false,
-    hasMore: false,
-    items: [bookmark("ai", "AI"), bookmark("design", "Design")].map((bookmark) => ({ type: "own_save", bookmark })),
-  }));
+it("changes the server feed scope through the web Home control", async () => {
+  (useHomeFeed as jest.Mock).mockImplementation(() => ({ loading: false, refreshing: false, resume: [], sections: [], refresh: jest.fn(), loadMore: jest.fn(), more: false, hasMore: false, readSeq: {},
+    items: [bookmark("ai", "AI"), bookmark("design", "Design")].map(bookmark => ({ type: "own_save", bookmark })) }));
   renderRouter({ index: HomeScreen });
-  const view = screen;
-  fireEvent.press(view.getByText("AI"));
-  expect(view.queryByText("Design article")).toBeNull();
-  fireEvent.press(view.getByText("All topics"));
-  await waitFor(() => expect(view.getByText("Design article")).toBeTruthy());
-  expect(useHomeFeed).toHaveBeenLastCalledWith("for_you");
+  fireEvent.press(screen.getByRole("radio", { name: "Following" }));
+  expect(useHomeFeed).toHaveBeenLastCalledWith("following", { edition: true });
+  fireEvent.press(screen.getByRole("radio", { name: "For you" }));
+  expect(useHomeFeed).toHaveBeenLastCalledWith("for_you", { edition: true });
 });
 
 // Router and tab primitives are real; auth/preferences/data are test boundaries.
-it("offers Home, Save, Library in that order and opens Save over the current Library", async () => {
+it("uses the floating drawer to navigate and opens Save over the current Library", async () => {
   const route = renderRouter({
     "(tabs)/_layout": TabLayout,
-    "(tabs)/index": () => <Text>Home destination</Text>,
+    "(tabs)/index": () => <><Text>Home destination</Text><FloatingNavigation /></>,
     "(tabs)/capture": () => <Text>Capture destination</Text>,
     "(tabs)/library": () => <Text>Library destination</Text>,
     "(tabs)/profile": () => <Text>Profile destination</Text>,
     "(tabs)/explore": () => <Text>Explore destination</Text>,
     save: () => <Text>Save modal</Text>,
   }, { initialUrl: "/" });
-  expect(screen.getAllByLabelText(/, tab, /).map(tab => tab.props.accessibilityLabel.split(",")[0])).toEqual(["Home", "Save", "Library"]);
-  fireEvent.press(screen.getByLabelText(/^Library, tab,/));
+  expect(screen.queryAllByRole("tab")).toHaveLength(0);
+  fireEvent.press(screen.getByRole("button", { name: "Open navigation" }));
+  expect(screen.getByRole("button", { name: "Search" })).toBeTruthy();
+  fireEvent.press(screen.getByRole("button", { name: "All saves" }));
   expect(await screen.findByText("Library destination")).toBeTruthy();
-  fireEvent.press(screen.getByLabelText(/^Save, tab,/));
+  fireEvent.press(screen.getByRole("button", { name: "Open navigation" }));
+  fireEvent.press(screen.getByRole("button", { name: "Save a link" }));
   expect(await screen.findByText("Save modal")).toBeTruthy();
   expect(route.getPathname()).toBe("/save");
 });
@@ -91,6 +86,8 @@ it("opens profile from the Home avatar outside tabs and returns to Home", async 
     "(tabs)/profile": () => <Text>Old profile destination</Text>,
     profile: () => <Text>Real profile destination</Text>,
   }, { initialUrl: "/" });
+  fireEvent.press(screen.getByRole("button", { name: "Open navigation" }));
+  fireEvent.press(screen.getByRole("button", { name: "reader Account menu" }));
   fireEvent.press(screen.getByRole("button", { name: "Your profile" }));
   expect(await screen.findByText("Real profile destination")).toBeTruthy();
   expect(screen.queryByLabelText(/^Home, tab,/)).toBeNull();
@@ -123,7 +120,8 @@ it("returns to the prior Library after confirming an existing Save modal", async
     profile: () => <Text>Real profile destination</Text>,
     save: SaveScreen,
   }, { initialUrl: "/(tabs)/library" });
-  fireEvent.press(screen.getByLabelText(/^Save, tab,/));
+  fireEvent.press(screen.getByRole("button", { name: "Open navigation" }));
+  fireEvent.press(screen.getByRole("button", { name: "Save a link" }));
   fireEvent.changeText(screen.getByLabelText("Link"), "https://example.com/reading");
   fireEvent.press(screen.getByRole("button", { name: "Save" }));
   fireEvent.press(await screen.findByRole("button", { name: "Done" }));
@@ -148,6 +146,8 @@ it("preserves real profile editing, settings and sign-out controls behind avatar
     "(tabs)/profile": ProfileRedirect, "(tabs)/explore": () => null,
     profile: ProfileScreen, settings: () => <Text>Settings destination</Text>,
   }, { initialUrl: "/" });
+  fireEvent.press(screen.getByRole("button", { name: "Open navigation" }));
+  fireEvent.press(screen.getByRole("button", { name: "reader Account menu" }));
   fireEvent.press(screen.getByRole("button", { name: "Your profile" }));
   expect(await screen.findByRole("button", { name: "Sign out" })).toBeTruthy();
   expect(screen.getByRole("button", { name: "Settings" })).toBeTruthy();
@@ -159,7 +159,7 @@ it("preserves real profile editing, settings and sign-out controls behind avatar
   await waitFor(() => expect(screen.queryByLabelText("Display name")).toBeNull());
   expect(screen.queryByText(/Accent|Density|Layout exploration/)).toBeNull();
   fireEvent.press(screen.getByRole("button", { name: "Go back" }));
-  expect(await screen.findByRole("button", { name: "Your profile" })).toBeTruthy();
+  expect(await screen.findByRole("button", { name: "Open navigation" })).toBeTruthy();
 });
 
 it("uses Topics copy while preserving Inbox, Archive and the existing topic tree", async () => {
@@ -172,11 +172,6 @@ it("uses Topics copy while preserving Inbox, Archive and the existing topic tree
   expect(useBookmarks).toHaveBeenLastCalledWith(expect.objectContaining({ scope: "archive", sort: "newest" }));
 });
 
-it("shows the signed-in reader initial in the Home avatar", async () => {
-  renderRouter({ index: HomeScreen });
-  expect(screen.getByRole('button', { name: 'Your profile' })).toBeTruthy();
-  expect(screen.getByText('R')).toBeTruthy();
-});
 
 it('returns to Home after a cold legacy profile deep link has no previous screen', async () => {
   renderRouter({ '(tabs)/_layout': TabLayout, '(tabs)/index': HomeScreen,
@@ -184,5 +179,32 @@ it('returns to Home after a cold legacy profile deep link has no previous screen
     '(tabs)/profile': ProfileRedirect, profile: ProfileScreen }, { initialUrl: '/(tabs)/profile' });
   expect(await screen.findByRole('button', { name: 'Sign out' })).toBeTruthy();
   fireEvent.press(screen.getByRole('button', { name: 'Go back' }));
-  expect(await screen.findByRole('button', { name: 'Your profile' })).toBeTruthy();
+  expect(await screen.findByRole('button', { name: 'Open navigation' })).toBeTruthy();
+});
+
+
+it("opens web Read later as an unread Library query", async () => {
+  const route = renderRouter({ index: HomeScreen, library: LibraryScreen });
+  fireEvent.press(screen.getByRole("button", { name: "Open navigation" }));
+  fireEvent.press(screen.getByRole("button", { name: "Read later" }));
+  await waitFor(() => expect(route.getPathname()).toBe("/library"));
+  expect(useBookmarks).toHaveBeenLastCalledWith(expect.objectContaining({ readStatus: "unread", scope: "all" }));
+  expect(route.getSearchParams()).toEqual(expect.objectContaining({ readStatus: "unread" }));
+  fireEvent.press(screen.getByRole("tab", { name: "All" }));
+  expect(route.getSearchParams()).toEqual(expect.objectContaining({ readStatus: "all" }));
+  expect(useBookmarks).toHaveBeenLastCalledWith(expect.objectContaining({ readStatus: "all" }));
+});
+
+it.each(["inbox", "archive"])("opens %s through its server scope", async (scope) => {
+  const route = renderRouter({ index: HomeScreen, library: LibraryScreen });
+  fireEvent.press(screen.getByRole("button", { name: "Open navigation" }));
+  fireEvent.press(screen.getByRole("button", { name: scope === "inbox" ? "Inbox" : "Archive" }));
+  await waitFor(() => expect(route.getPathname()).toBe("/library"));
+  expect(useBookmarks).toHaveBeenLastCalledWith(expect.objectContaining({ scope }));
+});
+
+
+it("falls back to All for an unknown read-status deep link", () => {
+  renderRouter({ library: LibraryScreen }, { initialUrl: "/library?readStatus=unknown" });
+  expect(useBookmarks).toHaveBeenLastCalledWith(expect.objectContaining({ readStatus: "all" }));
 });

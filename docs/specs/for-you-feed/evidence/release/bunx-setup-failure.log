@@ -1,0 +1,42 @@
+openjdk version "17.0.21.1" 2026-11-17
+OpenJDK Runtime Environment Temurin-17.0.21.1+2 (build 17.0.21.1+2)
+OpenJDK 64-Bit Server VM Temurin-17.0.21.1+2 (build 17.0.21.1+2, mixed mode, sharing)
+1.3.11
+bun install v1.3.11 (af24e281)
+Resolving dependencies
+Resolved, downloaded and extracted [90]
+
+$ bun run apispec:build || echo 'API client build skipped - run bun run apispec to regenerate'
+$ cd packages/api-client && bun install --ignore-scripts && bun run build
+bun install v1.3.11 (af24e281)
+Saved lockfile
+
+Checked 2802 installs across 2303 packages (no changes) [108.00ms]
+$ tsc && tsc -p tsconfig.esm.json
+
++ concurrently@8.2.2
++ eslint@9.39.4 (v10.16.0 available)
++ turbo@2.7.5
++ @openrouter/ai-sdk-provider@1.5.4
++ ai@5.0.121
++ zod-to-json-schema@3.25.1
+
+2191 packages installed [168.13s]
+$ bun run apispec:install && bun run apispec:compile && bun run apispec:generate && bun run apispec:build
+$ cd packages/apispec && bun install --ignore-scripts
+bun install v1.3.11 (af24e281)
+Saved lockfile
+
+Checked 2802 installs across 2303 packages (no changes) [103.00ms]
+$ cd packages/apispec && bun run compile
+$ tsp compile .
+TypeSpec compiler v0.61.2
+
+Compilation completed successfully.
+
+$ cd packages/apispec && bun run generate:client
+$ bunx @openapitools/openapi-generator-cli generate -i tsp-output/@typespec/openapi3/openapi.yaml -g typescript-fetch -t templates -o ../api-client/src --git-user-id=pffreitas --git-repo-id=cosmic-dolphin --additional-properties=npmName=@cosmic-dolphin/api-client,npmVersion=1.0.0,supportsES6=true,typescriptThreePlus=true
+/usr/bin/bash: line 1: bunx: command not found
+error: script "generate:client" exited with code 127
+error: script "apispec:generate" exited with code 127
+error: script "apispec" exited with code 127

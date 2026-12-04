@@ -40,6 +40,7 @@ export type ReportTarget = { bookmarkId: string } | { commentId: string };
 
 export interface ReportDialogProps {
   open: boolean;
+  ownerId?: string;
   onOpenChange: (open: boolean) => void;
   /** `null` while nothing is being reported; the dialog is then closed. */
   target: ReportTarget | null;
@@ -49,11 +50,14 @@ export interface ReportDialogProps {
 
 export function ReportDialog({
   open,
+  ownerId,
   onOpenChange,
   target,
   subject,
 }: ReportDialogProps) {
   const toast = useOptionalToast();
+  const alive = React.useRef(true);
+  React.useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
   const [reason, setReason] = React.useState("");
   const [submitting, setSubmitting] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
@@ -75,20 +79,22 @@ export function ReportDialog({
     setSubmitting(true);
     setError(null);
     try {
-      await CommentsClientAPI.report(target, trimmed);
+      await CommentsClientAPI.report(target, trimmed, ownerId);
+      if (!alive.current) return;
       onOpenChange(false);
       toast?.toast({
         title: "Report received",
         description: "Someone will review it. Nothing changes in the meantime.",
       });
     } catch (caught) {
+      if (!alive.current) return;
       setError(
         caught instanceof CommentRequestError
           ? caught.message
           : "Couldn't send that report. Try again.",
       );
     } finally {
-      setSubmitting(false);
+      if (alive.current) setSubmitting(false);
     }
   };
 

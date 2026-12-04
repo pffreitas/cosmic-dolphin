@@ -23,6 +23,106 @@ final class ShareHTTPFixture: URLProtocol {
 }
 
 final class NativeShareTests: XCTestCase {
+  @MainActor
+  func testExtensionHostBackgroundCancelsOnlyOptionalPreview() throws {
+    let controller = ShareViewController()
+    let preview = HeldSharePreview()
+    controller.previewLoader = preview
+    controller.loadViewIfNeeded()
+    XCTAssertFalse(preview.cancelled)
+    NotificationCenter.default.post(name: .NSExtensionHostDidEnterBackground, object: nil)
+    XCTAssertTrue(preview.cancelled)
+    func descendants(_ view: UIView) -> [UIView] { view.subviews.flatMap { [$0] + descendants($0) } }
+    let status = try XCTUnwrap(descendants(controller.view).first { $0.accessibilityIdentifier == "share-status" } as? UILabel)
+    XCTAssertEqual(status.text, "Saving…")
+  }
+
+  @MainActor
+  func testShareUsesApprovedStaticLogoInBothAppearances() throws {
+    func descendants(_ view: UIView) -> [UIView] { view.subviews.flatMap { [$0] + descendants($0) } }
+    for (style, name) in [(UIUserInterfaceStyle.light, "navigation-mark-charcoal"), (.dark, "navigation-mark-white")] {
+      let controller = ShareViewController()
+      let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+      window.overrideUserInterfaceStyle = style
+      window.rootViewController = controller
+      controller.presentFixture(SharePreview(link: SharedLink(url: URL(string: "https://example.com"))), result: .saved)
+      window.isHidden = false
+      defer { window.isHidden = true; window.rootViewController = nil }
+      let logo = try XCTUnwrap(descendants(controller.view).first { $0.accessibilityIdentifier == "share-logo" } as? UIImageView)
+      let url = try XCTUnwrap(Bundle(for: ShareViewController.self).url(forResource: name, withExtension: "png"))
+      XCTAssertEqual(logo.image?.pngData(), UIImage(contentsOfFile: url.path)?.pngData(), "Use the unchanged approved master for this appearance")
+      XCTAssertFalse(logo.isAnimating)
+      XCTAssertTrue(logo.layer.animationKeys()?.isEmpty ?? true)
+      controller.presentFixture(SharePreview(link: SharedLink(url: URL(string: "https://example.com"))), result: .queued)
+      XCTAssertEqual(logo.image?.pngData(), UIImage(contentsOfFile: url.path)?.pngData())
+    }
+  }
+
+  @MainActor
+  func testSafariMetadataKeepsRealTitleDescriptionAndSafeImage() async throws {
+    let payload: NSDictionary = [NSExtensionJavaScriptPreprocessingResultsKey: [
+      "baseURI": "https://example.com/article", "title": "  A thoughtful\narticle  ",
+      "description": "A short page description.", "image": "https://example.com/cover.jpg",
+    ]]
+    let item = NSExtensionItem()
+    item.attachments = [NSItemProvider(item: payload, typeIdentifier: UTType.propertyList.identifier)]
+    let link = await ShareViewController.firstLink(items: [item])
+    XCTAssertEqual(link.url?.absoluteString, "https://example.com/article")
+    XCTAssertEqual(link.displayTitle, "A thoughtful article")
+    XCTAssertEqual(link.description, "A short page description.")
+    XCTAssertEqual(link.imageURL?.absoluteString, "https://example.com/cover.jpg")
+    XCTAssertTrue(link.hasPageMetadata)
+    XCTAssertNil(SharedLink.webURL("javascript:alert(1)"))
+    XCTAssertEqual(SharedLink(url: link.url, title: " ").displayTitle, "A link from example.com")
+    XCTAssertEqual(SharedLink(url: link.url, title: link.url?.absoluteString).displayTitle, "A link from example.com")
+  }
+
+  @MainActor
+  func testPreviewImageIsDownsampledAndInvalidDataIsIgnored() {
+    let data = UIGraphicsImageRenderer(size: CGSize(width: 1440, height: 720)).pngData { context in
+      UIColor.systemTeal.setFill(); context.fill(CGRect(x: 0, y: 0, width: 1440, height: 720))
+    }
+    let image = SharePreviewLoader.thumbnail(data)
+    XCTAssertEqual(image?.size.width, 720)
+    XCTAssertEqual(image?.size.height, 360)
+    XCTAssertNil(SharePreviewLoader.thumbnail(Data("not an image".utf8)))
+  }
+
+  @MainActor
+  func testHeldPreviewNeverDelaysDurableCaptureAndCannotUpdateAfterClose() async throws {
+    let group = try XCTUnwrap(Bundle(for: Self.self).object(forInfoDictionaryKey: "SharedKeychainAccessGroup") as? String)
+    let keychain = SharedKeychain(accessGroup: group); try keychain.remove()
+    let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+    defer { try? FileManager.default.removeItem(at: directory) }
+    let controller = ShareViewController()
+    let preview = HeldSharePreview()
+    controller.previewLoader = preview
+    controller.capture = ShareCapture(keychain: keychain, directory: directory)
+    controller.voiceOverEnabled = { true }
+    controller.complete = {}
+    let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+    window.rootViewController = controller; window.isHidden = false
+    defer { window.isHidden = true; window.rootViewController = nil }
+    controller.loadViewIfNeeded()
+    let item = NSExtensionItem(); item.attributedTitle = NSAttributedString(string: "Shared article")
+    item.attachments = [NSItemProvider(item: URL(string: "https://example.com/held")! as NSURL, typeIdentifier: UTType.url.identifier)]
+    await controller.start(items: [item])
+    XCTAssertEqual(try PendingShares(directory: directory).snapshot().count, 1, "Persistence completes while the preview is held")
+    func find(_ view: UIView, _ id: String) -> UIView? {
+      if view.accessibilityIdentifier == id { return view }
+      return view.subviews.compactMap { find($0, id) }.first
+    }
+    let status = try XCTUnwrap(find(controller.view, "share-status") as? UILabel)
+    XCTAssertEqual(status.text, "Saved on this phone. Cosmic reads it when you open the app.")
+    let close = try XCTUnwrap(find(controller.view, "share-close") as? UIButton)
+    close.sendActions(for: .touchUpInside)
+    XCTAssertTrue(preview.cancelled)
+    preview.finish(title: "Late private title")
+    await Task.yield()
+    XCTAssertEqual((find(controller.view, "share-title") as? UILabel)?.text, "Shared article")
+  }
+
   func testValidKeySavesDirectlyUsingOnlyRestrictedCaptureFields() async throws {
     let group = try XCTUnwrap(Bundle(for: Self.self).object(forInfoDictionaryKey: "SharedKeychainAccessGroup") as? String)
     let keychain = SharedKeychain(accessGroup: group)
@@ -561,4 +661,20 @@ final class NativeShareTests: XCTestCase {
     XCTAssertEqual(close.titleLabel?.numberOfLines, 0)
   }
 
+}
+
+@MainActor
+private final class HeldSharePreview: SharePreviewLoading {
+  private var continuation: CheckedContinuation<SharePreview, Never>?
+  private var link = SharedLink()
+  var cancelled = false
+  func load(_ link: SharedLink) async -> SharePreview {
+    self.link = link
+    return await withCheckedContinuation { continuation = $0 }
+  }
+  func cancel() { cancelled = true }
+  func finish(title: String) {
+    link.title = title
+    continuation?.resume(returning: SharePreview(link: link)); continuation = nil
+  }
 }

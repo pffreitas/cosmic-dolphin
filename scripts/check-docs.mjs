@@ -94,8 +94,26 @@ export function headingIds(text) {
 export function markdownLinks(text) {
   // Match inline links outside fenced examples. References/images are deliberately outside this check.
   const clean = text.replace(/^\s*(`{3,}|~{3,})[^\n]*\n[\s\S]*?^\s*\1\s*$/gm, '');
-  return [...clean.matchAll(/(?<!!)\[[^\]\n]*\]\((<[^>]+>|[^\s)]+)(?:\s+"[^"]*")?\)/g)]
-    .map(m => m[1].replace(/^<|>$/g, ''));
+  const links = [];
+  for (const match of clean.matchAll(/(?<!!)\[[^\]\n]*\]\(/g)) {
+    const start = match.index + match[0].length;
+    if (clean[start] === '<') {
+      const end = clean.indexOf('>', start + 1);
+      if (end !== -1 && !clean.slice(start, end).includes('\n')) links.push(clean.slice(start + 1, end));
+      continue;
+    }
+    let depth = 1; let end = start;
+    while (end < clean.length) {
+      const char = clean[end];
+      if (char === '\\') { end += 2; continue; }
+      if (char === '(') depth++;
+      if (char === ')' && --depth === 0) break;
+      if (/\s/.test(char)) break;
+      end++;
+    }
+    if (end > start) links.push(clean.slice(start, end).replace(/\\([()\\])/g, '$1'));
+  }
+  return links;
 }
 export function checkContext({ root, files, manifest }) {
   const errors = [];

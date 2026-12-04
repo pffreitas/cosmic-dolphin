@@ -3,6 +3,7 @@ import { Inter, Source_Serif_4 } from "next/font/google";
 import "./globals.css";
 import Body from "./body";
 import ReduxProvider from "@/components/providers/redux-provider";
+import { AccountObserver } from "@/components/providers/account-observer";
 import { ThemeProvider } from "@/components/providers/theme-provider";
 import { CommandDialogProvider } from "@/components/providers/command-dialog-provider";
 import { GlobalCommandDialog } from "@/components/global-command-dialog";
@@ -10,7 +11,6 @@ import { GlobalKeyboardShortcuts } from "@/components/global-keyboard-shortcuts"
 import { AppChrome } from "@/components/app-chrome";
 import NewBookmarkButton from "@/components/bookmark/new-bookmark";
 import { ToastProvider } from "@/components/ui/toast";
-import { BottomNavigation } from "@/components/mobile/bottom-nav";
 import { createClient } from "@/utils/supabase/server";
 import { BookmarksAPI, CollectionsAPI } from "@/lib/api/bookmarks";
 import { HandleClaimPrompt } from "@/components/social/handle-claim-prompt";
@@ -125,6 +125,7 @@ export default async function RootLayout({
       </head>
       <body className="bg-bg text-fg">
         <ReduxProvider>
+          <AccountObserver ownerId={user?.id ?? null} />
           {/*
             One <ToastProvider> for the whole app, inside the store so anything
             that can dispatch can also confirm what it did. It sits at the root
@@ -144,14 +145,11 @@ export default async function RootLayout({
                     {children}
                   </AppChrome>
 
-                  {/* Home, Library, Save, Search, You — touch only. */}
-                  {isLoggedIn && <BottomNavigation />}
-
                   <HandleClaimPrompt isLoggedIn={isLoggedIn} />
 
                   {/*
                     The Save a link dialog, without a trigger of its own: the
-                    omnibox saves directly, and the tab bar's Save and the
+                    omnibox saves directly, and the navigation drawer's Save and the
                     omnibox's *Behind a login* open it (lib/chrome-actions.ts).
                   */}
                   {isLoggedIn && <NewBookmarkButton showTrigger={false} />}

@@ -4,15 +4,17 @@ import {
   ThemeProvider,
   type Theme,
 } from "@react-navigation/native";
+import { isRunningInExpoGo } from "expo";
 import { useFonts } from "expo-font";
 import { Stack, useRouter, useSegments, usePathname } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import "react-native-reanimated";
 import { ShareIntentProvider, useShareIntentContext } from "expo-share-intent";
 import { View, ActivityIndicator, Platform } from "react-native";
 
+import { LaunchSplash } from "@/components/LaunchSplash";
 import { radius } from "@/constants/theme";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { useTheme } from "@/hooks/useTheme";
@@ -23,16 +25,19 @@ import { extractSharedUrl } from "@/lib/shareIntent";
 import { androidShares, type AndroidShare } from "@/modules/share-queue";
 import { saveQueue } from "@/lib/save-queue";
 
-// Prevent the splash screen from auto-hiding before asset loading is complete.
-SplashScreen.preventAutoHideAsync();
+// The React splash takes over only after it has a frame to display.
+void SplashScreen.preventAutoHideAsync().catch(() => {});
+if (!isRunningInExpoGo()) SplashScreen.setOptions({ duration: 0, fade: false });
 
-function RootLayoutNav() {
+function RootLayoutNav({ onReady, launchVisible }: { onReady: () => void; launchVisible: boolean }) {
   const { scheme, colors } = useTheme();
   const reduceMotion = useReducedMotion();
   const router = useRouter();
   const pathname = usePathname();
+  const devGallery = __DEV__ && pathname === "/dev/home";
   const { session, isLoading } = useAuth();
-  const statusBarStyle = scheme === "dark" ? "light" : "dark";
+  const skyHeader = pathname === "/" || pathname === "/library" || pathname === "/dev/home" || pathname.startsWith("/bookmark/");
+  const statusBarStyle = skyHeader || scheme === "dark" ? "light" : "dark";
 
   // React Navigation's own theme, fed from Signal so screen transitions and
   // native chrome do not flash a colour the palette does not contain.
@@ -62,6 +67,8 @@ function RootLayoutNav() {
   const [nativeReady, setNativeReady] = useState(!bridge);
   const [persisting, setPersisting] = useState(false);
   const openingShare = useRef(false);
+  const [navigationLaidOut, setNavigationLaidOut] = useState(false);
+  const waitingForShare = Platform.OS === "android" && !bridge && hasShareIntent && !consuming.current;
 
   // Capture before resolving/auth-routing. Consume this delivery only after the
   // durable write; clearing the OS intent allows a later same-URL share.
@@ -111,7 +118,11 @@ function RootLayoutNav() {
   useEffect(() => { if (!hasShareIntent) consuming.current = false; }, [hasShareIntent]);
 
   useEffect(() => {
-    if (isLoading || persisting || !nativeReady) return;
+    if (!devGallery && (isLoading || persisting || !nativeReady || waitingForShare)) return;
+    if (devGallery) {
+      if (navigationLaidOut) onReady();
+      return;
+    }
     if (arrival && (session || arrival.noUrl || arrival.error || arrival.queued)) {
       setPublicResult(!!(arrival.noUrl || arrival.error || arrival.queued));
       openingShare.current = true;
@@ -122,13 +133,20 @@ function RootLayoutNav() {
     // Expo commits navigation asynchronously. Keep the auth effect from
     // overriding a result route while its durable arrival is opening.
     if (openingShare.current) {
-      if (pathname === "/share") openingShare.current = false;
+      if (pathname !== "/share") return;
+      openingShare.current = false;
+      if (navigationLaidOut) onReady();
       return;
     }
     const inAuthGroup = segments[0] === "(auth)";
-    if (!session && !inAuthGroup && !(pathname === "/share" && publicResult)) router.replace("/(auth)/sign-in");
-    else if (session && inAuthGroup && !arrival) router.replace("/(tabs)");
-  }, [session, segments, isLoading, persisting, arrival, pathname, publicResult, nativeReady, router]);
+    if (!session && !inAuthGroup && !(pathname === "/share" && publicResult)) {
+      router.replace("/(auth)/sign-in");
+    } else if (session && inAuthGroup && !arrival) {
+      router.replace("/(tabs)");
+    } else if (navigationLaidOut) {
+      onReady();
+    }
+  }, [session, segments, isLoading, persisting, arrival, pathname, publicResult, nativeReady, router, devGallery, waitingForShare, navigationLaidOut, onReady]);
 
   // Log any errors with share intent
   useEffect(() => {
@@ -138,14 +156,16 @@ function RootLayoutNav() {
   }, [error]);
 
   // Show loading screen while checking auth state
-  if (isLoading) {
+  if (isLoading && !devGallery) {
     return (
       <>
-        <StatusBar
-          style={statusBarStyle}
-          backgroundColor={colors.bg}
-          translucent={false}
-        />
+        {!launchVisible && (
+          <StatusBar
+            style={statusBarStyle}
+            backgroundColor={colors.bg}
+            translucent={false}
+          />
+        )}
         <View
           style={{
             flex: 1,
@@ -162,19 +182,22 @@ function RootLayoutNav() {
 
   return (
     <ThemeProvider value={navigationTheme}>
-      <>
-        <StatusBar
-          style={statusBarStyle}
-          backgroundColor={colors.bg}
-          translucent={false}
-        />
-        <Stack screenOptions={{ animation: reduceMotion ? "none" : "default" }}>
+      <View style={{ flex: 1 }} onLayout={() => setNavigationLaidOut(true)}>
+        {!launchVisible && (
+          <StatusBar
+            style={statusBarStyle}
+            backgroundColor={colors.bg}
+            translucent={false}
+          />
+        )}
+        <Stack screenOptions={{ headerShown: false, animation: reduceMotion ? "none" : "default" }}>
           <Stack.Screen name="(auth)" options={{ headerShown: false }} />
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
           <Stack.Screen
             name="bookmark/[id]"
             options={{
               headerShown: false,
+              presentation: "card",
               animation: reduceMotion ? "none" : "slide_from_right",
             }}
           />
@@ -197,7 +220,7 @@ function RootLayoutNav() {
           />
           <Stack.Screen
             name="save"
-            options={{ headerShown: false, presentation: "modal" }}
+            options={{ headerShown: false, presentation: "transparentModal", animation: reduceMotion ? "none" : "fade" }}
           />
           <Stack.Screen name="topic" options={{ headerShown: false }} />
           <Stack.Screen name="collections" options={{ headerShown: false }} />
@@ -206,45 +229,70 @@ function RootLayoutNav() {
           <Stack.Screen name="settings" options={{ headerShown: false }} />
           <Stack.Screen name="+not-found" />
         </Stack>
-      </>
+      </View>
     </ThemeProvider>
   );
 }
 
 export default function RootLayout() {
-  const [loaded] = useFonts({
+  const [loaded, fontError] = useFonts({
     SpaceMono: require("../assets/fonts/SpaceMono-Regular.ttf"),
     Inter: require("../assets/fonts/Inter-400.ttf"),
     InterMedium: require("../assets/fonts/Inter-500.ttf"),
     InterSemibold: require("../assets/fonts/Inter-600.ttf"),
     SourceSerif: require("../assets/fonts/SourceSerif4-400.ttf"),
     SourceSerifSemibold: require("../assets/fonts/SourceSerif4-600.ttf"),
+    CosmicReading16: require("../assets/fonts/CosmicReading16.ttf"),
+    CosmicReading17: require("../assets/fonts/CosmicReading17.ttf"),
+    CosmicReading19: require("../assets/fonts/CosmicReading19.ttf"),
+    CosmicReading20: require("../assets/fonts/CosmicReading20.ttf"),
+    CosmicReading23: require("../assets/fonts/CosmicReading23.ttf"),
+    CosmicReading22: require("../assets/fonts/CosmicReading22.ttf"),
+    CosmicReading26: require("../assets/fonts/CosmicReading26.ttf"),
+    CosmicReading27: require("../assets/fonts/CosmicReading27.ttf"),
+    CosmicReading28: require("../assets/fonts/CosmicReading28.ttf"),
+    CosmicReading32: require("../assets/fonts/CosmicReading32.ttf"),
+    CosmicReading43: require("../assets/fonts/CosmicReading43.ttf"),
+    CosmicBoldItalic17: require("../assets/fonts/CosmicBoldItalic17.ttf"),
+    CosmicBoldItalic20: require("../assets/fonts/CosmicBoldItalic20.ttf"),
+    CosmicBoldItalic21: require("../assets/fonts/CosmicBoldItalic21.ttf"),
+    CosmicBoldItalic23: require("../assets/fonts/CosmicBoldItalic23.ttf"),
+    CosmicBoldItalic26: require("../assets/fonts/CosmicBoldItalic26.ttf"),
+    CosmicBoldItalic27: require("../assets/fonts/CosmicBoldItalic27.ttf"),
+    CosmicBoldItalic28: require("../assets/fonts/CosmicBoldItalic28.ttf"),
+    CosmicBoldItalic35: require("../assets/fonts/CosmicBoldItalic35.ttf"),
+    CosmicProse17: require("../assets/fonts/CosmicProse17.ttf"),
+    CosmicProse23: require("../assets/fonts/CosmicProse23.ttf"),
+    CosmicItalic17: require("../assets/fonts/CosmicItalic17.ttf"),
+    CosmicItalic23: require("../assets/fonts/CosmicItalic23.ttf"),
+    CosmicItalic21: require("../assets/fonts/CosmicItalic21.ttf"),
+    CosmicItalic28: require("../assets/fonts/CosmicItalic28.ttf"),
+    CosmicReading34: require("../assets/fonts/CosmicReading34.ttf"),
+    CosmicReading35: require("../assets/fonts/CosmicReading35.ttf"),
+    CosmicReading38: require("../assets/fonts/CosmicReading38.ttf"),
+    CosmicReading46: require("../assets/fonts/CosmicReading46.ttf"),
+
   });
 
-  useEffect(() => {
-    if (loaded) {
-      SplashScreen.hideAsync();
-    }
-  }, [loaded]);
-
-  if (!loaded) {
-    return null;
-  }
+  const [ready, setReady] = useState(false);
+  const [splashFinished, setSplashFinished] = useState(false);
+  const onReady = useCallback(() => setReady(true), []);
+  const onSplashFinished = useCallback(() => setSplashFinished(true), []);
 
   return (
-    <AuthProvider>
-      <PreferencesProvider>
-        <ShareIntentProvider
-          options={{
-            debug: false,
-            resetOnBackground: true,
-          }}
-        >
-          <CaptureProvider>
-            <RootLayoutNav />
-          </CaptureProvider>
-        </ShareIntentProvider>
-      </PreferencesProvider>
-    </AuthProvider>
+    <View style={{ flex: 1 }}>
+      {(loaded || fontError) && (
+        <AuthProvider>
+          <PreferencesProvider>
+            <ShareIntentProvider options={{ debug: false, resetOnBackground: true }}>
+              <CaptureProvider>
+                <RootLayoutNav onReady={onReady} launchVisible={!splashFinished} />
+              </CaptureProvider>
+            </ShareIntentProvider>
+          </PreferencesProvider>
+        </AuthProvider>
+      )}
+      {!splashFinished && <LaunchSplash ready={ready} onFinished={onSplashFinished} />}
+    </View>
   );
 }

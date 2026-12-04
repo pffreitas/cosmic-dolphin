@@ -1,0 +1,5 @@
+$ cd packages/api-client && bun install --ignore-scripts && bun run build
+bun install v1.4.5 (a7733435c)
+
+14 packages installed [1258.00ms]
+$ tsc && tsc -p tsconfig.esm.json

@@ -1,6 +1,6 @@
 /* Signal frames the campaign; the product's own components carry the proof.
    Light only: components/providers/theme-provider.tsx forces the light theme on `/`.
-   The header and footer are the exception by design: brand ground, dark token set.
+   The footer keeps its dark section ground; headers follow the page background.
    Sans campaign headlines deliberately contrast with serif saved content.
    Radius, palette, type families and elevation all use the shared tokens. */
 .landing {
@@ -45,13 +45,9 @@
   transform: none;
 }
 
-/* Header and footer: the brand ground, edge to edge. Both carry `dark`, so
-   every token inside them resolves to the dark set. */
-.landing .landing-header,
-.landing .landing-footer {
-  background: var(--cd-brand-ground);
-  border-color: transparent;
-}
+/* The header follows the page; the footer remains a separate dark section. */
+.landing .landing-header { background: var(--cd-bg); }
+.landing .landing-footer { background: var(--cd-brand-ground); border-color: transparent; }
 /* The same measure as the page, so the brand sits on the content edge. */
 .landing-header > div {
   width: min(1200px, calc(100% - 96px));
@@ -68,42 +64,14 @@
 .landing-nav-link:hover {
   color: var(--cd-fg);
 }
-/* The lockup has light lettering and an icon with its own night-sky ground,
-   so it only ever sits on --cd-brand-ground: the header and footer are that
-   ground edge to edge, and the closing lockup carries it as a badge. */
-.landing-brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  flex-shrink: 0;
-  min-height: 44px;
-  border-radius: var(--cd-radius-sm);
-}
-.landing-brand .landing-brand-icon {
-  width: 40px;
-  height: 40px;
-}
-.landing-brand > img:not(.landing-brand-icon) {
-  width: 150px;
-  height: auto;
-}
-.landing-brand-signature {
-  margin-bottom: 36px;
-}
-.landing-brand-signature .landing-brand {
-  gap: 14px;
-  height: 72px;
-  padding: 0 26px 0 6px;
-  overflow: hidden;
-  background: var(--cd-brand-ground);
-  border-radius: var(--cd-radius-brand);
-}
-.landing-brand-signature .landing-brand-icon {
-  width: 60px;
-  height: 60px;
-}
-.landing-brand-signature .landing-brand > img:not(.landing-brand-icon) {
-  width: min(250px, 48vw);
+/* Shared kit typography, enlarged proportionally for the closing signature. */
+.landing-brand { flex-shrink: 0; }
+.landing-brand-signature { margin-bottom: 36px; }
+.landing-brand-signature .landing-brand { gap: var(--cd-space-3); min-height: 72px; }
+.landing-brand-signature .landing-brand > img { width: var(--cd-space-8); }
+.landing-brand-signature .landing-brand > span {
+  font-size: calc(var(--cd-brand-nav-name-size) * 1.6);
+  line-height: calc(var(--cd-brand-nav-name-line) * 1.6);
 }
 
 /* Type */
@@ -743,16 +711,6 @@
   .landing-header > div {
     height: 64px;
     gap: 8px;
-  }
-  .landing-header .landing-brand {
-    gap: 8px;
-  }
-  .landing-header .landing-brand-icon {
-    width: 36px;
-    height: 36px;
-  }
-  .landing-header .landing-brand > img:not(.landing-brand-icon) {
-    width: clamp(100px, 32vw, 126px);
   }
   .landing-header .landing-nav-link {
     display: none;

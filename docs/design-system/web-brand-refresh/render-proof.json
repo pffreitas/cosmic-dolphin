@@ -1,0 +1,164 @@
+{
+  "app-light": {
+    "pageGround": "rgb(255, 255, 255)",
+    "header": {
+      "background": "rgb(255, 255, 255)",
+      "image": "none",
+      "bottomLeft": "0px",
+      "bottomRight": "0px",
+      "height": 72
+    },
+    "brandSources": [
+      "/brand/navigation-mark-charcoal.svg",
+      "/brand/navigation-mark-white.svg",
+      "/brand/navigation-mark-charcoal.svg",
+      "/brand/navigation-mark-white.svg"
+    ],
+    "visibleBrand": [
+      {
+        "src": "/brand/navigation-mark-charcoal.svg",
+        "width": 28.15625,
+        "height": 22.765625
+      }
+    ],
+    "horizontalOverflow": false
+  },
+  "app-dark": {
+    "pageGround": "rgb(18, 16, 14)",
+    "header": {
+      "background": "rgb(18, 16, 14)",
+      "image": "none",
+      "bottomLeft": "0px",
+      "bottomRight": "0px",
+      "height": 72
+    },
+    "brandSources": [
+      "/brand/navigation-mark-charcoal.svg",
+      "/brand/navigation-mark-white.svg",
+      "/brand/navigation-mark-charcoal.svg",
+      "/brand/navigation-mark-white.svg"
+    ],
+    "visibleBrand": [
+      {
+        "src": "/brand/navigation-mark-white.svg",
+        "width": 28.15625,
+        "height": 22.765625
+      }
+    ],
+    "horizontalOverflow": false
+  },
+  "app-desktop": {
+    "pageGround": "rgb(255, 255, 255)",
+    "header": {
+      "background": "rgb(255, 255, 255)",
+      "image": "none",
+      "bottomLeft": "0px",
+      "bottomRight": "0px",
+      "height": 56
+    },
+    "brandSources": [
+      "/brand/navigation-mark-charcoal.svg",
+      "/brand/navigation-mark-white.svg",
+      "/brand/navigation-mark-charcoal.svg",
+      "/brand/navigation-mark-white.svg"
+    ],
+    "visibleBrand": [
+      {
+        "src": "/brand/navigation-mark-charcoal.svg",
+        "width": 40,
+        "height": 32.359375
+      }
+    ],
+    "horizontalOverflow": false
+  },
+  "landing-mobile": {
+    "pageGround": "rgb(255, 255, 255)",
+    "header": {
+      "background": "rgb(255, 255, 255)",
+      "image": "none",
+      "bottomLeft": "0px",
+      "bottomRight": "0px",
+      "height": 62
+    },
+    "brandSources": [
+      "/brand/navigation-mark-charcoal.svg",
+      "/brand/navigation-mark-white.svg",
+      "/brand/navigation-mark-charcoal.svg",
+      "/brand/navigation-mark-white.svg"
+    ],
+    "visibleBrand": [
+      {
+        "src": "/brand/navigation-mark-charcoal.svg",
+        "width": 38.71875,
+        "height": 31.3125
+      },
+      {
+        "src": "/brand/navigation-mark-white.svg",
+        "width": 40,
+        "height": 32.359375
+      }
+    ],
+    "horizontalOverflow": false
+  },
+  "landing-desktop": {
+    "pageGround": "rgb(255, 255, 255)",
+    "header": {
+      "background": "rgb(255, 255, 255)",
+      "image": "none",
+      "bottomLeft": "0px",
+      "bottomRight": "0px",
+      "height": 74
+    },
+    "brandSources": [
+      "/brand/navigation-mark-charcoal.svg",
+      "/brand/navigation-mark-white.svg",
+      "/brand/navigation-mark-charcoal.svg",
+      "/brand/navigation-mark-white.svg"
+    ],
+    "visibleBrand": [
+      {
+        "src": "/brand/navigation-mark-charcoal.svg",
+        "width": 40,
+        "height": 32.359375
+      },
+      {
+        "src": "/brand/navigation-mark-white.svg",
+        "width": 40,
+        "height": 32.359375
+      }
+    ],
+    "horizontalOverflow": false
+  },
+  "auth-light": {
+    "pageGround": "rgb(255, 255, 255)",
+    "header": null,
+    "brandSources": [
+      "/brand/navigation-mark-charcoal.svg",
+      "/brand/navigation-mark-white.svg"
+    ],
+    "visibleBrand": [
+      {
+        "src": "/brand/navigation-mark-charcoal.svg",
+        "width": 40,
+        "height": 32.359375
+      }
+    ],
+    "horizontalOverflow": false
+  },
+  "auth-dark": {
+    "pageGround": "rgb(18, 16, 14)",
+    "header": null,
+    "brandSources": [
+      "/brand/navigation-mark-charcoal.svg",
+      "/brand/navigation-mark-white.svg"
+    ],
+    "visibleBrand": [
+      {
+        "src": "/brand/navigation-mark-white.svg",
+        "width": 40,
+        "height": 32.359375
+      }
+    ],
+    "horizontalOverflow": false
+  }
+}

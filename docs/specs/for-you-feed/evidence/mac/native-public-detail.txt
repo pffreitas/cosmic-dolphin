@@ -1,0 +1,26 @@
+Page: com.cosmicdolphin.app
+App: com.cosmicdolphin.app
+Snapshot: 22 visible nodes
+@e1 [application] "Cosmic Dolphin"
+@e2 [text-field] "Paste a link or search" [editable]
+@e3 [other] "Saved article" [scrollable]
+@e4 [scroll-area] [scrollable]
+  [content below scroll-area hidden]
+@e5 [text] "Public fallback reading"
+@e6 [button] "example.invalid"
+@e7 [text] "just now"
+@e8 [button] "Save to your library"
+@e9 [button] "Open original"
+@e10 [text] "Cosmic brief"
+@e11 [text] "Fictional reading for local feature validation."
+@e12 [text] "E"
+@e13 [text] "example.invalid"
+@e14 [text] "Source: example.invalid"
+@e15 [button] "Like"
+@e16 [button] "Comments"
+@e17 [button] "Share save"
+@e18 [text] "Comments"
+@e19 [text] "Comments couldn't load."
+@e20 [button] "Retry comments"
+@e21 [text-view] "Add a public comment Add a comment" [editable]
+@e22 [button] "Open navigation"

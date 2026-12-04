@@ -1,0 +1,1066 @@
+  console.log
+    🔐 Generated Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:81:11)
+
+  console.log
+    🔐 AuthProvider: Initializing auth state...
+
+      at log (contexts/AuthContext.tsx:136:13)
+
+  console.log
+    🔐 Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:137:13)
+
+  console.log
+    🔐 AuthProvider: Got session { hasSession: true, userEmail: undefined, error: undefined }
+
+      at log (contexts/AuthContext.tsx:144:15)
+
+  console.log
+    🔐 Generated Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:81:11)
+
+  console.log
+    🔐 Generated Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:81:11)
+
+  console.log
+    🔐 AuthProvider: Initializing auth state...
+
+      at log (contexts/AuthContext.tsx:136:13)
+
+  console.log
+    🔐 Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:137:13)
+
+  console.log
+    🔐 AuthProvider: Got session { hasSession: true, userEmail: undefined, error: undefined }
+
+      at log (contexts/AuthContext.tsx:144:15)
+
+  console.log
+    🔐 Generated Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:81:11)
+
+  console.log
+    🔐 Generated Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:81:11)
+
+  console.log
+    🔐 AuthProvider: Initializing auth state...
+
+      at log (contexts/AuthContext.tsx:136:13)
+
+  console.log
+    🔐 Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:137:13)
+
+  console.log
+    🔐 AuthProvider: Got session { hasSession: true, userEmail: undefined, error: undefined }
+
+      at log (contexts/AuthContext.tsx:144:15)
+
+  console.log
+    🔐 Generated Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:81:11)
+
+  console.log
+    🔐 Generated Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:81:11)
+
+  console.log
+    🔐 AuthProvider: Initializing auth state...
+
+      at log (contexts/AuthContext.tsx:136:13)
+
+  console.log
+    🔐 Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:137:13)
+
+  console.log
+    🔐 AuthProvider: Got session { hasSession: true, userEmail: undefined, error: undefined }
+
+      at log (contexts/AuthContext.tsx:144:15)
+
+  console.log
+    🔐 Generated Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:81:11)
+
+  console.error
+    An update to VirtualizedList inside a test was not wrapped in act(...).
+    
+    When testing, code that causes React state updates should be wrapped into act(...):
+    
+    act(() => {
+      /* fire events that update state */
+    });
+    /* assert on the output */
+    
+    This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+      at ../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:11801:19
+      at runWithFiberInDEV (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:1574:13)
+      at warnIfUpdatesNotWrappedWithActDEV (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:11800:9)
+      at scheduleUpdateOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:10326:9)
+      at Object.enqueueSetState (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:14179:14)
+      at VirtualizedList.Object.<anonymous>.process.env.NODE_ENV.Component.setState (../../node_modules/react/cjs/react.development.js:632:20)
+      at ../../node_modules/@babel/runtime/helpers/superPropGet.js:6:14
+      at VirtualizedList.setState (../../node_modules/@react-native/virtualized-lists/Lists/StateSafePureComponent.js:39:7)
+      at VirtualizedList.setState [as _updateCellsToRender] (../../node_modules/@react-native/virtualized-lists/Lists/VirtualizedList.js:1907:10)
+      at Timeout._updateCellsToRender [as _onTimeout] (../../node_modules/@react-native/virtualized-lists/Lists/VirtualizedList.js:1804:16)
+
+  console.log
+    🔐 Generated Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:81:11)
+
+  console.log
+    🔐 AuthProvider: Initializing auth state...
+
+      at log (contexts/AuthContext.tsx:136:13)
+
+  console.log
+    🔐 Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:137:13)
+
+  console.log
+    🔐 AuthProvider: Got session { hasSession: true, userEmail: undefined, error: undefined }
+
+      at log (contexts/AuthContext.tsx:144:15)
+
+  console.log
+    🔐 Generated Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:81:11)
+
+  console.error
+    An update to VirtualizedList inside a test was not wrapped in act(...).
+    
+    When testing, code that causes React state updates should be wrapped into act(...):
+    
+    act(() => {
+      /* fire events that update state */
+    });
+    /* assert on the output */
+    
+    This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+      at ../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:11801:19
+      at runWithFiberInDEV (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:1574:13)
+      at warnIfUpdatesNotWrappedWithActDEV (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:11800:9)
+      at scheduleUpdateOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:10326:9)
+      at Object.enqueueSetState (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:14179:14)
+      at VirtualizedList.Object.<anonymous>.process.env.NODE_ENV.Component.setState (../../node_modules/react/cjs/react.development.js:632:20)
+      at ../../node_modules/@babel/runtime/helpers/superPropGet.js:6:14
+      at VirtualizedList.setState (../../node_modules/@react-native/virtualized-lists/Lists/StateSafePureComponent.js:39:7)
+      at VirtualizedList.setState [as _updateCellsToRender] (../../node_modules/@react-native/virtualized-lists/Lists/VirtualizedList.js:1907:10)
+      at Timeout._updateCellsToRender [as _onTimeout] (../../node_modules/@react-native/virtualized-lists/Lists/VirtualizedList.js:1804:16)
+
+  console.log
+    🔐 Generated Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:81:11)
+
+  console.log
+    🔐 AuthProvider: Initializing auth state...
+
+      at log (contexts/AuthContext.tsx:136:13)
+
+  console.log
+    🔐 Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:137:13)
+
+  console.log
+    🔐 AuthProvider: Got session { hasSession: true, userEmail: undefined, error: undefined }
+
+      at log (contexts/AuthContext.tsx:144:15)
+
+  console.log
+    🔐 Generated Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:81:11)
+
+  console.log
+    🔐 Generated Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:81:11)
+
+  console.log
+    🔐 AuthProvider: Initializing auth state...
+
+      at log (contexts/AuthContext.tsx:136:13)
+
+  console.log
+    🔐 Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:137:13)
+
+  console.log
+    🔐 AuthProvider: Got session { hasSession: true, userEmail: undefined, error: undefined }
+
+      at log (contexts/AuthContext.tsx:144:15)
+
+  console.log
+    🔐 Generated Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:81:11)
+
+  console.log
+    🔐 Generated Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:81:11)
+
+  console.log
+    🔐 AuthProvider: Initializing auth state...
+
+      at log (contexts/AuthContext.tsx:136:13)
+
+  console.log
+    🔐 Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:137:13)
+
+  console.log
+    🔐 AuthProvider: Got session { hasSession: true, userEmail: undefined, error: undefined }
+
+      at log (contexts/AuthContext.tsx:144:15)
+
+  console.log
+    🔐 Generated Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:81:11)
+
+  console.log
+    🔐 Generated Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:81:11)
+
+  console.log
+    🔐 AuthProvider: Initializing auth state...
+
+      at log (contexts/AuthContext.tsx:136:13)
+
+  console.log
+    🔐 Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:137:13)
+
+  console.log
+    🔐 AuthProvider: Got session { hasSession: true, userEmail: undefined, error: undefined }
+
+      at log (contexts/AuthContext.tsx:144:15)
+
+  console.log
+    🔐 Generated Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:81:11)
+
+  console.log
+    🔐 Generated Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:81:11)
+
+  console.log
+    🔐 AuthProvider: Initializing auth state...
+
+      at log (contexts/AuthContext.tsx:136:13)
+
+  console.log
+    🔐 Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:137:13)
+
+  console.log
+    🔐 AuthProvider: Got session { hasSession: true, userEmail: undefined, error: undefined }
+
+      at log (contexts/AuthContext.tsx:144:15)
+
+  console.log
+    🔐 Generated Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:81:11)
+
+  console.log
+    🔐 AuthProvider: Auth state changed { event: 'SIGNED_IN', hasSession: true, userEmail: undefined }
+
+      at log (contexts/AuthContext.tsx:161:17)
+
+  console.log
+    🔐 Generated Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:81:11)
+
+  console.log
+    🔐 AuthProvider: Auth state changed { event: 'SIGNED_IN', hasSession: true, userEmail: undefined }
+
+      at log (contexts/AuthContext.tsx:161:17)
+
+  console.log
+    🔐 Generated Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:81:11)
+
+  console.log
+    🔐 Generated Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:81:11)
+
+  console.log
+    🔐 AuthProvider: Initializing auth state...
+
+      at log (contexts/AuthContext.tsx:136:13)
+
+  console.log
+    🔐 Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:137:13)
+
+  console.log
+    🔐 AuthProvider: Got session { hasSession: true, userEmail: undefined, error: undefined }
+
+      at log (contexts/AuthContext.tsx:144:15)
+
+  console.log
+    🔐 Generated Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:81:11)
+
+  console.log
+    🔐 AuthProvider: Auth state changed { event: 'SIGNED_IN', hasSession: true, userEmail: undefined }
+
+      at log (contexts/AuthContext.tsx:161:17)
+
+  console.log
+    🔐 Generated Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:81:11)
+
+  console.log
+    🔐 Generated Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:81:11)
+
+  console.log
+    🔐 AuthProvider: Initializing auth state...
+
+      at log (contexts/AuthContext.tsx:136:13)
+
+  console.log
+    🔐 Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:137:13)
+
+  console.log
+    🔐 AuthProvider: Got session { hasSession: false, userEmail: undefined, error: undefined }
+
+      at log (contexts/AuthContext.tsx:144:15)
+
+  console.log
+    🔐 Generated Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:81:11)
+
+  console.log
+    🔐 AuthProvider: Auth state changed { event: 'SIGNED_IN', hasSession: true, userEmail: undefined }
+
+      at log (contexts/AuthContext.tsx:161:17)
+
+  console.log
+    🔐 Generated Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:81:11)
+
+  console.error
+    An update to VirtualizedList inside a test was not wrapped in act(...).
+    
+    When testing, code that causes React state updates should be wrapped into act(...):
+    
+    act(() => {
+      /* fire events that update state */
+    });
+    /* assert on the output */
+    
+    This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+      at ../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:11801:19
+      at runWithFiberInDEV (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:1574:13)
+      at warnIfUpdatesNotWrappedWithActDEV (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:11800:9)
+      at scheduleUpdateOnFiber (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:10326:9)
+      at Object.enqueueSetState (../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:14179:14)
+      at VirtualizedList.Object.<anonymous>.process.env.NODE_ENV.Component.setState (../../node_modules/react/cjs/react.development.js:632:20)
+      at ../../node_modules/@babel/runtime/helpers/superPropGet.js:6:14
+      at VirtualizedList.setState (../../node_modules/@react-native/virtualized-lists/Lists/StateSafePureComponent.js:39:7)
+      at VirtualizedList.setState [as _updateCellsToRender] (../../node_modules/@react-native/virtualized-lists/Lists/VirtualizedList.js:1907:10)
+      at Timeout._updateCellsToRender [as _onTimeout] (../../node_modules/@react-native/virtualized-lists/Lists/VirtualizedList.js:1804:16)
+
+  console.log
+    🔐 Generated Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:81:11)
+
+  console.log
+    🔐 AuthProvider: Initializing auth state...
+
+      at log (contexts/AuthContext.tsx:136:13)
+
+  console.log
+    🔐 Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:137:13)
+
+  console.log
+    🔐 AuthProvider: Got session { hasSession: true, userEmail: undefined, error: undefined }
+
+      at log (contexts/AuthContext.tsx:144:15)
+
+  console.log
+    🔐 Generated Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:81:11)
+
+  console.log
+    🔐 Generated Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:81:11)
+
+  console.log
+    🔐 AuthProvider: Initializing auth state...
+
+      at log (contexts/AuthContext.tsx:136:13)
+
+  console.log
+    🔐 Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:137:13)
+
+  console.log
+    🔐 AuthProvider: Got session { hasSession: true, userEmail: undefined, error: undefined }
+
+      at log (contexts/AuthContext.tsx:144:15)
+
+  console.log
+    🔐 Generated Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:81:11)
+
+  console.log
+    🔐 Generated Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:81:11)
+
+  console.log
+    🔐 AuthProvider: Initializing auth state...
+
+      at log (contexts/AuthContext.tsx:136:13)
+
+  console.log
+    🔐 Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:137:13)
+
+  console.log
+    🔐 AuthProvider: Got session { hasSession: true, userEmail: undefined, error: undefined }
+
+      at log (contexts/AuthContext.tsx:144:15)
+
+  console.log
+    🔐 Generated Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:81:11)
+
+  console.log
+    🔐 Generated Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:81:11)
+
+  console.log
+    🔐 AuthProvider: Initializing auth state...
+
+      at log (contexts/AuthContext.tsx:136:13)
+
+  console.log
+    🔐 Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:137:13)
+
+  console.log
+    🔐 AuthProvider: Got session { hasSession: true, userEmail: undefined, error: undefined }
+
+      at log (contexts/AuthContext.tsx:144:15)
+
+  console.log
+    🔐 Generated Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:81:11)
+
+  console.log
+    🔐 Generated Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:81:11)
+
+  console.log
+    🔐 AuthProvider: Initializing auth state...
+
+      at log (contexts/AuthContext.tsx:136:13)
+
+  console.log
+    🔐 Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:137:13)
+
+  console.log
+    🔐 AuthProvider: Got session { hasSession: true, userEmail: undefined, error: undefined }
+
+      at log (contexts/AuthContext.tsx:144:15)
+
+  console.log
+    🔐 Generated Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:81:11)
+
+  console.log
+    🔐 Generated Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:81:11)
+
+  console.log
+    🔐 AuthProvider: Initializing auth state...
+
+      at log (contexts/AuthContext.tsx:136:13)
+
+  console.log
+    🔐 Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:137:13)
+
+  console.log
+    🔐 AuthProvider: Got session { hasSession: true, userEmail: undefined, error: undefined }
+
+      at log (contexts/AuthContext.tsx:144:15)
+
+  console.log
+    🔐 Generated Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:81:11)
+
+  console.log
+    🔐 Generated Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:81:11)
+
+  console.log
+    🔐 AuthProvider: Initializing auth state...
+
+      at log (contexts/AuthContext.tsx:136:13)
+
+  console.log
+    🔐 Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:137:13)
+
+  console.log
+    🔐 AuthProvider: Got session { hasSession: true, userEmail: undefined, error: undefined }
+
+      at log (contexts/AuthContext.tsx:144:15)
+
+  console.log
+    🔐 Generated Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:81:11)
+
+  console.log
+    🔐 AuthProvider: Auth state changed { event: 'SIGNED_IN', hasSession: true, userEmail: undefined }
+
+      at log (contexts/AuthContext.tsx:161:17)
+
+  console.log
+    🔐 Generated Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:81:11)
+
+  console.log
+    🔐 Generated Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:81:11)
+
+  console.log
+    🔐 AuthProvider: Initializing auth state...
+
+      at log (contexts/AuthContext.tsx:136:13)
+
+  console.log
+    🔐 Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:137:13)
+
+  console.log
+    🔐 AuthProvider: Got session { hasSession: true, userEmail: undefined, error: undefined }
+
+      at log (contexts/AuthContext.tsx:144:15)
+
+  console.log
+    🔐 Generated Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:81:11)
+
+  console.log
+    🔐 AuthProvider: Auth state changed { event: 'SIGNED_IN', hasSession: true, userEmail: undefined }
+
+      at log (contexts/AuthContext.tsx:161:17)
+
+  console.log
+    🔐 Generated Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:81:11)
+
+  console.log
+    🔐 Generated Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:81:11)
+
+  console.log
+    🔐 AuthProvider: Initializing auth state...
+
+      at log (contexts/AuthContext.tsx:136:13)
+
+  console.log
+    🔐 Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:137:13)
+
+  console.log
+    🔐 AuthProvider: Got session { hasSession: true, userEmail: undefined, error: undefined }
+
+      at log (contexts/AuthContext.tsx:144:15)
+
+  console.log
+    🔐 Generated Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:81:11)
+
+  console.log
+    🔐 AuthProvider: Auth state changed { event: 'SIGNED_IN', hasSession: true, userEmail: undefined }
+
+      at log (contexts/AuthContext.tsx:161:17)
+
+  console.log
+    🔐 Generated Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:81:11)
+
+  console.log
+    🔐 Generated Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:81:11)
+
+  console.log
+    🔐 AuthProvider: Initializing auth state...
+
+      at log (contexts/AuthContext.tsx:136:13)
+
+  console.log
+    🔐 Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:137:13)
+
+  console.log
+    🔐 AuthProvider: Got session { hasSession: true, userEmail: undefined, error: undefined }
+
+      at log (contexts/AuthContext.tsx:144:15)
+
+  console.log
+    🔐 Generated Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:81:11)
+
+  console.log
+    🔐 AuthProvider: Auth state changed { event: 'SIGNED_IN', hasSession: true, userEmail: undefined }
+
+      at log (contexts/AuthContext.tsx:161:17)
+
+  console.log
+    🔐 Generated Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:81:11)
+
+  console.log
+    🔐 Generated Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:81:11)
+
+  console.log
+    🔐 AuthProvider: Initializing auth state...
+
+      at log (contexts/AuthContext.tsx:136:13)
+
+  console.log
+    🔐 Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:137:13)
+
+  console.log
+    🔐 AuthProvider: Got session { hasSession: true, userEmail: undefined, error: undefined }
+
+      at log (contexts/AuthContext.tsx:144:15)
+
+  console.log
+    🔐 Generated Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:81:11)
+
+  console.log
+    🔐 Generated Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:81:11)
+
+  console.log
+    🔐 AuthProvider: Initializing auth state...
+
+      at log (contexts/AuthContext.tsx:136:13)
+
+  console.log
+    🔐 Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:137:13)
+
+  console.log
+    🔐 AuthProvider: Got session { hasSession: true, userEmail: undefined, error: undefined }
+
+      at log (contexts/AuthContext.tsx:144:15)
+
+  console.log
+    🔐 Generated Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:81:11)
+
+  console.log
+    🔐 AuthProvider: Auth state changed { event: 'SIGNED_IN', hasSession: true, userEmail: undefined }
+
+      at log (contexts/AuthContext.tsx:161:17)
+
+  console.log
+    🔐 Generated Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:81:11)
+
+  console.log
+    🔐 Generated Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:81:11)
+
+  console.log
+    🔐 AuthProvider: Initializing auth state...
+
+      at log (contexts/AuthContext.tsx:136:13)
+
+  console.log
+    🔐 Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:137:13)
+
+  console.log
+    🔐 AuthProvider: Got session { hasSession: true, userEmail: undefined, error: undefined }
+
+      at log (contexts/AuthContext.tsx:144:15)
+
+  console.log
+    🔐 Generated Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:81:11)
+
+  console.log
+    🔐 Generated Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:81:11)
+
+  console.log
+    🔐 AuthProvider: Initializing auth state...
+
+      at log (contexts/AuthContext.tsx:136:13)
+
+  console.log
+    🔐 Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:137:13)
+
+  console.log
+    🔐 AuthProvider: Got session { hasSession: true, userEmail: undefined, error: undefined }
+
+      at log (contexts/AuthContext.tsx:144:15)
+
+  console.log
+    🔐 Generated Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:81:11)
+
+  console.log
+    🔐 AuthProvider: Auth state changed { event: 'SIGNED_IN', hasSession: true, userEmail: undefined }
+
+      at log (contexts/AuthContext.tsx:161:17)
+
+  console.log
+    🔐 Generated Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:81:11)
+
+  console.log
+    🔐 Generated Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:81:11)
+
+  console.log
+    🔐 AuthProvider: Initializing auth state...
+
+      at log (contexts/AuthContext.tsx:136:13)
+
+  console.log
+    🔐 Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:137:13)
+
+  console.log
+    🔐 AuthProvider: Got session { hasSession: true, userEmail: undefined, error: undefined }
+
+      at log (contexts/AuthContext.tsx:144:15)
+
+  console.log
+    🔐 Generated Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:81:11)
+
+  console.log
+    🔐 Generated Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:81:11)
+
+  console.log
+    🔐 AuthProvider: Initializing auth state...
+
+      at log (contexts/AuthContext.tsx:136:13)
+
+  console.log
+    🔐 Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:137:13)
+
+  console.log
+    🔐 AuthProvider: Got session { hasSession: true, userEmail: undefined, error: undefined }
+
+      at log (contexts/AuthContext.tsx:144:15)
+
+  console.log
+    🔐 Generated Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:81:11)
+
+  console.log
+    🔐 Generated Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:81:11)
+
+  console.log
+    🔐 AuthProvider: Initializing auth state...
+
+      at log (contexts/AuthContext.tsx:136:13)
+
+  console.log
+    🔐 Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:137:13)
+
+  console.log
+    🔐 AuthProvider: Got session { hasSession: true, userEmail: undefined, error: undefined }
+
+      at log (contexts/AuthContext.tsx:144:15)
+
+  console.log
+    🔐 Generated Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:81:11)
+
+  console.log
+    🔐 AuthProvider: Auth state changed { event: 'SIGNED_IN', hasSession: true, userEmail: undefined }
+
+      at log (contexts/AuthContext.tsx:161:17)
+
+  console.log
+    🔐 Generated Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:81:11)
+
+  console.log
+    🔐 Generated Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:81:11)
+
+  console.log
+    🔐 AuthProvider: Initializing auth state...
+
+      at log (contexts/AuthContext.tsx:136:13)
+
+  console.log
+    🔐 Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:137:13)
+
+  console.log
+    🔐 AuthProvider: Got session { hasSession: true, userEmail: undefined, error: undefined }
+
+      at log (contexts/AuthContext.tsx:144:15)
+
+  console.log
+    🔐 Generated Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:81:11)
+
+  console.log
+    🔐 Generated Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:81:11)
+
+  console.log
+    🔐 AuthProvider: Initializing auth state...
+
+      at log (contexts/AuthContext.tsx:136:13)
+
+  console.log
+    🔐 Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:137:13)
+
+  console.log
+    🔐 AuthProvider: Got session { hasSession: true, userEmail: undefined, error: undefined }
+
+      at log (contexts/AuthContext.tsx:144:15)
+
+  console.log
+    🔐 Generated Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:81:11)
+
+  console.log
+    🔐 Generated Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:81:11)
+
+  console.log
+    🔐 AuthProvider: Initializing auth state...
+
+      at log (contexts/AuthContext.tsx:136:13)
+
+  console.log
+    🔐 Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:137:13)
+
+  console.log
+    🔐 AuthProvider: Got session { hasSession: true, userEmail: undefined, error: undefined }
+
+      at log (contexts/AuthContext.tsx:144:15)
+
+  console.log
+    🔐 Generated Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:81:11)
+
+  console.log
+    🔐 Generated Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:81:11)
+
+  console.log
+    🔐 AuthProvider: Initializing auth state...
+
+      at log (contexts/AuthContext.tsx:136:13)
+
+  console.log
+    🔐 Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:137:13)
+
+  console.log
+    🔐 AuthProvider: Got session { hasSession: true, userEmail: undefined, error: undefined }
+
+      at log (contexts/AuthContext.tsx:144:15)
+
+  console.log
+    🔐 Generated Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:81:11)
+
+  console.log
+    🔐 Generated Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:81:11)
+
+  console.log
+    🔐 AuthProvider: Initializing auth state...
+
+      at log (contexts/AuthContext.tsx:136:13)
+
+  console.log
+    🔐 Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:137:13)
+
+  console.log
+    🔐 AuthProvider: Got session { hasSession: true, userEmail: undefined, error: undefined }
+
+      at log (contexts/AuthContext.tsx:144:15)
+
+  console.log
+    🔐 Generated Redirect URI: cosmicdolphin:///
+
+      at log (contexts/AuthContext.tsx:81:11)
+
+PASS app/__tests__/save-durable.test.tsx (20.247 s)
+  ✓ cold root Save writes durably, shows Home pending, and replays a lost acknowledgement exactly once (2230 ms)
+  ✓ keeps private description and optional note/timing separate on an offline save and replays confirmation (885 ms)
+  ✓ after acceptance confirmation uses one generated owner PATCH and a failed change reverts (717 ms)
+  ✓ confirmation written during a create is durable before acceptance and atomically applied after acceptance (861 ms)
+  ✓ create ACK cannot discard confirmed note/timing while PATCH is held across provider unmount and restart (720 ms)
+  ✓ edits and explicit clears made during a held confirmation PATCH remain durable until their own ACK (628 ms)
+  ✓ account switch aborts reconciliation, hides the private capture and replays only for its owner despite a late PATCH response (1365 ms)
+  ✓ a new account never receives the prior account's captures during the render before effect cleanup (249 ms)
+  ✓ replays on matching sign-in, foreground and Home pull to refresh after an offline launch (474 ms)
+  ✓ a replay 400 retains an unsent Home row with Remove and no Retry (389 ms)
+  ✓ Remove stays removed when a Home refresh delivers its older durable queue snapshot afterward (647 ms)
+  ✓ Home keeps a processing capture above the loaded feed with real phases and its available filing path (444 ms)
+  ✓ iOS native Paste reads no clipboard contents or page title before an explicit tap and records clipboard attribution (171 ms)
+  ✓ empty, invalid and incomplete private Saves keep the form usable without issuing a create (248 ms)
+  ✓ the Save confirmation reports Already in your Library when the generated create is a duplicate (205 ms)
+  ✓ scopes the pending Save confirmation and private note to its account (245 ms)
+  ✓ scopes the accepted private Save confirmation and private note to its account (219 ms)
+  ✓ a completed confirmation from the prior account cannot navigate the new account's Save form (338 ms)
+  ✓ does not reuse an account-bound Paste route after an identity change or a new mount under another account (209 ms)
+  ✓ a late enqueue result cannot restore the prior account's Save confirmation (273 ms)
+  ✓ ignores a legacy unscoped URL parameter instead of adopting another account's route draft (176 ms)
+  ✓ resets a private-link draft synchronously on account change before any capture exists (125 ms)
+  ✓ scopes omnibox private-link prefill to reader (152 ms)
+  ✓ scopes omnibox private-link prefill to other (48 ms)
+  ✓ never waits for a private preview and ignores its late title after an account switch (352 ms)
+  ✓ uses an already-arrived private preview title without replacing the user's brief (250 ms)
+  ✓ keeps omnibox private-link attribution distinct from an explicitly pasted clipboard link (179 ms)
+  ✓ applies web capture validation to example.com/article before durable submission (172 ms)
+  ✓ applies web capture validation to javascript:alert(1) before durable submission (126 ms)
+  ✓ applies web capture validation to https://localhost before durable submission (116 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       30 passed, 30 total
+Snapshots:   0 total
+Time:        20.465 s, estimated 43 s
+Ran all test suites within paths "app/__tests__/save-durable.test.tsx".

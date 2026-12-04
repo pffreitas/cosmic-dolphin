@@ -50,6 +50,7 @@ import { ReportDialog } from "./report-dialog";
 
 export interface CommentThreadProps {
   bookmarkId: string;
+  ownerId?: string;
   /**
    * Rendered above the thread. The detail page passes a count so the heading
    * can say "4 comments" before the fetch lands.
@@ -68,6 +69,7 @@ export interface CommentThreadProps {
 
 export function CommentThread({
   bookmarkId,
+  ownerId,
   initialCount = 0,
   onCountChange,
   offline = false,
@@ -76,6 +78,8 @@ export function CommentThread({
   signInHref = "/sign-in",
 }: CommentThreadProps) {
   const toast = useOptionalToast();
+  const alive = React.useRef(true);
+  React.useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
 
   const [comments, setComments] = React.useState<Comment[]>([]);
   const [count, setCount] = React.useState(initialCount);
@@ -105,10 +109,12 @@ export function CommentThread({
     setLoadError(null);
     setNeedsSignIn(false);
     try {
-      const thread = await CommentsClientAPI.list(bookmarkId);
+      const thread = await CommentsClientAPI.list(bookmarkId, ownerId);
+      if (!alive.current) return;
       setComments(thread.comments);
       publishCount(thread.commentCount);
     } catch (error) {
+      if (!alive.current) return;
       if (error instanceof CommentRequestError && error.status === 401) {
         setNeedsSignIn(true);
       } else {
@@ -119,9 +125,9 @@ export function CommentThread({
         );
       }
     } finally {
-      setLoading(false);
+      if (alive.current) setLoading(false);
     }
-  }, [bookmarkId, offline, publishCount]);
+  }, [bookmarkId, ownerId, offline, publishCount]);
 
   React.useEffect(() => {
     void load();
@@ -133,14 +139,16 @@ export function CommentThread({
     // a different parent than the one asked for — that is the one-level rule
     // doing its job — and re-reading the thread is the only way to render the
     // result of a decision the client did not make.
-    await CommentsClientAPI.create(bookmarkId, body, parentId);
+    await CommentsClientAPI.create(bookmarkId, body, parentId, ownerId);
+    if (!alive.current) return;
     setReplyingTo(null);
     await load();
   };
 
   const saveEdit = async (id: string, body: string) => {
     if (offline) return;
-    const updated = await CommentsClientAPI.update(id, body);
+    const updated = await CommentsClientAPI.update(id, body, ownerId);
+    if (!alive.current) return;
     setComments((current) =>
       current.map((item) => (item.id === updated.id ? updated : item)),
     );
@@ -151,7 +159,8 @@ export function CommentThread({
     if (offline) return;
     setBusyId(id);
     try {
-      const result = await CommentsClientAPI.remove(id);
+      const result = await CommentsClientAPI.remove(id, ownerId);
+      if (!alive.current) return;
       publishCount(result.commentCount);
 
       if (result.deleted) {
@@ -166,6 +175,7 @@ export function CommentThread({
         );
       }
     } catch (error) {
+      if (!alive.current) return;
       toast?.toast({
         title: "Couldn't delete the comment",
         description:
@@ -173,7 +183,7 @@ export function CommentThread({
         variant: "danger",
       });
     } finally {
-      setBusyId(null);
+      if (alive.current) setBusyId(null);
     }
   };
 
@@ -256,6 +266,7 @@ export function CommentThread({
       )}
 
       <ReportDialog
+        ownerId={ownerId}
         open={reportingId !== null}
         onOpenChange={(open) => {
           if (!open) setReportingId(null);

@@ -194,13 +194,13 @@ function SavedCaptureRow({
     async (phase?: ProcessingPhase) => {
       setRequested(true);
       try {
-        await BookmarksClientAPI.reprocess(capture.bookmarkId!, phase);
+        await BookmarksClientAPI.reprocess(capture.bookmarkId!, phase, capture.ownerId);
       } catch (error) {
         console.error("Failed to start reprocessing:", error);
         setRequested(false);
       }
     },
-    [capture.bookmarkId]
+    [capture.bookmarkId, capture.ownerId]
   );
 
   const idle = bookmark.processingStatus === "idle";
@@ -253,6 +253,7 @@ export function PendingCaptureRow({
           ? () => {
               void dispatch(
                 saveCapture({
+                  ownerId: capture.ownerId,
                   url: capture.url,
                   captureId: capture.id,
                   isPrivateLink: capture.isPrivateLink,

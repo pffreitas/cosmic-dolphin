@@ -96,6 +96,9 @@ src/models/GetCollectionsResponse.ts
 src/models/GetHighlightsResponse.ts
 src/models/GetReadingProgressResponse.ts
 src/models/Highlight.ts
+src/models/HomeSection.ts
+src/models/HomeSectionKind.ts
+src/models/HomeSectionsResponse.ts
 src/models/HybridSearchResponse.ts
 src/models/HybridSearchResultItem.ts
 src/models/IssueShareKeyRequest.ts

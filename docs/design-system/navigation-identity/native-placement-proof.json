@@ -1,0 +1,50 @@
+{
+  "light": {
+    "symbolInkBounds": [
+      24,
+      75,
+      57,
+      105
+    ],
+    "nameInkBounds": [
+      69,
+      83,
+      178,
+      97
+    ],
+    "visibleCenterDelta": 0.0,
+    "strongInkGap": 12
+  },
+  "dark": {
+    "symbolInkBounds": [
+      24,
+      75,
+      57,
+      105
+    ],
+    "nameInkBounds": [
+      69,
+      83,
+      178,
+      97
+    ],
+    "visibleCenterDelta": 0.0,
+    "strongInkGap": 12
+  },
+  "dark-large": {
+    "symbolInkBounds": [
+      24,
+      75,
+      57,
+      105
+    ],
+    "nameInkBounds": [
+      69,
+      80,
+      211,
+      100
+    ],
+    "visibleCenterDelta": 0.0,
+    "strongInkGap": 12
+  }
+}

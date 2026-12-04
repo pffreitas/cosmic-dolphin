@@ -14,7 +14,8 @@ For marketing, read [product positioning](../../PRODUCT.md) and the Landing sect
 Use existing Radix primitives and semantic tokens, not screen-specific replacements. Change
 `docs/design-system/tokens.json`, then `bun run tokens` and `bun run tokens:check`.
 The retired migration recipe is not a current setup procedure. Signal is the web direction;
-mobile Plum overrides are scoped separately. Unoverridden base tokens still flow into mobile:
+mobile compatibility Plum overrides are scoped separately. Parity renderers can use explicit web
+exports. Unoverridden base tokens still flow into mobile compatibility colors:
 follow [the cross-platform token procedure](../design-system/README.md#mobile-scope-and-token-overrides)
 and inspect both generated diffs for a web-only change. Serif for content; sans for controls.
 

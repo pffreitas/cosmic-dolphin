@@ -1,0 +1,27 @@
+Page: com.cosmicdolphin.app
+App: com.cosmicdolphin.app
+Snapshot: 23 visible nodes
+@e1 [application] "Cosmic Dolphin"
+@e2 [text-field] "Paste a link or search" [editable]
+@e3 [scroll-area] [scrollable]
+  [content below scroll-area hidden]
+@e4 [text] "Tuesday, December 1"
+@e5 [text] "Good afternoon, Proof"
+@e6 [text] "Ranked for what you're likely to finish · updated just now"
+@e7 [other] "Feed scope"
+@e8 [other] "For you" [checked]
+@e9 [other] "Following" [unchecked]
+@e10 [other] "Unread" [unchecked]
+@e11 [other] "feed-card-63faeddc-81f9-4dd4-96b0-bb937fd5811d"
+@e12 [link] "Open original source: example.invalid"
+@e13 [text] "just now"
+@e14 [button] "Open Public fallback reading"
+@e15 [text] "Fictional reading for local feature validation."
+@e16 [link] "Proof AUTHOR shared"
+@e17 [button] "Like on Public fallback reading"
+@e18 [button] "Comments on Public fallback reading"
+@e19 [button] "Save"
+@e20 [button] "Share on Public fallback reading"
+@e21 [button] "More actions for Public fallback reading"
+@e22 [text] "That's everything for now."
+@e23 [button] "Open navigation"

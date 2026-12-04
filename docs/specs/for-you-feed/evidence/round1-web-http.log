@@ -1,0 +1,137 @@
+$ vitest run components/feed/__tests__/home-view.dom.test.tsx -t "opens recovered reading"
+
+ RUN  v4.0.18 /home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/apps/web
+
+Error: Not implemented: navigation (except hash changes)
+    at module.exports (/home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/node_modules/jsdom/lib/jsdom/browser/not-implemented.js:9:17)
+    at navigateFetch (/home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/node_modules/jsdom/lib/jsdom/living/window/navigation.js:77:3)
+    at exports.navigate (/home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/node_modules/jsdom/lib/jsdom/living/window/navigation.js:55:3)
+    at Timeout._onTimeout (/home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/node_modules/jsdom/lib/jsdom/living/nodes/HTMLHyperlinkElementUtils-impl.js:80:7)
+    at listOnTimeout (node:internal/timers:585:17)
+    at processTimers (node:internal/timers:521:7) undefined
+stderr | components/feed/__tests__/home-view.dom.test.tsx > opens recovered reading from Home into the actual detail renderer and persists mark-read over HTTP
+Warning: An update to CommentThread inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at CommentThread (/home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/apps/web/components/social/comment-thread.tsx:31:3)
+    at div
+    at section
+    at article
+    at BookmarkDetail (/home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/apps/web/components/bookmark/detail/bookmark-detail.tsx:51:3)
+    at ToastProvider (/home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/apps/web/components/ui/toast.tsx:30:26)
+Warning: An update to CommentThread inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at CommentThread (/home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/apps/web/components/social/comment-thread.tsx:31:3)
+    at div
+    at section
+    at article
+    at BookmarkDetail (/home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/apps/web/components/bookmark/detail/bookmark-detail.tsx:51:3)
+    at ToastProvider (/home/paulo/.t3/worktrees/cosmic-dolphin/t3-24643db2-5c5dd4d73a630b7e/apps/web/components/ui/toast.tsx:30:26)
+
+ ❯ |dom| components/feed/__tests__/home-view.dom.test.tsx (62 tests | 1 failed | 61 skipped) 928ms
+     ↓ 'own save with a multi-sentence brief …'
+     ↓ 'followed public save with a single-se…'
+     ↓ 'reshare keeps its own verb'
+     ↓ 'own public save offers Share and open…'
+     ↓ 'own save with a stale slug is not sha…'
+     ↓ 'publisher description is labelled and…'
+     ↓ 'headline only when there is no text'
+     ↓ 'failed extraction never borrows publi…'
+     ↓ 'private link is honest about what is …'
+     ↓ 'long legacy brief previews its long f…'
+     ↓ 'an uncertain abbreviation shows the w…'
+     ↓ 'a 300-character headline renders whole'
+     ↓ 'a public save without a slug has noth…'
+     ↓ 'an encoded slug never becomes a path'
+     ↓ 'a payload without viewer like state s…'
+     ↓ 'a non-web source scheme is not a link'
+     ↓ 'a long source domain wraps while the …'
+     ↓ 'a short source domain keeps the full …'
+     ↓ 'unbroken cosmic text wraps without hi…'
+     ↓ 'unbroken publisher text wraps without…'
+     ↓ renders one list: no lead, no More for you, digest in place after the promoted bookmark
+     ↓ keeps a digest's text, key points, all six sources and only its Like
+     ↓ reveals the rest of the brief in place, with no request, storage write or navigation
+     ↓ labels a publisher description's control as such
+     ↓ survives leaving Home and coming back, and a fresh read of the same entry
+     ↓ clears on a scope change, and does not come back with the first scope
+     ↓ clears for another account in the same render, and stays cleared on A → B → A
+     ↓ updates refreshed entries without losing expansion
+     ↓ hydrates collapsed from the server render, then restores browser memory
+     ↓ never commits another owner's server rows while the known SDK owner is still A
+     ↓ never submits the first-save form with the next owner's credentials
+     ↓ drops A's pending capture and late completion after B's feed and A's return, status=200
+     ↓ drops A's pending capture and late completion after B's feed and A's return, status=500
+     ↓ retains a pending capture and its acknowledgment on same-owner token refresh
+     ↓ purges Home state during A → B → A away from Home
+     ↓ rereads the session when server owner props change without an auth event
+     ↓ binds feedback to the captured owner before its auth lookup finishes
+     ↓ drops a Share completion after the auth owner changes
+     ↓ clears an active comment form and never posts its text as another owner
+     ↓ rejects an initial session read that finishes after a newer auth event
+     ↓ hides the old account's rows on the auth event before new server props arrive
+     ↓ open the original without marking the bookmark read or opening the bookmark
+     ↓ starts from viewer truth, holds one write, and reconciles to the reply
+     ↓ rolls back to confirmed truth and says so when the write fails
+     ↓ keeps a pending write through leaving Home, and an older read cannot overwrite the reply
+     ↓ refetches real server refreshes with an issued read boundary after an acknowledgment
+     ↓ rejects an earlier client refresh when newer server inputs have already been read
+     ↓ defers the owned refresh while offline and reads when connectivity returns
+     ↓ keeps loaded rows when the server refresh returns an error
+     ↓ keeps rows after a refreshed feed fails and retries the feed rather than its next page
+     ↓ keeps a newer acknowledgment over a refresh read issued while the write was pending
+     ↓ likes a digest through its own endpoint
+     ↓ clears scope-local optimism and rejects a held reply after For you → Following → For you
+     ↓ never sends A's write with B's credentials
+     ↓ drops a completion that lands after A → B and after A → B → A, without a toast
+     ↓ reshares as the captured owner and copies only an existing public link
+   ↓ refills exactly once after the last feedback acknowledgement through real client transport
+   ↓ settles independent feedback before refill and restores an earlier failed row, failure=false
+   ↓ settles independent feedback before refill and restores an earlier failed row, failure=true
+   ↓ keeps active owner captures out of first-save onboarding with pending copy
+   ↓ filters pending feedback from new props and fences a refill after a newer action
+   × opens recovered reading from Home into the actual detail renderer and persists mark-read over HTTP 926ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |dom| components/feed/__tests__/home-view.dom.test.tsx > opens recovered reading from Home into the actual detail renderer and persists mark-read over HTTP
+AssertionError: expected null to be truthy
+
+- Expected: 
+true
+
++ Received: 
+null
+
+ ❯ components/feed/__tests__/home-view.dom.test.tsx:949:29
+    947|   await screen.findByRole("button", { name: "Mark as unread" });
+    948|   const persisted = await (await realFetch(fixture.address + "/proof")…
+    949|   expect(persisted.read_at).toBeTruthy();
+       |                             ^
+    950| });
+    951| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 61 skipped (62)
+   Start at  10:05:13
+   Duration  3.53s (transform 1.31s, setup 38ms, import 1.83s, tests 928ms, environment 554ms)
+
+error: script "test" exited with code 1

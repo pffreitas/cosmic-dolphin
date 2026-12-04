@@ -1,0 +1,8 @@
+### Result
+{"label":"ft.com","width":0,"height":0,"required":44}
+### Ran Playwright code
+```js
+await (async page => { await page.setViewportSize({ width: 390, height: 844 }); await page.goto("http://localhost:3001/dev/home?parity=1&state=row-cases"); const source = page.locator("[data-home-row=\"bookmark:short-source\"] > div:first-child a"); await source.waitFor(); return await source.evaluate(node => ({ label: node.textContent, width: node.getBoundingClientRect().width, height: node.getBoundingClientRect().height, required: 44 })); })(page);
+```
+### Events
+- New console entries: .playwright-cli/console-2026-11-28T16-45-14-666Z.log#L3-L6

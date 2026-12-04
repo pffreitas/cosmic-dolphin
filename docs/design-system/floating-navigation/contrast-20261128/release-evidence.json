@@ -1,0 +1,101 @@
+{
+  "ipaSHA256": "4737c5aacafb07b6c7ce2d5b9797e688a49b4ce78312c1072fc5ee1e1fe2cb2d",
+  "sourceSHA": "9aa23ebff17f810fa89dbc7e10b6aa540dd2a05a",
+  "targets": [
+    {
+      "bundle": "com.cosmicdolphin.app",
+      "version": "1.0.0",
+      "build": "29",
+      "minimumOSVersion": "15.1",
+      "signatureVerified": true,
+      "appGroup": [
+        "group.com.cosmicdolphin.app"
+      ],
+      "keychainGroup": [
+        "DVYXX2PWV5.com.cosmicdolphin.shared"
+      ],
+      "getTaskAllow": false,
+      "profileExpiration": "2027-01-22 02:02:31"
+    },
+    {
+      "bundle": "com.cosmicdolphin.app.share-extension",
+      "version": "1.0.0",
+      "build": "29",
+      "minimumOSVersion": "15.1",
+      "signatureVerified": true,
+      "appGroup": [
+        "group.com.cosmicdolphin.app"
+      ],
+      "keychainGroup": [
+        "DVYXX2PWV5.com.cosmicdolphin.shared"
+      ],
+      "getTaskAllow": false,
+      "profileExpiration": "2027-01-22 02:02:31"
+    }
+  ],
+  "exportComplianceFalse": true,
+  "productionAPI": "https://api.cosmic-dolphin.com",
+  "productionIssuer": "https://qsqbcqkpqmkuywunxbut.supabase.co",
+  "fixtureEnvironmentExcluded": true,
+  "floatingContrastPaletteVerified": true,
+  "serifFontsVerified": 29,
+  "starfieldAssetSHA256": "bc96545416577de450b05b71761d54dd185bdd0701257cee32d867434383b6c6",
+  "starfieldAssetVerified": true,
+  "productionBuild": "FINISHED",
+  "distribution": "STORE",
+  "sourcePushed": true,
+  "submissionId": "f88490fe-cd20-48ce-a8fe-59f264d0c955",
+  "submission": "FINISHED",
+  "submissionCompletedAt": "2026-11-28T12:42:22.885Z",
+  "appleProcessing": "VALID",
+  "betaMembership": "VERIFIED",
+  "web": {
+    "deploymentId": "6b2a8a00-88a2-422e-9da9-038a153bf2ed",
+    "phase": "ACTIVE",
+    "sourceSHA": "9aa23ebff17f810fa89dbc7e10b6aa540dd2a05a",
+    "servedNavSurfaces": [
+      "#25221ff2",
+      "#eae7e4f2"
+    ],
+    "publicCSSVerified": true,
+    "url": "https://cosmic-dolphin.com"
+  },
+  "webWorkflowId": 46145643348,
+  "mobilePreviewWorkflowId": 46145643471,
+  "audienceExpansion": false,
+  "physicalSessionAndSpokenAccessibilityProof": false,
+  "recordedAt": "2026-11-28T12:44:32.359904+00:00",
+  "appleBuild": {
+    "id": "de3d4b6a-22fc-4eab-bc45-3a52ae010019",
+    "appVersion": "1.0.0",
+    "buildNumber": "29",
+    "processingState": "VALID",
+    "internalState": "IN_BETA_TESTING",
+    "externalState": "READY_FOR_BETA_SUBMISSION",
+    "uploadedDate": "2026-11-28T04:43:40-08:00",
+    "expired": false
+  },
+  "betaGroup": {
+    "id": "2cec83b6-864f-41ef-9434-652ba953e18c",
+    "name": "Beta",
+    "isInternalGroup": true,
+    "hasAccessToAllBuilds": true
+  },
+  "testFlightURL": "https://appstoreconnect.apple.com/apps/6758127357/testflight/ios",
+  "verifiedAt": "2026-11-28T12:46:36.243282+00:00",
+  "cleanup": {
+    "buildWorkspaceRemoved": true,
+    "temporarySigningCredentialsRemoved": true,
+    "taskServersStopped": true,
+    "browserClosed": true,
+    "deviceClaimClosedWithoutShutdown": true,
+    "sharedGitIgnorecaseUnchanged": true,
+    "environmentAndHooksPreserved": true
+  },
+  "mobilePreview": {
+    "quality": "success",
+    "ios": "failure",
+    "android": "failure",
+    "reason": "EAS Free-plan cloud credits exhausted until December 1; verified local production iOS build succeeded"
+  }
+}

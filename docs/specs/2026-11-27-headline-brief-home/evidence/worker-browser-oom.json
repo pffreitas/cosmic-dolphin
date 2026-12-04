@@ -1,0 +1,17 @@
+{
+  "Status": "exited",
+  "OOMKilled": true,
+  "ExitCode": 137,
+  "StartedAt": "2026-11-28T15:26:29.828861406Z",
+  "FinishedAt": "2026-11-28T15:26:30.101065326Z",
+  "image": "headline-brief-worker:8ddf3f65",
+  "memory_bytes": 536870912,
+  "nano_cpus": 1000000000,
+  "platform": "linux/amd64 emulated on aarch64 Colima",
+  "command": [
+    "bun",
+    "/app/scripts/test-lightpanda.mjs"
+  ],
+  "stdout": "",
+  "meaning": "No extraction assertion ran. Requires the exact packaged-browser check on native AMD64; this does not prove production memory failure."
+}

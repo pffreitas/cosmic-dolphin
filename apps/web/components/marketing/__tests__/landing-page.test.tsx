@@ -131,8 +131,8 @@ describe("structure", () => {
 });
 
 describe("the brand ground", () => {
-  it("puts the header and footer on the dark token set", () => {
-    expect(hasClass(openTags(html, "header")[0], "dark")).toBe(true);
+  it("keeps the header on the page palette and the footer on its dark section ground", () => {
+    expect(hasClass(openTags(html, "header")[0], "dark")).toBe(false);
     expect(hasClass(openTags(html, "footer")[0], "dark")).toBe(true);
   });
 

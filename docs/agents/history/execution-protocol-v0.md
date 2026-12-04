@@ -263,4 +263,3 @@ On re-review, mark every earlier finding fixed, still open, dispute accepted or 
 rejected with evidence, then list new findings. Review changed code and its interactions;
 raise a new finding on unchanged, already-reviewed code only if it is Critical.
 ```
-

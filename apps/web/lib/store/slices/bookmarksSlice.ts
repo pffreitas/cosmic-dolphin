@@ -11,6 +11,10 @@ import {
   SaveRateLimitedError,
 } from "@/lib/api/bookmarks-client";
 import { formatRetryAfter, parseCaptureUrl } from "@/lib/capture";
+import { accountObserved } from "./homeSlice";
+
+type CaptureOwnerState = { home: { ownerId: string | null } };
+type PreviewRequest = string | { url: string; ownerId?: string; captureId: string };
 
 type SerializableBookmark = Omit<
   Bookmark,
@@ -52,6 +56,7 @@ function serializeBookmark(bookmark: Bookmark): SerializableBookmark {
 export type CaptureStatus = "saving" | "saved" | "failed";
 
 export interface PendingCapture {
+  ownerId?: string;
   /** Client-generated. The row's identity before the server has given it one. */
   id: string;
   /** What the user pasted. Kept verbatim so Retry re-sends exactly it. */
@@ -78,6 +83,7 @@ export interface PendingCapture {
 }
 
 export interface CaptureRequest {
+  ownerId?: string;
   url: string;
   isPrivateLink?: boolean;
   description?: string;
@@ -94,6 +100,7 @@ export interface CaptureRequest {
 }
 
 export interface CaptureResult {
+  ownerId?: string;
   captureId: string;
   bookmarkId: string;
   alreadySaved: boolean;
@@ -157,14 +164,16 @@ const initialState: BookmarksState = {
 export const saveCapture = createAsyncThunk<
   CaptureResult,
   CaptureRequest,
-  { rejectValue: { captureId: string; error: string; retryIn?: string } }
->("bookmarks/saveCapture", async (request, { dispatch, rejectWithValue }) => {
+  { state: CaptureOwnerState; rejectValue: { captureId: string; error: string; retryIn?: string; ownerId?: string } }
+>("bookmarks/saveCapture", async (request, { dispatch, getState, rejectWithValue }) => {
+  const ownerId = request.ownerId ?? getState().home.ownerId ?? undefined;
   const parsed = parseCaptureUrl(request.url);
   const captureId = request.captureId ?? newCaptureId();
 
   if (!parsed) {
     return rejectWithValue({
       captureId,
+      ownerId,
       error: "That does not look like a link.",
     });
   }
@@ -172,6 +181,7 @@ export const saveCapture = createAsyncThunk<
   dispatch(
     captureStarted({
       id: captureId,
+      ownerId,
       url: parsed.url,
       domain: parsed.domain,
       faviconUrl: parsed.faviconUrl,
@@ -191,7 +201,7 @@ export const saveCapture = createAsyncThunk<
       capturePreviewResolved({ id: captureId, preview: request.preview })
     );
   } else {
-    void dispatch(previewUrl(parsed.url))
+    void dispatch(previewUrl({ url: parsed.url, ownerId, captureId }))
       .then((result) => {
         if (previewUrl.fulfilled.match(result)) {
           dispatch(
@@ -216,9 +226,10 @@ export const saveCapture = createAsyncThunk<
   };
 
   try {
-    const response = await BookmarksClientAPI.create(payload);
+    const response = await BookmarksClientAPI.create(payload, ownerId);
     return {
       captureId,
+      ownerId,
       bookmarkId: response.bookmark.id,
       alreadySaved: response.alreadySaved === true,
       title: response.bookmark.title ?? undefined,
@@ -228,22 +239,24 @@ export const saveCapture = createAsyncThunk<
     if (error instanceof SaveRateLimitedError) {
       return rejectWithValue({
         captureId,
+        ownerId,
         error: error.message,
         retryIn: formatRetryAfter(error.retryAfterSeconds),
       });
     }
     return rejectWithValue({
       captureId,
+      ownerId,
       error: error?.message || "Could not save that link.",
     });
   }
-});
+}, { condition: (request, { getState }) => !request.ownerId || request.ownerId === getState().home.ownerId });
 
-export const previewUrl = createAsyncThunk(
+export const previewUrl = createAsyncThunk<PreviewResponse, PreviewRequest, { rejectValue: string }>(
   "bookmarks/preview",
-  async (url: string, { rejectWithValue }) => {
+  async (request, { rejectWithValue }) => {
     try {
-      const response = await BookmarksClientAPI.preview(url);
+      const response = typeof request === "string" ? await BookmarksClientAPI.preview(request) : await BookmarksClientAPI.preview(request.url, request.ownerId);
       return response;
     } catch (error: any) {
       return rejectWithValue(error.message || "Failed to preview URL");
@@ -335,6 +348,16 @@ const bookmarksSlice = createSlice({
   },
   extraReducers: (builder) => {
     builder
+      .addCase(accountObserved, (state, action) => {
+        const captures = state.captures.filter(capture => capture.ownerId === action.payload);
+        if (captures.length === state.captures.length) return;
+        state.captures = captures;
+        state.createLoading = false;
+        state.createError = null;
+        state.createRateLimit = null;
+        state.previewLoading = false;
+        state.previewError = null;
+      })
       // Save a link (optimistic)
       .addCase(saveCapture.pending, (state) => {
         state.createLoading = true;
@@ -344,6 +367,7 @@ const bookmarksSlice = createSlice({
       .addCase(
         saveCapture.fulfilled,
         (state, action: PayloadAction<CaptureResult>) => {
+          if (action.payload.ownerId && !state.captures.some(capture => capture.id === action.payload.captureId && capture.ownerId === action.payload.ownerId)) return;
           state.createLoading = false;
 
           if (action.payload.alreadySaved) {
@@ -368,6 +392,7 @@ const bookmarksSlice = createSlice({
         }
       )
       .addCase(saveCapture.rejected, (state, action) => {
+        if (action.payload?.ownerId && !state.captures.some(capture => capture.id === action.payload?.captureId && capture.ownerId === action.payload.ownerId)) return;
         state.createLoading = false;
         const payload = action.payload;
         if (!payload) {
@@ -402,11 +427,15 @@ const bookmarksSlice = createSlice({
       })
       .addCase(
         previewUrl.fulfilled,
-        (state, _action: PayloadAction<PreviewResponse>) => {
+        (state, action) => {
+          const request = action.meta.arg;
+          if (typeof request !== "string" && request.ownerId && !state.captures.some(capture => capture.id === request.captureId && capture.ownerId === request.ownerId)) return;
           state.previewLoading = false;
         }
       )
       .addCase(previewUrl.rejected, (state, action) => {
+        const request = action.meta.arg;
+        if (typeof request !== "string" && request.ownerId && !state.captures.some(capture => capture.id === request.captureId && capture.ownerId === request.ownerId)) return;
         state.previewLoading = false;
         state.previewError = action.payload as string;
       })

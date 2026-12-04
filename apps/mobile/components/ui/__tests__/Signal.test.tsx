@@ -7,9 +7,12 @@ import { BrandSignature } from '@/components/BrandMark';
 import { renderRouter, screen } from 'expo-router/testing-library';
 import TabLayout from '@/app/(tabs)/_layout';
 import { TopBar, TopBarAction } from '@/components/TopBar';
-import { colors, radius, space } from '@/constants/theme';
+import { colors, webColors } from '@/constants/theme';
 import { Ionicons } from '@expo/vector-icons';
 let mockAppearance: 'light' | 'dark' = 'light';
+jest.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ user: { id: 'reader' } }) }));
+jest.mock('@/contexts/CaptureContext', () => ({ useCaptures: () => ({ captures: [], save: jest.fn() }) }));
+jest.mock('@/lib/mobile-api', () => ({ MobileAPI: { collections: jest.fn(async () => []), counts: jest.fn(async () => null) } }));
 jest.mock('@/contexts/PreferencesContext', () => ({ usePreferences: () => ({ appearance: mockAppearance }) }));
 beforeEach(() => { jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(true); });
 afterEach(() => jest.restoreAllMocks());
@@ -80,14 +83,23 @@ it.each(['light', 'dark'] as const)('%s filter, scope and icon controls expose v
   }
 });
 
-it.each(['light', 'dark'] as const)('%s destination labels cap at 1.3x and keep visible keyboard focus', mode => {
+it.each(['light', 'dark'] as const)('%s floating navigation keeps visible focus and drawer labels cap at 1.3x', mode => {
   mockAppearance = mode;
-  renderRouter({ '(tabs)/_layout': TabLayout, '(tabs)/index': () => null, '(tabs)/capture': () => null, '(tabs)/library': () => null, '(tabs)/profile': () => null, '(tabs)/explore': () => null });
-  for (const name of ['Home', 'Save', 'Library']) {
+  renderRouter({ '(tabs)/_layout': TabLayout, '(tabs)/index': () => null, '(tabs)/capture': () => null, '(tabs)/library': () => null, '(tabs)/profile': () => null, '(tabs)/explore': () => null }, { initialUrl: '/library' });
+  const trigger = screen.getByRole('button', { name: 'Open navigation' });
+  expect(StyleSheet.flatten(trigger.props.style).width).toBeGreaterThanOrEqual(44);
+  expect(StyleSheet.flatten(trigger.props.style).height).toBeGreaterThanOrEqual(44);
+  fireEvent(trigger, 'focus');
+  expect(screen.UNSAFE_getAllByType(View).some(node => {
+    const style = StyleSheet.flatten(node.props.style);
+    return style?.outlineColor === webColors[mode].focus && style?.outlineWidth === 2;
+  })).toBe(true);
+  fireEvent.press(trigger);
+  for (const name of ['Home', 'Save a link', 'All saves']) {
     expect(screen.getByText(name).props.maxFontSizeMultiplier).toBe(1.3);
-    const target = screen.getByLabelText(new RegExp(`^${name}, tab,`));
+    const target = screen.getByRole('button', { name });
     fireEvent(target, 'focus');
-    expect(StyleSheet.flatten(target.props.style).outlineColor).toBe(colors[mode].focus);
+    expect(StyleSheet.flatten(target.props.style).outlineColor).toBe(webColors[mode].focus);
     expect(StyleSheet.flatten(target.props.style).outlineWidth).toBe(2);
   }
 });
@@ -144,11 +156,10 @@ it.each(['light', 'dark'] as const)('%s default Screen, TopBar, BrandSignature a
   expect(StyleSheet.flatten(view.UNSAFE_getByType(SafeAreaView).props.style).backgroundColor).toBe(c.bg);
   expect(StyleSheet.flatten(view.UNSAFE_getByType(TopBar).findAllByType(View)[0].props.style).backgroundColor).toBe(c.bg);
   const brand = StyleSheet.flatten(view.UNSAFE_getByType(BrandSignature).findAllByType(View)[0].props.style);
-  expect(brand.borderRadius).toBe(radius.pill);
-  expect(brand.borderColor).toBe(colors.light.brandEdge);
-  expect(brand.backgroundColor).toBe(colors.light.brandBlack);
-  expect(brand.paddingRight).toBe(space.s3);
-  expect(view.UNSAFE_getAllByType(Image).some(node => node.props.source === require('@/assets/images/brand-gradient.png'))).toBe(true);
+  expect(brand.borderRadius).toBeUndefined();
+  expect(brand.backgroundColor).toBeUndefined();
+  expect(view.UNSAFE_getAllByType(Image).some(node => node.props.source === require('@/assets/images/brand-gradient.png'))).toBe(false);
+  expect(StyleSheet.flatten(view.getByText('Cosmic Dolphin').props.style).color).toBe(c.fg);
   expect(StyleSheet.flatten(view.getByRole('button', { name: 'Default chip' }).props.style).backgroundColor).toBe(c.accent);
   expect(StyleSheet.flatten(view.getByText('Default chip').props.style).color).toBe(c.accentFg);
   expect(StyleSheet.flatten(view.getByRole('header', { name: 'Library' }).props.style).color).toBe(c.fg);

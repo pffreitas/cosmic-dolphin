@@ -1,0 +1,90 @@
+$ vitest run components/feed/__tests__/home-view.dom.test.tsx -t "defers the owned refresh"
+
+ RUN  v4.0.18 /Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web
+
+ ❯ |dom| components/feed/__tests__/home-view.dom.test.tsx (56 tests | 1 failed | 55 skipped) 149ms
+     ↓ 'own save with a multi-sentence brief …'
+     ↓ 'followed public save with a single-se…'
+     ↓ 'reshare keeps its own verb'
+     ↓ 'own public save offers Share and open…'
+     ↓ 'own save with a stale slug is not sha…'
+     ↓ 'publisher description is labelled and…'
+     ↓ 'headline only when there is no text'
+     ↓ 'failed extraction never borrows publi…'
+     ↓ 'private link is honest about what is …'
+     ↓ 'long legacy brief previews its long f…'
+     ↓ 'an uncertain abbreviation shows the w…'
+     ↓ 'a 300-character headline renders whole'
+     ↓ 'a public save without a slug has noth…'
+     ↓ 'an encoded slug never becomes a path'
+     ↓ 'a payload without viewer like state s…'
+     ↓ 'a non-web source scheme is not a link'
+     ↓ 'a long source domain wraps while the …'
+     ↓ 'a short source domain keeps the full …'
+     ↓ 'unbroken cosmic text wraps without hi…'
+     ↓ 'unbroken publisher text wraps without…'
+     ↓ renders one list: no lead, no More for you, digest in place after the promoted bookmark
+     ↓ keeps a digest's text, key points, all six sources and only its Like
+     ↓ reveals the rest of the brief in place, with no request, storage write or navigation
+     ↓ labels a publisher description's control as such
+     ↓ survives leaving Home and coming back, and a fresh read of the same entry
+     ↓ clears on a scope change, and does not come back with the first scope
+     ↓ clears for another account in the same render, and stays cleared on A → B → A
+     ↓ updates refreshed entries without losing expansion
+     ↓ hydrates collapsed from the server render, then restores browser memory
+     ↓ never commits another owner's server rows while the known SDK owner is still A
+     ↓ never submits the first-save form with the next owner's credentials
+     ↓ drops A's pending capture and late completion after B's feed and A's return, status=200
+     ↓ drops A's pending capture and late completion after B's feed and A's return, status=500
+     ↓ retains a pending capture and its acknowledgment on same-owner token refresh
+     ↓ purges Home state during A → B → A away from Home
+     ↓ rereads the session when server owner props change without an auth event
+     ↓ binds feedback to the captured owner before its auth lookup finishes
+     ↓ drops a Share completion after the auth owner changes
+     ↓ clears an active comment form and never posts its text as another owner
+     ↓ rejects an initial session read that finishes after a newer auth event
+     ↓ hides the old account's rows on the auth event before new server props arrive
+     ↓ open the original without marking the bookmark read or opening the bookmark
+     ↓ starts from viewer truth, holds one write, and reconciles to the reply
+     ↓ rolls back to confirmed truth and says so when the write fails
+     ↓ keeps a pending write through leaving Home, and an older read cannot overwrite the reply
+     ↓ refetches real server refreshes with an issued read boundary after an acknowledgment
+     ↓ rejects an earlier client refresh when newer server inputs have already been read
+     × defers the owned refresh while offline and reads when connectivity returns 149ms
+     ↓ keeps loaded rows when the server refresh returns an error
+     ↓ keeps rows after a refreshed feed fails and retries the feed rather than its next page
+     ↓ keeps a newer acknowledgment over a refresh read issued while the write was pending
+     ↓ likes a digest through its own endpoint
+     ↓ clears scope-local optimism and rejects a held reply after For you → Following → For you
+     ↓ never sends A's write with B's credentials
+     ↓ drops a completion that lands after A → B and after A → B → A, without a toast
+     ↓ reshares as the captured owner and copies only an existing public link
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |dom| components/feed/__tests__/home-view.dom.test.tsx > hearts > defers the owned refresh while offline and reads when connectivity returns
+AssertionError: expected [ { method: 'GET', …(3) } ] to have a length of +0 but got 1
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ components/feed/__tests__/home-view.dom.test.tsx:715:64
+    713|       mount(store, view());
+    714|       await act(async () => undefined);
+    715|       expect(sent.filter(request => request.method === "GET")).toHaveL…
+       |                                                                ^
+    716|       online.mockReturnValue(true);
+    717|       act(() => void window.dispatchEvent(new Event("online")));
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 55 skipped (56)
+   Start at  13:34:38
+   Duration  1.08s (transform 342ms, setup 15ms, import 571ms, tests 149ms, environment 254ms)
+
+error: script "test" exited with code 1

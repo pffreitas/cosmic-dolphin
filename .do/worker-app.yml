@@ -23,6 +23,13 @@ envs:
 - key: OPENROUTER_API_KEY
   scope: RUN_AND_BUILD_TIME
   value: ${OPENROUTER_API_KEY}
+- key: SUPADATA_API_KEY
+  scope: RUN_TIME
+  type: SECRET
+  value: ${SUPADATA_API_KEY}
+- key: YOUTUBE_TRANSCRIPT_MODE
+  scope: RUN_TIME
+  value: native
 
 name: cosmic-dolphin-worker-nodejs
 region: nyc

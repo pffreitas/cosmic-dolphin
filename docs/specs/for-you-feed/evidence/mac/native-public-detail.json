@@ -1,0 +1,120 @@
+{
+  "mode": "public-zero",
+  "ids": {
+    "a": "dcb999d8-5775-4cb9-a2ca-54fb8dd13d5b",
+    "b": "553612d0-3708-4981-a5ef-f291d106c50d",
+    "author": "6fd5fae7-ba42-4875-832d-b91487566213"
+  },
+  "held": {},
+  "events": [
+    {
+      "method": "GET",
+      "path": "/api/v1/bookmarks/continue-reading",
+      "owner": "dcb999d8-5775-4cb9-a2ca-54fb8dd13d5b",
+      "phase": "issued"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/bookmarks/counts",
+      "owner": "dcb999d8-5775-4cb9-a2ca-54fb8dd13d5b",
+      "phase": "issued"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/bookmarks/continue-reading",
+      "owner": "dcb999d8-5775-4cb9-a2ca-54fb8dd13d5b",
+      "status": 200,
+      "phase": "acknowledged"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/bookmarks/feed",
+      "owner": "dcb999d8-5775-4cb9-a2ca-54fb8dd13d5b",
+      "phase": "issued"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/bookmarks/counts",
+      "owner": "dcb999d8-5775-4cb9-a2ca-54fb8dd13d5b",
+      "status": 200,
+      "phase": "acknowledged"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/share-keys",
+      "owner": "dcb999d8-5775-4cb9-a2ca-54fb8dd13d5b",
+      "phase": "issued"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/share-keys",
+      "owner": "dcb999d8-5775-4cb9-a2ca-54fb8dd13d5b",
+      "status": 404,
+      "phase": "acknowledged"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/bookmarks/feed",
+      "owner": "dcb999d8-5775-4cb9-a2ca-54fb8dd13d5b",
+      "status": 200,
+      "phase": "acknowledged"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/bookmarks/shared/proofpublic1",
+      "phase": "issued"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/picks/today",
+      "owner": "dcb999d8-5775-4cb9-a2ca-54fb8dd13d5b",
+      "phase": "issued"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/bookmarks/shared/proofpublic1",
+      "status": 200,
+      "phase": "acknowledged"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/picks/today",
+      "owner": "dcb999d8-5775-4cb9-a2ca-54fb8dd13d5b",
+      "status": 200,
+      "phase": "acknowledged"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/bookmarks/63faeddc-81f9-4dd4-96b0-bb937fd5811d/comments",
+      "owner": "dcb999d8-5775-4cb9-a2ca-54fb8dd13d5b",
+      "phase": "issued"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/bookmarks/63faeddc-81f9-4dd4-96b0-bb937fd5811d/comments",
+      "owner": "dcb999d8-5775-4cb9-a2ca-54fb8dd13d5b",
+      "status": 404,
+      "phase": "acknowledged"
+    }
+  ],
+  "bookmarks": [
+    {
+      "id": "63faeddc-81f9-4dd4-96b0-bb937fd5811d",
+      "user_id": "6fd5fae7-ba42-4875-832d-b91487566213",
+      "title": "Public fallback reading",
+      "read_at": null,
+      "created_at": "2026-12-01T19:52:55.724Z",
+      "is_public": true,
+      "share_slug": "proofpublic1"
+    },
+    {
+      "id": "78359813-8cea-4da1-9d4f-11ff88f84093",
+      "user_id": "553612d0-3708-4981-a5ef-f291d106c50d",
+      "title": "Account B private reading",
+      "read_at": null,
+      "created_at": "2026-12-01T19:52:55.727Z",
+      "is_public": false,
+      "share_slug": null
+    }
+  ]
+}

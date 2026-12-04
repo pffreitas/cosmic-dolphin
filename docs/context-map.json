@@ -658,6 +658,204 @@
     "docs/agent-context/evaluation-round-2.md": {
       "status": "reference",
       "purpose": "Fresh isolated evaluation of 3627529 / e9fc019: 8.9 subjective score, four observed planning outcomes, remaining nonblocking findings."
+    },
+    "docs/design-system/bookmark-detail-parity/README.md": {
+      "status": "active",
+      "purpose": "Maintained platform or identity implementation guidance; read only for this feature scope."
+    },
+    "docs/design-system/bookmark-detail-parity/tasks.md": {
+      "status": "reference",
+      "purpose": "Dated task/handoff record with original proof limits; current user scope and later source take precedence. No new grant or live result is implied."
+    },
+    "docs/design-system/floating-navigation/contrast-20261128/tasks.md": {
+      "status": "reference",
+      "purpose": "Dated task/handoff record with original proof limits; current user scope and later source take precedence. No new grant or live result is implied."
+    },
+    "docs/design-system/floating-navigation/tasks.md": {
+      "status": "reference",
+      "purpose": "Dated task/handoff record with original proof limits; current user scope and later source take precedence. No new grant or live result is implied."
+    },
+    "docs/design-system/home-parity/tasks.md": {
+      "status": "reference",
+      "purpose": "Dated task/handoff record with original proof limits; current user scope and later source take precedence. No new grant or live result is implied."
+    },
+    "docs/design-system/home-rows/README.md": {
+      "status": "active",
+      "purpose": "Maintained platform or identity implementation guidance; read only for this feature scope."
+    },
+    "docs/design-system/inventory.md": {
+      "status": "reference",
+      "purpose": "Source ownership inventory at its stated baseline; verify current paths and caller behavior before adaptation."
+    },
+    "docs/design-system/logo-study/README.md": {
+      "status": "active",
+      "purpose": "Maintained platform or identity implementation guidance; read only for this feature scope."
+    },
+    "docs/design-system/logo-study/ring-gargantua/README.md": {
+      "status": "active",
+      "purpose": "Maintained platform or identity implementation guidance; read only for this feature scope."
+    },
+    "docs/design-system/native-parity-handoff.md": {
+      "status": "reference",
+      "purpose": "Dated task/handoff record with original proof limits; current user scope and later source take precedence. No new grant or live result is implied."
+    },
+    "docs/design-system/native-parity-wrap-up.md": {
+      "status": "reference",
+      "purpose": "Dated task/handoff record with original proof limits; current user scope and later source take precedence. No new grant or live result is implied."
+    },
+    "docs/design-system/navigation-identity/tasks.md": {
+      "status": "reference",
+      "purpose": "Dated task/handoff record with original proof limits; current user scope and later source take precedence. No new grant or live result is implied."
+    },
+    "docs/design-system/parity.md": {
+      "status": "active",
+      "purpose": "Maintained platform or identity implementation guidance; read only for this feature scope."
+    },
+    "docs/design-system/reconciliation/tasks.md": {
+      "status": "reference",
+      "purpose": "Dated task/handoff record with original proof limits; current user scope and later source take precedence. No new grant or live result is implied."
+    },
+    "docs/design-system/save-parity/README.md": {
+      "status": "active",
+      "purpose": "Maintained platform or identity implementation guidance; read only for this feature scope."
+    },
+    "docs/design-system/save-parity/tasks.md": {
+      "status": "reference",
+      "purpose": "Dated task/handoff record with original proof limits; current user scope and later source take precedence. No new grant or live result is implied."
+    },
+    "docs/design-system/share-sheet/README.md": {
+      "status": "active",
+      "purpose": "Maintained platform or identity implementation guidance; read only for this feature scope."
+    },
+    "docs/design-system/share-sheet/history.md": {
+      "status": "historical",
+      "purpose": "Dated implementation, review or release evidence; recorded grants and pending states are not new execution instructions."
+    },
+    "docs/design-system/share-sheet/tasks.md": {
+      "status": "reference",
+      "purpose": "Dated task/handoff record with original proof limits; current user scope and later source take precedence. No new grant or live result is implied."
+    },
+    "docs/design-system/splash/README.md": {
+      "status": "active",
+      "purpose": "Maintained platform or identity implementation guidance; read only for this feature scope."
+    },
+    "docs/design-system/starfield-header/tasks.md": {
+      "status": "reference",
+      "purpose": "Dated task/handoff record with original proof limits; current user scope and later source take precedence. No new grant or live result is implied."
+    },
+    "docs/design-system/web-brand-refresh/tasks.md": {
+      "status": "reference",
+      "purpose": "Dated task/handoff record with original proof limits; current user scope and later source take precedence. No new grant or live result is implied."
+    },
+    "docs/monitoring/supadata-production-enablement.md": {
+      "status": "reference",
+      "purpose": "Dated task/handoff record with original proof limits; current user scope and later source take precedence. No new grant or live result is implied."
+    },
+    "docs/monitoring/youtube-summary-language.md": {
+      "status": "reference",
+      "purpose": "Dated task/handoff record with original proof limits; current user scope and later source take precedence. No new grant or live result is implied."
+    },
+    "docs/plans/2026-11-27-summary-setup-experiments-context.md": {
+      "status": "historical",
+      "purpose": "Dated implementation, review or release evidence; recorded grants and pending states are not new execution instructions."
+    },
+    "docs/specs/2026-11-27-headline-brief-home.md": {
+      "status": "reference",
+      "purpose": "Dated requirements or evidence from current main; inspect its named source revision and later amendments before acting."
+    },
+    "docs/specs/2026-11-27-headline-brief-home/evidence/README.md": {
+      "status": "historical",
+      "purpose": "Dated implementation, review or release evidence; recorded grants and pending states are not new execution instructions."
+    },
+    "docs/specs/2026-11-27-headline-brief-home/evidence/parent-review/comments-audit.md": {
+      "status": "historical",
+      "purpose": "Dated implementation, review or release evidence; recorded grants and pending states are not new execution instructions."
+    },
+    "docs/specs/2026-11-27-headline-brief-home/evidence/parent-review/sol-round1.md": {
+      "status": "historical",
+      "purpose": "Dated implementation, review or release evidence; recorded grants and pending states are not new execution instructions."
+    },
+    "docs/specs/2026-11-27-headline-brief-home/evidence/parent-review/sol-round2.md": {
+      "status": "historical",
+      "purpose": "Dated implementation, review or release evidence; recorded grants and pending states are not new execution instructions."
+    },
+    "docs/specs/2026-11-27-headline-brief-home/evidence/parent-review/sol-round3.md": {
+      "status": "historical",
+      "purpose": "Dated implementation, review or release evidence; recorded grants and pending states are not new execution instructions."
+    },
+    "docs/specs/2026-11-27-headline-brief-home/evidence/release/failed-release-observations.md": {
+      "status": "historical",
+      "purpose": "Dated implementation, review or release evidence; recorded grants and pending states are not new execution instructions."
+    },
+    "docs/specs/2026-11-27-headline-brief-home/evidence/release/shipping-verdict.md": {
+      "status": "historical",
+      "purpose": "Dated implementation, review or release evidence; recorded grants and pending states are not new execution instructions."
+    },
+    "docs/specs/2026-11-27-headline-brief-home/evidence/release/web-independent-receipt.md": {
+      "status": "historical",
+      "purpose": "Dated implementation, review or release evidence; recorded grants and pending states are not new execution instructions."
+    },
+    "docs/specs/2026-11-27-headline-brief-home/implementation.md": {
+      "status": "reference",
+      "purpose": "Dated requirements or evidence from current main; inspect its named source revision and later amendments before acting."
+    },
+    "docs/specs/2026-11-27-headline-brief-home/production-release.md": {
+      "status": "reference",
+      "purpose": "Dated task/handoff record with original proof limits; current user scope and later source take precedence. No new grant or live result is implied."
+    },
+    "docs/specs/ai-pipeline/2026-11-26-save-summary-quality.md": {
+      "status": "reference",
+      "purpose": "Dated requirements or evidence from current main; inspect its named source revision and later amendments before acting."
+    },
+    "docs/specs/ai-pipeline/2026-11-26-save-summary-quality/tasks.md": {
+      "status": "reference",
+      "purpose": "Dated task/handoff record with original proof limits; current user scope and later source take precedence. No new grant or live result is implied."
+    },
+    "docs/specs/for-you-feed/2026-11-28-for-you-feed.md": {
+      "status": "reference",
+      "purpose": "Dated requirements or evidence from current main; inspect its named source revision and later amendments before acting."
+    },
+    "docs/specs/for-you-feed/coverage.md": {
+      "status": "reference",
+      "purpose": "Dated requirements or evidence from current main; inspect its named source revision and later amendments before acting."
+    },
+    "docs/specs/for-you-feed/evidence/README.md": {
+      "status": "historical",
+      "purpose": "Dated implementation, review or release evidence; recorded grants and pending states are not new execution instructions."
+    },
+    "docs/specs/for-you-feed/evidence/fresh-session-validation.md": {
+      "status": "historical",
+      "purpose": "Dated implementation, review or release evidence; recorded grants and pending states are not new execution instructions."
+    },
+    "docs/specs/for-you-feed/evidence/mac/README.md": {
+      "status": "historical",
+      "purpose": "Dated implementation, review or release evidence; recorded grants and pending states are not new execution instructions."
+    },
+    "docs/specs/for-you-feed/evidence/release/README.md": {
+      "status": "historical",
+      "purpose": "Dated implementation, review or release evidence; recorded grants and pending states are not new execution instructions."
+    },
+    "docs/specs/for-you-feed/evidence/round1-client-fixes.md": {
+      "status": "historical",
+      "purpose": "Dated implementation, review or release evidence; recorded grants and pending states are not new execution instructions."
+    },
+    "docs/specs/for-you-feed/evidence/round4-review.md": {
+      "status": "historical",
+      "purpose": "Dated implementation, review or release evidence; recorded grants and pending states are not new execution instructions."
+    },
+    "docs/specs/for-you-feed/ready-pr.md": {
+      "status": "historical",
+      "purpose": "Dated implementation, review or release evidence; recorded grants and pending states are not new execution instructions."
+    },
+    "docs/specs/for-you-feed/tasks.md": {
+      "status": "reference",
+      "purpose": "Dated task/handoff record with original proof limits; current user scope and later source take precedence. No new grant or live result is implied."
+    },
+    "docs/agent-context/merge-readiness.md": {
+      "status": "active",
+      "purpose": "Current main integration, exact candidate verification and PR-readiness state.",
+      "task": true,
+      "maxBytes": 6000
     }
   },
   "typecheckExceptions": {}

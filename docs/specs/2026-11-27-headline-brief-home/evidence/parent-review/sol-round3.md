@@ -1,0 +1,18 @@
+VERDICT APPROVE
+
+> Context: **historical** — Dated implementation, review or release evidence; recorded grants and pending states are not new execution instructions.
+
+Base: f134c2afd8e14a399f7e6eb097a912a5cc028f38
+Reviewed HEAD: 4ced725fede8d045ea800c2983830b45b0647123
+Prior reviewed HEAD: a937a19b0c64fac0243d235cd80ad629c798e686
+Round: 3 of the existing standalone three-round ledger. Same feature diff scope: git diff BASE -- apps packages scripts bun.lock docs/design-system. This round checked only open S3 and changes since the prior reviewed HEAD, with relevant surrounding callers. Unrelated untracked .Jules/sentinel.md excluded. No repository edits, commits, pushes, PR comments, user questions or delegates.
+
+S3 [blocker] RESOLVED — packages/shared/src/repositories/feed.repository.ts:382 now combines the existing bounded ID condition with (b.user_id = viewerId OR b.is_public = true) in the bookmark branch of the same typed UNION ALL query. Viewer membership remains scoped by viewerId. Another owner's currently unshared bookmark produces no state, so FeedRankingService.pageFrom's existing missing-state filtering omits it from outgoing cached heads/cursors. The owner's private bookmark still supplies current count/membership. The digest branch, empty-input short circuit, query count, cloned outgoing fields, cached order/computedAt and cursor-position calculation remain unchanged. Public archived bookmark access remains consistent with findByShareSlug, which requires current public status but does not reject archive; no archive-policy extension is needed.
+
+Regression coverage: the revised repository assertion rejects another viewer's private bookmark state. The new real warm-session fixture follows A from B, warms two public entries and a cursor, revokes the second entry's public flag and sets count73, then verifies B lookup empty, A private truth73, cached head omission with surviving order/computedAt/cacheHit, last-subject cursor empty/null, and A's own feed private truth. Existing typed-query assertions still require one query per nonempty invocation and zero for empty input. Retained valid-fixture red receipt actually returned private count73; green receipt passes all3 tests. No timeout or behavioral assertion weakening appears in the changed diff.
+
+S1 and S2 remain resolved from round2; their production inputs are unchanged by this fix. No additional actual changed-path finding (S4) identified. No new gate or scope is introduced.
+
+Evidence/limits: read approved revision4 spec, prototype anatomy, implementation record, checks.json, prior reports/ledger, minimal production/test diff, pageFrom/withLikeState, Unshare and public-slug callers. Parent receipts record current b903fbf71fec336ecb61fc59e8d5aa354001c37c backend proof: frozen fresh installation and contract/client/shared/API/worker compilers; serial shared576/worker48/API425 tests; clean actual AMD64 Dockerfile image builds/startup/health200;8 packaged-browser groups at512MiB/oneCPU without OOM. Retained web536/native411 plus1 existing skip, lint/types/web build and36 layouts ×20 rows remain unchanged-client proof. These are inspected parent-run receipts, not executions by this reviewer. No suites, DB, browser or containers were rerun in round3. ARM64 API test runtime with retained Linux dependencies and translated AMD64 Rosetta image/browser execution are accurately distinct from native cloud performance. Physical devices, sessions, signing, TestFlight, live text resizing and Android are not certified here. Broader pre-existing materialized-cache privacy is outside this bounded S3 review.
+
+Actual token/cost usage: not exposed.

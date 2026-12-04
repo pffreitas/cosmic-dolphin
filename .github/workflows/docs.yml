@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - '**/*.md'
+      - '**/.gitignore'
       - '**/package.json'
       - '**/tsconfig*.json'
       - '**/*.ts'

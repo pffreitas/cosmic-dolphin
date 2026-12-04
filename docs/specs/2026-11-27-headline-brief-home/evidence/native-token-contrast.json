@@ -1,0 +1,366 @@
+{
+  "proof": "Calculated from generated webColors used by useWebTheme. Home Action does not lower disabled opacity. Token proof, not pixel sampling or spoken accessibility.",
+  "results": [
+    {
+      "mode": "light",
+      "foreground": "fg",
+      "background": "bg",
+      "color": "#191714",
+      "surface": "#FFFFFF",
+      "ratio": 17.888,
+      "required": 4.5
+    },
+    {
+      "mode": "light",
+      "foreground": "fg",
+      "background": "bgSubtle",
+      "color": "#191714",
+      "surface": "#F8F6F3",
+      "ratio": 16.583,
+      "required": 4.5
+    },
+    {
+      "mode": "light",
+      "foreground": "fg",
+      "background": "bgPanel",
+      "color": "#191714",
+      "surface": "#FFFFFF",
+      "ratio": 17.888,
+      "required": 4.5
+    },
+    {
+      "mode": "light",
+      "foreground": "fg",
+      "background": "bgInset",
+      "color": "#191714",
+      "surface": "#F2EFEC",
+      "ratio": 15.616,
+      "required": 4.5
+    },
+    {
+      "mode": "light",
+      "foreground": "fgSecondary",
+      "background": "bg",
+      "color": "#53514E",
+      "surface": "#FFFFFF",
+      "ratio": 7.91,
+      "required": 4.5
+    },
+    {
+      "mode": "light",
+      "foreground": "fgSecondary",
+      "background": "bgSubtle",
+      "color": "#53514E",
+      "surface": "#F8F6F3",
+      "ratio": 7.333,
+      "required": 4.5
+    },
+    {
+      "mode": "light",
+      "foreground": "fgSecondary",
+      "background": "bgPanel",
+      "color": "#53514E",
+      "surface": "#FFFFFF",
+      "ratio": 7.91,
+      "required": 4.5
+    },
+    {
+      "mode": "light",
+      "foreground": "fgSecondary",
+      "background": "bgInset",
+      "color": "#53514E",
+      "surface": "#F2EFEC",
+      "ratio": 6.906,
+      "required": 4.5
+    },
+    {
+      "mode": "light",
+      "foreground": "fgTertiary",
+      "background": "bg",
+      "color": "#6A6764",
+      "surface": "#FFFFFF",
+      "ratio": 5.62,
+      "required": 4.5
+    },
+    {
+      "mode": "light",
+      "foreground": "fgTertiary",
+      "background": "bgSubtle",
+      "color": "#6A6764",
+      "surface": "#F8F6F3",
+      "ratio": 5.21,
+      "required": 4.5
+    },
+    {
+      "mode": "light",
+      "foreground": "fgTertiary",
+      "background": "bgPanel",
+      "color": "#6A6764",
+      "surface": "#FFFFFF",
+      "ratio": 5.62,
+      "required": 4.5
+    },
+    {
+      "mode": "light",
+      "foreground": "fgTertiary",
+      "background": "bgInset",
+      "color": "#6A6764",
+      "surface": "#F2EFEC",
+      "ratio": 4.906,
+      "required": 4.5
+    },
+    {
+      "mode": "light",
+      "foreground": "like",
+      "background": "bg",
+      "color": "#C4255E",
+      "surface": "#FFFFFF",
+      "ratio": 5.565,
+      "required": 4.5
+    },
+    {
+      "mode": "light",
+      "foreground": "like",
+      "background": "bgSubtle",
+      "color": "#C4255E",
+      "surface": "#F8F6F3",
+      "ratio": 5.159,
+      "required": 4.5
+    },
+    {
+      "mode": "light",
+      "foreground": "like",
+      "background": "bgPanel",
+      "color": "#C4255E",
+      "surface": "#FFFFFF",
+      "ratio": 5.565,
+      "required": 4.5
+    },
+    {
+      "mode": "light",
+      "foreground": "like",
+      "background": "bgInset",
+      "color": "#C4255E",
+      "surface": "#F2EFEC",
+      "ratio": 4.859,
+      "required": 4.5
+    },
+    {
+      "mode": "light",
+      "foreground": "focus",
+      "background": "bg",
+      "color": "#25221F",
+      "surface": "#FFFFFF",
+      "ratio": 15.822,
+      "required": 3
+    },
+    {
+      "mode": "light",
+      "foreground": "focus",
+      "background": "bgSubtle",
+      "color": "#25221F",
+      "surface": "#F8F6F3",
+      "ratio": 14.668,
+      "required": 3
+    },
+    {
+      "mode": "light",
+      "foreground": "focus",
+      "background": "bgPanel",
+      "color": "#25221F",
+      "surface": "#FFFFFF",
+      "ratio": 15.822,
+      "required": 3
+    },
+    {
+      "mode": "light",
+      "foreground": "focus",
+      "background": "bgInset",
+      "color": "#25221F",
+      "surface": "#F2EFEC",
+      "ratio": 13.813,
+      "required": 3
+    },
+    {
+      "mode": "dark",
+      "foreground": "fg",
+      "background": "bg",
+      "color": "#F2F0ED",
+      "surface": "#12100E",
+      "ratio": 16.69,
+      "required": 4.5
+    },
+    {
+      "mode": "dark",
+      "foreground": "fg",
+      "background": "bgSubtle",
+      "color": "#F2F0ED",
+      "surface": "#171513",
+      "ratio": 16.011,
+      "required": 4.5
+    },
+    {
+      "mode": "dark",
+      "foreground": "fg",
+      "background": "bgPanel",
+      "color": "#F2F0ED",
+      "surface": "#1A1816",
+      "ratio": 15.565,
+      "required": 4.5
+    },
+    {
+      "mode": "dark",
+      "foreground": "fg",
+      "background": "bgInset",
+      "color": "#F2F0ED",
+      "surface": "#252220",
+      "ratio": 13.899,
+      "required": 4.5
+    },
+    {
+      "mode": "dark",
+      "foreground": "fgSecondary",
+      "background": "bg",
+      "color": "#BDBAB6",
+      "surface": "#12100E",
+      "ratio": 9.82,
+      "required": 4.5
+    },
+    {
+      "mode": "dark",
+      "foreground": "fgSecondary",
+      "background": "bgSubtle",
+      "color": "#BDBAB6",
+      "surface": "#171513",
+      "ratio": 9.421,
+      "required": 4.5
+    },
+    {
+      "mode": "dark",
+      "foreground": "fgSecondary",
+      "background": "bgPanel",
+      "color": "#BDBAB6",
+      "surface": "#1A1816",
+      "ratio": 9.158,
+      "required": 4.5
+    },
+    {
+      "mode": "dark",
+      "foreground": "fgSecondary",
+      "background": "bgInset",
+      "color": "#BDBAB6",
+      "surface": "#252220",
+      "ratio": 8.178,
+      "required": 4.5
+    },
+    {
+      "mode": "dark",
+      "foreground": "fgTertiary",
+      "background": "bg",
+      "color": "#9B9894",
+      "surface": "#12100E",
+      "ratio": 6.611,
+      "required": 4.5
+    },
+    {
+      "mode": "dark",
+      "foreground": "fgTertiary",
+      "background": "bgSubtle",
+      "color": "#9B9894",
+      "surface": "#171513",
+      "ratio": 6.342,
+      "required": 4.5
+    },
+    {
+      "mode": "dark",
+      "foreground": "fgTertiary",
+      "background": "bgPanel",
+      "color": "#9B9894",
+      "surface": "#1A1816",
+      "ratio": 6.165,
+      "required": 4.5
+    },
+    {
+      "mode": "dark",
+      "foreground": "fgTertiary",
+      "background": "bgInset",
+      "color": "#9B9894",
+      "surface": "#252220",
+      "ratio": 5.505,
+      "required": 4.5
+    },
+    {
+      "mode": "dark",
+      "foreground": "like",
+      "background": "bg",
+      "color": "#F472A0",
+      "surface": "#12100E",
+      "ratio": 7.016,
+      "required": 4.5
+    },
+    {
+      "mode": "dark",
+      "foreground": "like",
+      "background": "bgSubtle",
+      "color": "#F472A0",
+      "surface": "#171513",
+      "ratio": 6.731,
+      "required": 4.5
+    },
+    {
+      "mode": "dark",
+      "foreground": "like",
+      "background": "bgPanel",
+      "color": "#F472A0",
+      "surface": "#1A1816",
+      "ratio": 6.543,
+      "required": 4.5
+    },
+    {
+      "mode": "dark",
+      "foreground": "like",
+      "background": "bgInset",
+      "color": "#F472A0",
+      "surface": "#252220",
+      "ratio": 5.843,
+      "required": 4.5
+    },
+    {
+      "mode": "dark",
+      "foreground": "focus",
+      "background": "bg",
+      "color": "#EAE7E4",
+      "surface": "#12100E",
+      "ratio": 15.413,
+      "required": 3
+    },
+    {
+      "mode": "dark",
+      "foreground": "focus",
+      "background": "bgSubtle",
+      "color": "#EAE7E4",
+      "surface": "#171513",
+      "ratio": 14.785,
+      "required": 3
+    },
+    {
+      "mode": "dark",
+      "foreground": "focus",
+      "background": "bgPanel",
+      "color": "#EAE7E4",
+      "surface": "#1A1816",
+      "ratio": 14.373,
+      "required": 3
+    },
+    {
+      "mode": "dark",
+      "foreground": "focus",
+      "background": "bgInset",
+      "color": "#EAE7E4",
+      "surface": "#252220",
+      "ratio": 12.835,
+      "required": 3
+    }
+  ],
+  "failures": []
+}

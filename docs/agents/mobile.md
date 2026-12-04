@@ -4,7 +4,8 @@
 
 Start with [setup and local checks](../../apps/mobile/README.md), then the relevant entry in
 [the mobile feature map](../README.md#mobile-feature-map). Save + Today's 5 defines capture/reader
-behavior; Unified timeline amends Home; scene-lifecycle repair defines native startup.
+behavior; later Home-row and For you amendments supersede older Home composition. Scene-lifecycle
+repair defines native startup. For web-parity work read the parity/handoff path in the map.
 Read only the affected requirements and prototype states, not the whole historical task ledger.
 
 Use generated `@cosmic-dolphin/api-client` for current contracts; existing bookmark/auth adapters
@@ -12,7 +13,8 @@ remain compatibility boundaries. [Architecture](../../apps/mobile/IMPLEMENTATION
 capture, owner isolation, restricted share keys and native scene lifetime.
 
 - UI values come from `docs/design-system/tokens.json` → `color.mobile` → generated theme.
-  Use the Plum override, preserve web tokens, serif content titles and sans controls.
+  Preserve web tokens. Compatibility renderers use Plum overrides; migrated parity renderers use
+  explicit web exports. Follow current component contracts, serif content titles and sans controls.
 - Every async list/surface needs loading, empty, error and processing states. Preserve accessibility,
   reduced motion, text scaling and source attribution. [Design overview](../design-system/README.md).
 - Maintain committed iOS/Android projects; never `expo prebuild --clean`. Preserve share extension,

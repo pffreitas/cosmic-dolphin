@@ -1,0 +1,96 @@
+{
+  "mode": "recovered",
+  "ids": {
+    "a": "dcb999d8-5775-4cb9-a2ca-54fb8dd13d5b",
+    "b": "553612d0-3708-4981-a5ef-f291d106c50d",
+    "author": "6fd5fae7-ba42-4875-832d-b91487566213"
+  },
+  "held": {},
+  "events": [
+    {
+      "method": "GET",
+      "path": "/api/v1/bookmarks/continue-reading",
+      "owner": "dcb999d8-5775-4cb9-a2ca-54fb8dd13d5b",
+      "phase": "issued"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/bookmarks/counts",
+      "owner": "dcb999d8-5775-4cb9-a2ca-54fb8dd13d5b",
+      "phase": "issued"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/bookmarks/continue-reading",
+      "owner": "dcb999d8-5775-4cb9-a2ca-54fb8dd13d5b",
+      "status": 200,
+      "phase": "acknowledged"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/bookmarks/counts",
+      "owner": "dcb999d8-5775-4cb9-a2ca-54fb8dd13d5b",
+      "status": 200,
+      "phase": "acknowledged"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/bookmarks/feed",
+      "owner": "dcb999d8-5775-4cb9-a2ca-54fb8dd13d5b",
+      "phase": "issued"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/share-keys",
+      "owner": "dcb999d8-5775-4cb9-a2ca-54fb8dd13d5b",
+      "phase": "issued"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/share-keys",
+      "owner": "dcb999d8-5775-4cb9-a2ca-54fb8dd13d5b",
+      "status": 404,
+      "phase": "acknowledged"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/bookmarks/feed",
+      "owner": "dcb999d8-5775-4cb9-a2ca-54fb8dd13d5b",
+      "status": 200,
+      "phase": "acknowledged"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/bookmarks/46956dc8-4e7a-4d0d-ac06-50d3f952e0a9/read",
+      "owner": "dcb999d8-5775-4cb9-a2ca-54fb8dd13d5b",
+      "phase": "issued"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/bookmarks/46956dc8-4e7a-4d0d-ac06-50d3f952e0a9/read",
+      "owner": "dcb999d8-5775-4cb9-a2ca-54fb8dd13d5b",
+      "status": 503,
+      "phase": "acknowledged"
+    }
+  ],
+  "bookmarks": [
+    {
+      "id": "46956dc8-4e7a-4d0d-ac06-50d3f952e0a9",
+      "user_id": "dcb999d8-5775-4cb9-a2ca-54fb8dd13d5b",
+      "title": "Recovered old reading",
+      "read_at": null,
+      "created_at": "2026-05-15T19:51:48.937Z",
+      "is_public": false,
+      "share_slug": null
+    },
+    {
+      "id": "6a91e6df-8f33-4f86-bdaf-ecfc56bbb0ba",
+      "user_id": "553612d0-3708-4981-a5ef-f291d106c50d",
+      "title": "Account B private reading",
+      "read_at": null,
+      "created_at": "2026-12-01T19:51:48.944Z",
+      "is_public": false,
+      "share_slug": null
+    }
+  ]
+}

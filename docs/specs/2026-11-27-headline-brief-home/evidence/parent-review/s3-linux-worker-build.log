@@ -1,0 +1,83 @@
+#0 building with "colima-headline-brief-proof-20261128" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 1.19kB done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/oven/bun:1.3.11
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/debian:bookworm-slim
+#3 DONE 0.5s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 732B done
+#4 DONE 0.0s
+
+#5 [browser 1/3] FROM docker.io/library/debian:bookworm-slim@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e
+#5 resolve docker.io/library/debian:bookworm-slim@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e done
+#5 DONE 0.0s
+
+#6 [stage-1  1/14] FROM docker.io/oven/bun:1.3.11@sha256:0733e50325078969732ebe3b15ce4c4be5082f18c4ac1a0f0ca4839c2e4e42a7
+#6 resolve docker.io/oven/bun:1.3.11@sha256:0733e50325078969732ebe3b15ce4c4be5082f18c4ac1a0f0ca4839c2e4e42a7 done
+#6 DONE 0.0s
+
+#7 [internal] load build context
+#7 transferring context: 95.73kB done
+#7 DONE 0.0s
+
+#8 [stage-1  6/14] COPY package.json bun.lock ./
+#8 CACHED
+
+#9 [stage-1  5/14] WORKDIR /app
+#9 CACHED
+
+#10 [stage-1  4/14] RUN lightpanda version
+#10 CACHED
+
+#11 [stage-1  7/14] COPY packages/shared/package.json ./packages/shared/
+#11 CACHED
+
+#12 [browser 3/3] RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl     && sh /tmp/install-lightpanda.sh /usr/local/bin/lightpanda
+#12 CACHED
+
+#13 [browser 2/3] COPY scripts/install-lightpanda.sh /tmp/install-lightpanda.sh
+#13 CACHED
+
+#14 [stage-1  8/14] COPY apps/worker/package.json ./apps/worker/
+#14 CACHED
+
+#15 [stage-1  2/14] COPY --from=browser /usr/local/bin/lightpanda /usr/local/bin/lightpanda
+#15 CACHED
+
+#16 [stage-1  3/14] COPY --from=browser /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
+#16 CACHED
+
+#17 [stage-1  9/14] RUN bun install
+#17 CACHED
+
+#18 [stage-1 10/14] COPY packages/shared ./packages/shared
+#18 DONE 0.0s
+
+#19 [stage-1 11/14] COPY apps/worker ./apps/worker
+#19 DONE 0.0s
+
+#20 [stage-1 12/14] COPY tsconfig.json ./
+#20 DONE 0.0s
+
+#21 [stage-1 13/14] RUN bun run --cwd packages/shared build
+#21 0.123 $ bun run tsc
+#21 DONE 36.3s
+
+#22 [stage-1 14/14] RUN bun run --cwd apps/worker build
+#22 0.114 $ nest build
+#22 DONE 23.3s
+
+#23 exporting to image
+#23 exporting layers 0.1s done
+#23 exporting manifest sha256:ce71af663eca25260fe2413509f6eb5f25710b30b2a85b6331fa3887c7df6db5 done
+#23 exporting config sha256:73ad529a18d75bde6588e6919c57f4c1f081f7b802587b3683ffe285882cd283 done
+#23 exporting attestation manifest sha256:aca78beb0cc8d21667fc0e30dd4b47b56952036d30f6ee903d649370288fff3c done
+#23 exporting manifest list sha256:2addb0793cabf22ce0e421d7d3c513fc4e4a53a3366a090db58cd84c64bf1f44 done
+#23 naming to docker.io/library/headline-brief-parent-worker:b903fbf7 done
+#23 DONE 0.1s

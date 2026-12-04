@@ -1,0 +1,2 @@
+$ node scripts/db-test-reset.mjs
+Applied 36 migrations to 127.0.0.1:55433.

@@ -104,6 +104,47 @@ model FeedRailResponse {
     people: FeedRailPerson[];
 }
 
+@doc("""
+    Which shelf a Home section is - docs/functional-spec/05-feed.md § Sections.
+
+    A stable identity for React keys and analytics. Clients never branch on
+    it: every section renders the same way, so a new kind ships as one server
+    registry entry and no client change.
+    """)
+enum HomeSectionKind {
+    recent_saves,
+}
+
+@doc("""
+    One shelf above the ranked For you feed: a server-authored title and the
+    items under it, in the order the server put them.
+    """)
+model HomeSection {
+    kind: HomeSectionKind;
+
+    @doc("Server-authored heading, rendered verbatim. \"Your last saves\".")
+    title: string;
+
+    @doc("""
+        The shelf's items. The same `FeedItem` as the ranked feed, so the
+        client's existing link, title, domain and age rules apply unchanged.
+        Never empty: a section with nothing in it is omitted.
+        """)
+    items: FeedItem[];
+}
+
+@doc("""
+    Home's sections - For you only.
+
+    The server owns which sections exist and their order. A section with no
+    items is omitted, and a section that failed to load is omitted rather than
+    failing the others. Clients render every returned section, in order, as
+    one generic shelf, and drop any ranked row already shown in a shelf.
+    """)
+model HomeSectionsResponse {
+    sections: HomeSection[];
+}
+
 model FeedError {
     error: string;
 }
@@ -155,6 +196,22 @@ interface Feed {
         @statusCode statusCode: 400;
         @body body: FeedError;
     } | {
+        @statusCode statusCode: 500;
+        @body body: FeedError;
+    };
+
+    @doc("""
+        Home's sections, shown above the ranked For you feed and only there -
+        docs/functional-spec/05-feed.md § Sections.
+
+        Ordered by the server, empty sections omitted. Clients render every
+        returned section generically as a shelf. Not load-bearing: a client
+        that cannot reach this route shows the ranked feed alone.
+        """)
+    @useAuth(BearerAuth)
+    @get
+    @route("/sections")
+    sections(): HomeSectionsResponse | {
         @statusCode statusCode: 500;
         @body body: FeedError;
     };

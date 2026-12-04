@@ -1,0 +1,734 @@
+{
+  "success": true,
+  "data": {
+    "nodes": [
+      {
+        "index": 0,
+        "type": "Application",
+        "role": "UIApplication",
+        "label": "Cosmic Dolphin",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 402,
+          "height": 874
+        },
+        "enabled": true,
+        "depth": 0,
+        "pid": 25729,
+        "hittable": false,
+        "ref": "e1",
+        "kind": "application"
+      },
+      {
+        "index": 1,
+        "parentIndex": 0,
+        "type": "TextField",
+        "role": "RCTUITextField",
+        "subrole": "UITextField",
+        "label": "Paste a link to save it, or search your library",
+        "value": "Paste a link or search",
+        "placeholder": "Paste a link or search",
+        "rect": {
+          "x": 91,
+          "y": 81,
+          "width": 294,
+          "height": 34
+        },
+        "enabled": true,
+        "depth": 1,
+        "password": false,
+        "editable": true,
+        "pid": 25729,
+        "hittable": true,
+        "ref": "e2",
+        "kind": "text-field"
+      },
+      {
+        "index": 2,
+        "parentIndex": 0,
+        "type": "ScrollView",
+        "role": "RCTEnhancedScrollView",
+        "subrole": "UIScrollView",
+        "rect": {
+          "x": 0,
+          "y": 162,
+          "width": 402,
+          "height": 650.0000000000005
+        },
+        "enabled": true,
+        "depth": 1,
+        "pid": 25729,
+        "hittable": true,
+        "hiddenContentAbove": true,
+        "hiddenContentBelow": true,
+        "ref": "e3",
+        "kind": "scroll-area"
+      },
+      {
+        "index": 3,
+        "parentIndex": 2,
+        "type": "Other",
+        "role": "RCTViewComponentView",
+        "subrole": "UIView",
+        "identifier": "swipe-card-unsafe",
+        "rect": {
+          "x": 16,
+          "y": 162,
+          "width": 370,
+          "height": 106.00016276041652
+        },
+        "enabled": true,
+        "depth": 2,
+        "pid": 25729,
+        "hittable": true,
+        "ref": "e4",
+        "kind": "other"
+      },
+      {
+        "index": 4,
+        "parentIndex": 3,
+        "type": "Other",
+        "role": "RCTViewComponentView",
+        "subrole": "UIView",
+        "identifier": "feed-card-unsafe",
+        "rect": {
+          "x": 4,
+          "y": 162,
+          "width": 394,
+          "height": 106.00016276041652
+        },
+        "enabled": true,
+        "depth": 3,
+        "pid": 25729,
+        "hittable": true,
+        "ref": "e5",
+        "kind": "other"
+      },
+      {
+        "index": 5,
+        "parentIndex": 3,
+        "type": "Button",
+        "role": "RCTViewComponentView",
+        "subrole": "UIView",
+        "label": "Open Saved from an app link",
+        "rect": {
+          "x": 16,
+          "y": 162,
+          "width": 370,
+          "height": 24.000162760416515
+        },
+        "enabled": true,
+        "depth": 3,
+        "pid": 25729,
+        "hittable": true,
+        "ref": "e6",
+        "kind": "button"
+      },
+      {
+        "index": 6,
+        "parentIndex": 3,
+        "type": "StaticText",
+        "role": "RCTParagraphComponentView",
+        "subrole": "UIView",
+        "label": "The source is not a web page.",
+        "rect": {
+          "x": 16,
+          "y": 189.99991861979152,
+          "width": 370,
+          "height": 25
+        },
+        "enabled": true,
+        "depth": 3,
+        "pid": 25729,
+        "hittable": true,
+        "ref": "e7",
+        "kind": "text"
+      },
+      {
+        "index": 7,
+        "parentIndex": 3,
+        "type": "Button",
+        "role": "RCTViewComponentView",
+        "subrole": "UIView",
+        "label": "Like on Saved from an app link",
+        "rect": {
+          "x": 8,
+          "y": 218.99991861979152,
+          "width": 44,
+          "height": 44
+        },
+        "enabled": true,
+        "depth": 3,
+        "pid": 25729,
+        "hittable": true,
+        "ref": "e8",
+        "kind": "button"
+      },
+      {
+        "index": 8,
+        "parentIndex": 3,
+        "type": "Button",
+        "role": "RCTViewComponentView",
+        "subrole": "UIView",
+        "label": "Comments on Saved from an app link",
+        "rect": {
+          "x": 54,
+          "y": 218.99991861979152,
+          "width": 44,
+          "height": 44
+        },
+        "enabled": true,
+        "depth": 3,
+        "pid": 25729,
+        "hittable": true,
+        "ref": "e9",
+        "kind": "button"
+      },
+      {
+        "index": 9,
+        "parentIndex": 3,
+        "type": "Button",
+        "role": "RCTViewComponentView",
+        "subrole": "UIView",
+        "label": "More actions for Saved from an app link",
+        "rect": {
+          "x": 350,
+          "y": 218.99991861979152,
+          "width": 44,
+          "height": 44
+        },
+        "enabled": true,
+        "depth": 3,
+        "pid": 25729,
+        "hittable": true,
+        "ref": "e10",
+        "kind": "button"
+      },
+      {
+        "index": 10,
+        "parentIndex": 2,
+        "type": "Other",
+        "role": "RCTViewComponentView",
+        "subrole": "UIView",
+        "identifier": "swipe-card-long-source",
+        "rect": {
+          "x": 16,
+          "y": 267.9999186197915,
+          "width": 370,
+          "height": 242.66650390625
+        },
+        "enabled": true,
+        "depth": 2,
+        "pid": 25729,
+        "hittable": true,
+        "ref": "e11",
+        "kind": "other"
+      },
+      {
+        "index": 11,
+        "parentIndex": 10,
+        "type": "Other",
+        "role": "RCTViewComponentView",
+        "subrole": "UIView",
+        "identifier": "feed-card-long-source",
+        "rect": {
+          "x": 4,
+          "y": 267.9999186197915,
+          "width": 394,
+          "height": 242.66650390625
+        },
+        "enabled": true,
+        "depth": 3,
+        "pid": 25729,
+        "hittable": true,
+        "ref": "e12",
+        "kind": "other"
+      },
+      {
+        "index": 12,
+        "parentIndex": 10,
+        "type": "Link",
+        "role": "RCTViewComponentView",
+        "subrole": "UIView",
+        "label": "Open original source: a-very-long-publisher-domain-that-still-needs-to-wrap-without-hiding-the-headline-or-pushing-its-save-age-outside-the-row.example",
+        "rect": {
+          "x": 16,
+          "y": 267.9999186197915,
+          "width": 307.3333435058594,
+          "height": 84
+        },
+        "enabled": true,
+        "depth": 3,
+        "pid": 25729,
+        "hittable": true,
+        "ref": "e13",
+        "kind": "link"
+      },
+      {
+        "index": 13,
+        "parentIndex": 10,
+        "type": "StaticText",
+        "role": "RCTParagraphComponentView",
+        "subrole": "UIView",
+        "label": "3w ago",
+        "rect": {
+          "x": 342.3333435058594,
+          "y": 303.9999186197915,
+          "width": 43.666656494140625,
+          "height": 24
+        },
+        "enabled": true,
+        "depth": 3,
+        "pid": 25729,
+        "hittable": true,
+        "ref": "e14",
+        "kind": "text"
+      },
+      {
+        "index": 14,
+        "parentIndex": 10,
+        "type": "Button",
+        "role": "RCTViewComponentView",
+        "subrole": "UIView",
+        "label": "Open The source wraps without losing the save age",
+        "rect": {
+          "x": 16,
+          "y": 351.9999186197915,
+          "width": 370,
+          "height": 52
+        },
+        "enabled": true,
+        "depth": 3,
+        "pid": 25729,
+        "hittable": true,
+        "ref": "e15",
+        "kind": "button"
+      },
+      {
+        "index": 15,
+        "parentIndex": 10,
+        "type": "StaticText",
+        "role": "RCTParagraphComponentView",
+        "subrole": "UIView",
+        "label": "Walking and cycling streets gained shoppers in 11 of 14 studied locations.",
+        "rect": {
+          "x": 16,
+          "y": 407.9999186197915,
+          "width": 370,
+          "height": 49.66650390625
+        },
+        "enabled": true,
+        "depth": 3,
+        "pid": 25729,
+        "hittable": true,
+        "ref": "e16",
+        "kind": "text"
+      },
+      {
+        "index": 16,
+        "parentIndex": 10,
+        "type": "Button",
+        "role": "RCTViewComponentView",
+        "subrole": "UIView",
+        "label": "Expand brief: The source wraps without losing the save age",
+        "rect": {
+          "x": 8,
+          "y": 461.6665903727212,
+          "width": 79,
+          "height": 44
+        },
+        "enabled": true,
+        "depth": 3,
+        "pid": 25729,
+        "hittable": true,
+        "ref": "e17",
+        "kind": "button"
+      },
+      {
+        "index": 17,
+        "parentIndex": 10,
+        "type": "Button",
+        "role": "RCTViewComponentView",
+        "subrole": "UIView",
+        "label": "Like on The source wraps without losing the save age",
+        "rect": {
+          "x": 95,
+          "y": 461.6665903727212,
+          "width": 45.33332824707031,
+          "height": 44
+        },
+        "enabled": true,
+        "selected": true,
+        "depth": 3,
+        "pid": 25729,
+        "hittable": true,
+        "ref": "e18",
+        "kind": "button"
+      },
+      {
+        "index": 18,
+        "parentIndex": 10,
+        "type": "Button",
+        "role": "RCTViewComponentView",
+        "subrole": "UIView",
+        "label": "Comments on The source wraps without losing the save age",
+        "rect": {
+          "x": 142.33333206176758,
+          "y": 461.6665903727212,
+          "width": 44,
+          "height": 44
+        },
+        "enabled": true,
+        "depth": 3,
+        "pid": 25729,
+        "hittable": true,
+        "ref": "e19",
+        "kind": "button"
+      },
+      {
+        "index": 19,
+        "parentIndex": 10,
+        "type": "Button",
+        "role": "RCTViewComponentView",
+        "subrole": "UIView",
+        "label": "More actions for The source wraps without losing the save age",
+        "rect": {
+          "x": 350,
+          "y": 461.6665903727212,
+          "width": 44,
+          "height": 44
+        },
+        "enabled": true,
+        "depth": 3,
+        "pid": 25729,
+        "hittable": true,
+        "ref": "e20",
+        "kind": "button"
+      },
+      {
+        "index": 20,
+        "parentIndex": 2,
+        "type": "Other",
+        "role": "RCTViewComponentView",
+        "subrole": "UIView",
+        "identifier": "swipe-card-short-source",
+        "rect": {
+          "x": 16,
+          "y": 510.6666666666665,
+          "width": 370,
+          "height": 170
+        },
+        "enabled": true,
+        "depth": 2,
+        "pid": 25729,
+        "hittable": true,
+        "ref": "e21",
+        "kind": "other"
+      },
+      {
+        "index": 21,
+        "parentIndex": 20,
+        "type": "Other",
+        "role": "RCTViewComponentView",
+        "subrole": "UIView",
+        "identifier": "feed-card-short-source",
+        "rect": {
+          "x": 4,
+          "y": 510.6666666666665,
+          "width": 394,
+          "height": 170
+        },
+        "enabled": true,
+        "depth": 3,
+        "pid": 25729,
+        "hittable": true,
+        "ref": "e22",
+        "kind": "other"
+      },
+      {
+        "index": 22,
+        "parentIndex": 20,
+        "type": "Link",
+        "role": "RCTViewComponentView",
+        "subrole": "UIView",
+        "label": "Open original source: ft.com",
+        "rect": {
+          "x": 16,
+          "y": 510.6666666666665,
+          "width": 44,
+          "height": 44
+        },
+        "enabled": true,
+        "depth": 3,
+        "pid": 25729,
+        "hittable": true,
+        "ref": "e23",
+        "kind": "link"
+      },
+      {
+        "index": 23,
+        "parentIndex": 20,
+        "type": "StaticText",
+        "role": "RCTParagraphComponentView",
+        "subrole": "UIView",
+        "label": "3w ago",
+        "rect": {
+          "x": 79,
+          "y": 526.6666666666665,
+          "width": 43.666664123535156,
+          "height": 24
+        },
+        "enabled": true,
+        "depth": 3,
+        "pid": 25729,
+        "hittable": true,
+        "ref": "e24",
+        "kind": "text"
+      },
+      {
+        "index": 24,
+        "parentIndex": 20,
+        "type": "Button",
+        "role": "RCTViewComponentView",
+        "subrole": "UIView",
+        "label": "Open A short source remains easy to tap",
+        "rect": {
+          "x": 16,
+          "y": 554.6666666666665,
+          "width": 370,
+          "height": 44
+        },
+        "enabled": true,
+        "depth": 3,
+        "pid": 25729,
+        "hittable": true,
+        "ref": "e25",
+        "kind": "button"
+      },
+      {
+        "index": 25,
+        "parentIndex": 20,
+        "type": "StaticText",
+        "role": "RCTParagraphComponentView",
+        "subrole": "UIView",
+        "label": "Short domains need the same targets as long ones.",
+        "rect": {
+          "x": 16,
+          "y": 602.6666666666665,
+          "width": 370,
+          "height": 25
+        },
+        "enabled": true,
+        "depth": 3,
+        "pid": 25729,
+        "hittable": true,
+        "ref": "e26",
+        "kind": "text"
+      },
+      {
+        "index": 26,
+        "parentIndex": 20,
+        "type": "Button",
+        "role": "RCTViewComponentView",
+        "subrole": "UIView",
+        "label": "Expand brief: A short source remains easy to tap",
+        "rect": {
+          "x": 8,
+          "y": 631.6666666666665,
+          "width": 79,
+          "height": 44
+        },
+        "enabled": true,
+        "depth": 3,
+        "pid": 25729,
+        "hittable": true,
+        "ref": "e27",
+        "kind": "button"
+      },
+      {
+        "index": 27,
+        "parentIndex": 20,
+        "type": "Button",
+        "role": "RCTViewComponentView",
+        "subrole": "UIView",
+        "label": "Like on A short source remains easy to tap",
+        "rect": {
+          "x": 95,
+          "y": 631.6666666666665,
+          "width": 45.33332824707031,
+          "height": 44
+        },
+        "enabled": true,
+        "selected": true,
+        "depth": 3,
+        "pid": 25729,
+        "hittable": true,
+        "ref": "e28",
+        "kind": "button"
+      },
+      {
+        "index": 28,
+        "parentIndex": 20,
+        "type": "Button",
+        "role": "RCTViewComponentView",
+        "subrole": "UIView",
+        "label": "Comments on A short source remains easy to tap",
+        "rect": {
+          "x": 142.33333206176758,
+          "y": 631.6666666666665,
+          "width": 44,
+          "height": 44
+        },
+        "enabled": true,
+        "depth": 3,
+        "pid": 25729,
+        "hittable": true,
+        "ref": "e29",
+        "kind": "button"
+      },
+      {
+        "index": 29,
+        "parentIndex": 20,
+        "type": "Button",
+        "role": "RCTViewComponentView",
+        "subrole": "UIView",
+        "label": "More actions for A short source remains easy to tap",
+        "rect": {
+          "x": 350,
+          "y": 631.6666666666665,
+          "width": 44,
+          "height": 44
+        },
+        "enabled": true,
+        "depth": 3,
+        "pid": 25729,
+        "hittable": true,
+        "ref": "e30",
+        "kind": "button"
+      },
+      {
+        "index": 30,
+        "parentIndex": 2,
+        "type": "StaticText",
+        "role": "RCTParagraphComponentView",
+        "subrole": "UIView",
+        "label": "This week in your library",
+        "rect": {
+          "x": 37,
+          "y": 717.6666666666665,
+          "width": 328,
+          "height": 17.66650390625
+        },
+        "enabled": true,
+        "depth": 2,
+        "pid": 25729,
+        "hittable": true,
+        "ref": "e31",
+        "kind": "text"
+      },
+      {
+        "index": 31,
+        "parentIndex": 2,
+        "type": "Button",
+        "role": "RCTViewComponentView",
+        "subrole": "UIView",
+        "label": "Open digest: Six of your saves make the same case about shipping with models",
+        "rect": {
+          "x": 37,
+          "y": 737.3333346048989,
+          "width": 328,
+          "height": 52
+        },
+        "enabled": true,
+        "depth": 2,
+        "pid": 25729,
+        "hittable": true,
+        "ref": "e32",
+        "kind": "button"
+      },
+      {
+        "index": 32,
+        "parentIndex": 2,
+        "type": "StaticText",
+        "role": "RCTParagraphComponentView",
+        "subrole": "UIView",
+        "label": "They agree that model behaviour drifts under you; each keeps a small evaluation set.",
+        "rect": {
+          "x": 37,
+          "y": 793.3333307902017,
+          "width": 328,
+          "height": 18.666669209798783
+        },
+        "enabled": true,
+        "depth": 2,
+        "pid": 25729,
+        "hittable": true,
+        "ref": "e33",
+        "kind": "text"
+      },
+      {
+        "index": 33,
+        "parentIndex": 0,
+        "type": "Button",
+        "role": "RCTViewComponentView",
+        "subrole": "UIView",
+        "label": "Open navigation",
+        "rect": {
+          "x": 16,
+          "y": 776,
+          "width": 48,
+          "height": 48
+        },
+        "enabled": true,
+        "depth": 1,
+        "pid": 25729,
+        "hittable": true,
+        "ref": "e34",
+        "kind": "button"
+      }
+    ],
+    "truncated": false,
+    "appName": "com.cosmicdolphin.app",
+    "appBundleId": "com.cosmicdolphin.app",
+    "visibility": {
+      "partial": true,
+      "visibleNodeCount": 34,
+      "totalNodeCount": 34,
+      "reasons": [
+        "scroll-hidden-above",
+        "scroll-hidden-below"
+      ]
+    },
+    "keyboard": {
+      "kind": "absent",
+      "treeBound": true
+    },
+    "viewport": {
+      "width": 402,
+      "height": 874
+    },
+    "presentedSurface": "absent",
+    "snapshotQualityNotes": [
+      {
+        "code": "regular-geometry-clipped",
+        "clippedNodeCount": 12,
+        "droppedNodeCount": 257
+      }
+    ],
+    "snapshotDiagnostics": {
+      "stats": {
+        "count": 8,
+        "p50Ms": 119,
+        "p95Ms": 149,
+        "maxMs": 149,
+        "slowThresholdMs": 1500,
+        "platform": "ios",
+        "backends": {
+          "simulator-ax-bridge": 8
+        }
+      }
+    },
+    "refsGeneration": 219493
+  }
+}

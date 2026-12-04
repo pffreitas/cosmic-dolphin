@@ -1,0 +1,115 @@
+  console.warn
+    ⚠️ API URL not set! Check your .env file.
+
+       7 |
+       8 | if (!API_BASE_URL) {
+    >  9 |   console.warn("⚠️ API URL not set! Check your .env file.");
+         |           ^
+      10 | }
+      11 |
+      12 | // Bookmark types matching the API response
+
+      at Object.warn (lib/api.ts:9:11)
+      at Object.require (app/bookmark/[id].tsx:29:1)
+      at Object.require (components/__tests__/bookmark-actions.test.tsx:6:1)
+
+  console.log
+    HTTP proof request http://127.0.0.1:32773/api/v1/bookmarks/feed?scope=for_you&limit=15
+
+      at log (components/__tests__/bookmark-actions.test.tsx:368:13)
+
+  console.log
+    HTTP proof response 200
+
+      at ClientRequest.log (components/__tests__/bookmark-actions.test.tsx:370:15)
+
+  console.log
+    HTTP proof request http://127.0.0.1:32773/api/v1/bookmarks/feed?scope=for_you&limit=15
+
+      at log (components/__tests__/bookmark-actions.test.tsx:368:13)
+
+  console.log
+    HTTP proof request http://127.0.0.1:32773/api/v1/bookmarks/continue-reading?limit=3
+
+      at log (components/__tests__/bookmark-actions.test.tsx:368:13)
+
+  console.log
+    HTTP proof request http://127.0.0.1:32773/api/v1/bookmarks/counts
+
+      at log (components/__tests__/bookmark-actions.test.tsx:368:13)
+
+  console.log
+    HTTP proof response 200
+
+      at ClientRequest.log (components/__tests__/bookmark-actions.test.tsx:370:15)
+
+  console.log
+    HTTP proof response 200
+
+      at ClientRequest.log (components/__tests__/bookmark-actions.test.tsx:370:15)
+
+  console.log
+    HTTP proof response 200
+
+      at ClientRequest.log (components/__tests__/bookmark-actions.test.tsx:370:15)
+
+  console.log
+    HTTP proof request http://127.0.0.1:32773/api/v1/picks/today?tz=UTC
+
+      at log (components/__tests__/bookmark-actions.test.tsx:368:13)
+
+  console.log
+    HTTP proof request http://127.0.0.1:32773/api/v1/bookmarks/3fcc0f64-f697-48fe-b9c8-35ef21ffe5c6
+
+      at log (components/__tests__/bookmark-actions.test.tsx:368:13)
+
+  console.log
+    HTTP proof response 200
+
+      at ClientRequest.log (components/__tests__/bookmark-actions.test.tsx:370:15)
+
+  console.log
+    HTTP proof response 200
+
+      at ClientRequest.log (components/__tests__/bookmark-actions.test.tsx:370:15)
+
+  console.log
+    HTTP proof request http://127.0.0.1:32773/api/v1/bookmarks/3fcc0f64-f697-48fe-b9c8-35ef21ffe5c6/comments
+
+      at log (components/__tests__/bookmark-actions.test.tsx:368:13)
+
+  console.log
+    HTTP proof request http://127.0.0.1:32773/api/v1/bookmarks/3fcc0f64-f697-48fe-b9c8-35ef21ffe5c6/content
+
+      at log (components/__tests__/bookmark-actions.test.tsx:368:13)
+
+
+  ●  Cannot log after tests are done. Did you forget to wait for something async in your test?
+    Attempted to log "HTTP proof response 404".
+
+      368 |     console.log("HTTP proof request", String(input));
+      369 |     const request = require("node:http").request(String(input), { method: init?.method ?? "GET", headers: Object.fromEntries(new Headers(init?.headers).entries()) }, (response: import("node:http").IncomingMessage) => {
+    > 370 |       console.log("HTTP proof response", response.statusCode);
+          |               ^
+      371 |       const chunks: Buffer[] = [];
+      372 |       response.on("data", (chunk: Buffer) => chunks.push(chunk));
+      373 |       response.on("end", () => resolve(new Response(Buffer.concat(chunks).toString(), { status: response.statusCode })));
+
+      at console.log (../../node_modules/@jest/console/build/CustomConsole.js:141:10)
+      at ClientRequest.log (components/__tests__/bookmark-actions.test.tsx:370:15)
+
+
+  ●  Cannot log after tests are done. Did you forget to wait for something async in your test?
+    Attempted to log "HTTP proof response 404".
+
+      368 |     console.log("HTTP proof request", String(input));
+      369 |     const request = require("node:http").request(String(input), { method: init?.method ?? "GET", headers: Object.fromEntries(new Headers(init?.headers).entries()) }, (response: import("node:http").IncomingMessage) => {
+    > 370 |       console.log("HTTP proof response", response.statusCode);
+          |               ^
+      371 |       const chunks: Buffer[] = [];
+      372 |       response.on("data", (chunk: Buffer) => chunks.push(chunk));
+      373 |       response.on("end", () => resolve(new Response(Buffer.concat(chunks).toString(), { status: response.statusCode })));
+
+      at console.log (../../node_modules/@jest/console/build/CustomConsole.js:141:10)
+      at ClientRequest.log (components/__tests__/bookmark-actions.test.tsx:370:15)
+

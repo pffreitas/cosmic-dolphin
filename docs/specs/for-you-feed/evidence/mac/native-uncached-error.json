@@ -1,0 +1,159 @@
+{
+  "mode": "error",
+  "ids": {
+    "a": "dcb999d8-5775-4cb9-a2ca-54fb8dd13d5b",
+    "b": "553612d0-3708-4981-a5ef-f291d106c50d",
+    "author": "6fd5fae7-ba42-4875-832d-b91487566213"
+  },
+  "held": {},
+  "events": [
+    {
+      "method": "GET",
+      "path": "/api/v1/bookmarks/continue-reading",
+      "owner": "dcb999d8-5775-4cb9-a2ca-54fb8dd13d5b",
+      "phase": "issued"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/bookmarks/continue-reading",
+      "owner": "dcb999d8-5775-4cb9-a2ca-54fb8dd13d5b",
+      "status": 200,
+      "phase": "acknowledged"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/bookmarks/counts",
+      "owner": "dcb999d8-5775-4cb9-a2ca-54fb8dd13d5b",
+      "phase": "issued"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/bookmarks/feed",
+      "owner": "dcb999d8-5775-4cb9-a2ca-54fb8dd13d5b",
+      "status": 200,
+      "phase": "acknowledged"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/bookmarks/counts",
+      "owner": "dcb999d8-5775-4cb9-a2ca-54fb8dd13d5b",
+      "status": 200,
+      "phase": "acknowledged"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/bookmarks/feed",
+      "owner": "dcb999d8-5775-4cb9-a2ca-54fb8dd13d5b",
+      "phase": "issued"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/bookmarks/feed",
+      "owner": "dcb999d8-5775-4cb9-a2ca-54fb8dd13d5b",
+      "status": 503,
+      "phase": "acknowledged"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/bookmarks/continue-reading",
+      "owner": "dcb999d8-5775-4cb9-a2ca-54fb8dd13d5b",
+      "phase": "issued"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/bookmarks/counts",
+      "owner": "dcb999d8-5775-4cb9-a2ca-54fb8dd13d5b",
+      "phase": "issued"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/bookmarks/continue-reading",
+      "owner": "dcb999d8-5775-4cb9-a2ca-54fb8dd13d5b",
+      "status": 200,
+      "phase": "acknowledged"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/share-keys",
+      "owner": "dcb999d8-5775-4cb9-a2ca-54fb8dd13d5b",
+      "phase": "issued"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/share-keys",
+      "owner": "dcb999d8-5775-4cb9-a2ca-54fb8dd13d5b",
+      "status": 404,
+      "phase": "acknowledged"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/bookmarks/counts",
+      "owner": "dcb999d8-5775-4cb9-a2ca-54fb8dd13d5b",
+      "status": 200,
+      "phase": "acknowledged"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/bookmarks/continue-reading",
+      "owner": "6fd5fae7-ba42-4875-832d-b91487566213",
+      "phase": "issued"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/bookmarks/counts",
+      "owner": "6fd5fae7-ba42-4875-832d-b91487566213",
+      "phase": "issued"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/bookmarks/continue-reading",
+      "owner": "6fd5fae7-ba42-4875-832d-b91487566213",
+      "status": 200,
+      "phase": "acknowledged"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/share-keys",
+      "owner": "6fd5fae7-ba42-4875-832d-b91487566213",
+      "phase": "issued"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/share-keys",
+      "owner": "6fd5fae7-ba42-4875-832d-b91487566213",
+      "status": 404,
+      "phase": "acknowledged"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/bookmarks/feed",
+      "owner": "6fd5fae7-ba42-4875-832d-b91487566213",
+      "phase": "issued"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/bookmarks/feed",
+      "owner": "6fd5fae7-ba42-4875-832d-b91487566213",
+      "status": 503,
+      "phase": "acknowledged"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/bookmarks/counts",
+      "owner": "6fd5fae7-ba42-4875-832d-b91487566213",
+      "status": 200,
+      "phase": "acknowledged"
+    }
+  ],
+  "bookmarks": [
+    {
+      "id": "503011d5-9b6f-4f27-8e21-543d0df2e53d",
+      "user_id": "553612d0-3708-4981-a5ef-f291d106c50d",
+      "title": "Account B private reading",
+      "read_at": null,
+      "created_at": "2026-12-01T20:00:18.851Z",
+      "is_public": false,
+      "share_slug": null
+    }
+  ]
+}

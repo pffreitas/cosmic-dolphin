@@ -12,7 +12,7 @@ import { SkipLink } from "@/components/shell/app-shell";
 import { Button } from "@/components/ui/button";
 import { createClient } from "@/utils/supabase/server";
 
-const shareImage = new URL("reading/bookmark-manager.jpg", homepage).href;
+const shareImage = new URL("reading/bookmark-manager-v0.jpg", homepage).href;
 const imageAlt = "Cosmic Dolphin — Close the tabs. Keep the ideas.";
 
 export const metadata: Metadata = {

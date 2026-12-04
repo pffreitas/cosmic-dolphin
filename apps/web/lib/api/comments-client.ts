@@ -4,7 +4,7 @@ import {
   CommentsResponse,
   DeleteCommentResponse,
 } from "@cosmic-dolphin/api-client";
-import { getConfiguration } from "@/lib/api/bookmarks-client";
+import { configurationFor, getConfiguration } from "@/lib/api/bookmarks-client";
 
 /**
  * Comments and reports, for the thread D12 builds.
@@ -65,14 +65,14 @@ async function toCommentError(error: unknown): Promise<CommentRequestError> {
 }
 
 export namespace CommentsClientAPI {
-  async function api(): Promise<CommentsApi> {
-    return new CommentsApi(await getConfiguration());
+  async function api(ownerId?: string): Promise<CommentsApi> {
+    return new CommentsApi(await (ownerId ? configurationFor(ownerId) : getConfiguration()));
   }
 
   /** The thread, chronological. Throws 404 when the bookmark is not visible. */
-  export async function list(bookmarkId: string): Promise<CommentsResponse> {
+  export async function list(bookmarkId: string, ownerId?: string): Promise<CommentsResponse> {
     try {
-      return await (await api()).bookmarkCommentsList({ id: bookmarkId });
+      return await (await api(ownerId)).bookmarkCommentsList({ id: bookmarkId });
     } catch (error) {
       throw await toCommentError(error);
     }
@@ -90,10 +90,11 @@ export namespace CommentsClientAPI {
     bookmarkId: string,
     body: string,
     parentId?: string,
+    ownerId?: string,
   ): Promise<Comment> {
     try {
       return await (
-        await api()
+        await api(ownerId)
       ).bookmarkCommentsCreate({
         id: bookmarkId,
         createCommentRequest: { body, ...(parentId ? { parentId } : {}) },
@@ -104,10 +105,10 @@ export namespace CommentsClientAPI {
   }
 
   /** Refused with 403 once the 15-minute window has closed. */
-  export async function update(id: string, body: string): Promise<Comment> {
+  export async function update(id: string, body: string, ownerId?: string): Promise<Comment> {
     try {
       return await (
-        await api()
+        await api(ownerId)
       ).commentsUpdate({ id, updateCommentRequest: { body } });
     } catch (error) {
       throw await toCommentError(error);
@@ -119,9 +120,9 @@ export namespace CommentsClientAPI {
    * back in `comment` and the caller must swap it in rather than removing the
    * row — its replies are still hanging off it.
    */
-  export async function remove(id: string): Promise<DeleteCommentResponse> {
+  export async function remove(id: string, ownerId?: string): Promise<DeleteCommentResponse> {
     try {
-      return await (await api()).commentsRemove({ id });
+      return await (await api(ownerId)).commentsRemove({ id });
     } catch (error) {
       throw await toCommentError(error);
     }
@@ -136,9 +137,10 @@ export namespace CommentsClientAPI {
   export async function report(
     target: { bookmarkId: string } | { commentId: string },
     reason: string,
+    ownerId?: string,
   ): Promise<void> {
     try {
-      await (await api()).reportsCreate({
+      await (await api(ownerId)).reportsCreate({
         createReportRequest: { ...target, reason },
       });
     } catch (error) {

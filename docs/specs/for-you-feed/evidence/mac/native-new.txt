@@ -1,0 +1,23 @@
+Page: com.cosmicdolphin.app
+App: com.cosmicdolphin.app
+Snapshot: 19 visible nodes
+@e1 [application] "Cosmic Dolphin"
+@e2 [text-field] "Paste a link or search" [editable]
+@e3 [scroll-area] [scrollable]
+  [content below scroll-area hidden]
+@e4 [text] "Save your first link."
+@e5 [text] "Paste a URL and it is yours in a second — summarised, tagged and filed while you carry on. Home fills in as you save."
+@e6 [text-field] "https://" [editable]
+@e7 [button] "Save link"
+@e8 [text] "Try one of these"
+@e9 [button] "every.to"
+@e10 [button] "stratechery.com"
+@e11 [button] "arxiv.org"
+@e12 [other] "What happens when you save"
+@e13 [text] "1. It lands in your library"
+@e14 [text] "A row appears the moment you paste — readable before anything else happens."
+@e15 [text] "2. Cosmic writes a brief"
+@e16 [text] "A short summary and the points worth keeping, naming the page it came from."
+@e17 [text] "3. It gets filed, and Home fills in"
+@e18 [text] "Collections form as you save; move anything and it stays where you put it."
+@e19 [button] "Open navigation"

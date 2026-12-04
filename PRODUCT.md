@@ -67,8 +67,9 @@ not by popularity.
 ## Brand Commitments
 
 - **Name:** Cosmic Dolphin. "Cosmic" is a quiet metaphor for depth and connection: subtle brand,
-  serious product. The current brandmark is the teal dolphin, luminous violet orbit, and guiding star,
-  shared across headers, icons, and splash screens in both themes on the Plum shadow gradient capsule (October 24, 2026 selection).
+  serious product. The approved identity is the flat Gargantua v0 mark.
+  Follow the [current identity standards](docs/design-system/logo-study/README.md) for lockups,
+  platform assets and placement. Earlier dolphin artwork and capsule selections are historical.
   Illustration stays within these brand placements; emoji is not used as the brandmark.
 - **Voice:** calm, plain, sentence case everywhere. Explanations are one sentence, in the second
   person, in plain language ("why this appeared"). Errors name the problem and the way back.

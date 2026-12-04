@@ -1,0 +1,1710 @@
+$ vitest run components/feed/__tests__/home-view.dom.test.tsx
+
+ RUN  v4.0.18 /Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web
+
+stderr | components/feed/__tests__/home-view.dom.test.tsx > Expand > hydrates collapsed from the server render, then restores browser memory
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/react-redux/dist/react-redux.mjs:847:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at HomeEdition (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:532:3)
+    at HomeView (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:524:58)
+    at ToastProvider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/toast.tsx:30:26)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/react-redux/dist/react-redux.mjs:847:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at DropdownMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:66:5)
+    at FeedbackMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:142:3)
+    at span
+    at div
+    at div
+    at article
+    at HomeBookmarkRow (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-row.tsx:336:28)
+    at div
+    at section
+    at div
+    at div
+    at div
+    at HomeEdition (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:532:3)
+    at HomeView (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:524:58)
+    at ToastProvider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/toast.tsx:30:26)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/react-redux/dist/react-redux.mjs:847:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at DropdownMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:66:5)
+    at FeedbackMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:142:3)
+    at span
+    at div
+    at div
+    at article
+    at HomeBookmarkRow (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-row.tsx:336:28)
+    at div
+    at section
+    at div
+    at div
+    at div
+    at HomeEdition (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:532:3)
+    at HomeView (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:524:58)
+    at ToastProvider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/toast.tsx:30:26)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/react-redux/dist/react-redux.mjs:847:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at Presence (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-presence/dist/index.mjs:25:11)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at MenuPortal (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/dist/index.mjs:162:11)
+    at DropdownMenuPortal (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:136:11)
+    at /Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/dropdown-menu.tsx:103:65
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-popper/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Popper (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-popper/dist/index.mjs:41:11)
+    at Menu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/dist/index.mjs:105:11)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at DropdownMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:66:5)
+    at FeedbackMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:142:3)
+    at span
+    at div
+    at div
+    at article
+    at HomeBookmarkRow (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-row.tsx:336:28)
+    at div
+    at section
+    at div
+    at div
+    at div
+    at HomeEdition (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:532:3)
+    at HomeView (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:524:58)
+    at ToastProvider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/toast.tsx:30:26)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/react-redux/dist/react-redux.mjs:847:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at Presence (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-presence/dist/index.mjs:25:11)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at MenuPortal (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/dist/index.mjs:162:11)
+    at DropdownMenuPortal (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:136:11)
+    at /Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/dropdown-menu.tsx:103:65
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-popper/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Popper (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-popper/dist/index.mjs:41:11)
+    at Menu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/dist/index.mjs:105:11)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at DropdownMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:66:5)
+    at FeedbackMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:142:3)
+    at span
+    at div
+    at div
+    at article
+    at HomeBookmarkRow (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-row.tsx:336:28)
+    at div
+    at section
+    at div
+    at div
+    at div
+    at HomeEdition (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:532:3)
+    at HomeView (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:524:58)
+    at ToastProvider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/toast.tsx:30:26)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/react-redux/dist/react-redux.mjs:847:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at DropdownMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:66:5)
+    at FeedbackMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:142:3)
+    at span
+    at div
+    at div
+    at article
+    at HomeBookmarkRow (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-row.tsx:336:28)
+    at div
+    at section
+    at div
+    at div
+    at div
+    at HomeEdition (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:532:3)
+    at HomeView (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:524:58)
+    at ToastProvider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/toast.tsx:30:26)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/react-redux/dist/react-redux.mjs:847:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at DropdownMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:66:5)
+    at FeedbackMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:142:3)
+    at span
+    at div
+    at div
+    at article
+    at HomeBookmarkRow (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-row.tsx:336:28)
+    at div
+    at section
+    at div
+    at div
+    at div
+    at HomeEdition (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:532:3)
+    at HomeView (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:524:58)
+    at ToastProvider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/toast.tsx:30:26)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/react-redux/dist/react-redux.mjs:847:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at Presence (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-presence/dist/index.mjs:25:11)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at MenuPortal (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/dist/index.mjs:162:11)
+    at DropdownMenuPortal (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:136:11)
+    at /Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/dropdown-menu.tsx:103:65
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-popper/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Popper (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-popper/dist/index.mjs:41:11)
+    at Menu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/dist/index.mjs:105:11)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at DropdownMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:66:5)
+    at FeedbackMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:142:3)
+    at span
+    at div
+    at div
+    at article
+    at HomeBookmarkRow (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-row.tsx:336:28)
+    at div
+    at section
+    at div
+    at div
+    at div
+    at HomeEdition (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:532:3)
+    at HomeView (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:524:58)
+    at ToastProvider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/toast.tsx:30:26)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/react-redux/dist/react-redux.mjs:847:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at Presence (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-presence/dist/index.mjs:25:11)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at MenuPortal (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/dist/index.mjs:162:11)
+    at DropdownMenuPortal (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:136:11)
+    at /Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/dropdown-menu.tsx:103:65
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-popper/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Popper (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-popper/dist/index.mjs:41:11)
+    at Menu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/dist/index.mjs:105:11)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at DropdownMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:66:5)
+    at FeedbackMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:142:3)
+    at span
+    at div
+    at div
+    at article
+    at HomeBookmarkRow (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-row.tsx:336:28)
+    at div
+    at section
+    at div
+    at div
+    at div
+    at HomeEdition (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:532:3)
+    at HomeView (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:524:58)
+    at ToastProvider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/toast.tsx:30:26)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/react-redux/dist/react-redux.mjs:847:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at DropdownMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:66:5)
+    at FeedbackMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:142:3)
+    at span
+    at div
+    at div
+    at article
+    at HomeBookmarkRow (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-row.tsx:336:28)
+    at div
+    at section
+    at div
+    at div
+    at div
+    at HomeEdition (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:532:3)
+    at HomeView (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:524:58)
+    at ToastProvider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/toast.tsx:30:26)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/react-redux/dist/react-redux.mjs:847:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at DropdownMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:66:5)
+    at FeedbackMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:142:3)
+    at span
+    at div
+    at div
+    at article
+    at HomeBookmarkRow (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-row.tsx:336:28)
+    at div
+    at section
+    at div
+    at div
+    at div
+    at HomeEdition (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:532:3)
+    at HomeView (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:524:58)
+    at ToastProvider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/toast.tsx:30:26)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/react-redux/dist/react-redux.mjs:847:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at Presence (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-presence/dist/index.mjs:25:11)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at MenuPortal (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/dist/index.mjs:162:11)
+    at DropdownMenuPortal (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:136:11)
+    at /Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/dropdown-menu.tsx:103:65
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-popper/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Popper (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-popper/dist/index.mjs:41:11)
+    at Menu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/dist/index.mjs:105:11)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at DropdownMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:66:5)
+    at FeedbackMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:142:3)
+    at span
+    at div
+    at div
+    at article
+    at HomeBookmarkRow (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-row.tsx:336:28)
+    at div
+    at section
+    at div
+    at div
+    at div
+    at HomeEdition (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:532:3)
+    at HomeView (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:524:58)
+    at ToastProvider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/toast.tsx:30:26)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/react-redux/dist/react-redux.mjs:847:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at Presence (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-presence/dist/index.mjs:25:11)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at MenuPortal (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/dist/index.mjs:162:11)
+    at DropdownMenuPortal (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:136:11)
+    at /Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/dropdown-menu.tsx:103:65
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-popper/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Popper (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-popper/dist/index.mjs:41:11)
+    at Menu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/dist/index.mjs:105:11)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at DropdownMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:66:5)
+    at FeedbackMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:142:3)
+    at span
+    at div
+    at div
+    at article
+    at HomeBookmarkRow (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-row.tsx:336:28)
+    at div
+    at section
+    at div
+    at div
+    at div
+    at HomeEdition (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:532:3)
+    at HomeView (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:524:58)
+    at ToastProvider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/toast.tsx:30:26)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/react-redux/dist/react-redux.mjs:847:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at DropdownMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:66:5)
+    at FeedbackMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:142:3)
+    at span
+    at div
+    at div
+    at article
+    at HomeBookmarkRow (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-row.tsx:336:28)
+    at div
+    at section
+    at div
+    at div
+    at div
+    at HomeEdition (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:532:3)
+    at HomeView (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:524:58)
+    at ToastProvider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/toast.tsx:30:26)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/react-redux/dist/react-redux.mjs:847:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at DropdownMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:66:5)
+    at FeedbackMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:142:3)
+    at span
+    at div
+    at div
+    at article
+    at HomeBookmarkRow (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-row.tsx:336:28)
+    at div
+    at section
+    at div
+    at div
+    at div
+    at HomeEdition (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:532:3)
+    at HomeView (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:524:58)
+    at ToastProvider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/toast.tsx:30:26)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/react-redux/dist/react-redux.mjs:847:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at Presence (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-presence/dist/index.mjs:25:11)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at MenuPortal (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/dist/index.mjs:162:11)
+    at DropdownMenuPortal (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:136:11)
+    at /Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/dropdown-menu.tsx:103:65
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-popper/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Popper (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-popper/dist/index.mjs:41:11)
+    at Menu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/dist/index.mjs:105:11)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at DropdownMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:66:5)
+    at FeedbackMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:142:3)
+    at span
+    at div
+    at div
+    at article
+    at HomeBookmarkRow (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-row.tsx:336:28)
+    at div
+    at section
+    at div
+    at div
+    at div
+    at HomeEdition (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:532:3)
+    at HomeView (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:524:58)
+    at ToastProvider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/toast.tsx:30:26)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/react-redux/dist/react-redux.mjs:847:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at Presence (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-presence/dist/index.mjs:25:11)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at MenuPortal (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/dist/index.mjs:162:11)
+    at DropdownMenuPortal (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:136:11)
+    at /Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/dropdown-menu.tsx:103:65
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-popper/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Popper (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-popper/dist/index.mjs:41:11)
+    at Menu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/dist/index.mjs:105:11)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at DropdownMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:66:5)
+    at FeedbackMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:142:3)
+    at span
+    at div
+    at div
+    at article
+    at HomeBookmarkRow (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-row.tsx:336:28)
+    at div
+    at section
+    at div
+    at div
+    at div
+    at HomeEdition (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:532:3)
+    at HomeView (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:524:58)
+    at ToastProvider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/toast.tsx:30:26)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/react-redux/dist/react-redux.mjs:847:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at DropdownMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:66:5)
+    at FeedbackMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:142:3)
+    at span
+    at div
+    at div
+    at article
+    at HomeBookmarkRow (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-row.tsx:336:28)
+    at div
+    at section
+    at div
+    at div
+    at div
+    at HomeEdition (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:532:3)
+    at HomeView (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:524:58)
+    at ToastProvider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/toast.tsx:30:26)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/react-redux/dist/react-redux.mjs:847:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at DropdownMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:66:5)
+    at FeedbackMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:142:3)
+    at span
+    at div
+    at div
+    at article
+    at HomeBookmarkRow (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-row.tsx:336:28)
+    at div
+    at section
+    at div
+    at div
+    at div
+    at HomeEdition (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:532:3)
+    at HomeView (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:524:58)
+    at ToastProvider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/toast.tsx:30:26)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/react-redux/dist/react-redux.mjs:847:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at Presence (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-presence/dist/index.mjs:25:11)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at MenuPortal (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/dist/index.mjs:162:11)
+    at DropdownMenuPortal (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:136:11)
+    at /Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/dropdown-menu.tsx:103:65
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-popper/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Popper (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-popper/dist/index.mjs:41:11)
+    at Menu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/dist/index.mjs:105:11)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at DropdownMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:66:5)
+    at FeedbackMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:142:3)
+    at span
+    at div
+    at div
+    at article
+    at HomeBookmarkRow (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-row.tsx:336:28)
+    at div
+    at section
+    at div
+    at div
+    at div
+    at HomeEdition (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:532:3)
+    at HomeView (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:524:58)
+    at ToastProvider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/toast.tsx:30:26)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/react-redux/dist/react-redux.mjs:847:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at Presence (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-presence/dist/index.mjs:25:11)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at MenuPortal (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/dist/index.mjs:162:11)
+    at DropdownMenuPortal (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:136:11)
+    at /Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/dropdown-menu.tsx:103:65
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-popper/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Popper (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-popper/dist/index.mjs:41:11)
+    at Menu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/dist/index.mjs:105:11)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at DropdownMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:66:5)
+    at FeedbackMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:142:3)
+    at span
+    at div
+    at div
+    at article
+    at HomeBookmarkRow (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-row.tsx:336:28)
+    at div
+    at section
+    at div
+    at div
+    at div
+    at HomeEdition (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:532:3)
+    at HomeView (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:524:58)
+    at ToastProvider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/toast.tsx:30:26)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/react-redux/dist/react-redux.mjs:847:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at DropdownMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:66:5)
+    at FeedbackMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:142:3)
+    at span
+    at div
+    at div
+    at article
+    at HomeBookmarkRow (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-row.tsx:336:28)
+    at div
+    at section
+    at div
+    at div
+    at div
+    at HomeEdition (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:532:3)
+    at HomeView (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:524:58)
+    at ToastProvider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/toast.tsx:30:26)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/react-redux/dist/react-redux.mjs:847:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at DropdownMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:66:5)
+    at FeedbackMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:142:3)
+    at span
+    at div
+    at div
+    at article
+    at HomeBookmarkRow (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-row.tsx:336:28)
+    at div
+    at section
+    at div
+    at div
+    at div
+    at HomeEdition (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:532:3)
+    at HomeView (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:524:58)
+    at ToastProvider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/toast.tsx:30:26)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/react-redux/dist/react-redux.mjs:847:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at Presence (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-presence/dist/index.mjs:25:11)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at MenuPortal (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/dist/index.mjs:162:11)
+    at DropdownMenuPortal (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:136:11)
+    at /Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/dropdown-menu.tsx:103:65
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-popper/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Popper (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-popper/dist/index.mjs:41:11)
+    at Menu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/dist/index.mjs:105:11)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at DropdownMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:66:5)
+    at FeedbackMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:142:3)
+    at span
+    at div
+    at div
+    at article
+    at HomeBookmarkRow (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-row.tsx:336:28)
+    at div
+    at section
+    at div
+    at div
+    at div
+    at HomeEdition (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:532:3)
+    at HomeView (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:524:58)
+    at ToastProvider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/toast.tsx:30:26)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/react-redux/dist/react-redux.mjs:847:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at Presence (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-presence/dist/index.mjs:25:11)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at MenuPortal (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/dist/index.mjs:162:11)
+    at DropdownMenuPortal (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:136:11)
+    at /Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/dropdown-menu.tsx:103:65
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-popper/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Popper (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-popper/dist/index.mjs:41:11)
+    at Menu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/dist/index.mjs:105:11)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at DropdownMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:66:5)
+    at FeedbackMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:142:3)
+    at span
+    at div
+    at div
+    at article
+    at HomeBookmarkRow (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-row.tsx:336:28)
+    at div
+    at section
+    at div
+    at div
+    at div
+    at HomeEdition (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:532:3)
+    at HomeView (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:524:58)
+    at ToastProvider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/toast.tsx:30:26)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/react-redux/dist/react-redux.mjs:847:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at DropdownMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:66:5)
+    at FeedbackMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:142:3)
+    at span
+    at div
+    at div
+    at article
+    at HomeBookmarkRow (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-row.tsx:336:28)
+    at div
+    at section
+    at div
+    at div
+    at div
+    at HomeEdition (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:532:3)
+    at HomeView (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:524:58)
+    at ToastProvider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/toast.tsx:30:26)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/react-redux/dist/react-redux.mjs:847:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at DropdownMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:66:5)
+    at FeedbackMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:142:3)
+    at span
+    at div
+    at div
+    at article
+    at HomeBookmarkRow (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-row.tsx:336:28)
+    at div
+    at section
+    at div
+    at div
+    at div
+    at HomeEdition (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:532:3)
+    at HomeView (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:524:58)
+    at ToastProvider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/toast.tsx:30:26)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/react-redux/dist/react-redux.mjs:847:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at Presence (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-presence/dist/index.mjs:25:11)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at MenuPortal (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/dist/index.mjs:162:11)
+    at DropdownMenuPortal (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:136:11)
+    at /Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/dropdown-menu.tsx:103:65
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-popper/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Popper (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-popper/dist/index.mjs:41:11)
+    at Menu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/dist/index.mjs:105:11)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at DropdownMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:66:5)
+    at FeedbackMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:142:3)
+    at span
+    at div
+    at div
+    at article
+    at HomeBookmarkRow (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-row.tsx:336:28)
+    at div
+    at section
+    at div
+    at div
+    at div
+    at HomeEdition (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:532:3)
+    at HomeView (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:524:58)
+    at ToastProvider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/toast.tsx:30:26)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/react-redux/dist/react-redux.mjs:847:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at Presence (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-presence/dist/index.mjs:25:11)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at MenuPortal (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/dist/index.mjs:162:11)
+    at DropdownMenuPortal (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:136:11)
+    at /Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/dropdown-menu.tsx:103:65
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-popper/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Popper (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-popper/dist/index.mjs:41:11)
+    at Menu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/dist/index.mjs:105:11)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at DropdownMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:66:5)
+    at FeedbackMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:142:3)
+    at span
+    at div
+    at div
+    at article
+    at HomeBookmarkRow (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-row.tsx:336:28)
+    at div
+    at section
+    at div
+    at div
+    at div
+    at HomeEdition (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:532:3)
+    at HomeView (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:524:58)
+    at ToastProvider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/toast.tsx:30:26)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/react-redux/dist/react-redux.mjs:847:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at DropdownMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:66:5)
+    at FeedbackMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:142:3)
+    at span
+    at div
+    at div
+    at article
+    at HomeBookmarkRow (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-row.tsx:336:28)
+    at div
+    at section
+    at div
+    at div
+    at div
+    at HomeEdition (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:532:3)
+    at HomeView (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:524:58)
+    at ToastProvider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/toast.tsx:30:26)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/react-redux/dist/react-redux.mjs:847:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at DropdownMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:66:5)
+    at FeedbackMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:142:3)
+    at span
+    at div
+    at div
+    at article
+    at HomeBookmarkRow (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-row.tsx:336:28)
+    at div
+    at section
+    at div
+    at div
+    at div
+    at HomeEdition (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:532:3)
+    at HomeView (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:524:58)
+    at ToastProvider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/toast.tsx:30:26)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/react-redux/dist/react-redux.mjs:847:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at Presence (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-presence/dist/index.mjs:25:11)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at MenuPortal (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/dist/index.mjs:162:11)
+    at DropdownMenuPortal (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:136:11)
+    at /Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/dropdown-menu.tsx:103:65
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-popper/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Popper (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-popper/dist/index.mjs:41:11)
+    at Menu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/dist/index.mjs:105:11)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at DropdownMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:66:5)
+    at FeedbackMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:142:3)
+    at span
+    at div
+    at div
+    at article
+    at HomeBookmarkRow (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-row.tsx:336:28)
+    at div
+    at section
+    at div
+    at div
+    at div
+    at HomeEdition (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:532:3)
+    at HomeView (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:524:58)
+    at ToastProvider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/toast.tsx:30:26)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/react-redux/dist/react-redux.mjs:847:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at Presence (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-presence/dist/index.mjs:25:11)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at MenuPortal (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/dist/index.mjs:162:11)
+    at DropdownMenuPortal (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:136:11)
+    at /Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/dropdown-menu.tsx:103:65
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-popper/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Popper (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-popper/dist/index.mjs:41:11)
+    at Menu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/dist/index.mjs:105:11)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at DropdownMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:66:5)
+    at FeedbackMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:142:3)
+    at span
+    at div
+    at div
+    at article
+    at HomeBookmarkRow (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-row.tsx:336:28)
+    at div
+    at section
+    at div
+    at div
+    at div
+    at HomeEdition (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:532:3)
+    at HomeView (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:524:58)
+    at ToastProvider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/toast.tsx:30:26)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/react-redux/dist/react-redux.mjs:847:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at DropdownMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:66:5)
+    at FeedbackMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:142:3)
+    at span
+    at div
+    at div
+    at article
+    at HomeBookmarkRow (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-row.tsx:336:28)
+    at div
+    at section
+    at div
+    at div
+    at div
+    at HomeEdition (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:532:3)
+    at HomeView (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:524:58)
+    at ToastProvider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/toast.tsx:30:26)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/react-redux/dist/react-redux.mjs:847:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at DropdownMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:66:5)
+    at FeedbackMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:142:3)
+    at span
+    at div
+    at div
+    at article
+    at HomeBookmarkRow (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-row.tsx:336:28)
+    at div
+    at section
+    at div
+    at div
+    at div
+    at HomeEdition (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:532:3)
+    at HomeView (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:524:58)
+    at ToastProvider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/toast.tsx:30:26)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/react-redux/dist/react-redux.mjs:847:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at Presence (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-presence/dist/index.mjs:25:11)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at MenuPortal (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/dist/index.mjs:162:11)
+    at DropdownMenuPortal (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:136:11)
+    at /Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/dropdown-menu.tsx:103:65
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-popper/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Popper (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-popper/dist/index.mjs:41:11)
+    at Menu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/dist/index.mjs:105:11)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at DropdownMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:66:5)
+    at FeedbackMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:142:3)
+    at span
+    at div
+    at div
+    at article
+    at HomeBookmarkRow (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-row.tsx:336:28)
+    at div
+    at section
+    at div
+    at div
+    at div
+    at HomeEdition (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:532:3)
+    at HomeView (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:524:58)
+    at ToastProvider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/toast.tsx:30:26)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/react-redux/dist/react-redux.mjs:847:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at Presence (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-presence/dist/index.mjs:25:11)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at MenuPortal (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/dist/index.mjs:162:11)
+    at DropdownMenuPortal (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:136:11)
+    at /Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/dropdown-menu.tsx:103:65
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-popper/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Popper (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-popper/dist/index.mjs:41:11)
+    at Menu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/dist/index.mjs:105:11)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at DropdownMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:66:5)
+    at FeedbackMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:142:3)
+    at span
+    at div
+    at div
+    at article
+    at HomeBookmarkRow (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-row.tsx:336:28)
+    at div
+    at section
+    at div
+    at div
+    at div
+    at HomeEdition (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:532:3)
+    at HomeView (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:524:58)
+    at ToastProvider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/toast.tsx:30:26)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/react-redux/dist/react-redux.mjs:847:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at DropdownMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:66:5)
+    at FeedbackMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:142:3)
+    at span
+    at div
+    at div
+    at article
+    at HomeBookmarkRow (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-row.tsx:336:28)
+    at div
+    at section
+    at div
+    at div
+    at div
+    at HomeEdition (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:532:3)
+    at HomeView (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:524:58)
+    at ToastProvider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/toast.tsx:30:26)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/react-redux/dist/react-redux.mjs:847:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at DropdownMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:66:5)
+    at FeedbackMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:142:3)
+    at span
+    at div
+    at div
+    at article
+    at HomeBookmarkRow (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-row.tsx:336:28)
+    at div
+    at section
+    at div
+    at div
+    at div
+    at HomeEdition (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:532:3)
+    at HomeView (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:524:58)
+    at ToastProvider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/toast.tsx:30:26)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/react-redux/dist/react-redux.mjs:847:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at Presence (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-presence/dist/index.mjs:25:11)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at MenuPortal (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/dist/index.mjs:162:11)
+    at DropdownMenuPortal (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:136:11)
+    at /Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/dropdown-menu.tsx:103:65
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-popper/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Popper (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-popper/dist/index.mjs:41:11)
+    at Menu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/dist/index.mjs:105:11)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at DropdownMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:66:5)
+    at FeedbackMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:142:3)
+    at span
+    at div
+    at div
+    at article
+    at HomeBookmarkRow (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-row.tsx:336:28)
+    at div
+    at section
+    at div
+    at div
+    at div
+    at HomeEdition (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:532:3)
+    at HomeView (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:524:58)
+    at ToastProvider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/toast.tsx:30:26)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/react-redux/dist/react-redux.mjs:847:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at Presence (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-presence/dist/index.mjs:25:11)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at MenuPortal (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/dist/index.mjs:162:11)
+    at DropdownMenuPortal (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:136:11)
+    at /Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/dropdown-menu.tsx:103:65
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-popper/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Popper (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-popper/dist/index.mjs:41:11)
+    at Menu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/dist/index.mjs:105:11)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at DropdownMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:66:5)
+    at FeedbackMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:142:3)
+    at span
+    at div
+    at div
+    at article
+    at HomeBookmarkRow (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-row.tsx:336:28)
+    at div
+    at section
+    at div
+    at div
+    at div
+    at HomeEdition (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:532:3)
+    at HomeView (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:524:58)
+    at ToastProvider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/toast.tsx:30:26)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/react-redux/dist/react-redux.mjs:847:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at DropdownMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:66:5)
+    at FeedbackMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:142:3)
+    at span
+    at div
+    at div
+    at article
+    at HomeBookmarkRow (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-row.tsx:336:28)
+    at div
+    at section
+    at div
+    at div
+    at div
+    at HomeEdition (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:532:3)
+    at HomeView (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:524:58)
+    at ToastProvider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/toast.tsx:30:26)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/react-redux/dist/react-redux.mjs:847:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at DropdownMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:66:5)
+    at FeedbackMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:142:3)
+    at span
+    at div
+    at div
+    at article
+    at HomeBookmarkRow (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-row.tsx:336:28)
+    at div
+    at section
+    at div
+    at div
+    at div
+    at HomeEdition (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:532:3)
+    at HomeView (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:524:58)
+    at ToastProvider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/toast.tsx:30:26)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/react-redux/dist/react-redux.mjs:847:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at Presence (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-presence/dist/index.mjs:25:11)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at MenuPortal (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/dist/index.mjs:162:11)
+    at DropdownMenuPortal (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:136:11)
+    at /Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/dropdown-menu.tsx:103:65
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-popper/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Popper (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-popper/dist/index.mjs:41:11)
+    at Menu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/dist/index.mjs:105:11)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at DropdownMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:66:5)
+    at FeedbackMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:142:3)
+    at span
+    at div
+    at div
+    at article
+    at HomeBookmarkRow (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-row.tsx:336:28)
+    at div
+    at section
+    at div
+    at div
+    at div
+    at HomeEdition (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:532:3)
+    at HomeView (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:524:58)
+    at ToastProvider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/toast.tsx:30:26)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/react-redux/dist/react-redux.mjs:847:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at Presence (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-presence/dist/index.mjs:25:11)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at MenuPortal (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/dist/index.mjs:162:11)
+    at DropdownMenuPortal (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:136:11)
+    at /Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/dropdown-menu.tsx:103:65
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-popper/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Popper (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-popper/dist/index.mjs:41:11)
+    at Menu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/dist/index.mjs:105:11)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at DropdownMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:66:5)
+    at FeedbackMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:142:3)
+    at span
+    at div
+    at div
+    at article
+    at HomeBookmarkRow (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-row.tsx:336:28)
+    at div
+    at section
+    at div
+    at div
+    at div
+    at HomeEdition (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:532:3)
+    at HomeView (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:524:58)
+    at ToastProvider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/toast.tsx:30:26)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/react-redux/dist/react-redux.mjs:847:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at DropdownMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:66:5)
+    at FeedbackMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:142:3)
+    at span
+    at div
+    at div
+    at article
+    at HomeBookmarkRow (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-row.tsx:336:28)
+    at div
+    at section
+    at div
+    at div
+    at div
+    at HomeEdition (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:532:3)
+    at HomeView (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:524:58)
+    at ToastProvider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/toast.tsx:30:26)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/react-redux/dist/react-redux.mjs:847:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at DropdownMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:66:5)
+    at FeedbackMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:142:3)
+    at span
+    at div
+    at div
+    at article
+    at HomeBookmarkRow (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-row.tsx:336:28)
+    at div
+    at section
+    at div
+    at div
+    at div
+    at HomeEdition (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:532:3)
+    at HomeView (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:524:58)
+    at ToastProvider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/toast.tsx:30:26)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/react-redux/dist/react-redux.mjs:847:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at Presence (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-presence/dist/index.mjs:25:11)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at MenuPortal (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/dist/index.mjs:162:11)
+    at DropdownMenuPortal (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:136:11)
+    at /Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/dropdown-menu.tsx:103:65
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-popper/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Popper (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-popper/dist/index.mjs:41:11)
+    at Menu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/dist/index.mjs:105:11)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at DropdownMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:66:5)
+    at FeedbackMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:142:3)
+    at span
+    at div
+    at div
+    at article
+    at HomeBookmarkRow (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-row.tsx:336:28)
+    at div
+    at section
+    at div
+    at div
+    at div
+    at HomeEdition (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:532:3)
+    at HomeView (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:524:58)
+    at ToastProvider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/toast.tsx:30:26)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/react-redux/dist/react-redux.mjs:847:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at Presence (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-presence/dist/index.mjs:25:11)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at MenuPortal (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/dist/index.mjs:162:11)
+    at DropdownMenuPortal (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:136:11)
+    at /Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/dropdown-menu.tsx:103:65
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-popper/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Popper (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-popper/dist/index.mjs:41:11)
+    at Menu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/dist/index.mjs:105:11)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at DropdownMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:66:5)
+    at FeedbackMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:142:3)
+    at span
+    at div
+    at div
+    at article
+    at HomeBookmarkRow (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-row.tsx:336:28)
+    at div
+    at section
+    at div
+    at div
+    at div
+    at HomeEdition (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:532:3)
+    at HomeView (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:524:58)
+    at ToastProvider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/toast.tsx:30:26)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/react-redux/dist/react-redux.mjs:847:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at DropdownMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:66:5)
+    at FeedbackMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:142:3)
+    at span
+    at div
+    at div
+    at article
+    at HomeBookmarkRow (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-row.tsx:336:28)
+    at div
+    at section
+    at div
+    at div
+    at div
+    at HomeEdition (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:532:3)
+    at HomeView (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:524:58)
+    at ToastProvider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/toast.tsx:30:26)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/react-redux/dist/react-redux.mjs:847:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at DropdownMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:66:5)
+    at FeedbackMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:142:3)
+    at span
+    at div
+    at div
+    at article
+    at HomeBookmarkRow (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-row.tsx:336:28)
+    at div
+    at section
+    at div
+    at div
+    at div
+    at HomeEdition (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:532:3)
+    at HomeView (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:524:58)
+    at ToastProvider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/toast.tsx:30:26)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/react-redux/dist/react-redux.mjs:847:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at Presence (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-presence/dist/index.mjs:25:11)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at MenuPortal (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/dist/index.mjs:162:11)
+    at DropdownMenuPortal (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:136:11)
+    at /Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/dropdown-menu.tsx:103:65
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-popper/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Popper (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-popper/dist/index.mjs:41:11)
+    at Menu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/dist/index.mjs:105:11)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at DropdownMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:66:5)
+    at FeedbackMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:142:3)
+    at span
+    at div
+    at div
+    at article
+    at HomeBookmarkRow (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-row.tsx:336:28)
+    at div
+    at section
+    at div
+    at div
+    at div
+    at HomeEdition (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:532:3)
+    at HomeView (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:524:58)
+    at ToastProvider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/toast.tsx:30:26)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/react-redux/dist/react-redux.mjs:847:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at Presence (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-presence/dist/index.mjs:25:11)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at MenuPortal (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/dist/index.mjs:162:11)
+    at DropdownMenuPortal (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:136:11)
+    at /Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/dropdown-menu.tsx:103:65
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-popper/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Popper (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-popper/dist/index.mjs:41:11)
+    at Menu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/dist/index.mjs:105:11)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at DropdownMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:66:5)
+    at FeedbackMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:142:3)
+    at span
+    at div
+    at div
+    at article
+    at HomeBookmarkRow (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-row.tsx:336:28)
+    at div
+    at section
+    at div
+    at div
+    at div
+    at HomeEdition (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:532:3)
+    at HomeView (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:524:58)
+    at ToastProvider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/toast.tsx:30:26)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/react-redux/dist/react-redux.mjs:847:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at DropdownMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:66:5)
+    at FeedbackMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:142:3)
+    at span
+    at div
+    at div
+    at article
+    at HomeBookmarkRow (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-row.tsx:336:28)
+    at div
+    at section
+    at div
+    at div
+    at div
+    at HomeEdition (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:532:3)
+    at HomeView (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:524:58)
+    at ToastProvider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/toast.tsx:30:26)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/react-redux/dist/react-redux.mjs:847:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at DropdownMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:66:5)
+    at FeedbackMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:142:3)
+    at span
+    at div
+    at div
+    at article
+    at HomeBookmarkRow (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-row.tsx:336:28)
+    at div
+    at section
+    at div
+    at div
+    at div
+    at HomeEdition (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:532:3)
+    at HomeView (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:524:58)
+    at ToastProvider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/toast.tsx:30:26)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/react-redux/dist/react-redux.mjs:847:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at Presence (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-presence/dist/index.mjs:25:11)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at MenuPortal (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/dist/index.mjs:162:11)
+    at DropdownMenuPortal (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:136:11)
+    at /Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/dropdown-menu.tsx:103:65
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-popper/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Popper (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-popper/dist/index.mjs:41:11)
+    at Menu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/dist/index.mjs:105:11)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at DropdownMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:66:5)
+    at FeedbackMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:142:3)
+    at span
+    at div
+    at div
+    at article
+    at HomeBookmarkRow (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-row.tsx:336:28)
+    at div
+    at section
+    at div
+    at div
+    at div
+    at HomeEdition (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:532:3)
+    at HomeView (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:524:58)
+    at ToastProvider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/toast.tsx:30:26)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/react-redux/dist/react-redux.mjs:847:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at Presence (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-presence/dist/index.mjs:25:11)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at MenuPortal (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/dist/index.mjs:162:11)
+    at DropdownMenuPortal (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:136:11)
+    at /Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/dropdown-menu.tsx:103:65
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-popper/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Popper (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-popper/dist/index.mjs:41:11)
+    at Menu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/dist/index.mjs:105:11)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at DropdownMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:66:5)
+    at FeedbackMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:142:3)
+    at span
+    at div
+    at div
+    at article
+    at HomeBookmarkRow (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-row.tsx:336:28)
+    at div
+    at section
+    at div
+    at div
+    at div
+    at HomeEdition (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:532:3)
+    at HomeView (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:524:58)
+    at ToastProvider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/toast.tsx:30:26)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/react-redux/dist/react-redux.mjs:847:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at DropdownMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:66:5)
+    at FeedbackMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:142:3)
+    at span
+    at div
+    at div
+    at article
+    at HomeBookmarkRow (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-row.tsx:336:28)
+    at div
+    at section
+    at div
+    at div
+    at div
+    at HomeEdition (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:532:3)
+    at HomeView (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:524:58)
+    at ToastProvider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/toast.tsx:30:26)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/react-redux/dist/react-redux.mjs:847:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at DropdownMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:66:5)
+    at FeedbackMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:142:3)
+    at span
+    at div
+    at div
+    at article
+    at HomeBookmarkRow (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-row.tsx:336:28)
+    at div
+    at section
+    at div
+    at div
+    at div
+    at HomeEdition (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:532:3)
+    at HomeView (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:524:58)
+    at ToastProvider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/toast.tsx:30:26)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/react-redux/dist/react-redux.mjs:847:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at Presence (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-presence/dist/index.mjs:25:11)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at MenuPortal (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/dist/index.mjs:162:11)
+    at DropdownMenuPortal (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:136:11)
+    at /Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/dropdown-menu.tsx:103:65
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-popper/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Popper (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-popper/dist/index.mjs:41:11)
+    at Menu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/dist/index.mjs:105:11)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at DropdownMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:66:5)
+    at FeedbackMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:142:3)
+    at span
+    at div
+    at div
+    at article
+    at HomeBookmarkRow (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-row.tsx:336:28)
+    at div
+    at section
+    at div
+    at div
+    at div
+    at HomeEdition (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:532:3)
+    at HomeView (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:524:58)
+    at ToastProvider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/toast.tsx:30:26)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/react-redux/dist/react-redux.mjs:847:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at Presence (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-presence/dist/index.mjs:25:11)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at MenuPortal (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/dist/index.mjs:162:11)
+    at DropdownMenuPortal (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:136:11)
+    at /Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/dropdown-menu.tsx:103:65
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-popper/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Popper (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-popper/dist/index.mjs:41:11)
+    at Menu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/dist/index.mjs:105:11)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at DropdownMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:66:5)
+    at FeedbackMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:142:3)
+    at span
+    at div
+    at div
+    at article
+    at HomeBookmarkRow (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-row.tsx:336:28)
+    at div
+    at section
+    at div
+    at div
+    at div
+    at HomeEdition (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:532:3)
+    at HomeView (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:524:58)
+    at ToastProvider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/toast.tsx:30:26)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/react-redux/dist/react-redux.mjs:847:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at DropdownMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:66:5)
+    at FeedbackMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:142:3)
+    at span
+    at div
+    at div
+    at article
+    at HomeBookmarkRow (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-row.tsx:336:28)
+    at div
+    at section
+    at div
+    at div
+    at div
+    at HomeEdition (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:532:3)
+    at HomeView (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:524:58)
+    at ToastProvider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/toast.tsx:30:26)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/react-redux/dist/react-redux.mjs:847:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at DropdownMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:66:5)
+    at FeedbackMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:142:3)
+    at span
+    at div
+    at div
+    at article
+    at HomeBookmarkRow (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-row.tsx:336:28)
+    at div
+    at section
+    at div
+    at div
+    at div
+    at HomeEdition (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:532:3)
+    at HomeView (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:524:58)
+    at ToastProvider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/toast.tsx:30:26)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/react-redux/dist/react-redux.mjs:847:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at Presence (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-presence/dist/index.mjs:25:11)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at MenuPortal (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/dist/index.mjs:162:11)
+    at DropdownMenuPortal (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:136:11)
+    at /Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/dropdown-menu.tsx:103:65
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-popper/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Popper (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-popper/dist/index.mjs:41:11)
+    at Menu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/dist/index.mjs:105:11)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at DropdownMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:66:5)
+    at FeedbackMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:142:3)
+    at span
+    at div
+    at div
+    at article
+    at HomeBookmarkRow (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-row.tsx:336:28)
+    at div
+    at section
+    at div
+    at div
+    at div
+    at HomeEdition (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:532:3)
+    at HomeView (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:524:58)
+    at ToastProvider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/toast.tsx:30:26)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/react-redux/dist/react-redux.mjs:847:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at Presence (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-presence/dist/index.mjs:25:11)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at MenuPortal (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/dist/index.mjs:162:11)
+    at DropdownMenuPortal (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:136:11)
+    at /Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/dropdown-menu.tsx:103:65
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-popper/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Popper (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-popper/dist/index.mjs:41:11)
+    at Menu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/dist/index.mjs:105:11)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at DropdownMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:66:5)
+    at FeedbackMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:142:3)
+    at span
+    at div
+    at div
+    at article
+    at HomeBookmarkRow (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-row.tsx:336:28)
+    at div
+    at section
+    at div
+    at div
+    at div
+    at HomeEdition (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:532:3)
+    at HomeView (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:524:58)
+    at ToastProvider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/toast.tsx:30:26)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/react-redux/dist/react-redux.mjs:847:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at DropdownMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:66:5)
+    at FeedbackMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:142:3)
+    at span
+    at div
+    at div
+    at article
+    at HomeBookmarkRow (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-row.tsx:336:28)
+    at div
+    at section
+    at div
+    at div
+    at div
+    at HomeEdition (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:532:3)
+    at HomeView (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:524:58)
+    at ToastProvider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/toast.tsx:30:26)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/react-redux/dist/react-redux.mjs:847:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at DropdownMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:66:5)
+    at FeedbackMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:142:3)
+    at span
+    at div
+    at div
+    at article
+    at HomeBookmarkRow (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-row.tsx:336:28)
+    at div
+    at section
+    at div
+    at div
+    at div
+    at HomeEdition (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:532:3)
+    at HomeView (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:524:58)
+    at ToastProvider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/toast.tsx:30:26)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/react-redux/dist/react-redux.mjs:847:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at Presence (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-presence/dist/index.mjs:25:11)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at MenuPortal (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/dist/index.mjs:162:11)
+    at DropdownMenuPortal (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:136:11)
+    at /Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/dropdown-menu.tsx:103:65
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-popper/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Popper (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-popper/dist/index.mjs:41:11)
+    at Menu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/dist/index.mjs:105:11)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at DropdownMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:66:5)
+    at FeedbackMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:142:3)
+    at span
+    at div
+    at div
+    at article
+    at HomeBookmarkRow (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-row.tsx:336:28)
+    at div
+    at section
+    at div
+    at div
+    at div
+    at HomeEdition (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:532:3)
+    at HomeView (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:524:58)
+    at ToastProvider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/toast.tsx:30:26)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/react-redux/dist/react-redux.mjs:847:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at Presence (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-presence/dist/index.mjs:25:11)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at MenuPortal (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/dist/index.mjs:162:11)
+    at DropdownMenuPortal (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:136:11)
+    at /Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/dropdown-menu.tsx:103:65
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-popper/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Popper (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-popper/dist/index.mjs:41:11)
+    at Menu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-menu/dist/index.mjs:105:11)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at DropdownMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:66:5)
+    at FeedbackMenu (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:142:3)
+    at span
+    at div
+    at div
+    at article
+    at HomeBookmarkRow (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-row.tsx:336:28)
+    at div
+    at section
+    at div
+    at div
+    at div
+    at HomeEdition (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:532:3)
+    at HomeView (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:524:58)
+    at ToastProvider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/toast.tsx:30:26)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/react-redux/dist/react-redux.mjs:847:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at Dialog (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dialog/dist/index.mjs:59:5)
+    at CommentDrawer (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/social/comment-drawer.tsx:10:3)
+    at div
+    at HomeEdition (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:532:3)
+    at HomeView (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:524:58)
+    at ToastProvider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/toast.tsx:30:26)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/react-redux/dist/react-redux.mjs:847:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at Dialog (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dialog/dist/index.mjs:59:5)
+    at CommentDrawer (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/social/comment-drawer.tsx:10:3)
+    at div
+    at HomeEdition (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:532:3)
+    at HomeView (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:524:58)
+    at ToastProvider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/toast.tsx:30:26)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/react-redux/dist/react-redux.mjs:847:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at Dialog (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dialog/dist/index.mjs:59:5)
+    at CommentDrawer (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/social/comment-drawer.tsx:10:3)
+    at div
+    at HomeEdition (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:532:3)
+    at HomeView (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:524:58)
+    at ToastProvider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/toast.tsx:30:26)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/react-redux/dist/react-redux.mjs:847:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at Presence (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-presence/dist/index.mjs:25:11)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dialog/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at DialogPortal (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dialog/dist/index.mjs:119:11)
+    at /Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/dialog.tsx:50:59
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dialog/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Dialog (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dialog/dist/index.mjs:59:5)
+    at CommentDrawer (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/social/comment-drawer.tsx:10:3)
+    at div
+    at HomeEdition (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:532:3)
+    at HomeView (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:524:58)
+    at ToastProvider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/toast.tsx:30:26)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/react-redux/dist/react-redux.mjs:847:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at Presence (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-presence/dist/index.mjs:25:11)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dialog/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at DialogPortal (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dialog/dist/index.mjs:119:11)
+    at /Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/dialog.tsx:50:59
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dialog/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Dialog (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dialog/dist/index.mjs:59:5)
+    at CommentDrawer (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/social/comment-drawer.tsx:10:3)
+    at div
+    at HomeEdition (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:532:3)
+    at HomeView (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:524:58)
+    at ToastProvider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/toast.tsx:30:26)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/react-redux/dist/react-redux.mjs:847:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at Presence (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-presence/dist/index.mjs:25:11)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dialog/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at DialogPortal (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dialog/dist/index.mjs:119:11)
+    at /Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/dialog.tsx:50:59
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dialog/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Dialog (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dialog/dist/index.mjs:59:5)
+    at CommentDrawer (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/social/comment-drawer.tsx:10:3)
+    at div
+    at HomeEdition (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:532:3)
+    at HomeView (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:524:58)
+    at ToastProvider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/toast.tsx:30:26)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/react-redux/dist/react-redux.mjs:847:11)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at Presence (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-presence/dist/index.mjs:25:11)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dialog/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at DialogPortal (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dialog/dist/index.mjs:119:11)
+    at /Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/dialog.tsx:50:59
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dialog/node_modules/@radix-ui/react-context/dist/index.mjs:31:15)
+    at Dialog (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/@radix-ui/react-dialog/dist/index.mjs:59:5)
+    at CommentDrawer (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/social/comment-drawer.tsx:10:3)
+    at div
+    at HomeEdition (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:532:3)
+    at HomeView (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/feed/home-view.tsx:524:58)
+    at ToastProvider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/toast.tsx:30:26)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/react-redux/dist/react-redux.mjs:847:11)
+
+stderr | components/feed/__tests__/home-view.dom.test.tsx > Save and Share > reshares as the captured owner and copies only an existing public link
+Warning: An update to ToastProvider inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at ToastProvider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/apps/web/components/ui/toast.tsx:30:26)
+    at Provider (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/d7fb9cc4-6724843c8975d1fb/node_modules/react-redux/dist/react-redux.mjs:847:11)
+
+ ❯ |dom| components/feed/__tests__/home-view.dom.test.tsx (46 tests | 1 failed) 1796ms
+     ✓ 'own save with a multi-sentence brief …' 75ms
+     ✓ 'followed public save with a single-se…' 28ms
+     ✓ 'reshare keeps its own verb' 24ms
+     ✓ 'own public save offers Share and open…' 22ms
+     ✓ 'own save with a stale slug is not sha…' 18ms
+     ✓ 'publisher description is labelled and…' 29ms
+     ✓ 'headline only when there is no text' 16ms
+     ✓ 'failed extraction never borrows publi…' 17ms
+     ✓ 'private link is honest about what is …' 18ms
+     ✓ 'long legacy brief previews its long f…' 16ms
+     ✓ 'an uncertain abbreviation shows the w…' 15ms
+     ✓ 'a 300-character headline renders whole' 19ms
+     ✓ 'a public save without a slug has noth…' 15ms
+     ✓ 'an encoded slug never becomes a path' 19ms
+     ✓ 'a payload without viewer like state s…' 14ms
+     ✓ 'a non-web source scheme is not a link' 14ms
+     ✓ 'a long source domain wraps while the …' 17ms
+     ✓ renders one list: no lead, no More for you, digest in place after the promoted bookmark 5ms
+     ✓ keeps a digest's text, key points, all six sources and only its Like 15ms
+     ✓ reveals the rest of the brief in place, with no request, storage write or navigation 34ms
+     ✓ labels a publisher description's control as such 15ms
+     ✓ survives leaving Home and coming back, and a fresh read of the same entry 33ms
+     ✓ clears on a scope change, and does not come back with the first scope 49ms
+     ✓ clears for another account in the same render, and stays cleared on A → B → A 46ms
+     ✓ updates refreshed entries without losing expansion 25ms
+     ✓ hydrates collapsed from the server render, then restores browser memory 62ms
+     ✓ never submits the first-save form with the next owner's credentials 11ms
+     ✓ drops A's pending capture and late completion after B's feed arrives, status=200 65ms
+     ✓ drops A's pending capture and late completion after B's feed arrives, status=500 62ms
+     × retains a pending capture and its acknowledgment on same-owner token refresh 64ms
+     ✓ purges Home state during A → B → A away from Home 47ms
+     ✓ rereads the session when server owner props change without an auth event 45ms
+     ✓ binds feedback to the captured owner before its auth lookup finishes 0ms
+     ✓ drops a Share completion after the auth owner changes 19ms
+     ✓ clears an active comment form and never posts its text as another owner 125ms
+     ✓ rejects an initial session read that finishes after a newer auth event 16ms
+     ✓ hides the old account's rows on the auth event before new server props arrive 22ms
+     ✓ open the original without marking the bookmark read or opening the bookmark 16ms
+     ✓ starts from viewer truth, holds one write, and reconciles to the reply 76ms
+     ✓ rolls back to confirmed truth and says so when the write fails 77ms
+     ✓ keeps a pending write through leaving Home, and an older read cannot overwrite the reply 111ms
+     ✓ likes a digest through its own endpoint 77ms
+     ✓ clears scope-local optimism and rejects a held reply after For you → Following → For you 105ms
+     ✓ never sends A's write with B's credentials 24ms
+     ✓ drops a completion that lands after A → B and after A → B → A, without a toast 101ms
+     ✓ reshares as the captured owner and copies only an existing public link 72ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |dom| components/feed/__tests__/home-view.dom.test.tsx > root account observation > retains a pending capture and its acknowledgment on same-owner token refresh
+AssertionError: expected { …(11) } to match object { status: 'saved', …(2) }
+(9 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "bookmarkId": "captured-a",
+-   "status": "saved",
+-   "title": "Accepted A capture",
++   "status": "failed",
++   "title": "private-a.example/paste",
+  }
+
+ ❯ components/feed/__tests__/home-view.dom.test.tsx:472:52
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 45 passed (46)
+   Start at  11:30:32
+   Duration  2.67s (transform 322ms, setup 14ms, import 535ms, tests 1.80s, environment 227ms)
+
+error: script "test" exited with code 1

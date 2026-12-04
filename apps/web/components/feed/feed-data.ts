@@ -188,7 +188,7 @@ export function toBookmarkEntry(
           ? "video"
           : "article",
     bookmarkId: bookmark.id,
-    href: `/bookmarks/${bookmark.id}`,
+    href: item.type === "followed_save" || item.type === "reshare" ? `/s/${encodeURIComponent(bookmark.shareSlug ?? "")}` : `/bookmarks/${bookmark.id}`,
     title: bookmark.title?.trim() || "Untitled",
     summary:
       bookmark.cosmicBriefSummary ||
@@ -280,6 +280,7 @@ export function toFeedEntries(
       continue;
     }
     if (item.bookmark) {
+      if ((item.type === "followed_save" || item.type === "reshare") && !item.bookmark.shareSlug?.trim()) continue;
       entries.push(
         toBookmarkEntry(item as ApiFeedItem & { bookmark: Bookmark }, now)
       );
@@ -368,9 +369,9 @@ export function feedEmptyCopy(scope: FeedScope): {
       };
     default:
       return {
-        title: "Nothing ranked for you right now.",
+        title: "You're caught up for now.",
         description:
-          "For you mixes your unread saves, the people you follow, and this week's digests. Save something and it appears here.",
+          "No more reading picks right now. Save a link to bring something new into your library.",
       };
   }
 }
@@ -378,41 +379,6 @@ export function feedEmptyCopy(scope: FeedScope): {
 // ---------------------------------------------------------------------------
 // The morning edition — docs/design-system/pages.md § Home
 // ---------------------------------------------------------------------------
-
-export interface Edition {
-  /** Saves still processing. They go to *Saving now*, never into the ranking. */
-  saving: FeedBookmarkEntry[];
-  /** The first ranked bookmark that has finished processing. At most one. */
-  lead?: FeedBookmarkEntry;
-  /** Everything else, in the ranker's order: digests and rows. */
-  rest: FeedEntry[];
-}
-
-/**
- * Split a ranked page into the edition's three places.
- *
- * The lead is the first *bookmark* that is not pending — never a digest (an AI
- * callout at headline size would be the machine shouting) and never a save
- * still being read (it has no summary to lead with). Everything else keeps
- * its rank order; the split moves items between frames, it never re-ranks.
- */
-export function splitEdition(entries: FeedEntry[]): Edition {
-  const saving: FeedBookmarkEntry[] = [];
-  const rest: FeedEntry[] = [];
-  let lead: FeedBookmarkEntry | undefined;
-
-  for (const entry of entries) {
-    if (entry.kind === "bookmark" && entry.variant === "pending") {
-      saving.push(entry);
-    } else if (!lead && entry.kind === "bookmark") {
-      lead = entry;
-    } else {
-      rest.push(entry);
-    }
-  }
-
-  return { saving, lead, rest };
-}
 
 /**
  * "Good morning" — by the reader's clock.

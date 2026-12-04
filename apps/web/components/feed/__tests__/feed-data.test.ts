@@ -13,7 +13,6 @@ import {
   parseFeedScope,
   pipelineSteps,
   scopeOrderCopy,
-  splitEdition,
   toFeedEntries,
 } from "../feed-data";
 
@@ -79,7 +78,7 @@ describe("toFeedEntries", () => {
       [
         {
           type: "followed_save",
-          bookmark: bookmark({ id: "a", userId: "u2" }),
+          bookmark: bookmark({ id: "a", userId: "u2", shareSlug: "public-slug" }),
           actor: { id: "u2", handle: "maya", name: "Maya" },
         },
       ] as FeedItem[],
@@ -99,7 +98,7 @@ describe("toFeedEntries", () => {
       [
         {
           type: "reshare",
-          bookmark: bookmark({ id: "a", userId: "u2" }),
+          bookmark: bookmark({ id: "a", userId: "u2", shareSlug: "public-slug" }),
           actor: { id: "u2", handle: "maya", name: "Maya" },
         },
       ] as FeedItem[],
@@ -288,37 +287,6 @@ describe("formatUpdatedAt", () => {
   });
 });
 
-describe("splitEdition", () => {
-  const digestItem = {
-    type: "digest",
-    digest: { id: "d1", title: "Digest", summary: "…", keyPoints: [], sources: [] },
-  } as unknown as FeedItem;
-
-  it("sends pending saves to Saving now and leads with the first finished bookmark", () => {
-    const entries = toFeedEntries(
-      [
-        { bookmark: bookmark({ id: "p1", processingStatus: "processing" }) } as FeedItem,
-        digestItem,
-        { bookmark: bookmark({ id: "b1" }) } as FeedItem,
-        { bookmark: bookmark({ id: "b2" }) } as FeedItem,
-      ],
-      NOW
-    );
-    const edition = splitEdition(entries);
-
-    expect(edition.saving.map((entry) => entry.key)).toEqual(["bookmark:p1"]);
-    expect(edition.lead?.key).toBe("bookmark:b1");
-    // A digest never leads, and the split never re-ranks what it moves.
-    expect(edition.rest.map((entry) => entry.key)).toEqual(["digest:d1", "bookmark:b2"]);
-  });
-
-  it("has no lead when the page holds only digests", () => {
-    const edition = splitEdition(toFeedEntries([digestItem], NOW));
-    expect(edition.lead).toBeUndefined();
-    expect(edition.rest).toHaveLength(1);
-  });
-});
-
 describe("the edition header", () => {
   it("greets by the reader's hour", () => {
     expect(greetingFor(new Date(2026, 9, 2, 8))).toBe("Good morning");
@@ -341,4 +309,13 @@ describe("the edition header", () => {
     expect(scopeOrderCopy(FeedScope.Unread)).toBe("Your unread saves, newest first");
     expect(scopeOrderCopy(FeedScope.ForYou)).toMatch(/ranked/i);
   });
+});
+
+it("opens non-own cards through public slugs and excludes missing slugs", () => {
+  const entries = toFeedEntries([
+    { type: "followed_save", bookmark: bookmark({ id: "shared", userId: "other", shareSlug: "public-slug" }) },
+    { type: "reshare", bookmark: bookmark({ id: "missing", userId: "other" }) },
+  ] as FeedItem[], NOW);
+  expect(entries).toHaveLength(1);
+  expect(entries[0].href).toBe("/s/public-slug");
 });

@@ -5,6 +5,7 @@ import {
   DEFAULT_FEED_WEIGHTS,
   FEED_SIGNAL_NAMES,
   FeedRankingServiceImpl,
+  HomeSectionsServiceImpl,
   applyAuthorDiversity,
   mergeFeedRankingConfig,
   seenDecayMultiplier,
@@ -14,11 +15,14 @@ import {
   type FeedImpressionRow,
   type FeedRankingConfigOverrides,
   type FeedRepository,
+  type HomeSectionsService,
   type FinishedReadRow,
   type FollowedSaveRow,
   type RecentlyServedRow,
   type SaveOutcomeRow,
   type EligibleDigestRow,
+  type PageLikeState,
+  type PageLikeSubject,
   type FeedFeedbackInput,
   type FeedFeedbackRow,
   type FollowedPersonRow,
@@ -123,13 +127,60 @@ class FakeFeedRepository implements FeedRepository {
   servedSince: string[] = [];
   rankingConfig: FeedRankingConfigOverrides | null = null;
   feedback: FeedFeedbackRow[] = [];
+  feedbackError?: Error;
+  liveError?: Error;
   topics: TopicCountRow[] = [];
   people: FollowedPersonRow[] = [];
+
+  likeTruth = new Map<string, { likeCount: number; liked: boolean }>();
+  deleted = new Set<string>();
+  likeStateCalls: PageLikeSubject[][] = [];
+  likeStateError: Error | null = null;
+
+  async findPageLikeState(
+    _viewerId: string,
+    subjects: PageLikeSubject[]
+  ): Promise<PageLikeState[]> {
+    this.likeStateCalls.push(subjects);
+    if (this.likeStateError) throw this.likeStateError;
+    return subjects.flatMap((subject) => {
+      const key = `${subject.type}:${subject.id}`;
+      if (this.deleted.has(key)) return [];
+      const truth = this.likeTruth.get(key);
+      if (truth) {
+        return [{ ...subject, likeCount: truth.likeCount, isLikedByCurrentUser: truth.liked }];
+      }
+      const digest = this.digests.find((row) => row.digest.id === subject.id);
+      if (subject.type === "digest" && digest) {
+        return [{ ...subject, likeCount: digest.digest.like_count, isLikedByCurrentUser: digest.likedByViewer }];
+      }
+      const row = [...this.ownUnread, ...this.pending, ...this.followed.map((f) => f.bookmark)]
+        .find((candidate) => candidate.id === subject.id);
+      return row && subject.type === "bookmark"
+        ? [{ ...subject, likeCount: row.like_count ?? 0, isLikedByCurrentUser: false }]
+        : [];
+    });
+  }
 
   /** What `findOwnUnread` was asked for, so the candidate cap can be asserted. */
   ownUnreadLimits: number[] = [];
   recorded: { itemType: FeedImpressionItemType; itemId: string }[] = [];
   opened: string[] = [];
+
+  async findOwnForYouCandidates(userId: string, options: { now: Date; windowSince: Date; seenDropAfter: number; limit: number }) {
+    this.ownUnreadLimits.push(options.limit);
+    const eligible = this.ownUnread.filter(row => !row.is_archived && !row.read_at && (!row.later_until || row.later_until <= options.now));
+    const primary = (row: BookmarkRow) => row.created_at >= options.windowSince &&
+      !((this.impressions.get(`bookmark:${row.id}`)?.served_count ?? 0) >= options.seenDropAfter && !this.impressions.get(`bookmark:${row.id}`)?.opened_at);
+    return { primary: eligible.filter(primary).slice(0, options.limit), resurfaced: eligible.filter(row => !primary(row)).slice(0, options.limit) };
+  }
+  async findPublicForYouCandidates() { return []; }
+  async findLiveForYouDigestIds(_userId: string, ids: string[]) { return ids; }
+  async findLiveForYouBookmarks(_userId: string, ids: string[], now: Date) {
+    if (this.liveError) throw this.liveError;
+    return [...this.ownUnread, ...this.pending, ...this.followed.map(f => f.bookmark)]
+      .filter(row => ids.includes(row.id) && !row.is_archived && !row.read_at && (!row.later_until || row.later_until <= now));
+  }
 
   async findOwnUnread(
     _userId: string,
@@ -154,6 +205,11 @@ class FakeFeedRepository implements FeedRepository {
 
   async findPending(_userId: string, limit: number): Promise<BookmarkRow[]> {
     return this.pending.slice(0, limit);
+  }
+
+  recentSaves: BookmarkRow[] = [];
+  async findRecentSaves(_userId: string, limit: number): Promise<BookmarkRow[]> {
+    return this.recentSaves.slice(0, limit);
   }
 
   async findEligibleDigests(
@@ -217,6 +273,7 @@ class FakeFeedRepository implements FeedRepository {
     _userId: string,
     limit: number
   ): Promise<FeedFeedbackRow[]> {
+    if (this.feedbackError) throw this.feedbackError;
     return this.feedback.slice(0, limit);
   }
 
@@ -453,7 +510,7 @@ describe("the same item is not served indefinitely unopened", () => {
     ]);
   });
 
-  it("drops an item from For you after 5, and keeps it reachable in Unread", async () => {
+  it("demotes an item after 5 serves while keeping own unread reachable in both scopes", async () => {
     const repository = new FakeFeedRepository();
     repository.ownUnread = [
       bookmarkRow({ id: "exhausted" }),
@@ -464,7 +521,7 @@ describe("the same item is not served indefinitely unopened", () => {
     const service = makeService(repository);
 
     const forYou = await service.getFeed(VIEWER, { scope: "for_you", now: NOW });
-    expect(forYou.items.map((item) => item.bookmark!.id)).not.toContain(
+    expect(forYou.items.map((item) => item.bookmark!.id)).toContain(
       "exhausted"
     );
 
@@ -961,10 +1018,147 @@ describe("the cache", () => {
 
     const page = await service.getFeed(VIEWER, { now: later });
 
-    // Still a cache hit — the head was not recomputed — and the save the user
-    // just made is nevertheless first.
-    expect(page.metrics.cacheHit).toBe(true);
+    // New saves start an edition rather than shifting issued cursor positions.
+    expect(page.metrics.cacheHit).toBe(false);
     expect(page.items[0].bookmark!.id).toBe("brand-new");
+  });
+});
+
+
+const AUTHOR = "22222222-2222-2222-2222-222222222222";
+
+function followedSave(id: string, overrides: Partial<BookmarkRow> = {}): FollowedSaveRow {
+  return {
+    bookmark: bookmarkRow({ id, user_id: AUTHOR, is_public: true, share_slug: `slug-${id}`, ...overrides }),
+    author: {
+      id: AUTHOR,
+      handle: "maya",
+      name: "Maya",
+      picture_url: null,
+      created_at: daysAgo(200),
+    } as FollowedSaveRow["author"],
+  };
+}
+
+function subjectsOf(items: { bookmark?: { id: string }; digest?: { id: string } }[]): string[] {
+  return items.map((item) => (item.digest ? `digest:${item.digest.id}` : `bookmark:${item.bookmark!.id}`));
+}
+
+describe("viewer like truth on every page", () => {
+  it("hydrates own, followed and digest subjects with live membership and counts", async () => {
+    const repository = new FakeFeedRepository();
+    repository.ownUnread = [bookmarkRow({ id: "own", like_count: 0 })];
+    repository.followed = [followedSave("followed", { like_count: 9 })];
+    repository.digests = [digestRow("dg-1", { like_count: 0 })];
+    repository.likeTruth.set("bookmark:own", { likeCount: 3, liked: true });
+    repository.likeTruth.set("bookmark:followed", { likeCount: 7, liked: false });
+    repository.likeTruth.set("digest:dg-1", { likeCount: 2, liked: true });
+
+    const page = await makeService(repository).getFeed(VIEWER, { now: NOW });
+
+    const own = page.items.find((item) => item.bookmark?.id === "own")!;
+    const followed = page.items.find((item) => item.bookmark?.id === "followed")!;
+    const digest = page.items.find((item) => item.digest?.id === "dg-1")!;
+    expect(own.bookmark).toMatchObject({ likeCount: 3, isLikedByCurrentUser: true });
+    expect(followed.bookmark).toMatchObject({ likeCount: 7, isLikedByCurrentUser: false });
+    expect(digest.digest).toMatchObject({ likeCount: 2, isLikedByCurrentUser: true });
+  });
+
+  it("asks once per page, for exactly the returned typed subjects", async () => {
+    const repository = new FakeFeedRepository();
+    repository.ownUnread = Array.from({ length: 60 }, (_, index) =>
+      bookmarkRow({ id: `own-${index}`, created_at: daysAgo(1 + index / 100) })
+    );
+    repository.digests = [digestRow("dg-1")];
+    const service = makeService(repository);
+
+    const first = await service.getFeed(VIEWER, { limit: 50, now: NOW });
+    expect(repository.likeStateCalls).toHaveLength(1);
+    expect(repository.likeStateCalls[0]).toHaveLength(50);
+    expect(repository.likeStateCalls[0].map((s) => `${s.type}:${s.id}`)).toEqual(subjectsOf(first.items));
+    expect(new Set(repository.likeStateCalls[0].map((s) => s.type))).toEqual(new Set(["bookmark", "digest"]));
+
+    const second = await service.getFeed(VIEWER, { limit: 50, cursor: first.nextCursor, now: NOW });
+    expect(repository.likeStateCalls).toHaveLength(2);
+    expect(repository.likeStateCalls[1].map((s) => `${s.type}:${s.id}`)).toEqual(subjectsOf(second.items));
+  });
+
+  it("makes no lookup for a page without subjects", async () => {
+    const repository = new FakeFeedRepository();
+
+    const page = await makeService(repository).getFeed(VIEWER, { now: NOW });
+
+    expect(page.items).toEqual([]);
+    expect(repository.likeStateCalls).toHaveLength(0);
+  });
+
+  it("rereads truth on a warm head without changing the cached session or earlier pages", async () => {
+    const repository = new FakeFeedRepository();
+    repository.ownUnread = [bookmarkRow({ id: "a" }), bookmarkRow({ id: "b", created_at: daysAgo(2) })];
+    repository.followed = [followedSave("public")];
+    repository.digests = [digestRow("dg-1")];
+    const service = makeService(repository);
+
+    const before = await service.getFeed(VIEWER, { now: NOW });
+    const orderBefore = subjectsOf(before.items);
+    const reasonsBefore = before.items.map((item) => item.rankingReason);
+
+    repository.likeTruth.set("bookmark:public", { likeCount: 1, liked: true });
+    repository.likeTruth.set("digest:dg-1", { likeCount: 1, liked: true });
+    const after = await service.getFeed(VIEWER, { now: new Date(NOW.getTime() + 60_000) });
+
+    expect(after.metrics.cacheHit).toBe(true);
+    expect(subjectsOf(after.items)).toEqual(orderBefore);
+    expect(after.items.map((item) => item.rankingReason)).toEqual(reasonsBefore);
+    expect(after.items.find((item) => item.bookmark?.id === "public")!.bookmark).toMatchObject({ likeCount: 1, isLikedByCurrentUser: true });
+    expect(after.items.find((item) => item.digest?.id === "dg-1")!.digest).toMatchObject({ likeCount: 1, isLikedByCurrentUser: true });
+    expect(before.items.find((item) => item.bookmark?.id === "public")!.bookmark).toMatchObject({ likeCount: 0, isLikedByCurrentUser: false });
+    expect(before.items.find((item) => item.digest?.id === "dg-1")!.digest).toMatchObject({ likeCount: 0, isLikedByCurrentUser: false });
+
+    repository.likeTruth.set("bookmark:public", { likeCount: 0, liked: false });
+    const third = await service.getFeed(VIEWER, { now: new Date(NOW.getTime() + 120_000) });
+    expect(third.metrics.cacheHit).toBe(true);
+    expect(third.items.find((item) => item.bookmark?.id === "public")!.bookmark).toMatchObject({ likeCount: 0, isLikedByCurrentUser: false });
+  });
+
+  it("omits a subject deleted before the lookup, keeping surviving order and the cursor", async () => {
+    const repository = new FakeFeedRepository();
+    repository.ownUnread = ["a", "b", "c", "d", "e"].map((id, index) =>
+      bookmarkRow({ id, created_at: daysAgo(1 + index / 10) })
+    );
+    const service = makeService(repository);
+    const reference = await makeService(repository).getFeed(VIEWER, { limit: 3, now: NOW });
+    const [first, middle, last] = subjectsOf(reference.items);
+
+    repository.deleted.add(middle);
+    repository.recorded = [];
+    const page = await service.getFeed(VIEWER, { limit: 3, now: NOW });
+
+    expect(subjectsOf(page.items)).toEqual([first, last]);
+    expect(page.nextCursor).toEqual(reference.nextCursor && { ...reference.nextCursor, session: page.nextCursor!.session });
+    expect(page.nextCursor!.position).toBe(3);
+    expect(repository.recorded.map((r) => `${r.itemType}:${r.itemId}`)).not.toContain(middle);
+  });
+
+  it("fails the page rather than inventing membership when the lookup fails", async () => {
+    const repository = new FakeFeedRepository();
+    repository.ownUnread = [bookmarkRow({ id: "a" })];
+    repository.likeStateError = new Error("viewer like lookup failed");
+
+    await expect(makeService(repository).getFeed(VIEWER, { now: NOW })).rejects.toThrow("viewer like lookup failed");
+
+    repository.ownUnread = [bookmarkRow({ id: "a", created_at: new Date(), updated_at: new Date() })];
+    const { default: Fastify } = await import("fastify");
+    const app = Fastify();
+    await registerFeedRoutes(app, { feed: makeService(repository), homeSections: new HomeSectionsServiceImpl(repository) }, async (request) => { request.userId = VIEWER; }, false);
+    try {
+      const address = await app.listen({ port: 0, host: "127.0.0.1" });
+      const response = await fetch(`${address}/bookmarks/feed`);
+      expect(response.status).toBe(500);
+      expect(await response.json()).toEqual({ error: "Internal server error" });
+    } finally {
+      await app.close();
+    }
   });
 });
 
@@ -1133,7 +1327,7 @@ describe("the ranking configuration", () => {
     const page = await makeService(repository).getFeed(VIEWER, { now: NOW });
 
     // The row moved a threshold without a deploy: one unopened serve now drops.
-    expect(page.items.map((item) => item.bookmark!.id)).toEqual(["unseen"]);
+    expect(page.items.map((item) => item.bookmark!.id)).toEqual(["unseen", "seen-once"]);
   });
 
   it("survives a row that is nonsense", () => {
@@ -1587,6 +1781,103 @@ describe("GET /feed/rail", () => {
   });
 });
 
+describe("GET /feed/sections", () => {
+  const signedIn = async (request: { userId?: string }) => { request.userId = VIEWER; };
+
+  async function serve(
+    homeSections: HomeSectionsService,
+    authenticate: Parameters<typeof registerFeedRoutes>[2] = signedIn,
+  ) {
+    const { default: Fastify } = await import("fastify");
+    const logs: { msg: string; kind?: string; errorMessage?: string }[] = [];
+    const app = Fastify({ logger: { stream: { write: (line: string) => logs.push(JSON.parse(line)) } } });
+    await registerFeedRoutes(app, { feed: makeService(new FakeFeedRepository()), homeSections }, authenticate, false);
+    const address = await app.listen({ port: 0, host: "127.0.0.1" });
+    return { app, address, logs };
+  }
+
+  it("serves the reader's last saves through the generated client, in server order", async () => {
+    const repository = new FakeFeedRepository();
+    repository.recentSaves = [
+      bookmarkRow({ id: "newest", title: "Newest save", created_at: daysAgo(0.1) }),
+      bookmarkRow({ id: "older", title: "Older save", read_at: daysAgo(0.5), created_at: daysAgo(2) }),
+    ];
+    const { app, address } = await serve(new HomeSectionsServiceImpl(repository));
+    try {
+      const { FeedApi, Configuration } = await import("@cosmic-dolphin/api-client");
+      const body = await new FeedApi(new Configuration({ basePath: address })).feedSections();
+
+      expect(body.sections.map(({ kind, title }) => ({ kind, title }))).toEqual([{ kind: "recent_saves", title: "Your last saves" }]);
+      const items = body.sections[0].items;
+      expect(items.map((item) => [item.type, item.bookmark?.id, item.bookmark?.title])).toEqual([
+        ["own_save", "newest", "Newest save"],
+        ["own_save", "older", "Older save"],
+      ]);
+      expect(items[1].bookmark?.isRead).toBe(true);
+      expect(items.some((item) => item.rankingReason || item.actor || item.signals)).toBe(false);
+    } finally {
+      await app.close();
+    }
+  });
+
+  it("omits an empty section rather than sending an empty shelf", async () => {
+    const { app, address } = await serve(new HomeSectionsServiceImpl(new FakeFeedRepository()));
+    try {
+      const response = await fetch(`${address}/feed/sections`);
+      expect(response.status).toBe(200);
+      expect(await response.json()).toEqual({ sections: [] });
+    } finally {
+      await app.close();
+    }
+  });
+
+  it("reads nothing for a request the auth hook refuses", async () => {
+    let reads = 0;
+    const counting: HomeSectionsService = { getSections: async () => { reads += 1; return { sections: [], failures: [] }; } };
+    const { app, address } = await serve(counting, async (_request, reply) => {
+      await reply.status(401).send({ error: "Unauthorized" });
+    });
+    try {
+      const response = await fetch(`${address}/feed/sections`);
+      expect(response.status).toBe(401);
+      expect(reads).toBe(0);
+    } finally {
+      await app.close();
+    }
+  });
+
+  it("answers 500 when the sections read itself fails", async () => {
+    const failing: HomeSectionsService = { getSections: async () => { throw new Error("pool exhausted"); } };
+    const { app, address } = await serve(failing);
+    try {
+      const response = await fetch(`${address}/feed/sections`);
+      expect(response.status).toBe(500);
+      expect(await response.json()).toEqual({ error: "Internal server error" });
+    } finally {
+      await app.close();
+    }
+  });
+
+  it("serves the sections that loaded and logs a dropped one by kind", async () => {
+    const service = new HomeSectionsServiceImpl(new FakeFeedRepository(), [
+      { kind: "recent_saves", title: "Broken shelf", load: async () => { throw new Error("shelf query failed"); } },
+      { kind: "recent_saves", title: "Working shelf", load: async () => [{ type: "own_save" }] },
+    ]);
+    const { app, address, logs } = await serve(service);
+    try {
+      const response = await fetch(`${address}/feed/sections`);
+      expect(response.status).toBe(200);
+      const body = await response.json() as { sections: { title: string }[] };
+      expect(body.sections.map((section) => section.title)).toEqual(["Working shelf"]);
+      expect(logs.filter((line) => line.msg === "Home section dropped")).toEqual([
+        expect.objectContaining({ kind: "recent_saves", errorMessage: "shelf query failed" }),
+      ]);
+    } finally {
+      await app.close();
+    }
+  });
+});
+
 // Real HTTP + PostgreSQL + ranker; fictional auth exists only at the route
 // registration boundary, never in normal middleware.
 it("real ranked feed excludes own future snoozes and retains elapsed/null saves", async () => {
@@ -1604,7 +1895,7 @@ it("real ranked feed excludes own future snoozes and retains elapsed/null saves"
       { user_id: owner, source_url: "https://null.example/one", processing_status: "completed", later_until: null },
     ]).returning(["id", "source_url"]).execute();
     const feed = new FeedRankingServiceImpl(new FeedRepositoryImpl(db), new SocialServiceImpl(new SocialRepositoryImpl(db)), "test");
-    await registerFeedRoutes(app, { feed }, async request => { request.userId = owner; }, false);
+    await registerFeedRoutes(app, { feed, homeSections: new HomeSectionsServiceImpl(new FeedRepositoryImpl(db)) }, async request => { request.userId = owner; }, false);
     const address = await app.listen({ port: 0, host: "127.0.0.1" });
     const response = await fetch(`${address}/bookmarks/feed?scope=for_you&limit=15`);
     expect(response.status).toBe(200);
@@ -1615,4 +1906,48 @@ it("real ranked feed excludes own future snoozes and retains elapsed/null saves"
   } finally {
     await app.close(); await sql`DELETE FROM auth.users WHERE id = ${owner}::uuid`.execute(db); await closeTestDatabase();
   }
+});
+
+it("generated client opens recovered old reading and acknowledges mark-read through HTTP", async () => {
+  const { default: Fastify } = await import("fastify");
+  const { sql } = await import("kysely");
+  const { createClient } = await import("@supabase/supabase-js");
+  const { createServiceContainer } = await import("@cosmic-dolphin/shared");
+  const { BookmarksApi, Configuration } = await import("@cosmic-dolphin/api-client");
+  const { registerBookmarkRoutes } = await import("../routes/bookmarks");
+  const { getTestDatabase, closeTestDatabase } = await import("@cosmic-dolphin/shared/dist/test-utils/database");
+  const db = getTestDatabase(); const owner = crypto.randomUUID(); const app = Fastify();
+  try {
+    await sql`INSERT INTO auth.users(id,email) VALUES (${owner}::uuid, ${owner + "@example.invalid"})`.execute(db);
+    const old = new Date(Date.now() - 200 * 86400000);
+    const saved = await db.insertInto("bookmarks").values({ user_id: owner, source_url: "https://recovered.example/reading", title: "Recovered reading", processing_status: "completed", created_at: old, updated_at: old }).returningAll().executeTakeFirstOrThrow();
+    const services = createServiceContainer(createClient("http://127.0.0.1:54321", "fictional-local-key"), db, "test");
+    const authenticate = async (request: { userId?: string }) => { request.userId = owner; return undefined; };
+    await registerFeedRoutes(app, services, authenticate, false);
+    await registerBookmarkRoutes(app, services, authenticate);
+    const address = await app.listen({ port: 0, host: "127.0.0.1" });
+    const client = new BookmarksApi(new Configuration({ basePath: address }));
+    const page = await client.bookmarksFeed({ scope: "for_you", limit: 1 });
+    expect(page.items[0].bookmark?.id).toBe(saved.id);
+    const opened = await client.bookmarksFindById({ id: saved.id });
+    expect(opened.title).toBe("Recovered reading");
+    const read = await client.bookmarksMarkRead({ id: saved.id });
+    expect(read.readAt).toBeInstanceOf(Date);
+    const persisted = await db.selectFrom("bookmarks").select("read_at").where("id", "=", saved.id).executeTakeFirstOrThrow();
+    expect(persisted.read_at).toBeInstanceOf(Date);
+    expect((await client.bookmarksFeed({ scope: "for_you", limit: 1 })).items).toEqual([]);
+  } finally {
+    await app.close(); await sql`DELETE FROM auth.users WHERE id = ${owner}::uuid`.execute(db); await closeTestDatabase();
+  }
+});
+
+it("For you rejects feedback and live-eligibility failures on cold and warm pages", async () => {
+  const repo = new FakeFeedRepository(); repo.ownUnread = [bookmarkRow({ id: "safe" })];
+  repo.feedbackError = new Error("feedback unavailable");
+  const service = makeService(repo);
+  await expect(service.getFeed(VIEWER, { now: NOW })).rejects.toThrow("feedback unavailable");
+  repo.feedbackError = undefined;
+  await service.getFeed(VIEWER, { now: NOW });
+  repo.liveError = new Error("live unavailable");
+  await expect(service.getFeed(VIEWER, { now: NOW })).rejects.toThrow("live unavailable");
 });

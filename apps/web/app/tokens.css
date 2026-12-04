@@ -23,6 +23,7 @@
   --cd-radius-lg: 12px;
   --cd-radius-brand: 7px;
   --cd-radius-pill: 999px;
+  --cd-radius-masthead: 24px;
 
   /* -------- Space (4px base) -------- */
   --cd-space-1: 4px;
@@ -40,7 +41,26 @@
   --cd-duration-fast: 150ms;
   --cd-duration: 220ms;
 
+  /* -------- Identity-kit navigation lockup -------- */
+  --cd-brand-nav-symbol-width: 40px;
+  --cd-brand-nav-symbol-aspect-ratio: 1.2359712230215827;
+  --cd-brand-nav-name-gap: 8px;
+  --cd-brand-nav-name-size: 15px;
+  --cd-brand-nav-name-line: 20px;
+  --cd-brand-nav-name-weight: 600;
+  --cd-brand-nav-name-tracking: -0.015em;
+  --cd-brand-nav-name-optical-offset: -0.084716796875em;
+
   /* -------- Colour · light -------- */
+  /* Star-field header */
+  --cd-sky-bg: #080710;
+  --cd-sky-fg: #F5F3FA;
+  --cd-sky-muted: #C4C0D0;
+  --cd-sky-field-bg: rgba(18,16,27,.86);
+  --cd-sky-field-active-bg: #201D2A;
+  --cd-sky-field-border: #625B75;
+  --cd-sky-field-border-active: #C4C0D0;
+
   /* Mobile Home header (opt-in) */
   --cd-home-header-bg: #000000;
   --cd-home-header-fg: #FFFFFF;
@@ -105,6 +125,7 @@
   --cd-nav-edge: rgba(255,255,255,.9);
   --cd-nav-sheen: rgba(255,255,255,.85);
   --cd-nav-pill: rgba(255,255,255,.96);
+  --cd-nav-surface: rgba(37,34,31,.95);
   --cd-nav-shadow: 0 10px 26px -14px rgba(28,22,16,.32), 0 2px 6px -3px rgba(28,22,16,.12);
 
   /* Brand artwork */
@@ -114,10 +135,21 @@
   --cd-shadow-capsule: var(--cd-nav-shadow);
   --cd-shadow-popover: 0 12px 32px -12px rgba(28, 22, 16, 0.2), 0 2px 6px -3px rgba(28, 22, 16, 0.1);
   --cd-shadow-dialog: 0 24px 60px -20px rgba(28, 22, 16, 0.32);
+  --cd-shadow-floating-nav: 0 4px 14px -2px rgba(28, 22, 16, 0.16), 0 1px 4px 0 rgba(28, 22, 16, 0.06);
+  --cd-shadow-segment: 0 1px 2px 0 rgba(0,0,0,.05);
 }
 
 .dark {
   /* -------- Colour · dark -------- */
+  /* Star-field header */
+  --cd-sky-bg: #080710;
+  --cd-sky-fg: #F5F3FA;
+  --cd-sky-muted: #C4C0D0;
+  --cd-sky-field-bg: rgba(18,16,27,.86);
+  --cd-sky-field-active-bg: #201D2A;
+  --cd-sky-field-border: #625B75;
+  --cd-sky-field-border-active: #C4C0D0;
+
   /* Mobile Home header (opt-in) */
   --cd-home-header-bg: #000000;
   --cd-home-header-fg: #FFFFFF;
@@ -182,6 +214,7 @@
   --cd-nav-edge: rgba(255,255,255,.13);
   --cd-nav-sheen: rgba(255,255,255,.15);
   --cd-nav-pill: rgba(255,255,255,.11);
+  --cd-nav-surface: rgba(234,231,228,.95);
   --cd-nav-shadow: 0 12px 30px -16px rgba(0,0,0,.85);
 
   /* Brand artwork */
@@ -189,6 +222,8 @@
 
   --cd-shadow-popover: 0 12px 32px -12px rgba(0, 0, 0, 0.7), 0 2px 6px -3px rgba(0, 0, 0, 0.5);
   --cd-shadow-dialog: 0 24px 60px -20px rgba(0, 0, 0, 0.8);
+  --cd-shadow-floating-nav: 0 4px 14px -2px rgba(0, 0, 0, 0.4), 0 1px 4px 0 rgba(0, 0, 0, 0.2);
+  --cd-shadow-segment: inset 0 0 0 1px var(--cd-border-strong);
 }
 
 /* ----------------------------------------------------------------------------

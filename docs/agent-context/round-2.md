@@ -48,3 +48,8 @@ No product tasks were executed. Remaining P3 suggestions: include Git-ignore inv
 CI triggers, exercise tracked/deleted/ignored fixture cases, and retain explicit semantic-validation
 limits. No further round or production operation has started. This completion note and saved report
 are documentation bookkeeping after evaluation, not a newly reviewed implementation.
+
+## Later delivery preparation
+
+The subsequent request to prepare a PR against newer main is tracked in
+[merge readiness](merge-readiness.md). This dated round-2 evaluation is unchanged.

@@ -114,6 +114,27 @@ export async function getConfiguration(): Promise<Configuration> {
   });
 }
 
+/** Signed in as someone other than the account that asked for the write. */
+export class OwnerChangedError extends Error {
+  constructor() {
+    super("The signed-in account changed before this request was sent.");
+    this.name = "OwnerChangedError";
+  }
+}
+
+/**
+ * Credentials for one captured account. A write started as A is never sent
+ * with B's token: when the session no longer belongs to `ownerId`, nothing is
+ * sent at all.
+ */
+export async function configurationFor(ownerId: string): Promise<Configuration> {
+  const {
+    data: { session },
+  } = await createClient().auth.getSession();
+  if (!session || session.user.id !== ownerId) throw new OwnerChangedError();
+  return new Configuration({ basePath: getApiBasePath(), accessToken: session.access_token });
+}
+
 async function getAccessToken(): Promise<string> {
   const supabase = createClient();
   const {
@@ -167,7 +188,7 @@ export namespace BookmarksClientAPI {
       return await bookmarksApi.bookmarksFeed(query);
     } catch (error) {
       console.error("Error fetching bookmark feed", error);
-      return { items: [], computedAt: new Date() };
+      throw error;
     }
   }
 
@@ -176,9 +197,10 @@ export namespace BookmarksClientAPI {
    * `alreadySaved` to decide between "Saved" and "Already in your library".
    */
   export async function create(
-    bookmarkData: CreateBookmarkRequest
+    bookmarkData: CreateBookmarkRequest,
+    ownerId?: string
   ): Promise<CreateBookmarkResponse> {
-    const bookmarksApi = await getApiInstance();
+    const bookmarksApi = ownerId ? new BookmarksApi(await configurationFor(ownerId)) : await getApiInstance();
 
     try {
       const response = await bookmarksApi.bookmarksCreate({ createBookmarkRequest: bookmarkData });
@@ -213,8 +235,10 @@ export namespace BookmarksClientAPI {
    * not get has to say so, and a 429 arrives as `SaveRateLimitedError` because
    * a reshare spends the same daily save limit.
    */
-  export async function reshare(id: string): Promise<CreateBookmarkResponse> {
-    const bookmarksApi = await getApiInstance();
+  export async function reshare(id: string, ownerId?: string): Promise<CreateBookmarkResponse> {
+    const bookmarksApi = ownerId
+      ? new BookmarksApi(await configurationFor(ownerId))
+      : await getApiInstance();
 
     try {
       return await bookmarksApi.bookmarksReshare({ id });
@@ -280,9 +304,10 @@ export namespace BookmarksClientAPI {
    */
   export async function reprocess(
     id: string,
-    phase?: BookmarkProcessingPhase
+    phase?: BookmarkProcessingPhase,
+    ownerId?: string
   ): Promise<ReprocessBookmarkResponse> {
-    const bookmarksApi = await getApiInstance();
+    const bookmarksApi = ownerId ? new BookmarksApi(await configurationFor(ownerId)) : await getApiInstance();
 
     return bookmarksApi.bookmarksReprocess({
       id,
@@ -390,8 +415,8 @@ export namespace BookmarksClientAPI {
     }
   }
 
-  export async function preview(url: string): Promise<PreviewResponse> {
-    const bookmarksApi = await getApiInstance();
+  export async function preview(url: string, ownerId?: string): Promise<PreviewResponse> {
+    const bookmarksApi = ownerId ? new BookmarksApi(await configurationFor(ownerId)) : await getApiInstance();
     try {
       return await bookmarksApi.bookmarksPreview({
         previewRequest: { url },

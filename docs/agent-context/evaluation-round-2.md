@@ -94,4 +94,3 @@ These are quality judgments, not measured speed, token-efficiency or implementat
 No files were edited; no dependencies, external services, databases, devices, children or delivery actions were used.
 
 Actual reviewed SHA: **`3627529f9a801711deae6fbb7c72f256a44a3ff8`**, implementation **`e9fc0198622df6658366aca3a110a45a59a4914c`**. Checks run: `node scripts/check-docs.mjs` (**94 documents passed**), `node --test scripts/__tests__/check-docs.test.mjs` (**47 passed, zero failed**), direct repository-discovery probe, and `git diff --check` (**passed**). Final worktree remained clean.
-

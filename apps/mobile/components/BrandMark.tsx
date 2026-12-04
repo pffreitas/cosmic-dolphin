@@ -1,13 +1,29 @@
 import React from "react";
-import { Image, StyleSheet, Text, View } from "react-native";
-import { colors, radius, space } from "@/constants/theme";
+import { Image, PixelRatio, StyleSheet, Text, View } from "react-native";
+import { navigationBrand, space } from "@/constants/theme";
 import { textStyle } from "@/constants/fonts";
 import { useTheme } from "@/hooks/useTheme";
+import { useWebTheme, webSansFont } from "@/components/web-home/theme";
 
-const brand = colors.light; // Brand colors are identical in both themes.
 const artwork = require("@/assets/images/brand-mark.png");
 
-/** A compact symbol on the same Plum shadow backing as the full signature. */
+/** Flat identity-kit navigation lockup, with name-ink centering from Inter 600 metrics. */
+export function NavigationBrandSignature() {
+  const { scheme, colors } = useWebTheme();
+  const fontScale = Math.min(PixelRatio.getFontScale(), 1.3);
+  return <View style={{ flexDirection: "row", alignItems: "center", gap: navigationBrand.nameGap, flexShrink: 1 }}>
+    <Image source={scheme === "dark" ? require("@/assets/images/navigation-mark-white.png") : require("@/assets/images/navigation-mark-charcoal.png")}
+      resizeMode="contain" accessible={false} style={{ width: navigationBrand.symbolWidth, height: navigationBrand.symbolWidth / navigationBrand.symbolAspectRatio }} />
+    <Text accessible={false} numberOfLines={1} maxFontSizeMultiplier={1.3}
+      style={{ flexShrink: 1, fontFamily: webSansFont(navigationBrand.nameWeight), fontSize: navigationBrand.nameSize, lineHeight: navigationBrand.nameLine, color: colors.fg, includeFontPadding: false,
+        letterSpacing: navigationBrand.nameTrackingEm * navigationBrand.nameSize * fontScale,
+        transform: [{ translateY: navigationBrand.nameOpticalOffsetEm * navigationBrand.nameSize * fontScale }] }}>
+      Cosmic Dolphin
+    </Text>
+  </View>;
+}
+
+/** The transparent v0 symbol for compact placements. */
 export function BrandMark({
   size = 36,
   title,
@@ -17,7 +33,7 @@ export function BrandMark({
 }) {
   return (
     <Image
-      source={require("@/assets/images/brand-tile.png")}
+      source={artwork}
       style={{ width: size, height: size }}
       resizeMode="contain"
       accessible={Boolean(title)}
@@ -26,7 +42,7 @@ export function BrandMark({
   );
 }
 
-/** A single, accessible brand capsule; the wordmark is live, scalable Inter. */
+/** A single accessible signature with a scalable wordmark. */
 export function BrandSignature({
   size = 36,
   heading = false,
@@ -39,20 +55,11 @@ export function BrandSignature({
   const { colors } = useTheme();
   return (
     <View
-      style={[styles.signature, appearance === "home" ? { backgroundColor: colors.homeHeaderBg } : styles.capsule]}
+      style={styles.signature}
       accessible
       accessibilityRole={heading ? "header" : "image"}
       accessibilityLabel="Cosmic Dolphin"
     >
-      {appearance !== "home" ? <Image
-        source={require("@/assets/images/brand-gradient.png")}
-        resizeMode="stretch"
-        style={[
-          StyleSheet.absoluteFillObject,
-          { width: "100%", height: "100%" },
-        ]}
-        accessible={false}
-      /> : null}
       <Image
         source={artwork}
         style={{ width: size, height: size }}
@@ -60,7 +67,7 @@ export function BrandSignature({
         accessible={false}
       />
       <Text
-        style={[textStyle("bodySm"), styles.name, appearance === "home" && { color: colors.homeHeaderFg }]}
+        style={[textStyle("bodySm"), styles.name, { color: appearance === "home" ? colors.homeHeaderFg : colors.fg }]}
         numberOfLines={appearance === "home" ? undefined : 1}
         maxFontSizeMultiplier={appearance === "home" ? 1.3 : undefined}
         accessible={false}
@@ -81,18 +88,8 @@ const styles = StyleSheet.create({
     gap: space.s1,
     paddingVertical: space.s1,
   },
-  capsule: {
-    paddingLeft: space.s1,
-    paddingRight: space.s3,
-    borderWidth: 1,
-    borderRadius: radius.pill,
-    borderColor: brand.brandEdge,
-    backgroundColor: brand.brandBlack,
-    overflow: "hidden",
-  },
   name: {
     flexShrink: 1,
-    color: brand.brandFg,
     fontFamily: "InterSemibold",
   },
 });

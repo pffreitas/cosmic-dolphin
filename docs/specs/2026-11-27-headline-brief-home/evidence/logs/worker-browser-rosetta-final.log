@@ -1,0 +1,23 @@
+PASS: asynchronous article hydration, cleanup and redirect resolution
+PASS: target X post, author and media without timeline/reply/quote contamination
+PASS: server-rendered X markup without legacy test IDs or time elements
+PASS: player metadata, caption retrieval and caption hostname validation
+PASS: authentication, missing page and rate-limit classification
+PASS: stalled JavaScript is killed and browser capacity recovers
+PASS: production browser blocks private-network requests
+78 |             signal?.removeEventListener("abort", onAbort);
+79 |         release();
+80 |     }
+81 | }
+82 | function browserError(message) {
+83 |     return new content_extraction_1.ContentExtractionError(message, "provider", true);
+                ^
+ContentExtractionError: Lightpanda extraction failed
+ shouldRetry: true,
+       code: "provider"
+
+      at browserError (/app/packages/shared/dist/services/lightpanda.service.js:83:12)
+      at <anonymous> (/app/packages/shared/dist/services/lightpanda.service.js:238:23)
+      at async browserSlot (/app/packages/shared/dist/services/lightpanda.service.js:73:22)
+
+Bun v1.3.11 (Linux x64 baseline)

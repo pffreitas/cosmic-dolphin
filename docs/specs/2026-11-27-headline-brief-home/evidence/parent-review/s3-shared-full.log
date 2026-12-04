@@ -1,0 +1,2133 @@
+$ jest --runInBand
+  console.log
+    Test database connected: 127.0.0.1:55433
+
+      at Object.<anonymous> (src/__tests__/setup.ts:35:11)
+
+  console.info
+    Processing failure classified {
+      bookmark_id: 'test-bookmark-id',
+      phase: 'summarise',
+      code: 'paywall'
+    }
+
+      at BookmarkProcessorServiceImpl.process (src/services/bookmark.processor.service.ts:478:19)
+
+  console.info
+    Processing failure classified {
+      bookmark_id: 'test-bookmark-id',
+      phase: 'summarise',
+      code: 'blocked'
+    }
+
+      at BookmarkProcessorServiceImpl.process (src/services/bookmark.processor.service.ts:478:19)
+
+  console.info
+    Processing failure classified {
+      bookmark_id: 'test-bookmark-id',
+      phase: 'summarise',
+      code: 'unavailable'
+    }
+
+      at BookmarkProcessorServiceImpl.process (src/services/bookmark.processor.service.ts:478:19)
+
+  console.info
+    Processing failure classified { bookmark_id: 'test-bookmark-id', phase: 'summarise', code: 'empty' }
+
+      at BookmarkProcessorServiceImpl.process (src/services/bookmark.processor.service.ts:478:19)
+
+  console.info
+    Processing failure classified { bookmark_id: 'test-bookmark-id', phase: 'summarise', code: 'empty' }
+
+      at BookmarkProcessorServiceImpl.process (src/services/bookmark.processor.service.ts:478:19)
+
+  console.info
+    Processing failure classified {
+      bookmark_id: 'test-bookmark-id',
+      phase: 'fetch',
+      code: 'unavailable'
+    }
+
+      at BookmarkProcessorServiceImpl.process (src/services/bookmark.processor.service.ts:605:17)
+
+  console.info
+    Processing failure classified {
+      bookmark_id: 'test-bookmark-id',
+      phase: 'fetch',
+      code: 'unavailable'
+    }
+
+      at BookmarkProcessorServiceImpl.process (src/services/bookmark.processor.service.ts:605:17)
+
+  console.info
+    Processing failure classified {
+      bookmark_id: 'test-bookmark-id',
+      phase: 'summarise',
+      code: 'paywall'
+    }
+
+      at BookmarkProcessorServiceImpl.process (src/services/bookmark.processor.service.ts:478:19)
+
+  console.info
+    Processing failure classified {
+      bookmark_id: 'test-bookmark-id',
+      phase: 'fetch',
+      code: 'unavailable'
+    }
+
+      at BookmarkProcessorServiceImpl.process (src/services/bookmark.processor.service.ts:605:17)
+
+  console.error
+    Failed to close the processing run { bookmark_id: 'test-bookmark-id', error: 'db down' }
+
+      627 |           }
+      628 |         } catch (closeError) {
+    > 629 |           console.error("Failed to close the processing run", {
+          |                   ^
+      630 |             bookmark_id: id,
+      631 |             error: closeError instanceof Error ? closeError.message : String(closeError),
+      632 |           });
+
+      at BookmarkProcessorServiceImpl.process (src/services/bookmark.processor.service.ts:629:19)
+      at Object.<anonymous> (src/__tests__/services/bookmark.processor.service.test.ts:1088:9)
+
+  console.info
+    Processing failure classified {
+      bookmark_id: 'test-bookmark-id',
+      phase: 'fetch',
+      code: 'unavailable'
+    }
+
+      at BookmarkProcessorServiceImpl.process (src/services/bookmark.processor.service.ts:605:17)
+
+  console.info
+    Processing failure classified { bookmark_id: 'test-bookmark-id', phase: 'fetch', code: 'blocked' }
+
+      at BookmarkProcessorServiceImpl.process (src/services/bookmark.processor.service.ts:605:17)
+
+  console.info
+    Processing failure classified {
+      bookmark_id: 'test-bookmark-id',
+      phase: 'summarise',
+      code: 'paywall'
+    }
+
+      at BookmarkProcessorServiceImpl.process (src/services/bookmark.processor.service.ts:478:19)
+
+  console.info
+    Processing failure classified {
+      bookmark_id: 'test-bookmark-id',
+      phase: 'summarise',
+      code: 'paywall'
+    }
+
+      at BookmarkProcessorServiceImpl.process (src/services/bookmark.processor.service.ts:478:19)
+
+  console.info
+    Processing failure classified {
+      bookmark_id: 'test-bookmark-id',
+      phase: 'summarise',
+      code: 'blocked'
+    }
+
+      at BookmarkProcessorServiceImpl.process (src/services/bookmark.processor.service.ts:478:19)
+
+  console.info
+    Processing failure classified {
+      bookmark_id: 'test-bookmark-id',
+      phase: 'summarise',
+      code: 'paywall'
+    }
+
+      at BookmarkProcessorServiceImpl.process (src/services/bookmark.processor.service.ts:478:19)
+
+  console.info
+    Processing failure classified { bookmark_id: 'test-bookmark-id', phase: 'fetch', code: 'blocked' }
+
+      at BookmarkProcessorServiceImpl.process (src/services/bookmark.processor.service.ts:605:17)
+
+  console.info
+    Processing failure classified {
+      bookmark_id: 'test-bookmark-id',
+      phase: 'fetch',
+      code: 'unavailable'
+    }
+
+      at BookmarkProcessorServiceImpl.process (src/services/bookmark.processor.service.ts:605:17)
+
+  console.info
+    Processing failure classified {
+      bookmark_id: 'test-bookmark-id',
+      phase: 'summarise',
+      code: 'paywall'
+    }
+
+      at BookmarkProcessorServiceImpl.process (src/services/bookmark.processor.service.ts:478:19)
+
+PASS src/__tests__/services/bookmark.processor.service.test.ts
+  summaryProviderOptions
+    ✓ requests low reasoning only for Luna while requiring supported parameters (26 ms)
+    ✓ defaults summaries to Haiku with the options its eval ran (D-19) (17 ms)
+  BookmarkProcessorService
+    ✓ T9 restricts both summary schemas to the five unusable reasons (17 ms)
+    ✓ T9 frames pasted delimiter and instruction text as inert source in summary and tags (16 ms)
+    process
+      ✓ should process bookmark with scraped content (21 ms)
+      ✓ records one event per phase, in the vocabulary the UI renders (17 ms)
+      ✓ should throw error when bookmark is not found (31 ms)
+      ✓ T9 persists fetch auth with a safe classified log and no enrichment (17 ms)
+      ✓ T9 persists fetch blocked with a safe classified log and no enrichment (16 ms)
+      ✓ T9 persists fetch empty with a safe classified log and no enrichment (16 ms)
+      ✓ T9 persists fetch unsupported with a safe classified log and no enrichment (16 ms)
+      ✓ T9 persists fetch unavailable with a safe classified log and no enrichment (16 ms)
+      ✓ T9 persists fetch provider with a safe classified log and no enrichment (17 ms)
+      ✓ T9 persists fetch pending with a safe classified log and no enrichment (16 ms)
+      ✓ T9 unusable paywall blanks all prose and stops tag file embed (paywall) (25 ms)
+      ✓ T9 unusable consent blanks all prose and stops tag file embed (blocked) (16 ms)
+      ✓ T9 unusable error_page blanks all prose and stops tag file embed (unavailable) (16 ms)
+      ✓ T9 unusable empty blanks all prose and stops tag file embed (empty) (17 ms)
+      ✓ T9 unusable other blanks all prose and stops tag file embed (empty) (17 ms)
+      ✓ T9 never logs source URLs or raw provider errors from advisory enrichment (18 ms)
+      ✓ fails the fetch phase when the page cannot be read (18 ms)
+      ✓ preserves extraction retryability (true) and stops AI processing on missing content (17 ms)
+      ✓ preserves extraction retryability (false) and stops AI processing on missing content (16 ms)
+      ✓ should enrich private links without scraped content or chunks (16 ms)
+      ✓ should use scraped content for processing (17 ms)
+      ✓ uses the large model for full summaries and the small model for generated bookmark data (16 ms)
+      ✓ keeps tags and filing when summarise fails (16 ms)
+      ✓ marks the bookmark failed when the durable timeline cannot start (16 ms)
+      ✓ completes the bookmark when embedding generation fails (15 ms)
+      ✓ reprocesses only the phase it was scoped to, appending to the run (15 ms)
+      ✓ recovers brief and key points when the full object is incomplete (16 ms)
+      ✓ does not request reasoning from an overridden non-Luna model on either turn (15 ms)
+      ✓ keeps an existing full brief on a scoped brief-only recovery (16 ms)
+      ✓ clears old prose when a full reprocess recovers only a brief (16 ms)
+      ✓ does not summarise a paywall or retain stale prose (17 ms)
+      ✓ clears old prose when brief-only recovery finds an unusable source (16 ms)
+      ✓ clears an earlier card brief and skips enrichment when an unusable page has no description (16 ms)
+      ✓ reuses one budgeted text for summaries and tags (17 ms)
+      ✓ stores YouTube key points without parsing headings (16 ms)
+      ✓ stores X (formerly Twitter) key points without parsing headings (15 ms)
+      ✓ persists sections when the model omits an overview (20 ms)
+      ✓ stores the brief's key points as an array (17 ms)
+      filing
+        ✓ a manual refile survives a reprocess untouched (16 ms)
+        ✓ creates no collection, and leaves a bookmark with no good home in the Inbox (15 ms)
+        ✓ shows the tag phase the user's own vocabulary (16 ms)
+      closes the run before the bookmark leaves processing
+        ✓ on success (15 ms)
+        ✓ on a phase failure (15 ms)
+        ✓ on an unusable source (16 ms)
+        ✓ when processing throws (15 ms)
+        ✓ still changes status when completing a successful run fails (16 ms)
+        ✓ still changes status when failing a run with a phase failure fails (15 ms)
+        ✓ keeps the original error when closing the run fails after a throw (16 ms)
+        ✓ retryable failure with attempts left keeps the bookmark processing and the run open (15 ms)
+        ✓ final attempt fails the bookmark after closing the run (15 ms)
+        ✓ a non-retryable error fails the bookmark even with attempts left (16 ms)
+        ✓ when the run never started there is nothing to close (15 ms)
+      final write contains only produced fields
+        ✓ writes exactly what a fully successful run produced (16 ms)
+        ✓ leaves summary, brief and key points untouched when summarise fails (19 ms)
+        ✓ leaves tags untouched when tagging fails (19 ms)
+        ✓ writes only the enrichment of a private link (16 ms)
+        ✓ clears prose and writes nothing else for an unusable source (16 ms)
+      extract selects images without any network or storage
+        ✓ sends one budgeted prompt, downloads and stores nothing, and keeps only http(s) URLs (16 ms)
+    terminal disposal of the queue message
+      ✓ closes the run, sets the status and deletes the message in one transaction on success (16 ms)
+      ✓ archives the message in the same transaction as a terminal failure (17 ms)
+      ✓ deletes the message with a soft phase failure, in the same transaction (17 ms)
+      ✓ does not touch the message for a retryable failure with attempts left (16 ms)
+      ✓ does not mark a failure persisted when the terminal write fails, so the message is kept (16 ms)
+      ✓ does not mark a failure persisted when the disposal itself fails (16 ms)
+      ✓ does not mark an initial lookup failure persisted (17 ms)
+      ✓ does not mark a failure persisted when writing the failure code fails (16 ms)
+      ✓ fails an exhausted bookmark, closes its run and archives the message in one transaction (16 ms)
+      ✓ leaves the exhausted bookmark untouched when the archival fails (15 ms)
+      ✓ does not dispose when the exhausted bookmark is no longer processing (15 ms)
+    deadline disposal
+      ✓ clears the deadline timer when the initial status write throws (17 ms)
+    run deadline
+      ✓ a hanging model call is aborted at the deadline and fails retryably (219 ms)
+      ✓ the last attempt records the deadline as a failure (238 ms)
+      ✓ a hanging fetch is aborted at the deadline (238 ms)
+      ✓ an embedding call receives the signal (35 ms)
+      ✓ an external abort ends the run the same way (22 ms)
+      ✓ a fast run leaves no pending timer (19 ms)
+      ✓ defaults the deadline to 240 seconds (18 ms)
+    failExhausted
+      ✓ closes the interrupted run before the bookmark is marked failed (18 ms)
+      ✓ closes a running run, its running phase and turn events, and keeps the token totals (18 ms)
+      ✓ leaves a completed run and its events untouched but still fails the processing bookmark (22 ms)
+      ✓ leaves a failed run and its events untouched but still fails the processing bookmark (20 ms)
+      ✓ keeps the bookmark processing when closing the run fails, and a redelivery finishes the job (18 ms)
+      ✓ writes the run last, so a failed run-event write leaves the run running and the retry finishes the rest (18 ms)
+      ✓ propagates a failed status write after the run closed, and the retry writes only the status (18 ms)
+      ✓ writes only the status when the bookmark has no run at all (19 ms)
+      ✓ does nothing and returns false when the bookmark is not the user's (18 ms)
+      ✓ leaves a completed bookmark and its run alone (17 ms)
+      ✓ leaves a failed bookmark and its run alone (22 ms)
+      ✓ leaves a idle bookmark and its run alone (18 ms)
+    structured summary output
+      ✓ normalises findings rather than parsing markdown (16 ms)
+      ✓ renders sections even when the overview is empty (17 ms)
+      ✓ renders readable markdown without top-level headings or stray fences (16 ms)
+      ✓ keeps the beginning and the conclusion of long input (16 ms)
+    X link-posts and titles
+      ✓ summarises a readable follow as a link-post under the article title (20 ms)
+      ✓ persists the post-only row before summarising the post when the linked page is a teaser (18 ms)
+      ✓ fails the save only when the post-only turn is unusable too (16 ms)
+      ✓ keeps the source kind on failed summary turns (17 ms)
+      ✓ leaves no article overview after a scoped brief-only retry on the downgraded row (16 ms)
+      ✓ uses the model's title for a plain post (15 ms)
+      ✓ uses the post's title when the model gives none (16 ms)
+      ✓ never replaces an article's page title with the model's (15 ms)
+
+  console.log
+    Test database connected: 127.0.0.1:55433
+
+      at Object.<anonymous> (src/__tests__/setup.ts:35:11)
+
+PASS src/__tests__/services/youtube.service.test.ts
+  YouTubeServiceImpl
+    isYouTubeUrl
+      ✓ isYouTubeUrl(https://www.youtube.com/watch?v=dQw4w9WgXcQ) === true (32 ms)
+      ✓ isYouTubeUrl(https://youtu.be/dQw4w9WgXcQ) === true (18 ms)
+      ✓ isYouTubeUrl(https://youtube.com/shorts/dQw4w9WgXcQ) === true (20 ms)
+      ✓ isYouTubeUrl(https://m.youtube.com/watch?v=dQw4w9WgXcQ) === true (16 ms)
+      ✓ isYouTubeUrl(https://www.youtube.com/embed/dQw4w9WgXcQ) === true (16 ms)
+      ✓ isYouTubeUrl(https://www.youtube.com/live/dQw4w9WgXcQ) === true (16 ms)
+      ✓ isYouTubeUrl(https://music.youtube.com/watch?v=dQw4w9WgXcQ) === true (16 ms)
+      ✓ isYouTubeUrl(https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ) === true (15 ms)
+      ✓ isYouTubeUrl(https://example.com) === false (15 ms)
+      ✓ isYouTubeUrl(https://notyoutube.com/watch?v=abc) === false (16 ms)
+      ✓ isYouTubeUrl(not-a-url) === false (15 ms)
+    extractVideoId
+      ✓ extractVideoId(https://www.youtube.com/watch?v=dQw4w9WgXcQ) === dQw4w9WgXcQ (17 ms)
+      ✓ extractVideoId(https://youtu.be/dQw4w9WgXcQ) === dQw4w9WgXcQ (15 ms)
+      ✓ extractVideoId(https://youtube.com/shorts/dQw4w9WgXcQ) === dQw4w9WgXcQ (15 ms)
+      ✓ extractVideoId(https://www.youtube.com/embed/dQw4w9WgXcQ) === dQw4w9WgXcQ (15 ms)
+      ✓ extractVideoId(https://www.youtube.com/live/dQw4w9WgXcQ) === dQw4w9WgXcQ (14 ms)
+      ✓ extractVideoId(https://example.com/watch?v=abc) === null (15 ms)
+      ✓ extractVideoId(https://notyoutube.com/watch?v=dQw4w9WgXcQ) === null (15 ms)
+      ✓ extractVideoId(https://example.com/?url=https://youtube.com/watch?v=dQw4w9WgXcQ) === null (16 ms)
+      ✓ extractVideoId(https://youtube.com/watch?v=dQw4w9WgXcQextra) === null (15 ms)
+    scrape
+      ✓ fetches only metadata for a URL-card preview, without starting transcription (15 ms)
+      ✓ falls back to the original language when the English track is empty (15 ms)
+      ✓ tries another caption track when the preferred track is blocked or empty (17 ms)
+      ✓ reads JSON3 captions and flexible srv3 attribute order (15 ms)
+      ✓ recovers browser captions and metadata before managed transcription (16 ms)
+      ✓ falls through empty browser captions to managed transcription (16 ms)
+      ✓ never opens a browser for previews, native captions, or persisted jobs (15 ms)
+      ✓ uses the managed provider only after native methods fail (76 ms)
+      ✓ does not spend a managed request when native captions work (19 ms)
+      ✓ persists pending transcription jobs and resumes them without another submission (75 ms)
+      ✓ retains a pending job after a transient error, but clears a failed job for manual retry (20 ms)
+      ✓ ignores caption URLs outside YouTube (73 ms)
+      ✓ should return scraped content with transcript when English transcript is available (21 ms)
+      ✓ should fall back to default language when English transcript is not available (20 ms)
+      ✓ should try InnerTube fallback when library throws a non-language error (19 ms)
+      ✓ should try InnerTube fallback when library returns empty segments (19 ms)
+      ✓ should record an incomplete extraction when both library and InnerTube fallback fail (71 ms)
+      ✓ should record an incomplete extraction when InnerTube returns no caption tracks (78 ms)
+      ✓ should record an incomplete extraction when language fallback also fails (72 ms)
+      ✓ should throw when video ID cannot be extracted (23 ms)
+      ✓ should preserve a transcript when oEmbed request fails (72 ms)
+      ✓ should use the known oEmbed thumbnail instead of guessing a potentially missing image (19 ms)
+      ✓ should return channel link (16 ms)
+
+  console.log
+    Test database connected: 127.0.0.1:55433
+
+      at Object.<anonymous> (src/__tests__/setup.ts:35:11)
+
+PASS src/__tests__/repositories/pgmq.repository.test.ts
+  PgmqRepository
+    ✓ send then read round-trips a JSON object and counts deliveries (30 ms)
+    ✓ visibility hides a message until it expires (1226 ms)
+    ✓ delete archive and setVisibility behave as pgmq documents (48 ms)
+    ✓ send works inside a transaction and rolls back with it (25 ms)
+
+  console.log
+    Test database connected: 127.0.0.1:55433
+
+      at Object.<anonymous> (src/__tests__/setup.ts:35:11)
+
+PASS src/__tests__/services/lightpanda.service.test.ts
+  LightpandaPageProvider cancellation
+    ✓ a signal that is already aborted never launches a browser (327 ms)
+    ✓ cancelling while queued behind another extraction ends at once without launching (392 ms)
+
+  console.log
+    Test database connected: 127.0.0.1:55433
+
+      at Object.<anonymous> (src/__tests__/setup.ts:35:11)
+
+PASS src/__tests__/repositories/feed-like-state.repository.test.ts
+  FeedRepository.findPageLikeState
+    ✓ returns live counts and the viewer's own membership in one query, omitting deleted subjects (60 ms)
+  warm feed pages and acknowledged likes
+    ✓ omits an unshared subject from warm heads and cursors while retaining the owner's private truth (53 ms)
+    ✓ serves current membership and counts from a cached head, a new instance and another viewer (73 ms)
+
+  console.log
+    Test database connected: 127.0.0.1:55433
+
+      at Object.<anonymous> (src/__tests__/setup.ts:35:11)
+
+PASS src/__tests__/repositories/bookmark.repository.test.ts
+  BookmarkRepository
+    create
+      ✓ should create a new bookmark (25 ms)
+      ✓ should create a bookmark with all fields (19 ms)
+    findByUserAndUrl
+      ✓ should find a bookmark by user and URL (24 ms)
+      ✓ should return null when bookmark is not found (18 ms)
+      ✓ should not find bookmark for different user (18 ms)
+    findByIdAndUser
+      ✓ should find a bookmark by ID and user (19 ms)
+      ✓ should return null when bookmark ID is not found (25 ms)
+      ✓ should not find bookmark for different user (19 ms)
+    findByIdAndUserWithLikeStatus
+      ✓ should return bookmark with isLikedByCurrentUser false when no like exists (18 ms)
+      ✓ should return isLikedByCurrentUser true when user has liked the bookmark (17 ms)
+      ✓ should not count likes from other users (18 ms)
+      ✓ should return null when bookmark ID is not found (16 ms)
+      ✓ should not find bookmark for different user (16 ms)
+    findByUser
+      ✓ should find all bookmarks for a user (19 ms)
+      ✓ should respect limit parameter (19 ms)
+      ✓ should respect offset parameter (19 ms)
+      ✓ should filter by collection ID (17 ms)
+      ✓ should exclude archived bookmarks by default (18 ms)
+      ✓ should include archived bookmarks when requested (18 ms)
+      ✓ should filter unread bookmarks (18 ms)
+      ✓ should filter read bookmarks (19 ms)
+      ✓ should include both read and unread bookmarks by default (18 ms)
+    read state
+      ✓ should mark a bookmark read for its owner (18 ms)
+      ✓ should mark a bookmark unread for its owner (18 ms)
+      ✓ should return null when marking another user's bookmark read (18 ms)
+    update
+      ✓ should update a bookmark (31 ms)
+      ✓ should update cosmic tags and images (18 ms)
+    deleteByUser
+      ✓ should delete a bookmark owned by the user and return true (17 ms)
+      ✓ should verify the bookmark is no longer findable after deletion (19 ms)
+      ✓ should return false when trying to delete another user's bookmark (18 ms)
+      ✓ should NOT delete the bookmark when called with wrong userId (18 ms)
+      ✓ should return false when bookmark ID does not exist (16 ms)
+      ✓ should return false when deleting an already-deleted bookmark (18 ms)
+      ✓ should cascade delete scraped_url_contents when bookmark is deleted (19 ms)
+      ✓ should cascade delete content_chunks and text_chunks when bookmark is deleted (19 ms)
+      ✓ should cascade delete bookmark_likes when bookmark is deleted (19 ms)
+    insertScrapedUrlContents
+      ✓ should insert scraped URL contents (16 ms)
+    getScrapedUrlContent
+      ✓ should retrieve scraped URL content by bookmark ID (17 ms)
+      ✓ should return null when scraped content does not exist (16 ms)
+      ✓ should return null for non-existent bookmark ID (16 ms)
+
+  console.log
+    Test database connected: 127.0.0.1:55433
+
+      at Object.<anonymous> (src/__tests__/setup.ts:35:11)
+
+PASS src/__tests__/repositories/content-chunk.repository.test.ts
+  ContentChunkRepository
+    createTextChunk
+      ✓ should create a new text chunk (26 ms)
+      ✓ should create text chunk with custom properties (19 ms)
+      ✓ should handle empty text content (21 ms)
+    findByScrapedContentId
+      ✓ should find all chunks for a scraped content (25 ms)
+      ✓ should return empty array when no chunks exist (17 ms)
+      ✓ should return empty array for non-existent scraped content (18 ms)
+    findTextChunksByScrapedContentId
+      ✓ should find only text chunks (26 ms)
+      ✓ should return empty array when no text chunks exist (21 ms)
+    findImageChunksByScrapedContentId
+      ✓ should find only image chunks (26 ms)
+      ✓ should return empty array when no image chunks exist (24 ms)
+      ✓ should properly handle binary image data (21 ms)
+    findById
+      ✓ should find text chunk by ID (21 ms)
+      ✓ should find image chunk by ID (21 ms)
+      ✓ should return null when chunk ID is not found (19 ms)
+    deleteByScrapedContentId
+      ✓ should delete all chunks for a scraped content (26 ms)
+      ✓ should not affect chunks from other scraped contents (25 ms)
+    delete
+      ✓ should delete a specific chunk by ID (20 ms)
+      ✓ should delete image chunk and its binary data (19 ms)
+      ✓ should not affect other chunks when deleting one (22 ms)
+    transaction handling
+      ✓ should rollback text chunk creation on transaction failure (24 ms)
+      ✓ should rollback image chunk creation on transaction failure (21 ms)
+    complex scenarios
+      ✓ should handle mixed content chunks in proper order (26 ms)
+      ✓ should handle large amounts of chunks efficiently (45 ms)
+    error handling
+      ✓ should handle invalid foreign key constraints (25 ms)
+      ✓ should handle invalid chunk deletion gracefully (19 ms)
+      ✓ should handle invalid scraped content deletion gracefully (21 ms)
+
+  console.log
+    Test database connected: 127.0.0.1:55433
+
+      at Object.<anonymous> (src/__tests__/setup.ts:35:11)
+
+PASS src/__tests__/url.test.ts
+  normalizeUrl
+    ✓ is idempotent (15 ms)
+    scheme and host
+      ✓ lowercases the scheme (21 ms)
+      ✓ lowercases the host (16 ms)
+      ✓ lowercases a mixed-case subdomain (18 ms)
+      ✓ leaves the path case alone — paths are case-sensitive (16 ms)
+      ✓ leaves query values alone (16 ms)
+      ✓ does not strip www — it is a different host to some servers (17 ms)
+      ✓ drops the default port for the scheme (16 ms)
+      ✓ keeps a non-default port (17 ms)
+      ✓ keeps http as http — it does not upgrade the scheme (16 ms)
+    trailing slash
+      ✓ strips a trailing slash from a path (16 ms)
+      ✓ strips the root slash so bare and slashed roots are one row (16 ms)
+      ✓ strips repeated trailing slashes (17 ms)
+      ✓ strips the trailing slash before the query, not after (16 ms)
+      ✓ does not strip a slash that is inside the path (15 ms)
+    tracking parameters
+      ✓ drops every utm_* parameter (16 ms)
+      ✓ drops fbclid, gclid, ref and mc_cid (15 ms)
+      ✓ matches tracking parameter names case-insensitively (16 ms)
+      ✓ keeps parameters the page actually needs (17 ms)
+      ✓ keeps a parameter that merely starts like a tracking one (16 ms)
+      ✓ drops every occurrence of a repeated tracking parameter (16 ms)
+      ✓ leaves the query untouched when nothing is dropped (16 ms)
+      ✓ preserves the order of the parameters it keeps (15 ms)
+    fragments
+      ✓ keeps the fragment — it is where the page opens (15 ms)
+      ✓ keeps the fragment after dropping tracking parameters (17 ms)
+    the original paste
+      ✓ returns the paste verbatim alongside the normalised form (15 ms)
+      ✓ reports changed: false when there was nothing to normalise (15 ms)
+      ✓ trims surrounding whitespace from a paste (16 ms)
+    dedupe equivalence
+      ✓ collapses the shapes of one article onto one key (16 ms)
+      ✓ does not collapse genuinely different pages (17 ms)
+    input it cannot parse
+      ✓ returns "" untouched (16 ms)
+      ✓ returns "not-a-url" untouched (15 ms)
+      ✓ returns "example.com/post" untouched (16 ms)
+      ✓ returns "  spaced out  " untouched (15 ms)
+      ✓ leaves non-http(s) schemes alone (15 ms)
+      ✓ survives null and undefined without throwing (15 ms)
+  isTrackingParam
+    ✓ utm_source is tracking (14 ms)
+    ✓ utm_medium is tracking (15 ms)
+    ✓ UTM_CAMPAIGN is tracking (15 ms)
+    ✓ fbclid is tracking (15 ms)
+    ✓ gclid is tracking (15 ms)
+    ✓ ref is tracking (15 ms)
+    ✓ mc_cid is tracking (17 ms)
+    ✓ q is not tracking (19 ms)
+    ✓ v is not tracking (17 ms)
+    ✓ page is not tracking (18 ms)
+    ✓ reference is not tracking (16 ms)
+    ✓ utmost is not tracking (16 ms)
+    ✓ mc_eid is not tracking (15 ms)
+    ✓ id is not tracking (16 ms)
+
+  console.log
+    Test database connected: 127.0.0.1:55433
+
+      at Object.<anonymous> (src/__tests__/setup.ts:35:11)
+
+  console.info
+    {
+      user_id: 'c6dfe0d4-566d-4815-8844-d7301735018a',
+      local_date: '2026-03-07',
+      time_zone: 'UTC',
+      eligible_count: 3,
+      picked_count: 3,
+      picks_ms: 27.75541599999997
+    } Picks computed
+
+      at PicksServiceImpl.today (src/services/picks.service.ts:30:31)
+
+  console.info
+    {
+      user_id: 'c6dfe0d4-566d-4815-8844-d7301735018a',
+      local_date: '2026-03-07',
+      visible_count: 3,
+      done_count: 0
+    } Picks served
+
+      at PicksServiceImpl.today (src/services/picks.service.ts:44:13)
+
+  console.info
+    {
+      user_id: '9a77c3f8-e6fe-422c-96ed-244a72e00316',
+      local_date: '2026-03-07',
+      time_zone: 'UTC',
+      eligible_count: 500,
+      picked_count: 5,
+      picks_ms: 21.495582999999897
+    } Picks computed
+
+      at PicksServiceImpl.today (src/services/picks.service.ts:30:31)
+
+  console.info
+    {
+      user_id: '9a77c3f8-e6fe-422c-96ed-244a72e00316',
+      local_date: '2026-03-07',
+      visible_count: 5,
+      done_count: 0
+    } Picks served
+
+      at PicksServiceImpl.today (src/services/picks.service.ts:44:13)
+
+  console.info
+    {
+      user_id: '9a77c3f8-e6fe-422c-96ed-244a72e00316',
+      local_date: '2026-03-07',
+      visible_count: 5,
+      done_count: 0
+    } Picks served
+
+      at PicksServiceImpl.today (src/services/picks.service.ts:44:13)
+
+  console.info
+    {
+      user_id: '06baa4d9-0140-4385-b877-7e7fe932ccd5',
+      local_date: '2026-03-07',
+      visible_count: 0,
+      done_count: 0
+    } Picks served
+
+      at PicksServiceImpl.today (src/services/picks.service.ts:44:13)
+
+  console.info
+    {
+      user_id: '06baa4d9-0140-4385-b877-7e7fe932ccd5',
+      local_date: '2026-03-07',
+      time_zone: 'America/New_York',
+      eligible_count: 1,
+      picked_count: 1,
+      picks_ms: 13.081916000001002
+    } Picks computed
+
+      at PicksServiceImpl.today (src/services/picks.service.ts:30:31)
+
+  console.info
+    {
+      user_id: '06baa4d9-0140-4385-b877-7e7fe932ccd5',
+      local_date: '2026-03-07',
+      visible_count: 1,
+      done_count: 0
+    } Picks served
+
+      at PicksServiceImpl.today (src/services/picks.service.ts:44:13)
+
+  console.info
+    {
+      user_id: '06baa4d9-0140-4385-b877-7e7fe932ccd5',
+      local_date: '2026-03-07',
+      visible_count: 1,
+      done_count: 0
+    } Picks served
+
+      at PicksServiceImpl.today (src/services/picks.service.ts:44:13)
+
+  console.info
+    {
+      user_id: '06baa4d9-0140-4385-b877-7e7fe932ccd5',
+      local_date: '2026-03-08',
+      time_zone: 'America/New_York',
+      eligible_count: 1,
+      picked_count: 1,
+      picks_ms: 12.156333999999333
+    } Picks computed
+
+      at PicksServiceImpl.today (src/services/picks.service.ts:30:31)
+
+  console.info
+    {
+      user_id: '06baa4d9-0140-4385-b877-7e7fe932ccd5',
+      local_date: '2026-03-08',
+      visible_count: 1,
+      done_count: 0
+    } Picks served
+
+      at PicksServiceImpl.today (src/services/picks.service.ts:44:13)
+
+  console.info
+    Postgres clock fixture {
+      zone: 'America/New_York',
+      instant: '2026-03-07T11:00:00Z',
+      now: 2026-03-07T11:00:00.000Z,
+      localDate: '2026-03-07',
+      refreshesAt: 2026-03-08T10:00:00.000Z,
+      canCompute: true
+    }
+
+      at Object.<anonymous> (src/__tests__/services/picks.service.test.ts:119:13)
+
+  console.info
+    Postgres clock fixture {
+      zone: 'America/New_York',
+      instant: '2026-03-08T06:59:00Z',
+      now: 2026-03-08T06:59:00.000Z,
+      localDate: '2026-03-07',
+      refreshesAt: 2026-03-08T10:00:00.000Z,
+      canCompute: false
+    }
+
+      at Object.<anonymous> (src/__tests__/services/picks.service.test.ts:119:13)
+
+  console.info
+    Postgres clock fixture {
+      zone: 'America/New_York',
+      instant: '2026-03-08T07:00:00Z',
+      now: 2026-03-08T07:00:00.000Z,
+      localDate: '2026-03-07',
+      refreshesAt: 2026-03-08T10:00:00.000Z,
+      canCompute: false
+    }
+
+      at Object.<anonymous> (src/__tests__/services/picks.service.test.ts:119:13)
+
+  console.info
+    Postgres clock fixture {
+      zone: 'America/New_York',
+      instant: '2026-10-31T10:00:00Z',
+      now: 2026-10-31T10:00:00.000Z,
+      localDate: '2026-10-31',
+      refreshesAt: 2026-11-01T11:00:00.000Z,
+      canCompute: true
+    }
+
+      at Object.<anonymous> (src/__tests__/services/picks.service.test.ts:119:13)
+
+  console.info
+    Postgres clock fixture {
+      zone: 'America/New_York',
+      instant: '2026-11-01T05:59:00Z',
+      now: 2026-11-01T05:59:00.000Z,
+      localDate: '2026-10-31',
+      refreshesAt: 2026-11-01T11:00:00.000Z,
+      canCompute: false
+    }
+
+      at Object.<anonymous> (src/__tests__/services/picks.service.test.ts:119:13)
+
+  console.info
+    Postgres clock fixture {
+      zone: 'America/New_York',
+      instant: '2026-11-01T06:00:00Z',
+      now: 2026-11-01T06:00:00.000Z,
+      localDate: '2026-10-31',
+      refreshesAt: 2026-11-01T11:00:00.000Z,
+      canCompute: false
+    }
+
+      at Object.<anonymous> (src/__tests__/services/picks.service.test.ts:119:13)
+
+  console.info
+    Postgres clock fixture {
+      zone: 'America/New_York',
+      instant: '2026-11-01T10:59:00Z',
+      now: 2026-11-01T10:59:00.000Z,
+      localDate: '2026-10-31',
+      refreshesAt: 2026-11-01T11:00:00.000Z,
+      canCompute: false
+    }
+
+      at Object.<anonymous> (src/__tests__/services/picks.service.test.ts:119:13)
+
+  console.info
+    Postgres clock fixture {
+      zone: 'America/New_York',
+      instant: '2026-11-01T11:00:00Z',
+      now: 2026-11-01T11:00:00.000Z,
+      localDate: '2026-11-01',
+      refreshesAt: 2026-11-02T11:00:00.000Z,
+      canCompute: true
+    }
+
+      at Object.<anonymous> (src/__tests__/services/picks.service.test.ts:119:13)
+
+  console.info
+    Postgres clock fixture {
+      zone: 'Europe/London',
+      instant: '2026-03-28T06:00:00Z',
+      now: 2026-03-28T06:00:00.000Z,
+      localDate: '2026-03-28',
+      refreshesAt: 2026-03-29T05:00:00.000Z,
+      canCompute: true
+    }
+
+      at Object.<anonymous> (src/__tests__/services/picks.service.test.ts:119:13)
+
+  console.info
+    Postgres clock fixture {
+      zone: 'Europe/London',
+      instant: '2026-10-24T05:00:00Z',
+      now: 2026-10-24T05:00:00.000Z,
+      localDate: '2026-10-24',
+      refreshesAt: 2026-10-25T06:00:00.000Z,
+      canCompute: true
+    }
+
+      at Object.<anonymous> (src/__tests__/services/picks.service.test.ts:119:13)
+
+  console.info
+    Postgres clock fixture {
+      zone: 'Australia/Sydney',
+      instant: '2026-04-03T19:00:00Z',
+      now: 2026-04-03T19:00:00.000Z,
+      localDate: '2026-04-04',
+      refreshesAt: 2026-04-04T20:00:00.000Z,
+      canCompute: true
+    }
+
+      at Object.<anonymous> (src/__tests__/services/picks.service.test.ts:119:13)
+
+  console.info
+    Postgres clock fixture {
+      zone: 'Australia/Sydney',
+      instant: '2026-10-02T20:00:00Z',
+      now: 2026-10-02T20:00:00.000Z,
+      localDate: '2026-10-03',
+      refreshesAt: 2026-10-03T19:00:00.000Z,
+      canCompute: true
+    }
+
+      at Object.<anonymous> (src/__tests__/services/picks.service.test.ts:119:13)
+
+  console.info
+    Postgres clock fixture {
+      zone: 'Asia/Kathmandu',
+      instant: '2026-03-08T00:15:00Z',
+      now: 2026-03-08T00:15:00.000Z,
+      localDate: '2026-03-08',
+      refreshesAt: 2026-03-09T00:15:00.000Z,
+      canCompute: true
+    }
+
+      at Object.<anonymous> (src/__tests__/services/picks.service.test.ts:119:13)
+
+  console.info
+    {
+      user_id: 'd100f58e-26cb-4715-8b2e-e26e410edc83',
+      local_date: '2026-03-07',
+      time_zone: 'UTC',
+      eligible_count: 1,
+      picked_count: 1,
+      picks_ms: 13.596332999999504
+    } Picks computed
+
+      at PicksServiceImpl.today (src/services/picks.service.ts:30:31)
+
+  console.info
+    {
+      user_id: 'd100f58e-26cb-4715-8b2e-e26e410edc83',
+      local_date: '2026-03-07',
+      visible_count: 1,
+      done_count: 0
+    } Picks served
+
+      at PicksServiceImpl.today (src/services/picks.service.ts:44:13)
+
+  console.info
+    {
+      user_id: 'd100f58e-26cb-4715-8b2e-e26e410edc83',
+      local_date: '2026-03-07',
+      visible_count: 1,
+      done_count: 0
+    } Picks served
+
+      at PicksServiceImpl.today (src/services/picks.service.ts:44:13)
+
+  console.info
+    {
+      user_id: 'd100f58e-26cb-4715-8b2e-e26e410edc83',
+      local_date: '2026-03-08',
+      time_zone: 'Asia/Tokyo',
+      eligible_count: 2,
+      picked_count: 2,
+      picks_ms: 11.92174999999952
+    } Picks computed
+
+      at PicksServiceImpl.today (src/services/picks.service.ts:30:31)
+
+  console.info
+    {
+      user_id: 'd100f58e-26cb-4715-8b2e-e26e410edc83',
+      local_date: '2026-03-08',
+      visible_count: 2,
+      done_count: 0
+    } Picks served
+
+      at PicksServiceImpl.today (src/services/picks.service.ts:44:13)
+
+  console.info
+    {
+      user_id: 'd100f58e-26cb-4715-8b2e-e26e410edc83',
+      local_date: '2026-03-07',
+      visible_count: 1,
+      done_count: 0
+    } Picks served
+
+      at PicksServiceImpl.today (src/services/picks.service.ts:44:13)
+
+  console.info
+    {
+      user_id: '5859202a-fc8e-407e-9765-a7c06516ddb4',
+      local_date: '2026-03-07',
+      time_zone: 'America/New_York',
+      eligible_count: 5,
+      picked_count: 5,
+      picks_ms: 14.927584000000934
+    } Picks computed
+
+      at PicksServiceImpl.today (src/services/picks.service.ts:30:31)
+
+  console.info
+    {
+      user_id: '5859202a-fc8e-407e-9765-a7c06516ddb4',
+      local_date: '2026-03-07',
+      visible_count: 5,
+      done_count: 0
+    } Picks served
+
+      at PicksServiceImpl.today (src/services/picks.service.ts:44:13)
+
+  console.info
+    {
+      user_id: '5859202a-fc8e-407e-9765-a7c06516ddb4',
+      local_date: '2026-03-07',
+      visible_count: 2,
+      done_count: 1
+    } Picks served
+
+      at PicksServiceImpl.today (src/services/picks.service.ts:44:13)
+
+  console.info
+    {
+      user_id: '5859202a-fc8e-407e-9765-a7c06516ddb4',
+      local_date: '2026-03-07',
+      visible_count: 3,
+      done_count: 1
+    } Picks served
+
+      at PicksServiceImpl.today (src/services/picks.service.ts:44:13)
+
+  console.info
+    {
+      user_id: '2ffed024-9470-4d4c-9090-7d832d4dd728',
+      local_date: '2026-03-07',
+      time_zone: 'UTC',
+      eligible_count: 1,
+      picked_count: 1,
+      picks_ms: 13.82300000000032
+    } Picks computed
+
+      at PicksServiceImpl.today (src/services/picks.service.ts:30:31)
+
+  console.info
+    {
+      user_id: '2ffed024-9470-4d4c-9090-7d832d4dd728',
+      local_date: '2026-03-07',
+      visible_count: 1,
+      done_count: 0
+    } Picks served
+
+      at PicksServiceImpl.today (src/services/picks.service.ts:44:13)
+
+PASS src/__tests__/services/picks.service.test.ts
+  ✓ selects only own completed unread unarchived unrejected unsnoozed saves with usable private briefs (66 ms)
+  ✓ ranks the 500 newest eligible candidates using shared scores/reasons, with at most two per domain (79 ms)
+  ✓ at 05:59 serves only the previous-date set or no row, and at 06:00 permits the new pick day (68 ms)
+  ✓ PostgreSQL preserves 06:00 boundaries through spring/fall jumps, repeated hours and southern DST (179 ms)
+  ✓ same pick date reuses the snapshot across zones; a different requested pick date may compute (71 ms)
+  ✓ reveals only surviving hidden slots strictly before refresh, then restores their original positions (64 ms)
+  ✓ RLS confines daily sets to their owner and deleting that account cascades its snapshot (48 ms)
+
+  console.log
+    Test database connected: 127.0.0.1:55433
+
+      at Object.<anonymous> (src/__tests__/setup.ts:35:11)
+
+  console.warn
+    [TwitterService] fxTwitter failed for https://x.com/jack/status/20, trying oEmbed fallback: HTTP 404: Not Found
+
+      227 |       // A cancelled run stops here; the fallbacks would only spend its time.
+      228 |       if (signal?.aborted) throw primaryError;
+    > 229 |       console.warn(
+          |               ^
+      230 |         `[TwitterService] fxTwitter failed for ${url}, trying oEmbed fallback:`,
+      231 |         primaryError instanceof Error ? primaryError.message : primaryError
+      232 |       );
+
+      at TwitterServiceImpl.scrape (src/services/twitter.service.ts:229:15)
+      at Object.<anonymous> (src/__tests__/services/twitter.service.test.ts:315:22)
+
+  console.warn
+    [TwitterService] fxTwitter failed for https://x.com/alice/status/123, trying oEmbed fallback: Provider unavailable
+
+      227 |       // A cancelled run stops here; the fallbacks would only spend its time.
+      228 |       if (signal?.aborted) throw primaryError;
+    > 229 |       console.warn(
+          |               ^
+      230 |         `[TwitterService] fxTwitter failed for ${url}, trying oEmbed fallback:`,
+      231 |         primaryError instanceof Error ? primaryError.message : primaryError
+      232 |       );
+
+      at TwitterServiceImpl.scrape (src/services/twitter.service.ts:229:15)
+      at Object.<anonymous> (src/__tests__/services/twitter.service.test.ts:326:22)
+
+  console.warn
+    [TwitterService] oEmbed failed for https://x.com/alice/status/123, trying OG fallback: Provider unavailable
+
+      234 |         return await this.scrapeViaOEmbed(url, signal);
+      235 |       } catch (secondaryError) {
+    > 236 |         console.warn(
+          |                 ^
+      237 |           `[TwitterService] oEmbed failed for ${url}, trying OG fallback:`,
+      238 |           secondaryError instanceof Error ? secondaryError.message : secondaryError
+      239 |         );
+
+      at TwitterServiceImpl.scrape (src/services/twitter.service.ts:236:17)
+      at Object.<anonymous> (src/__tests__/services/twitter.service.test.ts:326:22)
+
+  console.warn
+    [TwitterService] fxTwitter failed for https://x.com/alice/status/123, trying oEmbed fallback: Blocked
+
+      227 |       // A cancelled run stops here; the fallbacks would only spend its time.
+      228 |       if (signal?.aborted) throw primaryError;
+    > 229 |       console.warn(
+          |               ^
+      230 |         `[TwitterService] fxTwitter failed for ${url}, trying oEmbed fallback:`,
+      231 |         primaryError instanceof Error ? primaryError.message : primaryError
+      232 |       );
+
+      at TwitterServiceImpl.scrape (src/services/twitter.service.ts:229:15)
+      at Object.<anonymous> (src/__tests__/services/twitter.service.test.ts:336:7)
+
+  console.warn
+    [TwitterService] oEmbed failed for https://x.com/alice/status/123, trying OG fallback: Blocked
+
+      234 |         return await this.scrapeViaOEmbed(url, signal);
+      235 |       } catch (secondaryError) {
+    > 236 |         console.warn(
+          |                 ^
+      237 |           `[TwitterService] oEmbed failed for ${url}, trying OG fallback:`,
+      238 |           secondaryError instanceof Error ? secondaryError.message : secondaryError
+      239 |         );
+
+      at TwitterServiceImpl.scrape (src/services/twitter.service.ts:236:17)
+      at Object.<anonymous> (src/__tests__/services/twitter.service.test.ts:336:7)
+
+  console.warn
+    [TwitterService] fxTwitter failed for https://x.com/alice/status/123, trying oEmbed fallback: Blocked
+
+      227 |       // A cancelled run stops here; the fallbacks would only spend its time.
+      228 |       if (signal?.aborted) throw primaryError;
+    > 229 |       console.warn(
+          |               ^
+      230 |         `[TwitterService] fxTwitter failed for ${url}, trying oEmbed fallback:`,
+      231 |         primaryError instanceof Error ? primaryError.message : primaryError
+      232 |       );
+
+      at TwitterServiceImpl.scrape (src/services/twitter.service.ts:229:15)
+      at Object.<anonymous> (src/__tests__/services/twitter.service.test.ts:344:15)
+
+  console.warn
+    [TwitterService] oEmbed failed for https://x.com/alice/status/123, trying OG fallback: oEmbed returned no post text
+
+      234 |         return await this.scrapeViaOEmbed(url, signal);
+      235 |       } catch (secondaryError) {
+    > 236 |         console.warn(
+          |                 ^
+      237 |           `[TwitterService] oEmbed failed for ${url}, trying OG fallback:`,
+      238 |           secondaryError instanceof Error ? secondaryError.message : secondaryError
+      239 |         );
+
+      at TwitterServiceImpl.scrape (src/services/twitter.service.ts:236:17)
+      at Object.<anonymous> (src/__tests__/services/twitter.service.test.ts:344:15)
+
+  console.warn
+    [TwitterService] fxTwitter failed for https://x.com/alice/status/123, trying oEmbed fallback: Blocked
+
+      227 |       // A cancelled run stops here; the fallbacks would only spend its time.
+      228 |       if (signal?.aborted) throw primaryError;
+    > 229 |       console.warn(
+          |               ^
+      230 |         `[TwitterService] fxTwitter failed for ${url}, trying oEmbed fallback:`,
+      231 |         primaryError instanceof Error ? primaryError.message : primaryError
+      232 |       );
+
+      at TwitterServiceImpl.scrape (src/services/twitter.service.ts:229:15)
+      at Object.<anonymous> (src/__tests__/services/twitter.service.test.ts:350:7)
+
+  console.warn
+    [TwitterService] oEmbed failed for https://x.com/alice/status/123, trying OG fallback: Blocked
+
+      234 |         return await this.scrapeViaOEmbed(url, signal);
+      235 |       } catch (secondaryError) {
+    > 236 |         console.warn(
+          |                 ^
+      237 |           `[TwitterService] oEmbed failed for ${url}, trying OG fallback:`,
+      238 |           secondaryError instanceof Error ? secondaryError.message : secondaryError
+      239 |         );
+
+      at TwitterServiceImpl.scrape (src/services/twitter.service.ts:236:17)
+      at Object.<anonymous> (src/__tests__/services/twitter.service.test.ts:350:7)
+
+  console.warn
+    [TwitterService] fxTwitter failed for https://x.com/user/status/11111, trying oEmbed fallback: HTTP 404: Not Found
+
+      227 |       // A cancelled run stops here; the fallbacks would only spend its time.
+      228 |       if (signal?.aborted) throw primaryError;
+    > 229 |       console.warn(
+          |               ^
+      230 |         `[TwitterService] fxTwitter failed for ${url}, trying oEmbed fallback:`,
+      231 |         primaryError instanceof Error ? primaryError.message : primaryError
+      232 |       );
+
+      at TwitterServiceImpl.scrape (src/services/twitter.service.ts:229:15)
+      at Object.<anonymous> (src/__tests__/services/twitter.service.test.ts:364:22)
+
+  console.warn
+    [TwitterService] oEmbed failed for https://x.com/user/status/11111, trying OG fallback: HTTP 404: Not Found
+
+      234 |         return await this.scrapeViaOEmbed(url, signal);
+      235 |       } catch (secondaryError) {
+    > 236 |         console.warn(
+          |                 ^
+      237 |           `[TwitterService] oEmbed failed for ${url}, trying OG fallback:`,
+      238 |           secondaryError instanceof Error ? secondaryError.message : secondaryError
+      239 |         );
+
+      at TwitterServiceImpl.scrape (src/services/twitter.service.ts:236:17)
+      at Object.<anonymous> (src/__tests__/services/twitter.service.test.ts:364:22)
+
+  console.warn
+    [TwitterService] fxTwitter failed for https://x.com/user/status/22222, trying oEmbed fallback: HTTP 404: Not Found
+
+      227 |       // A cancelled run stops here; the fallbacks would only spend its time.
+      228 |       if (signal?.aborted) throw primaryError;
+    > 229 |       console.warn(
+          |               ^
+      230 |         `[TwitterService] fxTwitter failed for ${url}, trying oEmbed fallback:`,
+      231 |         primaryError instanceof Error ? primaryError.message : primaryError
+      232 |       );
+
+      at TwitterServiceImpl.scrape (src/services/twitter.service.ts:229:15)
+      at Object.<anonymous> (src/__tests__/services/twitter.service.test.ts:378:7)
+
+  console.warn
+    [TwitterService] oEmbed failed for https://x.com/user/status/22222, trying OG fallback: HTTP 404: Not Found
+
+      234 |         return await this.scrapeViaOEmbed(url, signal);
+      235 |       } catch (secondaryError) {
+    > 236 |         console.warn(
+          |                 ^
+      237 |           `[TwitterService] oEmbed failed for ${url}, trying OG fallback:`,
+      238 |           secondaryError instanceof Error ? secondaryError.message : secondaryError
+      239 |         );
+
+      at TwitterServiceImpl.scrape (src/services/twitter.service.ts:236:17)
+      at Object.<anonymous> (src/__tests__/services/twitter.service.test.ts:378:7)
+
+  console.warn
+    [TwitterService] fxTwitter failed for https://x.com/user/status/33333, trying oEmbed fallback: fxTwitter response missing user data — tweet may be private or deleted
+
+      227 |       // A cancelled run stops here; the fallbacks would only spend its time.
+      228 |       if (signal?.aborted) throw primaryError;
+    > 229 |       console.warn(
+          |               ^
+      230 |         `[TwitterService] fxTwitter failed for ${url}, trying oEmbed fallback:`,
+      231 |         primaryError instanceof Error ? primaryError.message : primaryError
+      232 |       );
+
+      at TwitterServiceImpl.scrape (src/services/twitter.service.ts:229:15)
+      at Object.<anonymous> (src/__tests__/services/twitter.service.test.ts:389:7)
+
+  console.warn
+    [TwitterService] oEmbed failed for https://x.com/user/status/33333, trying OG fallback: HTTP 404: Not Found
+
+      234 |         return await this.scrapeViaOEmbed(url, signal);
+      235 |       } catch (secondaryError) {
+    > 236 |         console.warn(
+          |                 ^
+      237 |           `[TwitterService] oEmbed failed for ${url}, trying OG fallback:`,
+      238 |           secondaryError instanceof Error ? secondaryError.message : secondaryError
+      239 |         );
+
+      at TwitterServiceImpl.scrape (src/services/twitter.service.ts:236:17)
+      at Object.<anonymous> (src/__tests__/services/twitter.service.test.ts:389:7)
+
+  console.warn
+    [TwitterService] fxTwitter failed for https://x.com/i/notes/abc123, trying oEmbed fallback: Could not extract tweet ID from URL
+
+      227 |       // A cancelled run stops here; the fallbacks would only spend its time.
+      228 |       if (signal?.aborted) throw primaryError;
+    > 229 |       console.warn(
+          |               ^
+      230 |         `[TwitterService] fxTwitter failed for ${url}, trying oEmbed fallback:`,
+      231 |         primaryError instanceof Error ? primaryError.message : primaryError
+      232 |       );
+
+      at TwitterServiceImpl.scrape (src/services/twitter.service.ts:229:15)
+      at Object.<anonymous> (src/__tests__/services/twitter.service.test.ts:400:7)
+
+  console.warn
+    [TwitterService] oEmbed failed for https://x.com/i/notes/abc123, trying OG fallback: Could not extract tweet ID from URL for oEmbed
+
+      234 |         return await this.scrapeViaOEmbed(url, signal);
+      235 |       } catch (secondaryError) {
+    > 236 |         console.warn(
+          |                 ^
+      237 |           `[TwitterService] oEmbed failed for ${url}, trying OG fallback:`,
+      238 |           secondaryError instanceof Error ? secondaryError.message : secondaryError
+      239 |         );
+
+      at TwitterServiceImpl.scrape (src/services/twitter.service.ts:236:17)
+      at Object.<anonymous> (src/__tests__/services/twitter.service.test.ts:400:7)
+
+PASS src/__tests__/services/twitter.service.test.ts
+  TwitterService
+    isTwitterUrl
+      ✓ should return true for valid twitter and x.com URLs (26 ms)
+    scrape
+      ✓ reads the thread endpoint with expanded text, photos and provenance (19 ms)
+      ✓ should work for twitter.com URLs, extracting the status ID (22 ms)
+      ✓ keeps the author's thread order and shows the focal post once (19 ms)
+      ✓ includes an available quote after its post and drops an unavailable one (18 ms)
+      ✓ drops generated engagement, source and media lines (18 ms)
+      ✓ should label gif thumbnails in photos as 'Tweet GIF' (17 ms)
+      ✓ should fall back to oEmbed when fxtwitter fails (21 ms)
+      ✓ recovers a targeted post in the browser before the OG fallback (19 ms)
+      ✓ does not open a browser when APIs succeed or for previews (18 ms)
+      ✓ does not accept an empty oEmbed post instead of browser recovery (18 ms)
+      ✓ retains terminal browser authentication classification (18 ms)
+      ✓ should fall back to OG metadata when fxtwitter and oEmbed both fail (19 ms)
+      ✓ should throw TwitterScrapingError when all three methods fail (18 ms)
+      ✓ should throw TwitterScrapingError when fxtwitter response has no author data (18 ms)
+      ✓ should throw TwitterScrapingError for non-tweet URLs that cannot be scraped (18 ms)
+      one eligible link
+        ✓ stores the post before the readable article, with post photos only (20 ms)
+        ✓ escapes post text and quotes inside the linked row (21 ms)
+        ✓ recovers the post-only body, links and counts from a linked row (21 ms)
+        ✓ keeps a quote-only row when the follow fails (18 ms)
+        ✓ rejects an invalid destination before the reader is called (17 ms)
+        ✓ makes no follow for several eligible links (16 ms)
+        ✓ makes no follow for only X and YouTube links (17 ms)
+        ✓ makes no follow for a preview (17 ms)
+        ✓ propagates run cancellation during the follow without trying the fallbacks (25 ms)
+
+  console.log
+    Test database connected: 127.0.0.1:55433
+
+      at Object.<anonymous> (src/__tests__/setup.ts:35:11)
+
+PASS src/__tests__/services/bookmark.service.test.ts
+  BookmarkService
+    getScrapedUrlContent
+      ✓ should delegate to repository and return scraped content (24 ms)
+      ✓ should return null when no scraped content exists (20 ms)
+      ✓ should handle repository errors gracefully (26 ms)
+    create
+      ✓ never fetches the page — saving must not block on a third party (19 ms)
+      ✓ stores the paste in metadata.originalUrl and the normalised URL in source_url (19 ms)
+      ✓ falls back to the normalised URL when there was no separate paste (17 ms)
+      ✓ writes a provisional title and favicon derived from the URL alone (18 ms)
+      ✓ files into the requested collection (17 ms)
+    ensureScrapedContent
+      ✓ recovers a legacy YouTube placeholder in place (17 ms)
+      ✓ keeps metadata and a pending job durable before failing the fetch phase (17 ms)
+      ✓ resumes an existing transcript job instead of submitting another (17 ms)
+      ✓ retains the previous partial extraction if recovery fails (17 ms)
+      ✓ reuses content already on disk rather than hitting the origin again (19 ms)
+      ✓ fetches, persists, and folds the real title back into the bookmark (19 ms)
+      ✓ keeps metadata.originalUrl, which the scrape knows nothing about (18 ms)
+    createPrivateLink
+      ✓ should save private-link user context without scraped content (17 ms)
+      ✓ should convert an existing empty scrape into a private-link record (18 ms)
+    mapDatabaseToBookmark
+      ✓ should derive read fields from read_at (17 ms)
+      ✓ should mark bookmarks without read_at as unread (18 ms)
+      ✓ should not include content field in mapped bookmark (20 ms)
+    read state
+      ✓ should mark a bookmark read for the owning user (19 ms)
+      ✓ should throw Bookmark not found when marking read fails ownership check (22 ms)
+      ✓ should clear read state when marking unread (18 ms)
+    delete
+      ✓ should call repository.deleteByUser with correct id and userId (19 ms)
+      ✓ should resolve without error when deletion succeeds (17 ms)
+      ✓ should throw 'Bookmark not found' when repository returns false (bookmark does not exist) (19 ms)
+      ✓ should throw 'Bookmark not found' when repository returns false (wrong user) (17 ms)
+      ✓ should propagate repository errors (18 ms)
+      ✓ should not catch unexpected errors from the repository (18 ms)
+
+  console.log
+    Test database connected: 127.0.0.1:55433
+
+      at Object.<anonymous> (src/__tests__/setup.ts:35:11)
+
+  console.log
+    Scraping URL: https://x.com/ann/status/77
+
+      at WebScrapingServiceImpl.scrape (src/services/web-scraping.service.ts:84:13)
+
+  console.log
+    Detected Twitter/X URL, using Twitter-specific scraping
+
+      at WebScrapingServiceImpl.scrape (src/services/web-scraping.service.ts:102:15)
+
+  console.log
+    Scraping URL: https://x.com/ann/status/77
+
+      at WebScrapingServiceImpl.scrape (src/services/web-scraping.service.ts:84:13)
+
+  console.log
+    Detected Twitter/X URL, using Twitter-specific scraping
+
+      at WebScrapingServiceImpl.scrape (src/services/web-scraping.service.ts:102:15)
+
+  console.log
+    Scraping URL: https://example.com/js
+
+      at WebScrapingServiceImpl.scrape (src/services/web-scraping.service.ts:84:13)
+
+  console.log
+    Scraping URL: https://example.com/guide
+
+      at WebScrapingServiceImpl.scrape (src/services/web-scraping.service.ts:84:13)
+
+  console.log
+    Scraping URL: https://github.com/cheaper-inference/OmniRoute
+
+      at WebScrapingServiceImpl.scrape (src/services/web-scraping.service.ts:84:13)
+
+  console.log
+    Scraping URL: https://example.com/old
+
+      at WebScrapingServiceImpl.scrape (src/services/web-scraping.service.ts:84:13)
+
+  console.log
+    Scraping URL: https://example.com/jane
+
+      at WebScrapingServiceImpl.scrape (src/services/web-scraping.service.ts:84:13)
+
+  console.log
+    Scraping URL: https://example.com/public
+
+      at WebScrapingServiceImpl.scrape (src/services/web-scraping.service.ts:84:13)
+
+  console.log
+    Scraping URL: https://example.com/public
+
+      at WebScrapingServiceImpl.scrape (src/services/web-scraping.service.ts:84:13)
+
+  console.log
+    Scraping URL: https://example.com/public
+
+      at WebScrapingServiceImpl.scrape (src/services/web-scraping.service.ts:84:13)
+
+  console.log
+    Scraping URL: https://example.com/public
+
+      at WebScrapingServiceImpl.scrape (src/services/web-scraping.service.ts:84:13)
+
+  console.log
+    Scraping URL: https://example.com/public
+
+      at WebScrapingServiceImpl.scrape (src/services/web-scraping.service.ts:84:13)
+
+  console.log
+    Scraping URL: https://example.com/public
+
+      at WebScrapingServiceImpl.scrape (src/services/web-scraping.service.ts:84:13)
+
+  console.log
+    Scraping URL: https://example.com/public
+
+      at WebScrapingServiceImpl.scrape (src/services/web-scraping.service.ts:84:13)
+
+  console.log
+    Scraping URL: https://example.com/public
+
+      at WebScrapingServiceImpl.scrape (src/services/web-scraping.service.ts:84:13)
+
+  console.log
+    Scraping URL: https://example.com/public
+
+      at WebScrapingServiceImpl.scrape (src/services/web-scraping.service.ts:84:13)
+
+  console.log
+    Scraping URL: https://example.com/public
+
+      at WebScrapingServiceImpl.scrape (src/services/web-scraping.service.ts:84:13)
+
+  console.log
+    Scraping URL: https://example.com/private
+
+      at WebScrapingServiceImpl.scrape (src/services/web-scraping.service.ts:84:13)
+
+  console.log
+    Scraping URL: https://example.com/private
+
+      at WebScrapingServiceImpl.scrape (src/services/web-scraping.service.ts:84:13)
+
+  console.log
+    Scraping URL: https://example.com/private
+
+      at WebScrapingServiceImpl.scrape (src/services/web-scraping.service.ts:84:13)
+
+  console.log
+    Scraping URL: https://example.com/private
+
+      at WebScrapingServiceImpl.scrape (src/services/web-scraping.service.ts:84:13)
+
+  console.log
+    Scraping URL: https://example.com/public
+
+      at WebScrapingServiceImpl.scrape (src/services/web-scraping.service.ts:84:13)
+
+  console.log
+    Scraping URL: https://example.com/public
+
+      at WebScrapingServiceImpl.scrape (src/services/web-scraping.service.ts:84:13)
+
+  console.log
+    Scraping URL: https://example.com/public
+
+      at WebScrapingServiceImpl.scrape (src/services/web-scraping.service.ts:84:13)
+
+  console.log
+    Scraping URL: https://x.com/user/status/123
+
+      at WebScrapingServiceImpl.scrape (src/services/web-scraping.service.ts:84:13)
+
+  console.log
+    Detected Twitter/X URL, using Twitter-specific scraping
+
+      at WebScrapingServiceImpl.scrape (src/services/web-scraping.service.ts:102:15)
+
+  console.log
+    Scraping URL: https://example.com
+
+      at WebScrapingServiceImpl.scrape (src/services/web-scraping.service.ts:84:13)
+
+  console.log
+    Scraping URL: https://ab-inbev.atlassian.net/browse/BEESIP-33999
+
+      at WebScrapingServiceImpl.scrape (src/services/web-scraping.service.ts:84:13)
+
+PASS src/__tests__/services/web-scraping.service.test.ts
+  WebScrapingService
+    X link-posts
+      ✓ reads the one eligible link with the direct reader, guarded and quiet (29 ms)
+      ✓ falls back to the post when the linked page needs rendering (19 ms)
+    scrape
+      ✓ hands the run signal to the page fetch and to rendered extraction (20 ms)
+      ✓ reads public articles with sign-in navigation and authentication terminology (18 ms)
+      ✓ extracts a repository README before its surrounding main navigation (17 ms)
+      ✓ resolves article links and lazy images against the final page URL (17 ms)
+      ✓ does not mistake /authors for an authentication redirect (17 ms)
+      ✓ should route twitter URLs to TwitterService (16 ms)
+      ✓ should fallback to regular scraping for other URLs (16 ms)
+      ✓ should reject contentless authenticated app shells (21 ms)
+      rendered fallback
+        ✓ recovers HTTP 403 through the alternate provider (19 ms)
+        ✓ recovers HTTP 429 through the alternate provider (16 ms)
+        ✓ recovers HTTP 503 through the alternate provider (16 ms)
+        ✓ recovers challenge pages and client-rendered shells (17 ms)
+        ✓ recovers challenge pages and client-rendered shells (16 ms)
+        ✓ recovers challenge pages and client-rendered shells (17 ms)
+        ✓ recovers challenge pages and client-rendered shells (16 ms)
+        ✓ validates each rendered result before advancing to the next provider (17 ms)
+        ✓ records browser provenance and stops before paid extraction when recovered (16 ms)
+        ✓ does not advance past a terminal browser authentication result (16 ms)
+        ✓ does not spend a fallback request on terminal HTTP 401 (16 ms)
+        ✓ does not spend a fallback request on terminal HTTP 404 (15 ms)
+        ✓ does not spend a fallback request on terminal HTTP 410 (15 ms)
+        ✓ does not send login redirects to the fallback (16 ms)
+        ✓ rejects challenges returned by the fallback too (16 ms)
+        ✓ uses only the direct path for healthy pages (16 ms)
+        ✓ does not render or incur paid extraction during URL-card previews (16 ms)
+
+  console.log
+    Test database connected: 127.0.0.1:55433
+
+      at Object.<anonymous> (src/__tests__/setup.ts:35:11)
+
+PASS src/__tests__/integration/bookmark-content-refactor.test.ts
+  Bookmark Content Refactor Integration
+    first fetch and the title
+      ✓ keeps the title the owner set while the first fetch was in flight (36 ms)
+      ✓ keeps the owner's title in memory unchanged when the guarded write is refused (23 ms)
+      ✓ still replaces the provisional title when nobody retitled (22 ms)
+    failExhausted
+      ✓ fails a stranded run in place and then the bookmark (31 ms)
+      ✓ rolls everything back when archiving fails, so a Retry cannot queue a second message (36 ms)
+      ✓ commits the closure, the status and the disposal together (26 ms)
+      ✓ leaves a completed run alone and still fails the processing bookmark (23 ms)
+    content separation and retrieval
+      ✓ recovers a pending video in place across separate processing attempts (24 ms)
+      ✓ should properly separate bookmark metadata from scraped content (18 ms)
+      ✓ should handle bookmark processing workflow with separated content (34 ms)
+      ✓ should maintain data integrity across bookmark and scraped content operations (23 ms)
+      ✓ should fetch and persist missing scraped content (20 ms)
+      ✓ run keeps owner edits made while processing (33 ms)
+      ✓ should support updating bookmark metadata without affecting scraped content (18 ms)
+
+  console.log
+    Test database connected: 127.0.0.1:55433
+
+      at Object.<anonymous> (src/__tests__/setup.ts:35:11)
+
+PASS src/__tests__/services/linked-source.test.ts
+  linked source host rules
+    ✓ accepts the public web destination https://lethain.com/passing-100-prs-in-a-week/ (21 ms)
+    ✓ accepts the public web destination http://news.example.co.uk/a?b=1 (16 ms)
+    ✓ accepts the public web destination https://sub.domain.example:8443/path (18 ms)
+    ✓ rejects ftp://files.example.com/a (20 ms)
+    ✓ rejects file:///etc/passwd (16 ms)
+    ✓ rejects http://127.0.0.1/admin (15 ms)
+    ✓ rejects http://10.0.0.8/ (15 ms)
+    ✓ rejects http://2130706433/ (15 ms)
+    ✓ rejects http://0x7f.0.0.1/ (15 ms)
+    ✓ rejects http://[::1]/ (15 ms)
+    ✓ rejects http://[fd00::1]:8080/ (16 ms)
+    ✓ rejects http://localhost:3000/ (17 ms)
+    ✓ rejects http://api.localhost/ (17 ms)
+    ✓ rejects http://intranet/ (16 ms)
+    ✓ rejects http://metadata./ (16 ms)
+    ✓ rejects http://localhost./ (16 ms)
+    ✓ rejects http://api.localhost./ (15 ms)
+  eligible links
+    ✓ normalises and deduplicates before counting (14 ms)
+    ✓ excludes X, t.co, YouTube and PDF links (29 ms)
+    ✓ applies the exclusions and deduplication to a host with a trailing dot (17 ms)
+    ✓ keeps several distinct links so the caller makes no follow (16 ms)
+  readLinkedSource
+    ✓ reads a readable page through the guard and logs one diagnostic without the URL (15 ms)
+    ✓ rejects an invalid destination before any dispatch (16 ms)
+    ✓ records a rejected redirect hop and extraction failures as failed follows (15 ms)
+    ✓ stops a slow read at the 60 second budget (16 ms)
+    ✓ propagates run cancellation during the read (16 ms)
+    ✓ honours a run cancelled before the follow starts (15 ms)
+
+  console.log
+    Test database connected: 127.0.0.1:55433
+
+      at Object.<anonymous> (src/__tests__/setup.ts:35:11)
+
+PASS src/__tests__/repositories/collection.repository.test.ts
+  CollectionRepository
+    create
+      ✓ should create a new collection (22 ms)
+      ✓ should create a collection with all fields (18 ms)
+      ✓ should create a nested collection with parent_id (21 ms)
+    findByIdAndUser
+      ✓ should find a collection by ID and user (19 ms)
+      ✓ should return null when collection ID is not found (19 ms)
+      ✓ should not find collection for different user (18 ms)
+    findByUser
+      ✓ should find all collections for a user (19 ms)
+      ✓ should return collections in created_at descending order (60 ms)
+      ✓ should not return collections from other users (19 ms)
+      ✓ should return empty array when user has no collections (18 ms)
+    update
+      ✓ should update a collection (30 ms)
+      ✓ should update only specified fields (18 ms)
+      ✓ should update parent_id for hierarchy changes (19 ms)
+    delete
+      ✓ should delete a collection (20 ms)
+      ✓ should delete collection even if it has bookmarks (19 ms)
+    error handling
+      ✓ should handle database errors gracefully (22 ms)
+      ✓ should handle update of non-existent collection (18 ms)
+      ✓ should handle delete of non-existent collection (16 ms)
+
+  console.log
+    Test database connected: 127.0.0.1:55433
+
+      at Object.<anonymous> (src/__tests__/setup.ts:35:11)
+
+PASS src/__tests__/services/bookmark.filing.service.test.ts
+  BookmarkFilingService
+    ✓ rejects confidence outside the filing probability range (23 ms)
+    ✓ sends a strict-compatible schema but validates confidence after generation (17 ms)
+    the override rule
+      ✓ refuses to touch a bookmark a person filed, without even asking the model (18 ms)
+      ✓ reports an override when the user refiles between the decision and the write (15 ms)
+      ✓ does not move a bookmark when the proposal resolves to an existing collection either (16 ms)
+    outcome 1 — an existing collection
+      ✓ files into it, through the guarded write, and creates nothing (15 ms)
+      ✓ falls back to the Inbox when the model names a collection that does not exist (15 ms)
+      ✓ leaves a low-confidence match in the Inbox (16 ms)
+    outcome 2 — a proposal
+      ✓ records support and creates nothing (15 ms)
+      ✓ is offerable only once five bookmarks support it (16 ms)
+      ✓ files into the existing collection when the proposal names one the user already has (15 ms)
+      ✓ rejects a proposal that would make the tree three levels deep (15 ms)
+      ✓ rejects a proposal whose parent is not in the user's tree (17 ms)
+      ✓ stays in the Inbox when the user has already dismissed or accepted this name (15 ms)
+    outcome 3 — nothing
+      ✓ leaves the bookmark in the Inbox, writes nothing, and is not a failure (15 ms)
+      ✓ is what an empty tree produces, rather than an invented collection (15 ms)
+
+  console.log
+    Test database connected: 127.0.0.1:55433
+
+      at Object.<anonymous> (src/__tests__/setup.ts:35:11)
+
+PASS src/__tests__/reading.test.ts
+  Highlights are private even on a public bookmark
+    ✓ gives the owner their own highlight on their bookmark (23 ms)
+    ✓ gives a second viewer of the same public bookmark nothing (18 ms)
+    ✓ scopes the read to the reader in SQL, not above it (21 ms)
+    ✓ cannot edit or delete another reader's highlight (17 ms)
+  Reading progress is monotonic in SQL
+    ✓ guards the upsert against a lower percent and against another user's bookmark (16 ms)
+  ReadingService
+    ✓ keeps the higher percent and says the lower one was not accepted (15 ms)
+    ✓ accepts a resend at the same percent, so activity keeps its recency (16 ms)
+    ✓ clamps a percent that overshot instead of refusing it (21 ms)
+    ✓ normalises a quote's whitespace and refuses an empty one (15 ms)
+    ✓ stores a blank note as absent rather than as an empty string (15 ms)
+    ✓ agrees with the rail on what in progress means (15 ms)
+
+  console.log
+    Test database connected: 127.0.0.1:55433
+
+      at Object.<anonymous> (src/__tests__/setup.ts:35:11)
+
+PASS src/__tests__/edge-cases/bookmark-content-edge-cases.test.ts
+  Bookmark Content Edge Cases
+    getScrapedUrlContent edge cases
+      ✓ should handle nonexistent bookmark IDs (24 ms)
+      ✓ should handle very long content gracefully (32 ms)
+      ✓ should handle special characters and encoding in content (22 ms)
+      ✓ should handle null/empty fields in scraped content (18 ms)
+      ✓ should handle concurrent access to scraped content (22 ms)
+      ✓ should handle database connection errors (24 ms)
+    service layer edge cases
+      ✓ should handle repository errors in service layer (17 ms)
+      ✓ should handle undefined/null parameters gracefully (20 ms)
+    data consistency edge cases
+      ✓ should handle orphaned scraped content (17 ms)
+      ✓ should handle multiple scraped content entries for same bookmark (18 ms)
+      ✓ should handle bookmark deletion and orphaned scraped content (19 ms)
+
+  console.log
+    Test database connected: 127.0.0.1:55433
+
+      at Object.<anonymous> (src/__tests__/setup.ts:35:11)
+
+PASS src/__tests__/repositories/base.repository.test.ts
+  BaseRepository
+    handleError
+      ✓ should handle Error instances correctly (25 ms)
+      ✓ should handle non-Error instances (18 ms)
+      ✓ should handle null/undefined errors (19 ms)
+      ✓ should handle complex error objects (16 ms)
+    executeQuery
+      ✓ should execute successful queries (17 ms)
+      ✓ should handle database errors and wrap them (16 ms)
+      ✓ should execute custom query functions (17 ms)
+      ✓ should handle async query function errors (15 ms)
+      ✓ should preserve the return type of the query function (16 ms)
+    database access
+      ✓ should have access to the database instance (16 ms)
+      ✓ should be able to perform basic database operations (16 ms)
+    error consistency
+      ✓ should provide consistent error messages across different error types (16 ms)
+      ✓ should handle database-specific errors (17 ms)
+
+  console.log
+    Test database connected: 127.0.0.1:55433
+
+      at Object.<anonymous> (src/__tests__/setup.ts:35:11)
+
+PASS src/__tests__/highlight-anchor.test.ts
+  createAnchor
+    ✓ stores the quote with a short prefix and suffix, whitespace collapsed (24 ms)
+    ✓ clamps a selection that runs past the end of the document (19 ms)
+  re-extraction leaves every highlight anchored
+    ✓ re-finds each highlight on the same words after re-extraction (20 ms)
+    ✓ resolves a whole page of highlights in one pass, orphaning none (19 ms)
+    ✓ reports offsets into the document it was given, not the stored one (16 ms)
+    ✓ survives a quote re-wrapped across a line break (17 ms)
+  choosing between several occurrences
+    ✓ uses the stored context to pick the right occurrence (17 ms)
+    ✓ still resolves an anchor stored without any context (17 ms)
+  when the quote itself changed
+    ✓ re-finds a quote whose punctuation was re-typeset (16 ms)
+    ✓ falls back to the surrounding context when the quote is rewritten (15 ms)
+  orphaning is a correct answer
+    ✓ returns null when the quote and its context are both gone (15 ms)
+    ✓ does not hand back whatever follows a prefix that survived elsewhere (16 ms)
+    ✓ returns null for an empty quote and for an empty document (15 ms)
+  boundedLevenshtein
+    ✓ is zero for identical strings and abandons past the bound (16 ms)
+
+  console.log
+    Test database connected: 127.0.0.1:55433
+
+      at Object.<anonymous> (src/__tests__/setup.ts:35:11)
+
+PASS src/__tests__/repositories/bookmark-reprocess.test.ts
+  BookmarkRepository.startReprocess
+    ✓ reprocess starts exactly one run (30 ms)
+    ✓ two concurrent reprocess calls queue one message (27 ms)
+    ✓ a processing bookmark queues nothing and is returned unchanged (21 ms)
+    ✓ another user's or a missing bookmark is null and changes nothing (23 ms)
+    ✓ a failing send rolls the status change back (29 ms)
+    ✓ paste while processing is refused and changes nothing (20 ms)
+    ✓ paste after a failure stores content and queues once (24 ms)
+    ✓ paste for a missing bookmark still throws (26 ms)
+
+  console.log
+    Test database connected: 127.0.0.1:55433
+
+      at Object.<anonymous> (src/__tests__/setup.ts:35:11)
+
+PASS src/__tests__/services/bookmark-processing-reporter.service.test.ts
+  BookmarkProcessingReporter
+    ✓ tracks a phase with a child turn and aggregates usage into the run (23 ms)
+    ✓ counts tokens from a failed structured turn before recovering (23 ms)
+    ✓ marks the active phase and run failed when tracked work throws (20 ms)
+    ✓ maps the old nine-name vocabulary onto the six phases the UI renders (16 ms)
+    ✓ writes a legacy phase name to the timeline under its new name (16 ms)
+    ✓ appends to the existing run when resuming, keeping sequence and totals (16 ms)
+    ✓ resumeRun closes interrupted events (17 ms)
+    ✓ opens a run when there is nothing to resume (18 ms)
+
+  console.log
+    Test database connected: 127.0.0.1:55433
+
+      at Object.<anonymous> (src/__tests__/setup.ts:35:11)
+
+PASS src/__tests__/services/bookmark-content-blocks.test.ts
+  ✓ maps supported article tags to their text-only reading kinds in source order (24 ms)
+  ✓ bounds returned source blocks to 2,000 in their original order (32 ms)
+  ✓ falls back to blank-line paragraphs and sentence-ended runs of at most 600 characters (24 ms)
+  ✓ returns only inert source text from malformed and untrusted HTML (17 ms)
+  ✓ does not duplicate paragraphs nested in quotes or list items (16 ms)
+  ✓ reports a partial article at the block ceiling and counts only delivered words (31 ms)
+  ✓ retains a complete response unchanged when it fits (16 ms)
+
+  console.log
+    Test database connected: 127.0.0.1:55433
+
+      at Object.<anonymous> (src/__tests__/setup.ts:35:11)
+
+PASS src/__tests__/repositories/bookmark-like.repository.test.ts
+  BookmarkLikeRepository
+    like
+      ✓ should return updated like_count without a separate SELECT (27 ms)
+      ✓ should increment like_count on each distinct user like (21 ms)
+      ✓ should not increment like_count when user already liked (conflict) (22 ms)
+    unlike
+      ✓ should return updated like_count without a separate SELECT (22 ms)
+      ✓ should not decrement below zero when user had not liked (18 ms)
+
+  console.log
+    Test database connected: 127.0.0.1:55433
+
+      at Object.<anonymous> (src/__tests__/setup.ts:35:11)
+
+PASS src/__tests__/services/abort-signal.test.ts
+  abort signal reaches the AI SDK
+    ✓ generateObjectWithUsage forwards it as abortSignal (22 ms)
+    ✓ generateObject forwards it as abortSignal (16 ms)
+    ✓ an embedding call receives the signal (18 ms)
+
+  console.log
+    Test database connected: 127.0.0.1:55433
+
+      at Object.<anonymous> (src/__tests__/setup.ts:35:11)
+
+PASS src/__tests__/services/chunking.service.test.ts
+  stripHtml keeps article structure
+    ✓ keeps adjacent blocks distinct (21 ms)
+    ✓ marks headings, list items and quotes (18 ms)
+    ✓ keeps a header holding the h1 and drops site headers (18 ms)
+    ✓ keeps image alt text and drops images without it (17 ms)
+    ✓ drops scripts, styles and page chrome and decodes entities (17 ms)
+    ✓ leaves plain text paragraphs alone (16 ms)
+  chunkHtml keeps embedding bounds
+    ✓ splits a long paragraph between short blocks within the chunk size (18 ms)
+    ✓ splits a long run without sentence endings by words (19 ms)
+
+  console.log
+    Test database connected: 127.0.0.1:55433
+
+      at Object.<anonymous> (src/__tests__/setup.ts:35:11)
+
+PASS src/__tests__/services/extraction-providers.test.ts
+  extraction provider contracts
+    ✓ requests cleaned HTML with a bounded timeout and no provider caching (22 ms)
+    ✓ does not accept a provider's successful wrapper for a blocked target page (17 ms)
+    ✓ classifies provider HTTP 401 (20 ms)
+    ✓ classifies provider HTTP 402 (16 ms)
+    ✓ classifies provider HTTP 429 (15 ms)
+    ✓ classifies provider HTTP 503 (16 ms)
+    ✓ supports managed captions and automatic speech transcription without forcing English (16 ms)
+    ✓ handles async creation, polling, completion, and failure (16 ms)
+    ✓ aborts stalled requests and classifies timeouts as retryable (28 ms)
+
+  console.log
+    Test database connected: 127.0.0.1:55433
+
+      at Object.<anonymous> (src/__tests__/setup.ts:35:11)
+
+PASS src/__tests__/repositories/bookmark-create-and-queue.test.ts
+  BookmarkRepository.createAndQueue
+    ✓ new save is processing with exactly one queued message (27 ms)
+    ✓ duplicate and concurrent saves queue once (31 ms)
+    ✓ over-budget save is idle and queues nothing (20 ms)
+    ✓ a burst crosses the limit at the right save (26 ms)
+    ✓ counts only bookmarks created since UTC midnight (22 ms)
+    ✓ a failing send rolls back the insert (24 ms)
+
+  console.log
+    Test database connected: 127.0.0.1:55433
+
+      at Object.<anonymous> (src/__tests__/setup.ts:35:11)
+
+PASS src/__tests__/services/collection.service.test.ts
+  CollectionService — suggestions
+    ✓ only offers proposals with enough support behind them (22 ms)
+    ✓ creates the collection and files its supporters when the user accepts (17 ms)
+    ✓ does not move a supporter the user has since filed by hand (18 ms)
+    ✓ reuses a collection the user created by hand in the meantime (16 ms)
+    ✓ refuses a third level (19 ms)
+    ✓ refuses to accept a proposal twice (16 ms)
+    ✓ remembers a dismissal for 30 days rather than for ever (17 ms)
+
+  console.log
+    Test database connected: 127.0.0.1:55433
+
+      at Object.<anonymous> (src/__tests__/setup.ts:35:11)
+
+PASS src/__tests__/services/bookmark.summary-prompt.test.ts
+  summary prompt v2
+    ✓ keeps the linked URL and title inside the untrusted boundary (26 ms)
+    ✓ asks a link-post for the article in its language with the poster's stance first (18 ms)
+    ✓ names the unread host in a post-only turn (brief only: false) (19 ms)
+    ✓ names the unread host in a post-only turn (brief only: true) (16 ms)
+    ✓ treats a lede that stops at a subscriber wall as a paywall, not a subscribe prompt after a full article (brief only: false) (16 ms)
+    ✓ treats a lede that stops at a subscriber wall as a paywall, not a subscribe prompt after a full article (brief only: true) (15 ms)
+    ✓ states the display targets and hard caps, and the short-post rule (16 ms)
+    ✓ asks both schemas for a title (15 ms)
+
+  console.log
+    Test database connected: 127.0.0.1:55433
+
+      at Object.<anonymous> (src/__tests__/setup.ts:35:11)
+
+  console.info
+    {
+      user_id: 'b5fba9ae-f6c7-438d-8728-8314559279b4',
+      key_id: '07570ed2-8c28-4461-9cb2-0dd95b4e5551'
+    } Share key issued
+
+      at ShareKeyServiceImpl.issue (src/services/share-key.service.ts:9:13)
+
+  console.info
+    {
+      user_id: 'b5fba9ae-f6c7-438d-8728-8314559279b4',
+      key_id: 'b0b8396b-19ad-4da9-be63-6926c2ecafc4'
+    } Share key issued
+
+      at ShareKeyServiceImpl.issue (src/services/share-key.service.ts:9:13)
+
+  console.info
+    {
+      user_id: 'b5fba9ae-f6c7-438d-8728-8314559279b4',
+      key_id: 'd43e53b2-9765-4d97-a83c-77666ebcad4f'
+    } Share key issued
+
+      at ShareKeyServiceImpl.issue (src/services/share-key.service.ts:9:13)
+          at async Promise.all (index 0)
+
+  console.info
+    {
+      user_id: 'b5fba9ae-f6c7-438d-8728-8314559279b4',
+      key_id: '33d4fd2c-aa7d-4057-884f-6d026afe50dd'
+    } Share key issued
+
+      at ShareKeyServiceImpl.issue (src/services/share-key.service.ts:9:13)
+          at async Promise.all (index 1)
+
+  console.info
+    {
+      user_id: 'b5fba9ae-f6c7-438d-8728-8314559279b4',
+      key_id: '9481a421-1333-4416-90e5-e76f21ef996b'
+    } Share key issued
+
+      at ShareKeyServiceImpl.issue (src/services/share-key.service.ts:9:13)
+          at async Promise.all (index 2)
+
+  console.info
+    {
+      user_id: 'b5fba9ae-f6c7-438d-8728-8314559279b4',
+      key_id: 'c2749827-0f33-4d57-9611-99c273590b62'
+    } Share key issued
+
+      at ShareKeyServiceImpl.issue (src/services/share-key.service.ts:9:13)
+          at async Promise.all (index 7)
+
+  console.info
+    {
+      user_id: 'b5fba9ae-f6c7-438d-8728-8314559279b4',
+      key_id: '12d77adb-1367-49ac-b632-ca502afd4b74'
+    } Share key issued
+
+      at ShareKeyServiceImpl.issue (src/services/share-key.service.ts:9:13)
+          at async Promise.all (index 6)
+
+  console.info
+    {
+      user_id: 'b5fba9ae-f6c7-438d-8728-8314559279b4',
+      key_id: 'c4921d09-b319-4a38-98eb-b3eaec0f545a'
+    } Share key issued
+
+      at ShareKeyServiceImpl.issue (src/services/share-key.service.ts:9:13)
+          at async Promise.all (index 3)
+
+  console.info
+    {
+      user_id: 'b5fba9ae-f6c7-438d-8728-8314559279b4',
+      key_id: '391c88ec-72e2-49ca-b368-1e06e80ae5a6'
+    } Share key issued
+
+      at ShareKeyServiceImpl.issue (src/services/share-key.service.ts:9:13)
+          at async Promise.all (index 5)
+
+  console.info
+    {
+      user_id: 'b5fba9ae-f6c7-438d-8728-8314559279b4',
+      key_id: 'fe9691e9-16b2-43b8-9b90-440c23b8a6a6'
+    } Share key issued
+
+      at ShareKeyServiceImpl.issue (src/services/share-key.service.ts:9:13)
+          at async Promise.all (index 4)
+
+  console.info
+    {
+      user_id: 'b5fba9ae-f6c7-438d-8728-8314559279b4',
+      key_id: 'b0b8396b-19ad-4da9-be63-6926c2ecafc4'
+    } Share key rejected
+
+      at ShareKeyServiceImpl.authenticate (src/services/share-key.service.ts:15:15)
+
+  console.info
+    {
+      user_id: 'b5fba9ae-f6c7-438d-8728-8314559279b4',
+      key_id: '9481a421-1333-4416-90e5-e76f21ef996b'
+    } Share key rejected
+
+      at ShareKeyServiceImpl.authenticate (src/services/share-key.service.ts:15:15)
+          at async Promise.all (index 2)
+
+  console.info
+    {
+      user_id: 'b5fba9ae-f6c7-438d-8728-8314559279b4',
+      key_id: 'd43e53b2-9765-4d97-a83c-77666ebcad4f'
+    } Share key rejected
+
+      at ShareKeyServiceImpl.authenticate (src/services/share-key.service.ts:15:15)
+          at async Promise.all (index 0)
+
+  console.info
+    {
+      user_id: 'b5fba9ae-f6c7-438d-8728-8314559279b4',
+      key_id: '391c88ec-72e2-49ca-b368-1e06e80ae5a6'
+    } Share key rejected
+
+      at ShareKeyServiceImpl.authenticate (src/services/share-key.service.ts:15:15)
+          at async Promise.all (index 5)
+
+  console.info
+    {
+      user_id: 'b5fba9ae-f6c7-438d-8728-8314559279b4',
+      key_id: 'c2749827-0f33-4d57-9611-99c273590b62'
+    } Share key rejected
+
+      at ShareKeyServiceImpl.authenticate (src/services/share-key.service.ts:15:15)
+          at async Promise.all (index 7)
+
+  console.info
+    {
+      user_id: 'b5fba9ae-f6c7-438d-8728-8314559279b4',
+      key_id: '12d77adb-1367-49ac-b632-ca502afd4b74'
+    } Share key rejected
+
+      at ShareKeyServiceImpl.authenticate (src/services/share-key.service.ts:15:15)
+          at async Promise.all (index 6)
+
+  console.info
+    {
+      user_id: 'b5fba9ae-f6c7-438d-8728-8314559279b4',
+      key_id: '33d4fd2c-aa7d-4057-884f-6d026afe50dd'
+    } Share key rejected
+
+      at ShareKeyServiceImpl.authenticate (src/services/share-key.service.ts:15:15)
+          at async Promise.all (index 1)
+
+  console.info
+    {
+      user_id: 'b5fba9ae-f6c7-438d-8728-8314559279b4',
+      key_id: 'c4921d09-b319-4a38-98eb-b3eaec0f545a'
+    } Share key rejected
+
+      at ShareKeyServiceImpl.authenticate (src/services/share-key.service.ts:15:15)
+          at async Promise.all (index 3)
+
+  console.info
+    {
+      user_id: 'e5b8726c-178b-4903-b31c-bdc84a0515d7',
+      key_id: 'fe0d7285-55a8-4fda-8104-e1b8874f2081'
+    } Share key issued
+
+      at ShareKeyServiceImpl.issue (src/services/share-key.service.ts:9:13)
+
+  console.info
+    { user_id: undefined, key_id: undefined } Share key rejected
+
+      at ShareKeyServiceImpl.authenticate (src/services/share-key.service.ts:15:15)
+
+  console.info
+    {
+      user_id: 'ee38b763-bd47-4220-863f-1953b51d6d69',
+      key_id: '03a6ff4e-2919-4b85-90fc-8e734a4195ab'
+    } Share key issued
+
+      at ShareKeyServiceImpl.issue (src/services/share-key.service.ts:9:13)
+
+  console.info
+    {
+      user_id: 'ee38b763-bd47-4220-863f-1953b51d6d69',
+      key_id: '9c3d8231-ff0d-4c03-9307-4b578623eff4'
+    } Share key issued
+
+      at ShareKeyServiceImpl.issue (src/services/share-key.service.ts:9:13)
+
+  console.info
+    {
+      user_id: 'ee38b763-bd47-4220-863f-1953b51d6d69',
+      key_id: '03a6ff4e-2919-4b85-90fc-8e734a4195ab'
+    } Share key revoked
+
+      at ShareKeyServiceImpl.revoke (src/services/share-key.service.ts:21:59)
+
+  console.info
+    {
+      user_id: 'ee38b763-bd47-4220-863f-1953b51d6d69',
+      key_id: '03a6ff4e-2919-4b85-90fc-8e734a4195ab'
+    } Share key rejected
+
+      at ShareKeyServiceImpl.authenticate (src/services/share-key.service.ts:15:15)
+
+PASS src/__tests__/services/share-key.service.test.ts
+  ✓ atomically rotates concurrent same-device issues and preserves unrelated installations (49 ms)
+  ✓ stores only SHA-256, enforces active uniqueness and owner RLS, and cascades account deletion (33 ms)
+  ✓ revokes only the owner's idempotent key while preserving other devices (26 ms)
+  ✓ logs issue, revoke and rejection with ids and never includes the credential (23 ms)
+
+  console.log
+    Test database connected: 127.0.0.1:55433
+
+      at Object.<anonymous> (src/__tests__/setup.ts:35:11)
+
+PASS src/__tests__/repositories/bookmark-terminal-disposal.test.ts
+  terminal write and message disposal share one transaction
+    ✓ completed status and delete commit together, leaving exactly one live message after a Retry (34 ms)
+    ✓ failed status and archive commit together, leaving exactly one live message after a Retry (25 ms)
+    ✓ a failed disposal rolls the status back: still processing, still one message (32 ms)
+    ✓ a Retry racing the terminal transaction never sees a terminal bookmark with a live message (33 ms)
+
+  console.log
+    Test database connected: 127.0.0.1:55433
+
+      at Object.<anonymous> (src/__tests__/setup.ts:35:11)
+
+PASS src/__tests__/services/feed.service.test.ts
+  ✓ warm ranked feed rechecks own snoozes and replaces a completed pending row without stale content (47 ms)
+  ✓ Unread remains own newest-first when an older snooze elapses on a warm head (30 ms)
+
+  console.log
+    Test database connected: 127.0.0.1:55433
+
+      at Object.<anonymous> (src/__tests__/setup.ts:35:11)
+
+PASS src/__tests__/services/http-client.test.ts
+  HTTP extraction transport
+    ✓ preserves terminal retry decisions and server backoff (24 ms)
+    ✓ retains the response status for extraction fallback decisions (17 ms)
+    ✓ allows caption requests to disable nested retries and use a shorter timeout (19 ms)
+
+  console.log
+    Test database connected: 127.0.0.1:55433
+
+      at Object.<anonymous> (src/__tests__/setup.ts:35:11)
+
+PASS src/__tests__/services/bookmark-capture.test.ts
+  capture intent survives the pipeline
+    ✓ legacy source omission stays SQL NULL independently of scraped metadata (24 ms)
+    ✓ scrape metadata replacement and a stale worker update do not overwrite new owner note/timing/capture columns (25 ms)
+
+  console.log
+    Test database connected: 127.0.0.1:55433
+
+      at Object.<anonymous> (src/__tests__/setup.ts:35:11)
+
+PASS src/__tests__/services/youtube.service.import.test.ts
+  youtube-transcript runtime import
+    ✓ loads in the Node CommonJS runtime used by the worker (72 ms)
+
+  console.log
+    Test database connected: 127.0.0.1:55433
+
+      at Object.<anonymous> (src/__tests__/setup.ts:35:11)
+
+PASS src/__tests__/repositories/bookmark-processing.repository.test.ts
+  BookmarkProcessingRepository
+    ✓ creates a run and records ordered processing events (28 ms)
+    ✓ updates run and event completion fields (21 ms)
+    ✓ returns null when the bookmark does not belong to the user (20 ms)
+
+  console.log
+    Test database connected: 127.0.0.1:55433
+
+      at Object.<anonymous> (src/__tests__/setup.ts:35:11)
+
+PASS src/__tests__/services/processing-budget.service.test.ts
+  processing budget
+    ✓ counts bookmarks created in the current UTC day (23 ms)
+    ✓ defaults the limit and lets the environment override it, zero included (17 ms)
+
+  console.log
+    Test database connected: 127.0.0.1:55433
+
+      at Object.<anonymous> (src/__tests__/setup.ts:35:11)
+
+PASS src/__tests__/services/queue.service.test.ts
+  QueueService
+    ✓ sendBookmarkProcessingMessage keeps its payload (24 ms)
+
+Test Suites: 39 passed, 39 total
+Tests:       576 passed, 576 total
+Snapshots:   0 total
+Time:        18.427 s, estimated 23 s
+Ran all test suites.

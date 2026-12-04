@@ -171,3 +171,7 @@ test('non-string typecheck command fails as coverage error', t => assert.match(r
 test('coverage check asserts script presence, not arbitrary shell semantics', t => assert.deepEqual(repositoryFixture(t, texts => {
   texts['apps/mobile/package.json'] = '{"scripts":{"typecheck":"echo this is not a compiler"}}';
 }).errors, []));
+test('inline links keep balanced and escaped route-group parentheses', () => {
+  assert.deepEqual(markdownLinks('[Auth](../../app/(auth-pages)/auth-shell.tsx) [Escape](app/\\(group\\)/page.tsx) [Title](docs/a.md "Reference") [Angle](<app/(auth-pages)/page.tsx>)'),
+    ['../../app/(auth-pages)/auth-shell.tsx', 'app/(group)/page.tsx', 'docs/a.md', 'app/(auth-pages)/page.tsx']);
+});

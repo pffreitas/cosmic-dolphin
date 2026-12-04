@@ -1,0 +1,7 @@
+[
+  {
+    "case": "failure",
+    "passed": false,
+    "error": "Missing Open Recovered old reading\nPage: com.cosmicdolphin.app\nApp: com.cosmicdolphin.app\nSnapshot: 32 visible nodes\n@e1 [application] \"Cosmic Dolphin\"\n@e2 [text-field] \"Paste a link or search\" [editable]\n@e3 [scroll-area] [scrollable]\n  [content below scroll-area hidden]\n@e4 [text] \"Tuesday, December 1\"\n@e5 [text] \"Good afternoon, Proof\"\n@e6 [text] \"Ranked for what you're likely to finish\u00a0\u00b7\u00a0updated\u00a0just\u00a0now\"\n@e7 [other] \"Feed scope\"\n@e8 [other] \"For you\" [checked]\n@e9 [other] \"Following\" [unchecked]\n@e10 [other] \"Unread\" [unchecked]\n@e11 [text] \"You're caught up for now.\"\n@e12 [text] \"No more reading picks right now. Save a link to bring something new into your library.\"\n@e13 [text-field] \"https://\" [editable]\n@e14 [button] \"Save link\"\n@e15 [button] \"Open navigation\"\n@e16 [other] \"Close navigation\"\n@e17 [button] \"Cosmic Dolphin home\"\n@e18 [button] \"Close navigation\"\n@e19 [other] \"Navigation\" [scrollable]\n@e20 [scroll-area] [scrollable]\n@e21 [button] \"Home\" [selected]\n@e22 [button] \"Explore\"\n@e23 [button] \"Search\"\n@e24 [button] \"Save a link\"\n@e25 [text] \"Library\"\n@e26 [button] \"All saves\"\n@e27 [button] \"Inbox\"\n@e28 [button] \"Read later\"\n@e29 [button] \"Archive\"\n@e30 [text] \"Collections\"\n@e31 [text] \"Collections appear here as Cosmic finds groupings worth keeping.\"\n@e32 [button] \"Proof A Account menu\"\n"
+  }
+]

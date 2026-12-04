@@ -1,0 +1,103 @@
+{
+  "pr": "https://github.com/pffreitas/cosmic-dolphin/pull/270",
+  "candidate": "ee102c3fd92aafaca087ecd1d4c1d44f934458c7",
+  "base": "f134c2afd8e14a399f7e6eb097a912a5cc028f38",
+  "authorization": "Paulo: Full send this pr to prod,2026-11-28",
+  "endpoint": [
+    "production web",
+    "production API/worker",
+    "production iOS/TestFlight existing audience"
+  ],
+  "code_review": "same3roundSolAPPROVE productbehavior; packaging-onlyCOPYfixdoesnotchange reviewedHome/appcode,noextraSolroundorbudgetreset",
+  "shipping_verifier_task": "node:delegated-task:command%3Amcp%3A80808ccc-97d8-49a9-809d-25ee245d1fa9%3Adelegate-task%3Aheadline-brief-shipping-verifier-20261128-1",
+  "status": "PRODUCTION COMPLETE: web04e1/API+workerd70 ACTIVE; iOS1.0.0(32)VALID/unexpired/IN_BETA_TESTING and existingBeta membership verified; final documentation carried by this record",
+  "preflight": {
+    "github_auth": "pffreitas repo/workflow access",
+    "default_branch": "main",
+    "merge": "squash allowed, no protection/rulesets",
+    "digitalocean": "all3apps ACTIVE oldtags; API+worker0eb3f751,web0d665a98",
+    "expo_auth": "cosmic-dolphin Owner; production profile autoIncrement and ASC6758127357 existing",
+    "native_bundle": "com.cosmicdolphin.app, committed Info.plist encryption declaration present",
+    "github_release_secrets": "EXPO_TOKEN,SUPABASE_ACCESS_TOKEN,DIGITALOCEAN_ACCESS_TOKEN configured",
+    "production_mobile_env": "EXPO_PUBLIC_API_URL,EXPO_PUBLIC_SUPABASE_URL,EXPO_PUBLIC_SUPABASE_ANON_KEY present in EAS production; no values exposed",
+    "mobile_api_root": "EAS production uses https://api.cosmic-dolphin.com, client appends /api/v1 once",
+    "asc_access": "Read-only submit:status succeeds using existing EAS credential-service API key for verified bundle; no new credentials required"
+  },
+  "next": "Shipping PASS at candidate plus live CI/reviews, guarded squash then exact-SHA workflow/runtime proof and singleproductioniOSsubmit",
+  "shipping_runtime_progress": {
+    "web": "36layouts*20rows+8states pass",
+    "native": "light/dark,Expand/scope reset,long source,fresh accessibility-large,long-title end,digest summary/all6sources,in-app Back expansion independently observed",
+    "actions": "synthetic gallery local API unavailable; heart unchanged, no live ack/rollback claim; native84/web56 real provider/generated-client tests pass",
+    "limits": "fixtures/session evidence only, no normal production session/physical/signing claim",
+    "verdict": "Awaiting final PASS+NOTES comment from active verifier; no code bug observed"
+  },
+  "merged_sha": "d70f739067a4951a50256e50a1b9a4c1ecb63565",
+  "merged_tree": "byte-identical to verifiedee102c3f via gitdiffexit0",
+  "shipping_verdict": "PASS+NOTES ee102c3f,comment7246031367,verdictSHA40735c5848fc66edc35308d97287819241d1d05b18f7610c7f2939e723571aea",
+  "runs": {
+    "backend": 46191848898,
+    "web": 46191848951,
+    "mobile_internal": 46191848919,
+    "accessibility": 46191849187
+  },
+  "asc_baseline": "App6758127357 latest build31 VALID/unexpired on2026-11-28; older EASlist baseline is not source of current AppStore build-number truth",
+  "watch_sessions": {
+    "backend": "31716 deliberatelystoppedbeforehandoff; backendCIrun46191848898 continues",
+    "web": 40548,
+    "mobile_internal": 74968
+  },
+  "ios_remote_version_before": "31; production autoIncrement should allocate next number, validate actual artifact",
+  "durable_proof": "evidence/release shipping verdict/layout/failures and original manifest preserved; other images in original task scratch retained",
+  "release_fixes": {
+    "web": "apps/web/Dockerfile COPY list omitsapps/mobile/dev/home-row-cases.json importedbyhome-states.tsx; actual CIred receipt retained",
+    "ios": "EASfreecloudbuildquota exhausted untilDec1; existing signingcredentialsready,Xcode27.2+CocoaPods1.16.2 available; build production locally then submitartifact withoutcloudbuild",
+    "review": "Same3round code ledger; no extra review or silent capreset. Packaging-only fix must have minimal diff and actualLinuximage/runtimeproof. Anybehaviorchange needs applicable currentreview."
+  },
+  "backend": {
+    "run": 46191848898,
+    "conclusion": "success",
+    "api_active_tag": "d70f739067a4951a50256e50a1b9a4c1ecb63565",
+    "worker_active_tag": "d70f739067a4951a50256e50a1b9a4c1ecb63565",
+    "api_health": 200,
+    "worker_startup": "2026-11-28T21:36:58Z Starting to process queue: bookmarks"
+  },
+  "native_local": {
+    "source": "d70f739067a4951a50256e50a1b9a4c1ecb63565",
+    "worktree": "prior task-owned implementation checkout detached to merged SHA; untracked docs/sentinel preserved, no env files existed",
+    "cli": "27.11.0",
+    "directory": "/tmp/headline-home-native-production-d70f7390",
+    "state": "COMPLETE Apple1.0.0(32)VALID/unexpired/IN_BETA_TESTING,actualexistinginternalBeta2cec83b6 membership",
+    "configuration": "production remote env and signing; process-scoped Git case config; GYM_XCARGS IPHONEOS_DEPLOYMENT_TARGET15.1; no sharedGitconfig/native prebuild changes",
+    "build_number": "32",
+    "artifact_sha256": "3013fa6066de6fd531e9d211e39db8b50b285abf71a83c429b1b3b9b5d462002",
+    "proof": "host/extensionSTOREsignatures,productionAPI/issuer,35fontfilesincluding29Cosmicfrozen,338consumedsourcefiles matchd70",
+    "submission_id": "e9e6eb0f-6a01-4e31-8fa8-3bd1e649b0f1",
+    "submission_url": "https://expo.dev/accounts/cosmic-dolphin/projects/cosmic-dolphin/submissions/e9e6eb0f-6a01-4e31-8fa8-3bd1e649b0f1",
+    "apple_observation": "latestlookupnotyetlisted32;do notresubmit/rebuild"
+  },
+  "web_image_attempt1": {
+    "source": "5548e676",
+    "result": "failed after compile, duringtypecheck; own8GiBVMOOMconfirmedjournal",
+    "shared": "same8IDs running unaffected",
+    "next": "increaseonlyownedVMto16GiB and retryexactimage/source"
+  },
+  "limitations": "Original3roundSolAPPROVEandShippingPASS+NOTESstand unchanged; Expo-doctor3pre-existingchecks warn/11packagesoutdated,localarchivepass; no normal-session/physical/Android/performanceclaim",
+  "web_fix": {
+    "commit": "5548e6762aa1b4bec95e8d7c2fe6ee1777981510",
+    "diff": "only adds shared row JSON to existing Docker COPY list; appsourceunchanged",
+    "linux_image": "sha256:79cb14bf252c05943c802ad08a00890072f131976be5673920cd4152877a7af5",
+    "platform": "linux/amd64 underlocalQEMU,notcloudperformance",
+    "build": "PASS actualDockerfile/clientdist,16GiBownedVM",
+    "bootstrap": "PASS HTTP200 at1280/390,fontsloaded,zero pageerrors;fictionalauth/APIconfig",
+    "gate": "COMPLETE",
+    "merged_sha": "04e1f5be75006aa16d2b9b6d64ddda6c097b55dc",
+    "independent_verdict": "PASS+NOTES fecd37bb,comment7246427958",
+    "production_run": 46194620097,
+    "production_conclusion": "success",
+    "active_tag": "04e1f5be75006aa16d2b9b6d64ddda6c097b55dc",
+    "active_deployment": "82e9e1e3-5fec-4ffe-978d-fa7831d6cd3e",
+    "health": 200
+  },
+  "cleanup_current": "Own browsers/containers/device claims closed; ownedVMs stopped; native signing keychain/profiles destroyed by EAS, workingdirectory removed; verifiedIPA and private logs retained for reproducibility; shared8containers and userlanding/sentinels preserved; no watcher or scheduledretry active",
+  "pending_product_release_work": []
+}

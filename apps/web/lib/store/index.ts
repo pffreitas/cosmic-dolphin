@@ -1,14 +1,21 @@
 import { configureStore } from "@reduxjs/toolkit";
 import bookmarksReducer from "./slices/bookmarksSlice";
+import homeReducer from "./slices/homeSlice";
 import realtimeReducer from "./slices/realtimeSlice";
 
-export const store = configureStore({
-  reducer: {
-    bookmarks: bookmarksReducer,
-    realtime: realtimeReducer,
-  },
-  middleware: (getDefaultMiddleware) => getDefaultMiddleware({}),
-});
+export function makeStore() {
+  return configureStore({
+    reducer: {
+      bookmarks: bookmarksReducer,
+      home: homeReducer,
+      realtime: realtimeReducer,
+    },
+    middleware: (getDefaultMiddleware) => getDefaultMiddleware({}),
+  });
+}
 
-export type RootState = ReturnType<typeof store.getState>;
-export type AppDispatch = typeof store.dispatch;
+export const store = makeStore();
+
+export type AppStore = ReturnType<typeof makeStore>;
+export type RootState = ReturnType<AppStore["getState"]>;
+export type AppDispatch = AppStore["dispatch"];

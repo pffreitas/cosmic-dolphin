@@ -1,12 +1,13 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { FeedItemFromJSON, TodayPicksResponseFromJSON, ContinueReadingItemFromJSON,
-  type BookmarkLibraryCounts, type ContinueReadingItem, type FeedItem, type FeedScope, type TodayPicksResponse } from "@cosmic-dolphin/api-client";
+import { FeedItemFromJSON, TodayPicksResponseFromJSON, ContinueReadingItemFromJSON, HomeSectionFromJSON,
+  type BookmarkLibraryCounts, type ContinueReadingItem, type FeedItem, type FeedScope, type HomeSection, type TodayPicksResponse } from "@cosmic-dolphin/api-client";
 export interface HomeFeedCache {
   userId: string;
   scope: FeedScope;
   items: FeedItem[];
   picks?: TodayPicksResponse;
   resume: ContinueReadingItem[];
+  sections: HomeSection[];
   counts?: BookmarkLibraryCounts;
   cursor?: string;
 }
@@ -19,7 +20,8 @@ export async function readHomeFeedCache(userId: string, scope: FeedScope): Promi
     if (value.userId !== userId || value.scope !== scope || !Array.isArray(value.items) || !Array.isArray(value.resume)) return;
     return { ...value, items: value.items.map(FeedItemFromJSON),
       picks: value.picks ? TodayPicksResponseFromJSON(value.picks) : undefined,
-      resume: value.resume.map(ContinueReadingItemFromJSON) };
+      resume: value.resume.map(ContinueReadingItemFromJSON),
+      sections: Array.isArray(value.sections) ? value.sections.map(HomeSectionFromJSON) : [] };
   } catch { return; }
 }
 export async function writeHomeFeedCache(value: HomeFeedCache) {

@@ -1,0 +1,173 @@
+#0 building with "colima-headline-brief-proof-20261128" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 2.92kB done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/oven/bun:1.3.11-alpine
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/node:22-alpine
+#3 DONE 0.4s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 732B done
+#4 DONE 0.0s
+
+#5 [runner 1/9] FROM docker.io/library/node:22-alpine@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a
+#5 resolve docker.io/library/node:22-alpine@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a done
+#5 DONE 0.0s
+
+#6 [runner 2/9] WORKDIR /app
+#6 CACHED
+
+#7 [runner 5/9] RUN mkdir -p apps/web/.next
+#7 CACHED
+
+#8 [runner 3/9] RUN addgroup --system --gid 1001 nodejs
+#8 CACHED
+
+#9 [runner 4/9] RUN adduser --system --uid 1001 nextjs
+#9 CACHED
+
+#10 [runner 6/9] RUN chown nextjs:nodejs apps/web/.next
+#10 CACHED
+
+#11 [base 1/1] FROM docker.io/oven/bun:1.3.11-alpine@sha256:7ed9f74c326d1c260abe247ac423ccbf5ac92af62bb442d515d1f92f21e8ea9b
+#11 resolve docker.io/oven/bun:1.3.11-alpine@sha256:7ed9f74c326d1c260abe247ac423ccbf5ac92af62bb442d515d1f92f21e8ea9b done
+#11 DONE 0.0s
+
+#12 [internal] load build context
+#12 transferring context: 89.76kB 0.0s done
+#12 DONE 0.0s
+
+#13 [deps  5/12] COPY apps/mobile/package.json ./apps/mobile/
+#13 CACHED
+
+#14 [builder 6/8] COPY apps/mobile/dev/home-fixture.json apps/mobile/dev/bookmark-fixture.json apps/mobile/dev/home-row-cases.json ./apps/mobile/dev/
+#14 CACHED
+
+#15 [builder 4/8] COPY --from=deps /app/packages ./packages
+#15 CACHED
+
+#16 [deps  7/12] COPY apps/worker/package.json ./apps/worker/
+#16 CACHED
+
+#17 [deps  8/12] COPY packages/api-client/package.json ./packages/api-client/
+#17 CACHED
+
+#18 [deps 11/12] COPY packages/api-client/ ./packages/api-client/
+#18 CACHED
+
+#19 [deps  9/12] COPY packages/apispec/package.json ./packages/apispec/
+#19 CACHED
+
+#20 [builder 2/8] COPY package.json ./
+#20 CACHED
+
+#21 [deps 12/12] RUN bun install --frozen-lockfile --ignore-scripts
+#21 CACHED
+
+#22 [builder 5/8] COPY apps/web ./apps/web
+#22 CACHED
+
+#23 [builder 3/8] COPY --from=deps /app/node_modules ./node_modules
+#23 CACHED
+
+#24 [deps  2/12] WORKDIR /app
+#24 CACHED
+
+#25 [deps  1/12] RUN apk add --no-cache libc6-compat
+#25 CACHED
+
+#26 [deps 10/12] COPY packages/shared/package.json ./packages/shared/
+#26 CACHED
+
+#27 [deps  6/12] COPY apps/web/package.json ./apps/web/
+#27 CACHED
+
+#28 [deps  4/12] COPY apps/api/package.json ./apps/api/
+#28 CACHED
+
+#29 [deps  3/12] COPY package.json bun.lock ./
+#29 CACHED
+
+#30 [builder 1/8] WORKDIR /app
+#30 CACHED
+
+#31 [builder 7/8] WORKDIR /app/apps/web
+#31 CACHED
+
+#32 [builder 8/8] RUN bun run build
+#32 0.134 $ next build
+#32 6.321 ▲ Next.js 16.1.6 (Turbopack)
+#32 6.321
+#32 6.336 ⚠ The "middleware" file convention is deprecated. Please use "proxy" instead. Learn more: https://nextjs.org/docs/messages/middleware-to-proxy
+#32 6.510   Creating an optimized production build ...
+#32 23.00 Browserslist: browsers data (caniuse-lite) is 11 months old. Please run:
+#32 23.00   npx update-browserslist-db@latest
+#32 23.00   Why you should do it regularly: https://github.com/browserslist/update-db#readme
+#32 62.74 ✓ Compiled successfully in 54s
+#32 62.75   Running TypeScript ...
+#32 137.6   Collecting page data using 3 workers ...
+#32 141.6   Generating static pages using 3 workers (0/14) ...
+#32 143.1   Generating static pages using 3 workers (3/14)
+#32 143.2   Generating static pages using 3 workers (6/14)
+#32 143.7   Generating static pages using 3 workers (10/14)
+#32 143.7 ✓ Generating static pages using 3 workers (14/14) in 2.1s
+#32 143.7   Finalizing page optimization ...
+#32 144.4
+#32 144.5 Route (app)
+#32 144.5 ┌ ƒ /
+#32 144.5 ├ ƒ /_not-found
+#32 144.5 ├ ○ /apple-icon.png
+#32 144.5 ├ ƒ /auth/callback
+#32 144.5 ├ ƒ /bookmarks/[bookmarkId]
+#32 144.5 ├ ƒ /design-system/prototype
+#32 144.5 ├ ƒ /dev/bookmark
+#32 144.5 ├ ƒ /dev/home
+#32 144.5 ├ ƒ /dev/library
+#32 144.5 ├ ƒ /dev/patterns
+#32 144.5 ├ ƒ /dev/save
+#32 144.5 ├ ƒ /explore
+#32 144.5 ├ ƒ /forgot-password
+#32 144.5 ├ ○ /icon.svg
+#32 144.5 ├ ƒ /my/dashboard
+#32 144.5 ├ ƒ /my/dashboard/prototype
+#32 144.5 ├ ƒ /my/library
+#32 144.5 ├ ƒ /my/profile
+#32 144.5 ├ ƒ /protected/reset-password
+#32 144.5 ├ ○ /robots.txt
+#32 144.5 ├ ƒ /s/[slug]
+#32 144.5 ├ ƒ /search
+#32 144.5 ├ ƒ /sign-in
+#32 144.5 ├ ƒ /sign-up
+#32 144.5 ├ ○ /sitemap.xml
+#32 144.5 └ ƒ /u/[handle]
+#32 144.5
+#32 144.5
+#32 144.5 ƒ Proxy (Middleware)
+#32 144.5
+#32 144.5 ○  (Static)   prerendered as static content
+#32 144.5 ƒ  (Dynamic)  server-rendered on demand
+#32 144.5
+#32 DONE 144.7s
+
+#33 [runner 7/9] COPY --from=builder --chown=nextjs:nodejs /app/apps/web/.next/standalone ./
+#33 DONE 0.1s
+
+#34 [runner 8/9] COPY --from=builder --chown=nextjs:nodejs /app/apps/web/.next/static ./apps/web/.next/static
+#34 DONE 0.0s
+
+#35 [runner 9/9] COPY --from=builder --chown=nextjs:nodejs /app/apps/web/public ./apps/web/public
+#35 DONE 0.0s
+
+#36 exporting to image
+#36 exporting layers
+#36 exporting layers 1.3s done
+#36 exporting manifest sha256:f3fe326403c64e2947693e21d02c4b5246171e653265261123bcb9bbd6d76107 done
+#36 exporting config sha256:c380daf6eda84290863a89bef51d6eaf51e634e7b25b071fccd3ee4a500ad594 done
+#36 exporting attestation manifest sha256:250debde739b38a1c6f8b9c83cc0cca5ac3aac0a5b76b2dcab68491c2957cee7 done
+#36 exporting manifest list sha256:79cb14bf252c05943c802ad08a00890072f131976be5673920cd4152877a7af5 done
+#36 naming to docker.io/library/headline-home-web:5548e676 done
+#36 DONE 1.3s

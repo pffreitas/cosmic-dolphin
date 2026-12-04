@@ -1,0 +1,11 @@
+$ vitest run components/bookmark/new-bookmark.dom.test.tsx
+
+ RUN  v4.0.18 /Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/for-you-feed-mac-valida-40e26557c7e15949/apps/web
+
+ ✓ |dom| components/bookmark/new-bookmark.dom.test.tsx (2 tests) 77ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  17:15:54
+   Duration  744ms (transform 133ms, setup 13ms, import 327ms, tests 77ms, environment 233ms)
+

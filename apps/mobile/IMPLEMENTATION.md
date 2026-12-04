@@ -6,7 +6,16 @@ Use [the feature map](../../docs/README.md#mobile-feature-map) for current requi
 amendments. [README](README.md) owns setup; [verification](../../docs/agents/verification.md) owns
 check coverage. This document owns implementation boundaries, not release status or old test totals.
 
-## Connected behavior
+## Current scope and connected behavior
+
+The capture/ownership boundaries below remain behavioral requirements. The original daily-picks,
+topic-chip and Brief/Read descriptions are historical UI context. For current Home use the
+[headline/brief row contract](../../docs/design-system/home-rows/README.md),
+[For you availability amendment](../../docs/specs/for-you-feed/2026-11-28-for-you-feed.md) and
+[feed sections](../../docs/functional-spec/05-feed.md#sections). The [saved-detail contract](../../docs/design-system/bookmark-detail-parity/README.md)
+owns the migrated reader. Inspect current renderers rather than reconstructing the old prototype.
+
+## Original connected behavior boundaries
 
 - Home uses the existing ranked feed, public discovery and continue-reading endpoints through the generated API client. AI-generated digests retain their complete server-authored source sets. Pipeline-generated tags form topic sections, including normalized AI and self-improvement topics. Topic headings and generic descriptions are UI copy; the client does not invent an AI thesis. Topic detail opens the complete available list. Reading preferences can prioritize interests or hide a topic with Undo.
 - Public recommendations are saved through the reshare API; they are never silently added to Library. Owned saves and recommendations share a source-first reading entry point.

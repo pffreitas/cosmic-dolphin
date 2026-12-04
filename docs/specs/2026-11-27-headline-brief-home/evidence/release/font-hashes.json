@@ -1,0 +1,216 @@
+{
+  "CosmicBoldItalic23.ttf": {
+    "sha256": "f5f87b26869eae4cb0d8a5d4a7d13dffb0cb3d9f256ee6b310b9ac4965199ee2",
+    "packaged_paths": [
+      "assets/assets/fonts/CosmicBoldItalic23.ttf"
+    ]
+  },
+  "CosmicProse23.ttf": {
+    "sha256": "c066cf1b31ec46b83abdb97adbda6224db80ae0d3831155169ed6433d697d342",
+    "packaged_paths": [
+      "assets/assets/fonts/CosmicProse23.ttf"
+    ]
+  },
+  "Inter-500.ttf": {
+    "sha256": "8c883f63b2c4157d997319f2c8bc6995ed4357ef371940d31ca159004a4aae63",
+    "packaged_paths": [
+      "assets/assets/fonts/Inter-500.ttf"
+    ]
+  },
+  "CosmicBoldItalic35.ttf": {
+    "sha256": "d10f044d286b16f7c586bf6adaa65cc7cbfe59833aee293344a177ce4e36ba86",
+    "packaged_paths": [
+      "assets/assets/fonts/CosmicBoldItalic35.ttf"
+    ]
+  },
+  "CosmicBoldItalic21.ttf": {
+    "sha256": "bd9e78fae98b14d30691b74ef224dfcd39f56a794b16af5457754e8e4481b69d",
+    "packaged_paths": [
+      "assets/assets/fonts/CosmicBoldItalic21.ttf"
+    ]
+  },
+  "CosmicBoldItalic20.ttf": {
+    "sha256": "b870d58d100c154401cc87e3010d6b98f56cf9003f52953d67c575bd0c707006",
+    "packaged_paths": [
+      "assets/assets/fonts/CosmicBoldItalic20.ttf"
+    ]
+  },
+  "CosmicReading38.ttf": {
+    "sha256": "09f097df5ba3b8807bacc89e1b18ae6719db124d9d12e1bce94c86beacc1e174",
+    "packaged_paths": [
+      "assets/assets/fonts/CosmicReading38.ttf"
+    ]
+  },
+  "CosmicReading28.ttf": {
+    "sha256": "5bf474dcca909ca7fb1c5579db3a611b5b6747e35d45444b5a52080f34f8a1dd",
+    "packaged_paths": [
+      "assets/assets/fonts/CosmicReading28.ttf"
+    ]
+  },
+  "CosmicReading17.ttf": {
+    "sha256": "5c7a6b5d64dc7b69db72025a2eba018cda2730c42855c47ca78fdc5af183dead",
+    "packaged_paths": [
+      "assets/assets/fonts/CosmicReading17.ttf"
+    ]
+  },
+  "CosmicBoldItalic27.ttf": {
+    "sha256": "7e6c5a870c63dc9c85ac77c50caba740e7fcc13b9cbcf560a347bb861341b681",
+    "packaged_paths": [
+      "assets/assets/fonts/CosmicBoldItalic27.ttf"
+    ]
+  },
+  "CosmicBoldItalic26.ttf": {
+    "sha256": "00debf163429389a54b32ac990504551c83940ffd92cc3dfc83671c1fbf6e3ca",
+    "packaged_paths": [
+      "assets/assets/fonts/CosmicBoldItalic26.ttf"
+    ]
+  },
+  "CosmicReading16.ttf": {
+    "sha256": "5d20d20dfc31adbac7f4ce14a91e9f84c068b411cc53e95281bc5f8e9f08824c",
+    "packaged_paths": [
+      "assets/assets/fonts/CosmicReading16.ttf"
+    ]
+  },
+  "Inter-400.ttf": {
+    "sha256": "1b08e7fc267a5c7e1d614100f604b83e7e8a0be241f0f288faa2b3ac93a683ba",
+    "packaged_paths": [
+      "PlugIns/ShareExtension.appex/Inter-400.ttf",
+      "assets/assets/fonts/Inter-400.ttf"
+    ]
+  },
+  "SourceSerif4-400.ttf": {
+    "sha256": "f01900495012279f1e95d721c59363395eeffb79ef806eaa4dfa8bd923ccec0b",
+    "packaged_paths": [
+      "PlugIns/ShareExtension.appex/SourceSerif4-400.ttf",
+      "assets/assets/fonts/SourceSerif4-400.ttf"
+    ]
+  },
+  "CosmicItalic28.ttf": {
+    "sha256": "564c1355ad2babcf6ff2d428a93812307594a5b6459cb5e5f12edee448796d47",
+    "packaged_paths": [
+      "assets/assets/fonts/CosmicItalic28.ttf"
+    ]
+  },
+  "CosmicItalic17.ttf": {
+    "sha256": "1683bfad26945f3c4ed18d93506f520835fd6e9f4d3daadcab6d1b797832c376",
+    "packaged_paths": [
+      "assets/assets/fonts/CosmicItalic17.ttf"
+    ]
+  },
+  "SpaceMono-Regular.ttf": {
+    "sha256": "4c322514d265062aa3f7fbd81f5b79391ccb74268e6a20600061e0ce33234f41",
+    "packaged_paths": [
+      "assets/assets/fonts/SpaceMono-Regular.ttf"
+    ]
+  },
+  "SourceSerif4-600.ttf": {
+    "sha256": "0b03b227d7edf5addbf0094b88c3aa1d66d9448b2b501ed686eb4818b691c247",
+    "packaged_paths": [
+      "PlugIns/ShareExtension.appex/SourceSerif4-600.ttf",
+      "assets/assets/fonts/SourceSerif4-600.ttf"
+    ]
+  },
+  "Inter-600.ttf": {
+    "sha256": "e7a1aaf7eda9f2fad4131725fa556265ec75ca7b2d756260173a040363e8d4f7",
+    "packaged_paths": [
+      "PlugIns/ShareExtension.appex/Inter-600.ttf",
+      "assets/assets/fonts/Inter-600.ttf"
+    ]
+  },
+  "CosmicItalic21.ttf": {
+    "sha256": "53ddbef91383aff7deca158a5ac1ffd8d8b8f18a9eeed5f912093f8a22861faf",
+    "packaged_paths": [
+      "assets/assets/fonts/CosmicItalic21.ttf"
+    ]
+  },
+  "CosmicReading46.ttf": {
+    "sha256": "94acabebf23b368b0ec10d9691811a165ae7d95e9e86e5596d469b665282a407",
+    "packaged_paths": [
+      "assets/assets/fonts/CosmicReading46.ttf"
+    ]
+  },
+  "CosmicItalic23.ttf": {
+    "sha256": "3badf58ec71e82c57fe60cbceea67c81c61a86a42b90a0bf8d7e8c4d77539ab7",
+    "packaged_paths": [
+      "assets/assets/fonts/CosmicItalic23.ttf"
+    ]
+  },
+  "CosmicReading43.ttf": {
+    "sha256": "6f7bb73834686812c8ba5171cd6d960cb5ce5ecade7cbf367f8625308d7063f0",
+    "packaged_paths": [
+      "assets/assets/fonts/CosmicReading43.ttf"
+    ]
+  },
+  "CosmicProse17.ttf": {
+    "sha256": "b81c733094c8757771bfe3782b668e0437d551a149e3144d7fe393508e09b7d4",
+    "packaged_paths": [
+      "assets/assets/fonts/CosmicProse17.ttf"
+    ]
+  },
+  "CosmicReading27.ttf": {
+    "sha256": "d6e0687eadce4ca52ac4b2cc08bd5c7b3d6a914f42440e71103ced4add3ec55e",
+    "packaged_paths": [
+      "assets/assets/fonts/CosmicReading27.ttf"
+    ]
+  },
+  "CosmicBoldItalic17.ttf": {
+    "sha256": "7015c0660d6c16dd3c5e7be193dc35344c20510120cc9973d206f04102c27d91",
+    "packaged_paths": [
+      "assets/assets/fonts/CosmicBoldItalic17.ttf"
+    ]
+  },
+  "CosmicReading32.ttf": {
+    "sha256": "9f4368d8cd09f4418f206f379b18d47ace24bd5389cf5ec851270d1e63ac4d9a",
+    "packaged_paths": [
+      "assets/assets/fonts/CosmicReading32.ttf"
+    ]
+  },
+  "CosmicReading26.ttf": {
+    "sha256": "004ea9fa9d41029f138cef217d004ea9a674dad4d7ea14c4672e9deadfa73ec5",
+    "packaged_paths": [
+      "assets/assets/fonts/CosmicReading26.ttf"
+    ]
+  },
+  "CosmicBoldItalic28.ttf": {
+    "sha256": "82e157c4e3cad7593c3b34db7584d8b4f87e588d9d0c6b13ab9dba69599658f9",
+    "packaged_paths": [
+      "assets/assets/fonts/CosmicBoldItalic28.ttf"
+    ]
+  },
+  "CosmicReading19.ttf": {
+    "sha256": "784c08fccc18bd1adc7357df5026fe4cc64677f21c2e2a1161c5425ef777f1cd",
+    "packaged_paths": [
+      "assets/assets/fonts/CosmicReading19.ttf"
+    ]
+  },
+  "CosmicReading35.ttf": {
+    "sha256": "a113f6b6edf5952f87cd820328a539f9504c4844d5ef468209b8c58f53e23537",
+    "packaged_paths": [
+      "assets/assets/fonts/CosmicReading35.ttf"
+    ]
+  },
+  "CosmicReading20.ttf": {
+    "sha256": "23a910798a73b5d5f8e45389a314f09327203939365e3b7e54ad565e133c6f90",
+    "packaged_paths": [
+      "assets/assets/fonts/CosmicReading20.ttf"
+    ]
+  },
+  "CosmicReading34.ttf": {
+    "sha256": "56f90bad56274ecd9a73b2b2bf806727a64d89f81b2e15fa35ac3ae5507a83b8",
+    "packaged_paths": [
+      "assets/assets/fonts/CosmicReading34.ttf"
+    ]
+  },
+  "CosmicReading22.ttf": {
+    "sha256": "1a0623b38d8321ff82ce688d1c519c69d8ba3d1f1dc9ccf283dc19873ad06746",
+    "packaged_paths": [
+      "assets/assets/fonts/CosmicReading22.ttf"
+    ]
+  },
+  "CosmicReading23.ttf": {
+    "sha256": "864c000177acf211c8a4f63db16d6b2875a3d2e087ad933cdc373a0265f941d8",
+    "packaged_paths": [
+      "assets/assets/fonts/CosmicReading23.ttf"
+    ]
+  }
+}
