@@ -13,6 +13,13 @@
  */
 
 import { mapValues } from '../runtime';
+import type { HybridSearchResultItem } from './HybridSearchResultItem';
+import {
+    HybridSearchResultItemFromJSON,
+    HybridSearchResultItemFromJSONTyped,
+    HybridSearchResultItemToJSON,
+    HybridSearchResultItemToJSONTyped,
+} from './HybridSearchResultItem';
 import type { SearchAnswerSource } from './SearchAnswerSource';
 import {
     SearchAnswerSourceFromJSON,
@@ -40,7 +47,7 @@ import {
  */
 export interface SearchAskEvent {
     /**
-     * `sources` | `chunk` | `done` | `error`
+     * `results` | `sources` | `chunk` | `done` | `error`
      * @type {string}
      * @memberof SearchAskEvent
      */
@@ -63,6 +70,12 @@ export interface SearchAskEvent {
      * @memberof SearchAskEvent
      */
     error?: string;
+    /**
+     * 
+     * @type {Array<HybridSearchResultItem>}
+     * @memberof SearchAskEvent
+     */
+    results?: Array<HybridSearchResultItem>;
 }
 
 /**
@@ -87,6 +100,7 @@ export function SearchAskEventFromJSONTyped(json: any, ignoreDiscriminator: bool
         'sources': json['sources'] == null ? undefined : ((json['sources'] as Array<any>).map(SearchAnswerSourceFromJSON)),
         'text': json['text'] == null ? undefined : json['text'],
         'error': json['error'] == null ? undefined : json['error'],
+        'results': json['results'] == null ? undefined : ((json['results'] as Array<any>).map(HybridSearchResultItemFromJSON)),
     };
 }
 
@@ -105,6 +119,7 @@ export function SearchAskEventFromJSONTyped(json: any, ignoreDiscriminator: bool
         'sources': value['sources'] == null ? undefined : ((value['sources'] as Array<any>).map(SearchAnswerSourceToJSON)),
         'text': value['text'],
         'error': value['error'],
+        'results': value['results'] == null ? undefined : ((value['results'] as Array<any>).map(HybridSearchResultItemToJSON)),
     };
 }
 
