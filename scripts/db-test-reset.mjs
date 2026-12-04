@@ -144,11 +144,11 @@ async function main() {
 
     // Belt and braces: the default privileges above cover tables created by
     // this connection, but a migration running as a different role or through a
-    // SECURITY DEFINER function would slip past them.
+    // SECURITY DEFINER function would slip past them. anon and authenticated
+    // keep what the migrations left them, so a REVOKE holds here as in production.
     for (const kind of ["TABLES", "SEQUENCES", "FUNCTIONS"]) {
       await client.query(
-        `GRANT ALL ON ALL ${kind} IN SCHEMA public
-         TO postgres, anon, authenticated, service_role`,
+        `GRANT ALL ON ALL ${kind} IN SCHEMA public TO postgres, service_role`,
       );
     }
 
