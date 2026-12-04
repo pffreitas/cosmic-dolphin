@@ -856,6 +856,44 @@
       "purpose": "Current main integration, exact candidate verification and PR-readiness state.",
       "task": true,
       "maxBytes": 6000
+    },
+    "docs/specs/2026-11-28-search-redesign.md": {
+      "status": "active",
+      "purpose": "Approved Search redesign requirements, Studio/header-only amendments and implementation authority.",
+      "maxBytes": 65000,
+      "code": [
+        "packages/apispec/search.tsp",
+        "apps/api/src/routes/search.ts",
+        "packages/shared/src/services/search.service.ts",
+        "apps/web/components/search/search-view.tsx",
+        "apps/mobile/app/search.tsx"
+      ]
+    },
+    "docs/specs/2026-11-28-search-redesign/implementation.md": {
+      "status": "active",
+      "purpose": "Current Search implementation state and approval scope.",
+      "maxBytes": 6000,
+      "task": true
+    },
+    "docs/specs/2026-11-28-search-redesign/implementation-history.md": {
+      "status": "historical",
+      "purpose": "Dated Search approval and execution receipts; not current task instructions."
+    },
+    "docs/audits/search/2026-11-28/inventory.md": {
+      "status": "historical",
+      "purpose": "Frozen Search audit at 775674e; historical source evidence, not runtime or execution authority."
+    },
+    "docs/audits/search/2026-11-28/desktop.md": {
+      "status": "historical",
+      "purpose": "Frozen Search audit at 775674e; historical source evidence, not runtime or execution authority."
+    },
+    "docs/audits/search/2026-11-28/mobile-web.md": {
+      "status": "historical",
+      "purpose": "Frozen Search audit at 775674e; historical source evidence, not runtime or execution authority."
+    },
+    "docs/audits/search/2026-11-28/native.md": {
+      "status": "historical",
+      "purpose": "Frozen Search audit at 775674e; historical source evidence, not runtime or execution authority."
     }
   },
   "typecheckExceptions": {}
