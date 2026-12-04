@@ -5,17 +5,17 @@
 | Current state | Recorded result |
 | --- | --- |
 | Observation | 2026-12-04; clean starting branch `agent-context-optimization` at `90e05e6d9562e91a02b53d6291e16eaf5353cc69`; fetched main `c15339c8cb3995c5ebc4e09ca21825c350a97d48` |
-| Candidate | `42a0e902b27717aef1f7835f09f0cc092f498680`; combined implementation based on main `c15339c`; later verification/PR bookkeeping is separate |
+| Candidate | `42a0e902b27717aef1f7835f09f0cc092f498680`; combined implementation, published with verification record at `6f9e7d062be05822d342fe8cd8bcdbc785d85289`; later PR bookkeeping is separate |
 | Approval | Paulo requested “get these changes ready for merge”; integration, fixes and a ready PR are in scope; target merge and production operations are not |
 | Execution | in-progress |
 | Implementation | complete; conflicts resolved and current-main requirements preserved |
-| Merge | pending; main integration committed locally; target PR/merge not yet published |
+| Merge | pending; [PR #278](https://github.com/pffreitas/cosmic-dolphin/pull/278) is open, ready for review and mergeable against main; no target merge authorized |
 | Deployment | not-applicable; no production deployment requested |
 | Acceptance | pending; final-head local proof and PR checks/review state |
 | Outcome | Resolved 11 conflicts, retained main's newer parity/Home/identity requirements and token workflow, classified 48 newly inherited Markdown records |
 | Owner | Context integration coordinator — owns integration, PR checks and ready handback |
-| Next action | Publish the verified candidate as a ready PR and handle final-head checks/reviews; do not merge |
-| Blocker / uncertainty | No local blocker. Initial mobile bootstrap failure is retained; unchanged focused and full serial reruns passed. Remote checks/reviews are still pending |
+| Next action | Observe final-head checks/reviews on PR #278, resolve failures and hand back without merging |
+| Blocker / uncertainty | No local blocker or unresolved review thread. Initial mobile bootstrap failure is retained; unchanged reruns passed. PR checks were pending at publication; use the live PR for current state |
 | Review | Prior isolated evaluations remain source-bound historical evidence; they are not approval of this integration |
 | Evidence | Documentation check passes 144 inherited/maintained documents; 48 checker fixtures and 11 token-generator tests pass; three generated token outputs match. Full generation and eight typecheck/dependency-build tasks passed under Bun 1.3.11 with no cached tasks. Web lint and 549 tests passed with one existing skip; mobile lint passed with 18 warnings. Full serial mobile rerun passed 421 tests with two existing skips; focused durable suite passed 30/30. Whitespace check against actual PR base passes |
 
@@ -67,3 +67,11 @@ timeout or skip was changed. Current fetched main remains `c15339c`.
 The local implementation review confirmed no application runtime/schema diff relative to main.
 The branch only changes context documents, generator README/template, checker/CI and explicit
 compile-only workspace scripts. Exact remote PR checks and reviews remain the next gate.
+
+## Publication checkpoint
+
+[PR #278](https://github.com/pffreitas/cosmic-dolphin/pull/278) was opened ready for review on
+2026-12-04. First live read at `6f9e7d0`: mergeable, not behind main, no unresolved threads or
+comments. Documentation CI passed; Rule ten, Mobile quality, log-forwarding proof and monitoring
+proof were pending. Final-head CI is authoritative on the linked PR; this dated publication
+checkpoint is not a live status cache or permission to merge.
