@@ -1,7 +1,6 @@
 import { SearchTokenCodec } from "./search-v2.domain";
 import type { SearchV2Controls, SearchPolicyV1 } from "./search-v2.service";
-
-
+export const SEARCH_EXCEPTION_POLICY_ID = "search-release-2026-12-05";
 export const SEARCH_POLICIES: Readonly<Record<string, SearchPolicyV1>> = {
   "search-policy-v1": {
     id: "search-policy-v1",
@@ -13,6 +12,18 @@ export const SEARCH_POLICIES: Readonly<Record<string, SearchPolicyV1>> = {
     corpusHash: "",
     relatedThreshold: 1,
     askThreshold: 1,
+  },
+  [SEARCH_EXCEPTION_POLICY_ID]: {
+    id: SEARCH_EXCEPTION_POLICY_ID,
+    active: true,
+    embeddingModel: "openai/text-embedding-3-small",
+    ragModel: "openai/gpt-4o-mini",
+    normalization: "nfc-lowercase-v1",
+    dimension: 1536,
+    corpusHash:
+      "9122cedea52109e3754c9640b22939374f3600425312b294004c2bc78a83db37",
+    relatedThreshold: 0.415063554376844,
+    askThreshold: 0.415063554376844,
   },
 };
 export function loadSearchV2Controls(

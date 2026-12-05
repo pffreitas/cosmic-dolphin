@@ -6,8 +6,15 @@ import { loadSearchV2Controls } from "../../packages/shared/src/services/search-
 import {
   validateReceipt,
   qualificationGates,
+  github,
   type ReadinessReceipt,
 } from "./readiness";
+import {
+  registeredException,
+  validateAuthorization,
+  validateExceptionProvenance,
+  type SearchReleaseAuthorization,
+} from "./authorization";
 
 function required(name: string): string {
   const value = process.env[name];
@@ -17,28 +24,57 @@ function required(name: string): string {
 const sha = required("GITHUB_SHA"),
   repository = required("GITHUB_REPOSITORY"),
   runId = Number(required("GITHUB_RUN_ID"));
-const qualificationBytes = await readFile(process.argv[2]),
-  qualification = JSON.parse(qualificationBytes.toString("utf8"));
-if (
-  qualification.sha !== sha ||
-  qualification.provenance !== "actual-candidate-proof" ||
-  qualificationGates.some((gate) => qualification.gates?.[gate] !== true)
-)
-  throw new Error("Candidate qualification is incomplete");
 const controls = loadSearchV2Controls();
 if (!controls?.enabled || !controls.askEnabled || !controls.policy.active)
   throw new Error("Candidate policy and V2 controls are inactive");
-const selection = qualification.policy,
-  p = controls.policy;
-if (
-  !selection ||
-  selection.corpusHash !== p.corpusHash ||
-  selection.embeddingModel !== p.embeddingModel ||
-  selection.ragModel !== p.ragModel ||
-  selection.relatedThreshold !== p.relatedThreshold ||
-  selection.askThreshold !== p.askThreshold
-)
-  throw new Error("Qualified calibration does not match the activated policy");
+let releaseAuthorization: SearchReleaseAuthorization;
+if (process.env.SEARCH_RELEASE_EXCEPTION_ID) {
+  if (process.argv[2] !== "-")
+    throw new Error("Exception collection cannot use a qualification artifact");
+  releaseAuthorization = registeredException(
+    process.env.SEARCH_RELEASE_EXCEPTION_ID,
+    sha,
+    repository,
+  );
+  await validateExceptionProvenance(
+    releaseAuthorization,
+    sha,
+    repository,
+    github,
+  );
+} else {
+  const qualificationBytes = await readFile(process.argv[2]),
+    qualification = JSON.parse(qualificationBytes.toString("utf8"));
+  if (
+    qualification.sha !== sha ||
+    qualification.provenance !== "actual-candidate-proof" ||
+    qualificationGates.some((gate) => qualification.gates?.[gate] !== true)
+  )
+    throw new Error("Candidate qualification is incomplete");
+  const selection = qualification.policy,
+    p = controls.policy;
+  if (
+    !selection ||
+    selection.corpusHash !== p.corpusHash ||
+    selection.embeddingModel !== p.embeddingModel ||
+    selection.ragModel !== p.ragModel ||
+    selection.relatedThreshold !== p.relatedThreshold ||
+    selection.askThreshold !== p.askThreshold
+  )
+    throw new Error(
+      "Qualified calibration does not match the activated policy",
+    );
+  releaseAuthorization = {
+    kind: "qualified",
+    qualification: {
+      artifactId: Number(required("SEARCH_QUALIFICATION_ARTIFACT_ID")),
+      sha256: createHash("sha256").update(qualificationBytes).digest("hex"),
+      gates: qualification.gates,
+      metrics: qualification.metrics,
+    },
+  };
+}
+validateAuthorization(releaseAuthorization, controls.policy, sha, repository);
 const db = createDatabase(required("DATABASE_URL"));
 const deployment = async (id: string, component: "services" | "workers") => {
   const response = await fetch(`https://api.digitalocean.com/v2/apps/${id}`, {
@@ -87,6 +123,7 @@ try {
     authorization = `Bearer ${required("SEARCH_READINESS_ACCESS_TOKEN")}`;
   if (
     !origins.length ||
+    new Set(origins).size !== origins.length ||
     origins.some((origin) => new URL(origin).protocol !== "https:")
   )
     throw new Error("Real replica origins are required");
@@ -112,13 +149,14 @@ try {
       cache: "no-store",
       signal: AbortSignal.timeout(3000),
     }).then((response) => response.json());
-    if (health.buildSha !== sha)
+    if (health.status !== "ok" || health.buildSha !== sha)
       throw new Error("API process is not the candidate");
     const capability = await request(origin, "capabilities");
     if (
       capability.version !== 2 ||
       !["ready", "limited"].includes(capability.find) ||
       capability.ask !== "ready" ||
+      capability.indexVersion !== 1 ||
       capability.policyVersion !== controls.policy.id
     )
       throw new Error("Live policy/capability mismatch");
@@ -139,9 +177,16 @@ try {
       throw new Error("Owned readiness probe saves/cursor are missing");
     for (const destination of origins) {
       await request(destination, "query", { ...body, cursor: page.nextCursor });
-      await request(destination, "evidence", {
+      const resolved = await request(destination, "evidence", {
         evidenceToken: page.hits[0].evidence.evidenceToken,
       });
+      if (
+        resolved.bookmarkId !== page.hits[0].bookmarkId ||
+        resolved.evidence?.evidenceToken !==
+          page.hits[0].evidence.evidenceToken ||
+        resolved.evidence?.sourceVersion !== page.hits[0].evidence.sourceVersion
+      )
+        throw new Error("Owned current-source evidence round trip mismatch");
       roundTrips++;
     }
   }
@@ -182,12 +227,7 @@ try {
       id: required("SEARCH_TOKEN_KEY_ID"),
       replicaRoundTrips: roundTrips,
     },
-    qualification: {
-      artifactId: Number(required("SEARCH_QUALIFICATION_ARTIFACT_ID")),
-      sha256: createHash("sha256").update(qualificationBytes).digest("hex"),
-      gates: qualification.gates,
-      metrics: qualification.metrics,
-    },
+    authorization: releaseAuthorization,
   };
   await validateReceipt(receipt, sha, repository, runId);
   await writeFile(process.argv[3], JSON.stringify(receipt, null, 2) + "\n");
@@ -198,6 +238,7 @@ try {
       runId,
       index: receipt.index,
       replicas: origins.length,
+      authorization: releaseAuthorization.kind,
     }),
   );
 } finally {

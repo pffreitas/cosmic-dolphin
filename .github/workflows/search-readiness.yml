@@ -4,7 +4,14 @@ on:
     inputs:
       qualification_run:
         description: Successful same-SHA run containing attested actual Search qualification
-        required: true
+        required: false
+      exception_id:
+        description: Registered one-time PR280 release exception, or none for genuine qualification
+        type: choice
+        options:
+          - none
+          - search-release-2026-12-05
+        default: none
 permissions:
   contents: read
   actions: read
@@ -21,7 +28,19 @@ jobs:
           bun-version: "1.3.11"
       - run: bun install --frozen-lockfile
       - run: bun run apispec:build && bun run --cwd packages/shared build
+      - name: Require exactly one authorization path
+        env:
+          QUALIFICATION_RUN: ${{ inputs.qualification_run }}
+          EXCEPTION_ID: ${{ inputs.exception_id }}
+        run: |
+          if [ "$EXCEPTION_ID" = none ]; then
+            test -n "$QUALIFICATION_RUN"
+          else
+            test "$EXCEPTION_ID" = search-release-2026-12-05
+            test -z "$QUALIFICATION_RUN"
+          fi
       - name: Download and verify actual qualification
+        if: inputs.exception_id == 'none'
         env:
           GH_TOKEN: ${{ github.token }}
           QUALIFICATION_RUN: ${{ inputs.qualification_run }}
@@ -34,6 +53,8 @@ jobs:
           echo "SEARCH_QUALIFICATION_ARTIFACT_ID=$(cat qualification/artifact-id)" >> "$GITHUB_ENV"
       - name: Collect read-only live deployment, writer, index, policy and key evidence
         env:
+          GH_TOKEN: ${{ github.token }}
+          EXCEPTION_ID: ${{ inputs.exception_id }}
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           DIGITALOCEAN_ACCESS_TOKEN: ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}
           SEARCH_API_APP_ID: ${{ vars.SEARCH_API_APP_ID }}
@@ -45,7 +66,13 @@ jobs:
           SEARCH_POLICY_ID: ${{ vars.SEARCH_POLICY_ID }}
           SEARCH_V2_ENABLED: ${{ vars.SEARCH_V2_ENABLED }}
           SEARCH_ASK_V2_ENABLED: ${{ vars.SEARCH_ASK_V2_ENABLED }}
-        run: bun --cwd scripts --no-env-file search-release/collect-readiness.ts "$GITHUB_WORKSPACE/qualification/qualification.json" "$GITHUB_WORKSPACE/readiness.json"
+        run: |
+          if [ "$EXCEPTION_ID" = none ]; then
+            bun --cwd scripts --no-env-file search-release/collect-readiness.ts "$GITHUB_WORKSPACE/qualification/qualification.json" "$GITHUB_WORKSPACE/readiness.json"
+          else
+            export SEARCH_RELEASE_EXCEPTION_ID="$EXCEPTION_ID"
+            bun --cwd scripts --no-env-file search-release/collect-readiness.ts - "$GITHUB_WORKSPACE/readiness.json"
+          fi
       - uses: actions/attest-build-provenance@v2
         with:
           subject-path: readiness.json
