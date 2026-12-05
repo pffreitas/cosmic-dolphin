@@ -3,7 +3,8 @@ import {
   type SearchDependencies,
 } from "../search-controller";
 import { AskDecoder, SearchFailure } from "../search-v2";
-import { globalSearchScope } from "../search-history";
+import { globalSearchScope, searchHistory } from "../search-history";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { SearchPageV2 } from "@cosmic-dolphin/api-client";
 jest.mock("../supabase", () => ({
   supabase: { auth: { getSession: jest.fn() } },
@@ -313,4 +314,31 @@ it("pages all owner-wide facet choices and rejects stale preview tokens without 
   expect(controller.getSnapshot().preview?.evidence).toBeUndefined();
   controller.retryPreview();
   expect(client.searchV2Evidence).toHaveBeenCalledTimes(1);
+});
+it("hides all recents during failed removal, keeps Find usable and binds deletion Retry to its owner", async () => {
+  const { deps } = setup();
+  const owner = "controller-history-removal";
+  let current = true;
+  const controller = new SearchController(owner, 1, () => current, deps);
+  await searchHistory.commit(owner, intent, () => true);
+  await searchHistory.commit(owner, { ...intent, query: "other recent" }, () => true);
+  await controller.loadHistory();
+  expect(controller.getSnapshot().recents).toHaveLength(2);
+  const getItem = AsyncStorage.getItem as jest.Mock;
+  const implementation = getItem.getMockImplementation()!;
+  getItem.mockRejectedValueOnce(new Error("read failed"));
+  const removing = controller.removeHistory(intent);
+  expect(controller.getSnapshot().recents).toEqual([]);
+  await removing;
+  getItem.mockImplementation(implementation);
+  expect(controller.getSnapshot().historyError).toBe("Recent searches could not be erased from this device.");
+  await controller.find(intent, false);
+  expect(controller.getSnapshot().phase).toBe("ready");
+  await controller.purgeHistory();
+  expect(controller.getSnapshot().historyError).toBeUndefined();
+  expect(await searchHistory.load(owner)).toEqual([]);
+  await searchHistory.commit(owner, intent, () => true);
+  current = false;
+  await controller.purgeHistory();
+  expect(await searchHistory.load(owner)).toHaveLength(1);
 });

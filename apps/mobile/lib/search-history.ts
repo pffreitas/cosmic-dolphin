@@ -117,7 +117,9 @@ export const searchHistory = {
   load(owner: string, current: () => boolean = () => true) {
     const generation = lane(owner).generation;
     return serial(owner, async () => {
+      if (generation !== lane(owner).generation || !current()) return [];
       const pending = await AsyncStorage.getItem(marker(owner));
+      if (generation !== lane(owner).generation || !current()) return [];
       if (pending) lane(owner).quarantined = true;
       if (lane(owner).quarantined) throw new Error("HISTORY_PURGE_FAILED");
       const records = await read(owner);
@@ -151,17 +153,22 @@ export const searchHistory = {
   },
   remove(owner: string, intent?: SearchIntentV2) {
     const state = lane(owner);
-    ++state.generation;
+    const generation = ++state.generation;
+    state.quarantined = true;
     return serial(owner, async () => {
-      const records = intent
-        ? (await read(owner)).filter(
-            (r) => intentKey(r.intent) !== intentKey(intent),
-          )
-        : [];
+      await AsyncStorage.setItem(marker(owner), "1").catch(() => {});
       try {
+        const records = intent
+          ? (await read(owner)).filter(
+              (r) => intentKey(r.intent) !== intentKey(intent),
+            )
+          : [];
         await write(owner, records);
+        if (generation === state.generation) {
+          await AsyncStorage.removeItem(marker(owner));
+          if (generation === state.generation) state.quarantined = false;
+        }
       } catch {
-        state.quarantined = true;
         await AsyncStorage.setItem(marker(owner), "1").catch(() => {});
         throw new Error("HISTORY_PURGE_FAILED");
       }
@@ -169,13 +176,15 @@ export const searchHistory = {
   },
   purge(owner: string) {
     const state = lane(owner);
-    ++state.generation;
+    const generation = ++state.generation;
     state.quarantined = true;
     return serial(owner, async () => {
       await AsyncStorage.setItem(marker(owner), "1");
       await AsyncStorage.removeItem(key(owner));
-      await AsyncStorage.removeItem(marker(owner));
-      state.quarantined = false;
+      if (generation === state.generation) {
+        await AsyncStorage.removeItem(marker(owner));
+        if (generation === state.generation) state.quarantined = false;
+      }
     });
   },
   quarantined(owner: string) {

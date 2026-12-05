@@ -77,3 +77,69 @@ it("never reads a foreign or corrupt namespace", async () => {
     expect(await searchHistory.load(owner)).toEqual([]);
   }
 });
+it.each(["read", "write"])("quarantines a failed %s during individual removal until owner-bound retry", async (failure) => {
+  const owner = `history-remove-${failure}`;
+  await searchHistory.commit(owner, intent("sensitive prior query"), () => true);
+  const getItem = AsyncStorage.getItem as jest.Mock;
+  const setItem = AsyncStorage.setItem as jest.Mock;
+  const readImplementation = getItem.getMockImplementation()!;
+  const writeImplementation = setItem.getMockImplementation()!;
+  if (failure === "read") {
+    getItem.mockImplementationOnce(() => Promise.reject(new Error("read failure")));
+  } else {
+    setItem.mockImplementation((storageKey, value) => storageKey === key(owner)
+      ? Promise.reject(new Error("write failure"))
+      : writeImplementation(storageKey, value));
+  }
+  const removing = searchHistory.remove(owner, intent("sensitive prior query"));
+  const synchronouslyQuarantined = searchHistory.quarantined(owner);
+  const rejected = await removing.catch((error: Error) => error.message);
+  getItem.mockImplementation(readImplementation);
+  setItem.mockImplementation(writeImplementation);
+  expect(rejected).toBe("HISTORY_PURGE_FAILED");
+  expect(synchronouslyQuarantined).toBe(true);
+  expect(await AsyncStorage.getItem(`${key(owner)}:pending-purge`)).toBe("1");
+  await expect(searchHistory.load(owner)).rejects.toThrow("HISTORY_PURGE_FAILED");
+  await searchHistory.commit(owner, intent("blocked replay"), () => true);
+  await searchHistory.commit(`${owner}-other`, intent("other owner's query"), () => true);
+  expect(await searchHistory.load(`${owner}-other`)).toHaveLength(1);
+  await searchHistory.purge(owner);
+  expect(searchHistory.quarantined(owner)).toBe(false);
+  expect(await searchHistory.load(owner)).toEqual([]);
+});
+it("a successful current individual removal clears its quarantine marker and preserves other recents", async () => {
+  const owner = "history-remove-success";
+  await searchHistory.commit(owner, intent("remove"), () => true);
+  await searchHistory.commit(owner, intent("keep"), () => true);
+  await searchHistory.remove(owner, intent("remove"));
+  expect(searchHistory.quarantined(owner)).toBe(false);
+  expect(await AsyncStorage.getItem(`${key(owner)}:pending-purge`)).toBeNull();
+  expect((await searchHistory.load(owner)).map((recent) => recent.intent.query)).toEqual(["keep"]);
+});
+it("an older purge acknowledgement cannot lift quarantine for a newer failed removal", async () => {
+  const owner = "history-deletion-generation";
+  await searchHistory.commit(owner, intent("private"), () => true);
+  const removeItem = AsyncStorage.removeItem as jest.Mock;
+  const implementation = removeItem.getMockImplementation()!;
+  let release!: () => void;
+  removeItem.mockImplementationOnce((storageKey) => new Promise<void>((resolve) => {
+    release = async () => { await implementation(storageKey); resolve(); };
+  }));
+  const older = searchHistory.purge(owner);
+  for (let n = 0; n < 8; n++) await Promise.resolve();
+  const getItem = AsyncStorage.getItem as jest.Mock;
+  const readImplementation = getItem.getMockImplementation()!;
+  getItem.mockImplementationOnce(() => Promise.reject(new Error("read failure")));
+  const newer = searchHistory.remove(owner, intent("private"));
+  release();
+  await older;
+  const quarantinedAfterOlderAcknowledgement = searchHistory.quarantined(owner);
+  const rejected = await newer.catch((error: Error) => error.message);
+  getItem.mockImplementation(readImplementation);
+  removeItem.mockImplementation(implementation);
+  expect(rejected).toBe("HISTORY_PURGE_FAILED");
+  expect(quarantinedAfterOlderAcknowledgement).toBe(true);
+  await expect(searchHistory.load(owner)).rejects.toThrow("HISTORY_PURGE_FAILED");
+  await searchHistory.purge(owner);
+  expect(searchHistory.quarantined(owner)).toBe(false);
+});

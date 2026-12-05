@@ -194,7 +194,7 @@ export class SearchController {
     if (!this.current()) return;
     try {
       const recents = await searchHistory.load(this.owner!, this.current);
-      this.update({ recents });
+      this.update({ recents, historyError: undefined });
     } catch {
       this.update({
         recents: [],
@@ -203,13 +203,8 @@ export class SearchController {
     }
   }
   async removeHistory(intent?: SearchIntentV2) {
-    this.update({
-      recents: intent
-        ? this.state.recents.filter(
-            (r) => intentKey(r.intent) !== intentKey(intent),
-          )
-        : [],
-    });
+    if (!this.current()) return;
+    this.update({ recents: [] });
     try {
       await searchHistory.remove(this.owner!, intent);
       await this.loadHistory();
@@ -221,6 +216,8 @@ export class SearchController {
     }
   }
   async purgeHistory() {
+    if (!this.current()) return;
+    this.update({ recents: [] });
     try {
       await searchHistory.purge(this.owner!);
       this.update({ recents: [], historyError: undefined });
