@@ -131,6 +131,8 @@ export function SearchRow({
   preview: () => void;
 }) {
   const { colors } = useTheme();
+  const { state, controller } = useNativeSearch();
+  const rejected = state.rejectedEvidenceTokens.has(hit.evidence.evidenceToken);
   return (
     <View style={[searchStyles.result, { borderColor: colors.border }]}>
       <View style={searchStyles.wrap}>
@@ -161,32 +163,44 @@ export function SearchRow({
           .filter(Boolean)
           .join(" · ")}
       </SearchCopy>
-      <View
-        style={{
-          gap: space.s2,
-          borderLeftWidth: 2,
-          borderLeftColor: colors.accentBorder,
-          paddingLeft: space.s3,
-        }}
-      >
-        <Text style={[textStyle("label"), { color: colors.fgSecondary }]}>
-          {fieldNames[hit.evidence.field]}
-        </Text>
-        <Text
+      {rejected ? (
+        <SearchCopy>
+          This passage has changed. Refresh results to inspect current evidence.
+        </SearchCopy>
+      ) : (
+        <View
           style={{
-            fontFamily: "Inter",
-            fontSize: 16,
-            lineHeight: 26,
-            color: colors.fgSecondary,
+            gap: space.s2,
+            borderLeftWidth: 2,
+            borderLeftColor: colors.accentBorder,
+            paddingLeft: space.s3,
           }}
         >
-          {hit.evidence.text}
-        </Text>
-      </View>
+          <Text style={[textStyle("label"), { color: colors.fgSecondary }]}>
+            {fieldNames[hit.evidence.field]}
+          </Text>
+          <Text
+            style={{
+              fontFamily: "Inter",
+              fontSize: 16,
+              lineHeight: 26,
+              color: colors.fgSecondary,
+            }}
+          >
+            {hit.evidence.text}
+          </Text>
+        </View>
+      )}
       {hit.tags.length ? <SearchCopy>{hit.tags.join(" · ")}</SearchCopy> : null}
       <View style={searchStyles.wrap}>
         <SearchControl title="Open save" onPress={open} />
         <SearchControl title="Preview match" onPress={preview} />
+        {rejected ? (
+          <SearchControl
+            title="Refresh results"
+            onPress={() => controller.retry()}
+          />
+        ) : null}
       </View>
     </View>
   );

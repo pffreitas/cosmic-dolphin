@@ -56,6 +56,7 @@ export interface SearchState {
   intent?: SearchIntentV2;
   phase: "idle" | "loading" | "ready" | "error" | "auth";
   hits: SearchHitV2[];
+  rejectedEvidenceTokens: ReadonlySet<string>;
   page?: SearchPageV2;
   error?: string;
   pageLoading: boolean;
@@ -79,6 +80,7 @@ const initial = (): SearchState => ({
   scope: globalSearchScope(),
   phase: "idle",
   hits: [],
+  rejectedEvidenceTokens: new Set(),
   pageLoading: false,
   recents: [],
   offlineCount: 0,
@@ -178,6 +180,7 @@ export class SearchController {
       intent: undefined,
       phase: "idle",
       hits: [],
+      rejectedEvidenceTokens: new Set(),
       page: undefined,
       offline: undefined,
       ask: undefined,
@@ -265,6 +268,7 @@ export class SearchController {
       phase: "loading",
       error: undefined,
       hits: [],
+      rejectedEvidenceTokens: new Set(),
       page: undefined,
       offline: undefined,
       offlineCount: 0,
@@ -484,6 +488,13 @@ export class SearchController {
     const attempt = ++this.previewAttempt;
     const current = () => this.current() && attempt === this.previewAttempt;
     const base = { bookmarkId, title, domain, token: evidence.evidenceToken };
+    if (this.state.rejectedEvidenceTokens.has(evidence.evidenceToken)) {
+      this.previewInput = undefined;
+      this.update({
+        preview: { ...base, phase: "error", error: "EVIDENCE_CHANGED" },
+      });
+      return;
+    }
     if (!evidence.evidenceToken) {
       this.update({ preview: { ...base, phase: "ready", evidence } });
       return;
@@ -491,6 +502,7 @@ export class SearchController {
     this.update({ preview: { ...base, phase: "loading" } });
     try {
       const client = await this.deps.client(this.owner!, abort.signal, current);
+      if (!current() || abort.signal.aborted) return;
       const result: SearchEvidenceResponseV2 = await client.searchV2Evidence(
         { searchV2EvidenceRequest: { evidenceToken: evidence.evidenceToken } },
         { signal: abort.signal },
@@ -519,11 +531,14 @@ export class SearchController {
         this.authLost();
         return;
       }
-      this.update({
-        preview: { ...base, phase: "error", error: failure.code },
-      });
-      if (["EVIDENCE_CHANGED", "EVIDENCE_EXPIRED"].includes(failure.code))
+      if (["EVIDENCE_CHANGED", "EVIDENCE_EXPIRED"].includes(failure.code)) {
+        this.previewInput = undefined;
         this.update({
+          preview: { ...base, phase: "error", error: failure.code },
+          rejectedEvidenceTokens: new Set([
+            ...this.state.rejectedEvidenceTokens,
+            evidence.evidenceToken,
+          ]),
           ask: this.state.ask
             ? {
                 ...this.state.ask,
@@ -536,6 +551,11 @@ export class SearchController {
               }
             : undefined,
         });
+      } else {
+        this.update({
+          preview: { ...base, phase: "error", error: failure.code },
+        });
+      }
     }
   }
   async ask() {
@@ -605,7 +625,17 @@ export class SearchController {
         throw new SearchFailure("RESULTS_CHANGED");
     } else if (event.event === "sources")
       this.update({
-        ask: { ...ask, phase: "streaming", sources: event.sources },
+        ask: {
+          ...ask,
+          phase: "streaming",
+          sources: event.sources.map((source) => ({
+            ...source,
+            passages: source.passages.filter(
+              (passage) =>
+                !this.state.rejectedEvidenceTokens.has(passage.evidenceToken),
+            ),
+          })),
+        },
       });
     else if (event.event === "delta")
       this.update({ ask: { ...ask, text: ask.text + event.text } });

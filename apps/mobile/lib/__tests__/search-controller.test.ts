@@ -249,17 +249,43 @@ it("labels a contradictory decoded terminal incomplete and retains its earlier a
   const { controller, deps } = setup();
   await controller.find(intent, false);
   controller.draft(intent.query);
-  (deps.stream as jest.Mock).mockImplementation(async (_client, request, _signal, callback) => {
-    const decoder = new AskDecoder(request.runId, callback);
-    const events = [
-      { event: "start", intent, dateAnchor: page().dateAnchor.toISOString(), ownerRevision: "1", policyVersion: "p", coverage: page().coverage },
-      { event: "sources", sources: [{ number: 1, bookmarkId: "save", title: "Article", domain: "example.com", passages: [page().hits[0].evidence] }] },
-      { event: "delta", text: "Earlier attributed prose [1]. " },
-      { event: "done", outcome: "answered", usedSourceNumbers: [] },
-    ];
-    events.forEach((event, sequence) => decoder.push(new TextEncoder().encode(`event: ${event.event}\ndata: ${JSON.stringify({ ...event, runId: request.runId, sequence })}\n\n`)));
-    decoder.end();
-  });
+  (deps.stream as jest.Mock).mockImplementation(
+    async (_client, request, _signal, callback) => {
+      const decoder = new AskDecoder(request.runId, callback);
+      const events = [
+        {
+          event: "start",
+          intent,
+          dateAnchor: page().dateAnchor.toISOString(),
+          ownerRevision: "1",
+          policyVersion: "p",
+          coverage: page().coverage,
+        },
+        {
+          event: "sources",
+          sources: [
+            {
+              number: 1,
+              bookmarkId: "save",
+              title: "Article",
+              domain: "example.com",
+              passages: [page().hits[0].evidence],
+            },
+          ],
+        },
+        { event: "delta", text: "Earlier attributed prose [1]. " },
+        { event: "done", outcome: "answered", usedSourceNumbers: [] },
+      ];
+      events.forEach((event, sequence) =>
+        decoder.push(
+          new TextEncoder().encode(
+            `event: ${event.event}\ndata: ${JSON.stringify({ ...event, runId: request.runId, sequence })}\n\n`,
+          ),
+        ),
+      );
+      decoder.end();
+    },
+  );
   await controller.ask();
   expect(controller.getSnapshot().ask).toMatchObject({
     phase: "error",
@@ -321,7 +347,11 @@ it("hides all recents during failed removal, keeps Find usable and binds deletio
   let current = true;
   const controller = new SearchController(owner, 1, () => current, deps);
   await searchHistory.commit(owner, intent, () => true);
-  await searchHistory.commit(owner, { ...intent, query: "other recent" }, () => true);
+  await searchHistory.commit(
+    owner,
+    { ...intent, query: "other recent" },
+    () => true,
+  );
   await controller.loadHistory();
   expect(controller.getSnapshot().recents).toHaveLength(2);
   const getItem = AsyncStorage.getItem as jest.Mock;
@@ -331,7 +361,9 @@ it("hides all recents during failed removal, keeps Find usable and binds deletio
   expect(controller.getSnapshot().recents).toEqual([]);
   await removing;
   getItem.mockImplementation(implementation);
-  expect(controller.getSnapshot().historyError).toBe("Recent searches could not be erased from this device.");
+  expect(controller.getSnapshot().historyError).toBe(
+    "Recent searches could not be erased from this device.",
+  );
   await controller.find(intent, false);
   expect(controller.getSnapshot().phase).toBe("ready");
   await controller.purgeHistory();
@@ -341,4 +373,183 @@ it("hides all recents during failed removal, keeps Find usable and binds deletio
   current = false;
   await controller.purgeHistory();
   expect(await searchHistory.load(owner)).toHaveLength(1);
+});
+it.each(["EVIDENCE_CHANGED", "EVIDENCE_EXPIRED"])(
+  "quarantines %s tokens through row/source reopening until a cursor-free Find",
+  async (code) => {
+    const { controller, client, deps } = setup();
+    const scoped = {
+      ...intent,
+      scope: { ...intent.scope, archive: "archived" as const },
+    };
+    client.searchV2Query.mockResolvedValueOnce({
+      ...page(),
+      intent: scoped,
+      hasMore: true,
+      nextCursor: "old-cursor",
+    });
+    await controller.find(scoped, false);
+    controller.draft(scoped.query);
+    const evidence = page().hits[0].evidence;
+    (deps.stream as jest.Mock).mockImplementation(
+      async (_client, request, _signal, callback) => {
+        callback({
+          event: "sources",
+          runId: request.runId,
+          sequence: 1,
+          sources: [
+            {
+              number: 1,
+              bookmarkId: "save",
+              title: "Old source",
+              domain: "example.com",
+              passages: [evidence],
+            },
+            {
+              number: 2,
+              bookmarkId: "other-save",
+              title: "Other source",
+              domain: "example.com",
+              passages: [{ ...evidence, evidenceToken: "other-token" }],
+            },
+          ],
+        });
+        callback({
+          event: "delta",
+          runId: request.runId,
+          sequence: 2,
+          text: "Old attributed prose [1] [2]. ",
+        });
+        callback({
+          event: "done",
+          runId: request.runId,
+          sequence: 3,
+          outcome: "answered",
+          usedSourceNumbers: [1, 2],
+        });
+      },
+    );
+    await controller.ask();
+    client.searchV2Evidence.mockRejectedValueOnce(new SearchFailure(code));
+    await controller.preview("save", "Old source", "example.com", evidence);
+    expect(controller.getSnapshot().ask).toMatchObject({
+      text: "Old attributed prose [1] [2]. ",
+      sources: [
+        { number: 1, bookmarkId: "save", passages: [] },
+        {
+          number: 2,
+          bookmarkId: "other-save",
+          passages: [{ evidenceToken: "other-token" }],
+        },
+      ],
+    });
+    controller.closePreview();
+    await controller.preview("save", "Article", "example.com", evidence);
+    controller.retryPreview();
+    expect(client.searchV2Evidence).toHaveBeenCalledTimes(1);
+    expect(controller.getSnapshot().preview?.evidence).toBeUndefined();
+    await controller.ask();
+    expect(controller.getSnapshot().ask?.sources[0]).toMatchObject({
+      number: 1,
+      bookmarkId: "save",
+      passages: [],
+    });
+    controller.draft("unsent next query");
+    const refreshed = {
+      ...page(),
+      intent: scoped,
+      ownerRevision: "2",
+      dateAnchor: new Date("2026-12-05"),
+      hits: [
+        {
+          ...page().hits[0],
+          evidence: {
+            ...evidence,
+            text: "Fresh quote",
+            evidenceToken: "fresh-token",
+            sourceVersion: "v2",
+          },
+        },
+      ],
+    };
+    client.searchV2Query.mockResolvedValueOnce(refreshed);
+    controller.retry();
+    await settle();
+    const request =
+      client.searchV2Query.mock.calls.at(-1)?.[0].searchQueryRequestV2;
+    expect(request.intent).toEqual(scoped);
+    expect(request.cursor).toBeUndefined();
+    expect(controller.getSnapshot()).toMatchObject({
+      draft: "unsent next query",
+      scope: scoped.scope,
+      page: refreshed,
+    });
+    expect(controller.getSnapshot().preview).toBeUndefined();
+    expect(controller.getSnapshot().ask).toBeUndefined();
+    client.searchV2Evidence.mockResolvedValueOnce({
+      bookmarkId: "save",
+      title: "Article",
+      domain: "example.com",
+      evidence: refreshed.hits[0].evidence,
+    });
+    await controller.preview(
+      "save",
+      "Article",
+      "example.com",
+      refreshed.hits[0].evidence,
+    );
+    expect(client.searchV2Evidence.mock.calls.at(-1)?.[0]).toEqual({
+      searchV2EvidenceRequest: { evidenceToken: "fresh-token" },
+    });
+  },
+);
+it("allows transient evidence retry and fences a late rejected token after intent change", async () => {
+  const { controller, client } = setup();
+  await controller.find(intent, false);
+  const evidence = page().hits[0].evidence;
+  client.searchV2Evidence.mockRejectedValueOnce(
+    new SearchFailure("SEARCH_UNAVAILABLE"),
+  );
+  await controller.preview("save", "Article", "example.com", evidence);
+  client.searchV2Evidence.mockResolvedValueOnce({
+    bookmarkId: "save",
+    title: "Article",
+    domain: "example.com",
+    evidence,
+  });
+  controller.retryPreview();
+  await settle();
+  expect(client.searchV2Evidence).toHaveBeenCalledTimes(2);
+  expect(controller.getSnapshot().preview?.evidence).toEqual(evidence);
+  let reject!: (error: Error) => void;
+  client.searchV2Evidence.mockImplementationOnce(
+    () =>
+      new Promise((_resolve, failed) => {
+        reject = failed;
+      }),
+  );
+  const pending = controller.preview(
+    "save",
+    "Article",
+    "example.com",
+    evidence,
+  );
+  await settle();
+  client.searchV2Query.mockResolvedValueOnce({
+    ...page("second"),
+    intent: { ...intent, query: "second" },
+  });
+  await controller.find({ ...intent, query: "second" }, false);
+  reject(new SearchFailure("EVIDENCE_CHANGED"));
+  await pending;
+  expect(controller.getSnapshot().rejectedEvidenceTokens.size).toBe(0);
+  expect(controller.getSnapshot().preview).toBeUndefined();
+  client.searchV2Evidence.mockResolvedValueOnce({
+    bookmarkId: "save",
+    title: "Article",
+    domain: "example.com",
+    evidence,
+  });
+  await controller.preview("save", "Article", "example.com", evidence);
+  expect(controller.getSnapshot().preview?.phase).toBe("ready");
 });

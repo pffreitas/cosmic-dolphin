@@ -397,7 +397,8 @@ export function SearchSheets({
                 <Copy>Open save enters the reader normally.</Copy>
               </>
             )}
-            {preview.phase !== "error" ? (
+            {preview.phase !== "error" ||
+            ["EVIDENCE_CHANGED", "EVIDENCE_EXPIRED"].includes(preview.error || "") ? (
               <Control
                 title="Open save"
                 onPress={() => open(preview.bookmarkId)}

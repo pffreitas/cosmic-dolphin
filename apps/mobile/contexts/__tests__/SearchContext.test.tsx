@@ -193,6 +193,169 @@ it("submits URL as Find, separates preview/open, preserves unsent draft during A
   expect(view.queryByText("Private article A")).toBeNull();
   expect(view.getByLabelText("Search all your saves").props.value).toBe("");
 });
+it("removes rejected row quotes after closing Preview, preserves Open and refreshes without sending an unsent draft", async () => {
+  const evidence = page.hits[0].evidence;
+  const freshPage = {
+    ...page,
+    ownerRevision: "2",
+    hits: [
+      {
+        ...page.hits[0],
+        evidence: {
+          ...evidence,
+          text: "Fresh current words",
+          evidenceToken: "fresh-token",
+          sourceVersion: "v2",
+        },
+      },
+    ],
+  };
+  const query = jest
+    .fn()
+    .mockResolvedValueOnce(page)
+    .mockResolvedValueOnce(freshPage);
+  const resolveEvidence = jest
+    .fn()
+    .mockRejectedValue({ code: "EVIDENCE_CHANGED" });
+  (searchClient as jest.Mock).mockResolvedValue({
+    searchV2Capabilities: async () => ({ find: "ready", ask: "ready" }),
+    searchV2Query: query,
+    searchV2Evidence: resolveEvidence,
+  });
+  const view = render(
+    <SearchProvider>
+      <SearchScreen />
+    </SearchProvider>,
+  );
+  fireEvent.changeText(view.getByLabelText("Search all your saves"), "article");
+  fireEvent.press(view.getByLabelText("Find"));
+  await waitFor(() => expect(view.getByText("Original words")).toBeTruthy());
+  fireEvent.changeText(
+    view.getByLabelText("Search all your saves"),
+    "unsent next idea",
+  );
+  fireEvent.press(view.getByLabelText("Preview match"));
+  await waitFor(() =>
+    expect(
+      view.getAllByText(
+        "This passage has changed. Refresh results to inspect current evidence.",
+      ).length,
+    ).toBeGreaterThan(0),
+  );
+  expect(view.getByLabelText("Open save")).toBeTruthy();
+  fireEvent.press(view.getByLabelText("Close preview"));
+  expect(view.queryByText("Original words")).toBeNull();
+  expect(view.getByText("Private article A")).toBeTruthy();
+  fireEvent.press(view.getByLabelText("Open save"));
+  expect(mockPush).toHaveBeenCalledWith("/bookmark/save");
+  fireEvent.press(view.getByLabelText("Preview match"));
+  await waitFor(() =>
+    expect(view.getByLabelText("Close preview")).toBeTruthy(),
+  );
+  expect(resolveEvidence).toHaveBeenCalledTimes(1);
+  fireEvent.press(view.getAllByLabelText("Refresh results")[0]);
+  await waitFor(() =>
+    expect(view.getByText("Fresh current words")).toBeTruthy(),
+  );
+  expect(query.mock.calls.at(-1)?.[0].searchQueryRequestV2).toMatchObject({
+    intent,
+  });
+  expect(
+    query.mock.calls.at(-1)?.[0].searchQueryRequestV2.cursor,
+  ).toBeUndefined();
+  expect(view.getByLabelText("Search all your saves").props.value).toBe(
+    "unsent next idea",
+  );
+  expect(streamAsk).not.toHaveBeenCalled();
+});
+it("keeps old numbered source identity while removing its rejected passage and closes the answer on Refresh", async () => {
+  const resolveEvidence = jest
+    .fn()
+    .mockRejectedValue({ code: "EVIDENCE_EXPIRED" });
+  (searchClient as jest.Mock).mockResolvedValue({
+    searchV2Capabilities: async () => ({ find: "ready", ask: "ready" }),
+    searchV2Query: async () => page,
+    searchV2Evidence: resolveEvidence,
+  });
+  (streamAsk as jest.Mock).mockImplementation(
+    async (_client, request, _signal, callback) => {
+      callback({
+        event: "sources",
+        runId: request.runId,
+        sequence: 1,
+        sources: [
+          {
+            number: 1,
+            bookmarkId: "save",
+            title: "Old named source",
+            domain: "example.test",
+            passages: [page.hits[0].evidence],
+          },
+        ],
+      });
+      callback({
+        event: "delta",
+        runId: request.runId,
+        sequence: 2,
+        text: "Old run claim [1]. ",
+      });
+      callback({
+        event: "done",
+        runId: request.runId,
+        sequence: 3,
+        outcome: "answered",
+        usedSourceNumbers: [1],
+      });
+    },
+  );
+  const view = render(
+    <SearchProvider>
+      <SearchScreen />
+    </SearchProvider>,
+  );
+  fireEvent.changeText(
+    view.getByLabelText("Search all your saves"),
+    intent.query,
+  );
+  fireEvent.press(view.getByLabelText("Find"));
+  await waitFor(() =>
+    expect(
+      view.getByLabelText("Ask your saves").props.accessibilityState.disabled,
+    ).toBe(false),
+  );
+  fireEvent.press(view.getByLabelText("Ask your saves"));
+  await waitFor(() =>
+    expect(view.getByLabelText("Inspect citation [1]")).toBeTruthy(),
+  );
+  fireEvent.press(view.getByLabelText("Inspect citation [1]"));
+  await waitFor(() =>
+    expect(view.getByLabelText("Close preview")).toBeTruthy(),
+  );
+  await waitFor(() =>
+    expect(
+      view.getByText(
+        "This passage has changed. Refresh results to inspect current evidence.",
+      ),
+    ).toBeTruthy(),
+  );
+  fireEvent.press(view.getByLabelText("Close preview"));
+  expect(view.queryByText("Original words")).toBeNull();
+  expect(view.getByText("Old run claim [1]. ")).toBeTruthy();
+  expect(
+    view.getByLabelText("Inspect citation [1]").props.accessibilityState
+      .disabled,
+  ).toBe(true);
+  expect(
+    view.getByLabelText("[1] Old named source · example.test").props
+      .accessibilityState.disabled,
+  ).toBe(true);
+  expect(resolveEvidence).toHaveBeenCalledTimes(1);
+  fireEvent.press(view.getByLabelText("Refresh results"));
+  await waitFor(() =>
+    expect(view.queryByText("Old run claim [1]. ")).toBeNull(),
+  );
+  expect(streamAsk).toHaveBeenCalledTimes(1);
+});
 it("does not carry a route prefill from A to B, and hides all private data while auth is unknown", () => {
   mockParams = { q: "private A" };
   const view = render(
