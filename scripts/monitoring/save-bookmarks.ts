@@ -472,6 +472,7 @@ const MESSAGES = `messages as (
          ${uuidField("bookmarkId")} as bookmark_id,
          ${uuidField("userId")} as user_id
   from pgmq.q_bookmarks q
+  where coalesce(q.message->>'type','') <> 'search_index_repair'
 )`;
 
 const sampledColumns = (prefix: string, id: string, age: string, where: string, sampleSizePlaceholder: string) =>

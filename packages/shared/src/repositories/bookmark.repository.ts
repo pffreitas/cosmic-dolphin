@@ -11,6 +11,7 @@ import { BookmarkMetadata, BookmarkProcessingPhase, ScrapedUrlContents } from ".
 import { PgmqRepositoryImpl } from "./pgmq.repository";
 import { QueueService, QueueServiceImpl } from "../services/queue.service";
 import { startOfUtcDay } from "../services/processing-budget.service";
+import { rebuildSearchProjection, markCurrentSearchWriter, captureSearchWriterFence, finalizeSearchWriter, SearchWriterFence, SearchWriterOutcome } from "./search-projection";
 
 /** Today's processing budget, as the creating transaction needs it. */
 export interface CreateBudget {
@@ -113,6 +114,8 @@ export interface VectorSearchResult {
 }
 
 export interface BookmarkRepository {
+  captureSearchWriterFence(id: string): Promise<SearchWriterFence>;
+  finalizeSearchWriter(id: string, fence: SearchWriterFence, delta: BookmarkUpdate, terminal: BookmarkUpdate, within?: (trx:Kysely<Database>) => Promise<void>): Promise<SearchWriterOutcome>;
   /**
    * Insert a bookmark and queue its processing message in one transaction.
    * `null` when the user already has this URL (nothing is written or queued).
@@ -330,6 +333,9 @@ export class BookmarkRepositoryImpl
     super(db);
   }
 
+  captureSearchWriterFence(id: string) { return captureSearchWriterFence(this.db,id); }
+  finalizeSearchWriter(id: string, fence: SearchWriterFence, delta: BookmarkUpdate, terminal: BookmarkUpdate, within?: (trx:Kysely<Database>) => Promise<void>) { return finalizeSearchWriter(this.db,id,fence,delta,terminal,within); }
+
   async createAndQueue(
     data: NewBookmark,
     budget: CreateBudget
@@ -337,6 +343,7 @@ export class BookmarkRepositoryImpl
     return this.executeQuery(
       () =>
         this.db.transaction().execute(async (transaction) => {
+          await markCurrentSearchWriter(transaction);
           // D-7: the budget is the bookmarks created today, counted before this
           // insert. No lock: concurrent saves may overshoot by their own number.
           const dayStart = startOfUtcDay(budget.now);
@@ -359,6 +366,8 @@ export class BookmarkRepositoryImpl
             .returningAll()
             .executeTakeFirst();
           if (!bookmark) return null;
+
+          await rebuildSearchProjection(transaction,bookmark.id);
 
           if (queued) {
             await this.queueFor(transaction).sendBookmarkProcessingMessage(
@@ -441,26 +450,37 @@ export class BookmarkRepositoryImpl
   async updateOwned(id: string, userId: string, data: BookmarkUpdate): Promise<Bookmark> {
     // An owner's title, even one equal to the current title, is theirs from now on.
     const titleOrigin = data.title === undefined ? {} : { metadata: sql<any>`coalesce(metadata, '{}'::jsonb) || '{"titleOrigin":"owner"}'::jsonb` };
-    return this.db.updateTable("bookmarks").set({ ...data, ...titleOrigin, updated_at: new Date() }).where("id", "=", id).where("user_id", "=", userId).returningAll().executeTakeFirstOrThrow();
+    return this.db.transaction().execute(async trx => {
+          await markCurrentSearchWriter(trx);
+      const row=await trx.updateTable("bookmarks").set({ ...data, ...titleOrigin, updated_at: new Date() }).where("id", "=", id).where("user_id", "=", userId).returningAll().executeTakeFirstOrThrow();
+      await rebuildSearchProjection(trx,id); return row;
+    });
   }
 
   async mergeCapture(id: string, userId: string, note?: string, laterUntil?: Date | null): Promise<Bookmark> {
-    return this.db.updateTable("bookmarks").set({
+    return this.db.transaction().execute(async trx => {
+          await markCurrentSearchWriter(trx);
+    const row=await trx.updateTable("bookmarks").set({
       ...(note === undefined ? {} : { user_note: sql<string>`coalesce(user_note, ${note})` }),
       ...(laterUntil === undefined ? {} : { later_until: laterUntil }),
       updated_at: new Date(),
     }).where("id", "=", id).where("user_id", "=", userId).returningAll().executeTakeFirstOrThrow();
+    await rebuildSearchProjection(trx,id); return row;
+    });
   }
 
   async create(data: NewBookmark): Promise<Bookmark> {
     return this.executeQuery(async () => {
-      const result = await this.db
+      return this.db.transaction().execute(async trx => {
+          await markCurrentSearchWriter(trx);
+      const result = await trx
         .insertInto("bookmarks")
         .values(data)
         .returningAll()
         .executeTakeFirstOrThrow();
 
-      return result;
+      await rebuildSearchProjection(trx,result.id); return result;
+      });
     }, "create");
   }
 
@@ -481,10 +501,14 @@ export class BookmarkRepositoryImpl
         links: contents.links ? JSON.stringify(contents.links) : null,
       };
 
-      await this.db
+      await this.db.transaction().execute(async trx => {
+          await markCurrentSearchWriter(trx);
+      await trx
         .insertInto("scraped_url_contents")
         .values(insertData)
         .execute();
+      await rebuildSearchProjection(trx,bookmarkId);
+      });
     }, "insertScrapedUrlContents");
   }
 
@@ -522,6 +546,7 @@ export class BookmarkRepositoryImpl
     return this.executeQuery(
       () =>
         this.db.transaction().execute(async (transaction) => {
+          await markCurrentSearchWriter(transaction);
           // The guard is in the UPDATE, so two concurrent calls cannot both win.
           const started = await transaction
             .updateTable("bookmarks")
@@ -561,15 +586,16 @@ export class BookmarkRepositoryImpl
 
   async storePastedContent(bookmarkId: string, userId: string, content: string): Promise<StorePastedContentResult> {
     return this.db.transaction().execute(async transaction => {
+          await markCurrentSearchWriter(transaction);
       const bookmark = await transaction.selectFrom("bookmarks").selectAll().where("id", "=", bookmarkId).where("user_id", "=", userId).forUpdate().executeTakeFirst();
       if (!bookmark) throw new Error("Bookmark not found");
-      if (bookmark.is_private_link) throw new Error("Private links cannot accept article text");
       if (bookmark.processing_status === "processing") return { bookmark, queued: false };
       const existing = await transaction.selectFrom("scraped_url_contents").select("id").where("bookmark_id", "=", bookmarkId).executeTakeFirst();
       const data = { title: bookmark.title || bookmark.source_url, content, metadata: { extraction: { status: "complete", provider: "user_paste" } }, images: null, links: null, updated_at: new Date() };
       if (existing) await transaction.updateTable("scraped_url_contents").set(data).where("id", "=", existing.id).execute();
       else await transaction.insertInto("scraped_url_contents").values({ ...data, bookmark_id: bookmarkId }).execute();
       const updated = await transaction.updateTable("bookmarks").set({ processing_failure_code: null, processing_status: "processing", processing_error: null, processing_started_at: new Date(), processing_completed_at: null, updated_at: new Date() }).where("id", "=", bookmarkId).returningAll().executeTakeFirstOrThrow();
+      await rebuildSearchProjection(transaction,bookmarkId);
       await this.queueFor(transaction).sendBookmarkProcessingMessage(bookmarkId, userId, { resume: true });
       return { bookmark: updated, queued: true };
     });
@@ -594,22 +620,30 @@ export class BookmarkRepositoryImpl
   ): Promise<void> {
     // Keep the content id stable: highlights and chunks reference this row.
     return this.executeQuery(async () => {
-      await this.db.updateTable("scraped_url_contents").set({
+      await this.db.transaction().execute(async trx => {
+          await markCurrentSearchWriter(trx);
+      const row=await trx.updateTable("scraped_url_contents").set({
         title: contents.title,
         content: contents.content,
         metadata: contents.metadata,
         images: contents.images ? JSON.stringify(contents.images) : null,
         links: contents.links ? JSON.stringify(contents.links) : null,
-      }).where("id", "=", id).execute();
+      }).where("id", "=", id).returning("bookmark_id").executeTakeFirst();
+      if (row) await rebuildSearchProjection(trx,row.bookmark_id);
+      });
     }, "updateScrapedUrlContents");
   }
 
   async deleteScrapedUrlContents(bookmarkId: string): Promise<void> {
     return this.executeQuery(async () => {
-      await this.db
+      await this.db.transaction().execute(async trx => {
+        await markCurrentSearchWriter(trx);
+        await trx
         .deleteFrom("scraped_url_contents")
         .where("bookmark_id", "=", bookmarkId)
         .execute();
+        await rebuildSearchProjection(trx,bookmarkId);
+      });
     }, "deleteScrapedUrlContents");
   }
 
@@ -776,12 +810,13 @@ export class BookmarkRepositoryImpl
           .returningAll()
           .executeTakeFirstOrThrow();
 
-      if (!within) return write(this.db);
       // `within` commits or rolls back with the row: the worker closes the run
       // and disposes of its queue message in the same transaction.
       return this.db.transaction().execute(async (transaction) => {
+          await markCurrentSearchWriter(transaction);
         const result = await write(transaction);
-        await within(transaction);
+        await rebuildSearchProjection(transaction,id);
+        await within?.(transaction);
         return result;
       });
     }, "update");
@@ -794,7 +829,9 @@ export class BookmarkRepositoryImpl
     quickAccess: string
   ): Promise<boolean> {
     return this.executeQuery(async () => {
-      const result = await this.db
+      return this.db.transaction().execute(async trx => {
+      await markCurrentSearchWriter(trx);
+      const result = await trx
         .updateTable("bookmarks")
         .set({ title, quick_access: quickAccess })
         .where("id", "=", id)
@@ -803,7 +840,9 @@ export class BookmarkRepositoryImpl
         .returning("id")
         .executeTakeFirst();
 
+      if (result) await rebuildSearchProjection(trx,id);
       return result !== undefined;
+      });
     }, "replaceProvisionalTitle");
   }
 
@@ -815,6 +854,7 @@ export class BookmarkRepositoryImpl
     return this.executeQuery(
       () =>
         this.db.transaction().execute(async (transaction) => {
+          await markCurrentSearchWriter(transaction);
           const downgraded = await transaction
             .updateTable("scraped_url_contents")
             .set({

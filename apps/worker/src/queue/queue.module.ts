@@ -5,6 +5,7 @@ import { QueueProcessor } from "./queue.processor";
 import { DefaultMessageHandler } from "./handlers/default-message.handler";
 import { BookmarkProcessorHandler } from "./handlers/bookmark-processor.handler";
 import { DigestGeneratorHandler } from "./handlers/digest-generator.handler";
+import { SearchIndexRepairHandler } from "./handlers/search-index-repair.handler";
 import { DigestSchedulerService } from "../digest/digest-scheduler.service";
 import { MessageHandler } from "./interfaces/message-handler.interface";
 import {
@@ -118,21 +119,25 @@ import { Kysely } from "kysely";
     DefaultMessageHandler,
     BookmarkProcessorHandler,
     DigestGeneratorHandler,
+    SearchIndexRepairHandler,
     {
       provide: "MESSAGE_HANDLERS",
       useFactory: (
         defaultHandler: DefaultMessageHandler,
         bookmarkHandler: BookmarkProcessorHandler,
         digestHandler: DigestGeneratorHandler,
+        searchIndexHandler: SearchIndexRepairHandler,
       ): MessageHandler[] => [
         bookmarkHandler,
         digestHandler,
+        searchIndexHandler,
         defaultHandler, // Keep default handler last as fallback
       ],
       inject: [
         DefaultMessageHandler,
         BookmarkProcessorHandler,
         DigestGeneratorHandler,
+        SearchIndexRepairHandler,
       ],
     },
   ],

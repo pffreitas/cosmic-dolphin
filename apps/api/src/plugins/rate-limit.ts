@@ -1,5 +1,6 @@
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import rateLimit, { type RateLimitOptions } from "@fastify/rate-limit";
+import { randomUUID } from "node:crypto";
 
 /**
  * Per-user rate limiting.
@@ -57,6 +58,8 @@ function envInt(name: string, fallback: number): number {
  * raised for an incident without a deploy.
  */
 export const RATE_LIMITS = {
+  searchFind: { name:"search-find",max:60,timeWindow:"1 minute",message:() => "Search rate limit reached" },
+  searchAsk: { name:"search-ask",max:5,timeWindow:"1 minute",message:() => "Ask rate limit reached" },
   saves: {
     name: "saves",
     max: envInt("RATE_LIMIT_SAVES_MAX", 100),
@@ -150,7 +153,13 @@ export function registerRateLimiting(
   // Returning nothing is load-bearing: Fastify re-sends whatever an error
   // handler returns, so handing back the reply object sends the response
   // twice and the second write throws ERR_HTTP_HEADERS_SENT.
-  server.setErrorHandler((error, _request, reply) => {
+  server.setErrorHandler((error, request, reply) => {
+    if (request.url.split("?",1)[0].includes("/search/v2/")) {
+      const status=error.statusCode ?? 503;
+      const retryAfterSeconds=Number(reply.getHeader("Retry-After"));
+      reply.status(status).send({ code:status===429 ? "RATE_LIMITED" : status===413 ? "PAYLOAD_TOO_LARGE" : status===400 ? "INVALID_REQUEST" : "SEARCH_UNAVAILABLE",requestId:randomUUID(),retryable:status===429 || status>=500,...(status===429 && Number.isFinite(retryAfterSeconds) ? { retryAfterSeconds:Math.max(1,Math.ceil(retryAfterSeconds)) } : {}) });
+      return;
+    }
     if (error.statusCode === 429) {
       reply.status(429).send({ error: error.message });
       return;

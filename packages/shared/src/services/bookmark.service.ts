@@ -26,6 +26,7 @@ import { ContentExtractionError, isIncompleteExtraction } from "./content-extrac
 import { dailyProcessingBudget } from "./processing-budget.service";
 import { bookmarkContentBlocks, limitBookmarkContent, type BookmarkContent } from "./bookmark-content-blocks";
 import { xPostOnlyContent } from "./twitter.service";
+import type { SearchWriterFence, SearchWriterOutcome } from "../repositories/search-projection";
 
 const X_SITE_NAME = "X (formerly Twitter)";
 
@@ -80,6 +81,8 @@ export interface ReprocessOutcome {
 export type OwnerBookmarkUpdate = Pick<Partial<Bookmark>, "title" | "isArchived" | "cosmicTags" | "cosmicSummary" | "userNote" | "laterUntil">;
 
 export interface BookmarkService {
+  captureSearchWriterFence(id: string): Promise<SearchWriterFence>;
+  finalizeSearchWriter(id: string, fence: SearchWriterFence, data: Partial<Bookmark>, outcome: { status:"completed" | "failed"; message?:string }, within?: (trx:Kysely<Database>) => Promise<void>): Promise<SearchWriterOutcome>;
   findByUserAndUrl(userId: string, sourceUrl: string): Promise<Bookmark | null>;
   updateByOwner(id: string, userId: string, data: OwnerBookmarkUpdate): Promise<Bookmark>;
   mergeCapture(id: string, userId: string, note?: string, laterUntil?: Date | null): Promise<Bookmark>;
@@ -666,6 +669,12 @@ export class BookmarkServiceImpl implements BookmarkService {
       >
     >
   ): Promise<Bookmark> {
+    const updateData=this.toUpdate(data);
+    const bookmark = await this.bookmarkRepository.update(id, updateData);
+    return this.mapDatabaseToBookmark(bookmark);
+  }
+
+  private toUpdate(data: Partial<Bookmark>): BookmarkUpdate {
     const updateData: Omit<
       BookmarkUpdate,
       "collection_id" | "filing_source"
@@ -692,8 +701,12 @@ export class BookmarkServiceImpl implements BookmarkService {
     if (data.searchDocument !== undefined)
       updateData.search_document = data.searchDocument;
 
-    const bookmark = await this.bookmarkRepository.update(id, updateData);
-    return this.mapDatabaseToBookmark(bookmark);
+    return updateData;
+  }
+
+  captureSearchWriterFence(id: string) { return this.bookmarkRepository.captureSearchWriterFence(id); }
+  finalizeSearchWriter(id: string, fence: SearchWriterFence, data: Partial<Bookmark>, outcome: { status:"completed" | "failed"; message?:string }, within?: (trx:Kysely<Database>) => Promise<void>): Promise<SearchWriterOutcome> {
+    return this.bookmarkRepository.finalizeSearchWriter(id,fence,this.toUpdate(data),{ processing_status:outcome.status,processing_completed_at:new Date(),processing_error:outcome.status === "failed" ? outcome.message ?? "Unknown error" : null },within);
   }
 
   async fileByPipeline(

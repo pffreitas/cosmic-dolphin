@@ -13,6 +13,8 @@ describe("BookmarkService", () => {
 
   beforeEach(() => {
     mockRepository = {
+      captureSearchWriterFence:jest.fn(),
+      finalizeSearchWriter:jest.fn(),
       createAndQueue: jest.fn(),
       updateOwned: jest.fn(),
       replaceProvisionalTitle: jest.fn(),

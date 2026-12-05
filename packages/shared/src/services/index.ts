@@ -80,6 +80,12 @@ import { AI } from "../ai";
 import { PicksServiceImpl } from "./picks.service";
 import { PicksRepositoryImpl } from "../repositories/picks.repository";
 
+export * from "./search-v2.domain";
+export * from "./search-v2.service";
+export * from "./search-v2.config";
+export * from "./search-claims";
+export * from "../repositories/search-projection";
+
 export interface ServiceContainer {
   picks: PicksServiceImpl;
   shareKey: ShareKeyServiceImpl;

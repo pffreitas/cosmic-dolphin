@@ -252,10 +252,10 @@ export class SearchServiceImpl implements SearchService {
       vectorSettled.status === "fulfilled" ? vectorSettled.value : [];
 
     if (ftsSettled.status === "rejected") {
-      console.error("Full-text search failed:", ftsSettled.reason);
+      console.error("Legacy Search arm failed", { version: 1, arm: "literal", code: "RETRIEVAL_FAILED" });
     }
     if (vectorSettled.status === "rejected") {
-      console.error("Vector search failed:", vectorSettled.reason);
+      console.error("Legacy Search arm failed", { version: 1, arm: "semantic", code: "RETRIEVAL_FAILED" });
     }
 
     const fused = this.fuseResults(ftsResults, vectorResults, filters, limit);
@@ -287,6 +287,7 @@ export class SearchServiceImpl implements SearchService {
 
     const result = streamText({
       model,
+      onError: () => console.error("Legacy Ask stream failed", { version: 1, code: "MODEL_STREAM_FAILED" }),
       system: `You are a helpful assistant that answers questions based on the user's bookmarked content. Use the provided context to answer accurately. If the context doesn't contain enough information, say so. Always cite which bookmarks your answer is based on using their titles. Be concise and direct.`,
       prompt: `Context from bookmarks:\n\n${context}\n\nUser question: ${query}`,
     });
@@ -332,9 +333,9 @@ export class SearchServiceImpl implements SearchService {
           bookmark: { ...result.bookmark, collectionPath: [collection] },
         };
       });
-    } catch (error) {
+    } catch {
       // A missing breadcrumb is a worse row, not a failed search.
-      console.error("Failed to enrich search results with collections:", error);
+      console.error("Legacy Search enrichment failed", { version: 1, code: "ENRICHMENT_FAILED", count: results.length });
       return results;
     }
   }

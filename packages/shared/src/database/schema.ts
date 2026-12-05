@@ -54,6 +54,9 @@ export type CollectionSuggestionStatus = "pending" | "accepted" | "dismissed";
 
 // Bookmarks table
 export interface BookmarksTable extends BaseTable {
+  search_revision: Generated<string>;
+  enrichment_revision: Generated<string>;
+  search_document_version: Generated<number>;
   processing_failure_code: import("../types").ProcessingFailureCode | null;
   user_note: string | null;
   later_until: Date | null;
@@ -110,6 +113,10 @@ export interface BookmarkLikesTable {
 
 // Scraped URL contents table
 export interface ScrapedUrlContentsTable extends BaseTable {
+  search_text: string | null;
+  search_source_version: Generated<string>;
+  search_origin: Generated<"extracted_article" | "pasted_article" | "non_article">;
+  active_chunk_generation: string | null;
   bookmark_id: string;
   title: string;
   content: string;
@@ -120,6 +127,8 @@ export interface ScrapedUrlContentsTable extends BaseTable {
 
 // Content chunks base table
 export interface ContentChunksTable extends BaseTable {
+  source_version: string | null;
+  generation: string | null;
   scraped_content_id: string;
   chunk_type: "text" | "image";
   index: number;
@@ -130,6 +139,7 @@ export interface ContentChunksTable extends BaseTable {
 
 // Text chunks table
 export interface TextChunksTable {
+  embedding_model: string | null;
   chunk_id: string;
   content: string;
   embedding: number[] | null;
@@ -419,6 +429,7 @@ export interface ShareKeysTable {
 }
 
 export interface Database {
+  search_owner_revisions: { user_id: string; revision: Generated<string> };
   share_keys: ShareKeysTable;
   collections: CollectionsTable;
   collection_suggestions: CollectionSuggestionsTable;
