@@ -90,10 +90,14 @@ if (process.argv.includes("--judge-only")) {
     candidates,
   );
   const related = chooseRelatedThreshold(queries, recorded.observations);
+  const relatedDevelopment = related === undefined ? null : semanticMetrics(
+    queries, recorded.observations, related, "development",
+  );
   const metrics = {
     corpusHash,
     policyActive: false,
     selectedAskThreshold: threshold ?? null,
+    relatedDevelopment,
     development:
       threshold === undefined
         ? null
@@ -117,7 +121,7 @@ if (process.argv.includes("--judge-only")) {
     activationHold:
       "Missing candidate observations or human ratings block selection. Ratings bind to immutable claims. Heldout must run only at the frozen selected threshold.",
   };
-  if (threshold !== undefined && related !== undefined)
+  if (threshold !== undefined && related !== undefined && relatedDevelopment?.pass)
     await writeFile(
       join(output, "frozen-policy-selection.json"),
       JSON.stringify(

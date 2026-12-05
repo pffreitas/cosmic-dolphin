@@ -217,6 +217,14 @@ export async function qualify(
     throw new Error(
       "Threshold selection is not the lowest passing development choice",
     );
+  const relatedDevelopment = semanticMetrics(
+    corpus.queries,
+    similarities.observations,
+    selection.relatedThreshold,
+    "development",
+  );
+  if (!relatedDevelopment.pass)
+    throw new Error("Development Related recovery/positive controls failed");
   const related = semanticMetrics(
       corpus.queries,
       similarities.observations,
