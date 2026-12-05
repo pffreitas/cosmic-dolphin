@@ -165,6 +165,10 @@ export class SearchController {
     this.listeners.forEach((l) => l());
   }
   draft(value: string) {
+    if (!normalizeSearchQuery(value)) {
+      this.clear();
+      return;
+    }
     this.update({ draft: value });
   }
   clear() {

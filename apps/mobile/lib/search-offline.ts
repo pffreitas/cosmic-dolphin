@@ -22,6 +22,7 @@ export function offlineFind(
   now = Date.now(),
 ): OfflineSearch {
   const owned = bookmarks.filter((b) => b.userId === owner);
+  const normalize = (text: string) => text.normalize("NFC").toLowerCase();
   const terms = normalizeSearchQuery(intent.query).toLowerCase().split(" ");
   const collections = new Map<string, SearchFacetItemV2>();
   const tags = new Set<string>();
@@ -35,7 +36,7 @@ export function offlineFind(
         path: b.collectionPath!.slice(0, index + 1).map((p) => p.name),
       }),
     );
-    b.cosmicTags?.forEach((t) => tags.add(t));
+    b.cosmicTags?.forEach((t) => tags.add(normalize(t)));
     const s = intent.scope;
     const date = Date.parse(b.createdAt);
     if (
@@ -55,7 +56,9 @@ export function offlineFind(
       !b.collectionPath?.some((p) => p.id === s.collectionId)
     )
       continue;
-    if (s.tag && !b.cosmicTags?.includes(s.tag)) continue;
+    const scopedTag = s.tag ? normalize(s.tag) : undefined;
+    if (scopedTag && !b.cosmicTags?.some((t) => normalize(t) === scopedTag))
+      continue;
     const isRead = b.isRead ?? !!b.readAt;
     if (
       (s.readStatus === "read" && !isRead) ||
@@ -102,7 +105,6 @@ export function offlineFind(
         origin: "owner_text",
       },
     ];
-    const normalize = (text: string) => text.normalize("NFC").toLowerCase();
     if (
       !terms.every((term) =>
         fields.some((f) => normalize(f.text).includes(term)),

@@ -84,6 +84,74 @@ function setup() {
 async function settle() {
   for (let n = 0; n < 12; n++) await Promise.resolve();
 }
+it("natural blank deletion cancels held Find and rejects its late rows without losing filters", async () => {
+  const { controller, client } = setup();
+  const scoped = {
+    ...intent,
+    scope: { ...globalSearchScope(), archive: "archived" as const },
+  };
+  let release!: (value: SearchPageV2) => void;
+  let signal: AbortSignal | undefined;
+  client.searchV2Query.mockImplementationOnce((_request, options) => {
+    signal = options.signal;
+    return new Promise((resolve) => {
+      release = resolve;
+    });
+  });
+  controller.draft(scoped.query);
+  const finding = controller.find(scoped, false);
+  await settle();
+  controller.draft("");
+  expect(signal?.aborted).toBe(true);
+  expect(controller.getSnapshot()).toMatchObject({
+    phase: "idle",
+    draft: "",
+    scope: scoped.scope,
+    hits: [],
+  });
+  expect(controller.getSnapshot().intent).toBeUndefined();
+  release({ ...page(), intent: scoped });
+  await finding;
+  expect(controller.getSnapshot().hits).toEqual([]);
+});
+it("natural whitespace deletion cancels held Ask and rejects late prose", async () => {
+  const { controller, client, deps } = setup();
+  const scoped = {
+    ...intent,
+    scope: { ...globalSearchScope(), archive: "archived" as const },
+  };
+  client.searchV2Query.mockResolvedValueOnce({ ...page(), intent: scoped });
+  controller.draft(scoped.query);
+  await controller.find(scoped, false);
+  let signal: AbortSignal | undefined;
+  let deliver!: (value: any) => void;
+  let release!: () => void;
+  (deps.stream as jest.Mock).mockImplementation(
+    (_client, _request, abort, callback) => {
+      signal = abort;
+      deliver = callback;
+      return new Promise<void>((resolve) => {
+        release = resolve;
+      });
+    },
+  );
+  const answering = controller.ask();
+  await settle();
+  const runId = controller.getSnapshot().ask!.runId;
+  controller.draft(" \t ");
+  expect(signal?.aborted).toBe(true);
+  expect(controller.getSnapshot()).toMatchObject({
+    phase: "idle",
+    draft: "",
+    scope: scoped.scope,
+    hits: [],
+  });
+  expect(controller.getSnapshot().ask).toBeUndefined();
+  deliver({ event: "delta", runId, sequence: 2, text: "late prose [1]" });
+  release();
+  await answering;
+  expect(controller.getSnapshot().ask).toBeUndefined();
+});
 it("separates drafts, Apply and committed retrieval, with no automatic Ask", async () => {
   const { controller, client, deps } = setup();
   controller.draft("first");

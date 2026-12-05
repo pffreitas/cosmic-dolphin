@@ -12,6 +12,26 @@ const bookmark = (n: number, values: Partial<Bookmark> = {}): Bookmark => ({
   isRead: false,
   ...values,
 });
+it("retains canonical online tag scopes offline and deduplicates folded vocabulary", () => {
+  const records = [
+    bookmark(1, {
+      cosmicTags: ["Important", "IMPORTANT", "Cafe\u0301", "CAFÉ"],
+    }),
+  ];
+  for (const tag of ["important", "café", "Cafe\u0301"]) {
+    const result = offlineFind(
+      "owner",
+      { query: "saved", scope: { ...globalSearchScope(), tag } },
+      records,
+      "now",
+    );
+    expect(result.hits.map((hit) => hit.bookmarkId)).toEqual(["save-001"]);
+    expect(result.tags.map((choice) => choice.id)).toEqual([
+      "café",
+      "important",
+    ]);
+  }
+});
 it("searches the full cached set with stable ordering and includes archived metadata", () => {
   const result = offlineFind(
     "owner",
