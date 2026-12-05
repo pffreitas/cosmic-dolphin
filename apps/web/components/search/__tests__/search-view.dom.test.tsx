@@ -69,6 +69,7 @@ const page: SearchPageV2 = {
   ],
 };
 async function setup() {
+  window.history.replaceState({}, "", "/search");
   const api = {
     query: vi.fn().mockResolvedValue(page),
     capabilities: vi.fn().mockResolvedValue({ find: "ready", ask: "ready" }),
@@ -151,6 +152,66 @@ describe("actual Search controls", () => {
         }) as HTMLInputElement
       ).value,
     ).toBe("");
+  });
+  it("offers unavailable recovery without an HTTP error and keeps Ask deliberate after recovery", async () => {
+    const { session, api } = await setup();
+    await act(async () => {
+      await session.find(page.intent);
+      api.capabilities.mockResolvedValue({
+        find: "limited",
+        ask: "unavailable",
+        reason: "indexing",
+      });
+      await session.loadCapabilities();
+    });
+    expect(
+      (
+        screen.getByRole("button", {
+          name: "Ask in this scope",
+        }) as HTMLButtonElement
+      ).disabled,
+    ).toBe(true);
+    const calls = api.capabilities.mock.calls.length;
+    api.capabilities.mockResolvedValue({ find: "ready", ask: "ready" });
+    await act(async () =>
+      fireEvent.click(
+        screen.getByRole("button", { name: "Retry availability" }),
+      ),
+    );
+    await waitFor(() =>
+      expect(
+        (
+          screen.getByRole("button", {
+            name: "Ask in this scope",
+          }) as HTMLButtonElement
+        ).disabled,
+      ).toBe(false),
+    );
+    expect(api.capabilities.mock.calls.length).toBeGreaterThan(calls);
+    expect(
+      screen.queryByRole("button", { name: "Retry availability" }),
+    ).toBeNull();
+    expect(api.ask).not.toHaveBeenCalled();
+  });
+  it("revalidates unavailable capabilities on browser refocus without restarting Find or Ask", async () => {
+    const { session, api } = await setup();
+    await act(async () => {
+      await session.find(page.intent);
+      api.capabilities.mockResolvedValue({
+        find: "limited",
+        ask: "unavailable",
+      });
+      await session.loadCapabilities();
+    });
+    const calls = api.capabilities.mock.calls.length;
+    const finds = api.query.mock.calls.length;
+    api.capabilities.mockResolvedValue({ find: "ready", ask: "ready" });
+    await act(async () => fireEvent.focus(window));
+    await waitFor(() =>
+      expect(api.capabilities.mock.calls.length).toBeGreaterThan(calls),
+    );
+    expect(api.query).toHaveBeenCalledTimes(finds);
+    expect(api.ask).not.toHaveBeenCalled();
   });
   it("shows immutable numbered same-domain sources and citation controls without executing markup", () => {
     root = createRoot(document.body.appendChild(document.createElement("div")));

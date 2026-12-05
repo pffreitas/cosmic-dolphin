@@ -76,9 +76,16 @@ export function SearchView() {
           : (new URL(window.location.href).searchParams.get("q") ?? ""),
       );
     };
+    const refocus = () => {
+      if (!document.hidden) void session.revalidateCapabilities();
+    };
     window.addEventListener("popstate", pop);
+    window.addEventListener("focus", refocus);
+    document.addEventListener("visibilitychange", refocus);
     return () => {
       window.removeEventListener("popstate", pop);
+      window.removeEventListener("focus", refocus);
+      document.removeEventListener("visibilitychange", refocus);
       mountedEntry.current = null;
       const scroll = window.scrollY;
       queueMicrotask(() => {
@@ -291,9 +298,23 @@ export function SearchView() {
           Retry search
         </Button>
       ) : null}
-      {state.error && state.phase !== "error" ? (
+      {state.online && state.capabilityPhase === "loading" ? (
+        <p role="status" className="mb-5 text-sm text-fg-secondary">
+          Checking Search availability…
+        </p>
+      ) : null}
+      {state.online &&
+      (state.capabilityError ||
+        state.capabilities?.find === "unavailable" ||
+        state.capabilities?.ask === "unavailable") ? (
         <div role="status" className="mb-5">
-          <p>{failureCopy(state.error, state.retryAfter)}</p>
+          <p>
+            {state.capabilityError
+              ? failureCopy(state.capabilityError)
+              : state.capabilities?.find === "unavailable"
+                ? "Search is unavailable. Your query and scope are still here."
+                : "Ask is unavailable. Your search and scope are still here."}
+          </p>
           <Button
             variant="secondary"
             className="min-h-11"

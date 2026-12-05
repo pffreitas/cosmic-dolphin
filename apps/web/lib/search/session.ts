@@ -77,6 +77,9 @@ export interface SearchState {
   history: RecentSearch[];
   historyError?: string;
   capabilities?: SearchCapabilitiesV2;
+  capabilitiesCheckedAt?: number;
+  capabilityPhase: "idle" | "loading" | "ready" | "error";
+  capabilityError?: string;
 }
 const empty = (
   epoch = 0,
@@ -96,7 +99,9 @@ const empty = (
   facets: { collections: [], tags: [] },
   facetPhase: "idle",
   history: [],
+  capabilityPhase: "idle",
 });
+const CAPABILITY_TTL_MS = 60000;
 export class SearchSession {
   private state: SearchState = empty();
   private listeners = new Set<() => void>();
@@ -105,6 +110,8 @@ export class SearchSession {
   private askController?: AbortController;
   private previewController?: AbortController;
   private facetController?: AbortController;
+  private capabilityController?: AbortController;
+  private capabilityExpiry?: ReturnType<typeof setTimeout>;
   private histories = new Map<string, SearchHistory>();
   private routes = new Map<string, { state: SearchState; scroll: number }>();
   private routeId?: string;
@@ -149,6 +156,8 @@ export class SearchSession {
     if (old === ownerId && this.state.auth === auth && !explicitSignIn) return;
     this.controllers.forEach((c) => c.abort());
     this.controllers.clear();
+    clearTimeout(this.capabilityExpiry);
+    this.capabilityExpiry = undefined;
     this.routes.clear();
     this.routeId = undefined;
     this.pendingReplay = undefined;
@@ -214,21 +223,73 @@ export class SearchSession {
     }
     return false;
   }
-  async loadCapabilities() {
+  private capabilitiesFresh() {
+    return (
+      !!this.state.capabilities &&
+      this.state.capabilitiesCheckedAt !== undefined &&
+      Date.now() - this.state.capabilitiesCheckedAt < CAPABILITY_TTL_MS
+    );
+  }
+  async loadCapabilities(force = true) {
+    if (!this.state.online) return;
+    if (!force && this.capabilitiesFresh()) return;
+    if (
+      this.state.capabilityPhase === "loading" &&
+      this.capabilityController &&
+      !this.capabilityController.signal.aborted
+    )
+      return;
     const c = new AbortController(),
       a = this.authority(c);
     if (!a) return;
+    this.capabilityController = c;
+    clearTimeout(this.capabilityExpiry);
+    this.patch({
+      capabilities: undefined,
+      capabilitiesCheckedAt: undefined,
+      capabilityPhase: "loading",
+      capabilityError: undefined,
+    });
     try {
       const capabilities = await this.api.capabilities(a);
-      if (a.current() && !c.signal.aborted) this.patch({ capabilities });
+      if (!a.current() || c.signal.aborted) return;
+      const capabilitiesCheckedAt = Date.now();
+      this.patch({
+        capabilities,
+        capabilitiesCheckedAt,
+        capabilityPhase: "ready",
+      });
+      this.capabilityExpiry = setTimeout(() => {
+        if (
+          !a.current() ||
+          this.state.capabilitiesCheckedAt !== capabilitiesCheckedAt
+        )
+          return;
+        this.patch({
+          capabilities: undefined,
+          capabilitiesCheckedAt: undefined,
+          capabilityPhase: "idle",
+        });
+        if (this.state.routeEntered && this.state.online)
+          void this.loadCapabilities();
+      }, CAPABILITY_TTL_MS);
     } catch (cause) {
       if (!a.current() || c.signal.aborted) return;
       const e = this.fail(cause, "CAPABILITY_UNAVAILABLE");
-      if (!this.authFailure(e)) this.patch({ error: e.code });
+      if (!this.authFailure(e))
+        this.patch({ capabilityPhase: "error", capabilityError: e.code });
     } finally {
       this.controllers.delete(c);
+      if (this.capabilityController === c)
+        this.capabilityController = undefined;
     }
   }
+  revalidateCapabilities = () =>
+    this.loadCapabilities(
+      this.state.capabilities?.ask === "unavailable" ||
+        this.state.capabilities?.find === "unavailable" ||
+        this.state.capabilityPhase === "error",
+    );
   async loadHistory() {
     const { ownerId, epoch } = this.state;
     if (!ownerId) return;
@@ -396,6 +457,7 @@ export class SearchSession {
       this.controllers.delete(c);
       return;
     }
+    void this.loadCapabilities(false);
     const live = () =>
       a.current() && !c.signal.aborted && this.state.attempt === attempt;
     try {
@@ -418,6 +480,7 @@ export class SearchSession {
       if (new Set(rows.map((r) => r.bookmarkId)).size !== rows.length)
         throw new SearchFailure("RESULTS_CHANGED");
       this.patch({ rows, page, phase: "ready" });
+      void this.loadCapabilities(!more);
     } catch (cause) {
       if (!live()) return;
       const e = this.fail(cause, "SEARCH_UNAVAILABLE");
@@ -529,6 +592,17 @@ export class SearchSession {
     }
   }
   async ask() {
+    const initial = this.state;
+    if (!this.capabilitiesFresh()) {
+      await this.loadCapabilities(false);
+      if (
+        this.state.ownerId !== initial.ownerId ||
+        this.state.epoch !== initial.epoch ||
+        this.state.attempt !== initial.attempt ||
+        this.state.intent !== initial.intent
+      )
+        return;
+    }
     const { intent, page, draft, online, changed, answer } = this.state;
     if (
       !intent ||
@@ -536,6 +610,7 @@ export class SearchSession {
       normalizeQuery(draft) !== intent.query ||
       !online ||
       changed ||
+      this.state.capabilities?.ask !== "ready" ||
       answer?.phase === "preparing" ||
       answer?.phase === "streaming"
     )
@@ -755,6 +830,10 @@ export class SearchSession {
         online: this.state.online,
         history: this.state.history,
         historyError: this.state.historyError,
+        capabilities: this.state.capabilities,
+        capabilitiesCheckedAt: this.state.capabilitiesCheckedAt,
+        capabilityPhase: this.state.capabilityPhase,
+        capabilityError: this.state.capabilityError,
       });
       if (typeof window !== "undefined")
         requestAnimationFrame(() => window.scrollTo(0, record.scroll));
@@ -767,6 +846,9 @@ export class SearchSession {
         history,
         historyError,
         capabilities,
+        capabilitiesCheckedAt,
+        capabilityPhase,
+        capabilityError,
       } = this.state;
       this.replace({
         ...empty(epoch, ownerId, auth),
@@ -775,6 +857,9 @@ export class SearchSession {
         history,
         historyError,
         capabilities,
+        capabilitiesCheckedAt,
+        capabilityPhase,
+        capabilityError,
         draft: query,
       });
       const replay = this.pendingReplay;
@@ -787,6 +872,7 @@ export class SearchSession {
           { history: false, route: false },
         );
     }
+    void this.revalidateCapabilities();
   }
   leaveRoute(scroll: number) {
     this.findController?.abort();

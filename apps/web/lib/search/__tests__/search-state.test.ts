@@ -430,6 +430,138 @@ describe("Find and Ask failure classification", () => {
     });
   });
 });
+describe("owner-bound capability recovery", () => {
+  it("refreshes indexing availability after successful Find without starting Ask", async () => {
+    const { session, api } = setup();
+    await session.loadCapabilities();
+    api.capabilities.mockResolvedValue({
+      find: "limited",
+      ask: "unavailable",
+      reason: "indexing",
+    });
+    await session.loadCapabilities();
+    expect(session.getSnapshot().capabilities?.ask).toBe("unavailable");
+    const calls = api.capabilities.mock.calls.length;
+    api.capabilities.mockResolvedValue({ find: "ready", ask: "ready" });
+    await session.find(intent);
+    await vi.waitFor(() =>
+      expect(session.getSnapshot().capabilities?.ask).toBe("ready"),
+    );
+    expect(api.capabilities.mock.calls.length).toBeGreaterThan(calls);
+    expect(api.ask).not.toHaveBeenCalled();
+  });
+  it("expires ready capabilities by 60 seconds and revalidates on active Search", async () => {
+    vi.useFakeTimers();
+    try {
+      const { session, api } = setup();
+      session.enterRoute("active-route", "");
+      await session.loadCapabilities();
+      const calls = api.capabilities.mock.calls.length;
+      api.capabilities.mockResolvedValue({
+        find: "unavailable",
+        ask: "unavailable",
+        reason: "disabled",
+      });
+      await vi.advanceTimersByTimeAsync(59999);
+      expect(api.capabilities).toHaveBeenCalledTimes(calls);
+      await vi.advanceTimersByTimeAsync(1);
+      expect(api.capabilities.mock.calls.length).toBeGreaterThan(calls);
+      expect(session.getSnapshot().capabilities?.ask).toBe("unavailable");
+      expect(api.ask).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+  it("revalidates on reentry and never restores a recorded route's old capability", async () => {
+    const { session, api } = setup();
+    session.enterRoute("ready-route", "");
+    await session.loadCapabilities();
+    await session.find(intent);
+    session.leaveRoute(0);
+    api.capabilities.mockResolvedValue({
+      find: "limited",
+      ask: "unavailable",
+      reason: "indexing",
+    });
+    await session.loadCapabilities();
+    const calls = api.capabilities.mock.calls.length;
+    api.capabilities.mockResolvedValue({ find: "ready", ask: "ready" });
+    session.enterRoute("fresh-reentry", "");
+    await vi.waitFor(() =>
+      expect(api.capabilities.mock.calls.length).toBeGreaterThan(calls),
+    );
+    await session.loadCapabilities();
+    api.capabilities.mockResolvedValue({
+      find: "unavailable",
+      ask: "unavailable",
+      reason: "disabled",
+    });
+    await session.loadCapabilities();
+    session.leaveRoute(0);
+    session.enterRoute("ready-route", "");
+    expect(session.getSnapshot().capabilities?.ask).not.toBe("ready");
+    expect(session.getSnapshot().intent).toEqual(intent);
+    expect(api.ask).not.toHaveBeenCalled();
+  });
+  it("rejects a held old-owner capability response after the owner switches", async () => {
+    const { session, api } = setup();
+    await session.loadCapabilities();
+    const held = deferred<{ find: string; ask: string }>();
+    api.capabilities.mockReturnValueOnce(held.promise);
+    const loading = session.loadCapabilities();
+    const old = api.capabilities.mock.calls.at(-1)![0];
+    api.capabilities.mockResolvedValue({ find: "limited", ask: "unavailable" });
+    session.setOwner(ownerB, "signed-in");
+    held.resolve({ find: "ready", ask: "ready" });
+    await loading;
+    await vi.waitFor(() =>
+      expect(session.getSnapshot().capabilities?.ask).toBe("unavailable"),
+    );
+    expect(old.signal.aborted).toBe(true);
+    expect(old.current()).toBe(false);
+  });
+  it("never turns an expired Ask activation into a paid run for a replacement intent", async () => {
+    vi.useFakeTimers();
+    try {
+      const { session, api } = setup();
+      await session.find(intent);
+      vi.setSystemTime(Date.now() + 60001);
+      const held = deferred<{ find: string; ask: string }>();
+      api.capabilities.mockReturnValueOnce(held.promise);
+      const asking = session.ask();
+      session.clear();
+      held.resolve({ find: "ready", ask: "ready" });
+      await asking;
+      expect(session.getSnapshot().answer).toBeUndefined();
+      expect(api.ask).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+  it("clears availability failure on explicit recovery while preserving Find and unsent draft", async () => {
+    const { session, api } = setup();
+    await session.find(intent);
+    session.setDraft("unsent idea");
+    api.capabilities.mockRejectedValueOnce(
+      new SearchFailure("CAPABILITY_UNAVAILABLE"),
+    );
+    await session.loadCapabilities();
+    expect(session.getSnapshot().capabilities).toBeUndefined();
+    expect(session.getSnapshot()).toMatchObject({
+      capabilityPhase: "error",
+      capabilityError: "CAPABILITY_UNAVAILABLE",
+      phase: "ready",
+      intent,
+      draft: "unsent idea",
+      rows: [{ bookmarkId: "save" }],
+    });
+    await session.loadCapabilities();
+    expect(session.getSnapshot().capabilities?.ask).toBe("ready");
+    expect(session.getSnapshot().capabilityError).toBeUndefined();
+    expect(session.getSnapshot().error).toBeUndefined();
+    expect(api.ask).not.toHaveBeenCalled();
+  });
+});
 describe("serialized local history", () => {
   it("allows an owner-bound failed purge Retry while signed out without admitting recents", async () => {
     const store = memory();
