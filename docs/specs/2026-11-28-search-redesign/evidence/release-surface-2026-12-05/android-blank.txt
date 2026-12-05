@@ -1,0 +1,19 @@
+Page: com.cosmicdolphin.searchproof
+App: com.cosmicdolphin.searchproof
+Snapshot: 15 visible nodes (32 total)
+Collapsed 17 Android helper nodes from the agent-facing text snapshot; use --raw or --json for the full hierarchy.
+@e1 [scroll-area] [scrollable]
+@e2 [button] "Go back"
+@e3 [text] ""
+@e4 [text-field] "Find a saved idea" [focused] [editable]
+@e5 [button] "Find"
+@e7 [scroll-area] "Evaluation · Including Archive, Find a saved idea, Search a title, phrase, note or URL. Find comes first. Ask when you want an answer from original articles., Recent searches, All your saves · Including Archive" [scrollable]
+@e9 [button] "Filters"
+@e11 [button] "Ask your saves" [disabled]
+@e16 [button] "Clear recent searches"
+@e18 [button] "storm runoff"
+@e20 [button] "Remove storm runoff"
+@e23 [button] "storm runoff"
+@e25 [button] "Remove storm runoff"
+@e28 [button] "starter"
+@e30 [button] "Remove starter"

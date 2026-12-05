@@ -1,0 +1,15 @@
+{
+  "surface": "390px touch fresh entry and dark theme",
+  "passed": [
+    "Fresh Home entry removes old answer and draft",
+    "Library header opens global idle",
+    "No duplicate Search in compact navigation",
+    "Dark theme selectable",
+    "Narrow layout has no horizontal overflow"
+  ],
+  "errors": [],
+  "notes": [
+    "Only Next development portal hidden to prevent dev badge overlapping product navigation."
+  ],
+  "verdict": "PASS"
+}

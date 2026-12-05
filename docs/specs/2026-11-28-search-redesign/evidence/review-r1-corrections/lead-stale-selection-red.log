@@ -1,0 +1,26 @@
+bun test v1.3.11 (af24e281)
+
+scripts/search-release/qualification.test.ts:
+(pass) rejects development Related recovery failure at qualification [14.11ms]
+(pass) rejects development Related recovery failure at judge-only [395.21ms]
+48 |     if (mode === "judge-only") await rm(join(directory, "frozen-policy-selection.json"));
+49 |     const child = Bun.spawn([process.execPath, new URL("../evaluate-search.ts", import.meta.url).pathname, "--judge-only", "--input", join(directory, "corpus.json"), "--output", directory, "--judgments", join(directory, "grounding-judgments.json")], { stdout: "pipe", stderr: "pipe" });
+50 |     const error = await new Response(child.stderr).text();
+51 |     expect(await child.exited).toBe(0);
+52 |     expect(error).toBe("");
+53 |     await expect(access(join(directory, "frozen-policy-selection.json"))).rejects.toThrow();
+                                                                                       ^
+error:
+
+Expected promise that rejects
+Received promise that resolved: Promise { <resolved> }
+
+      at <anonymous> (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/feat-search-redesign-0601978deaab7f4d/scripts/search-release/qualification.test.ts:53:83)
+(fail) rejects development Related recovery failure at judge-only-existing [235.96ms]
+(pass) rejects unsigned, stale, foreign-candidate and tampered evidence intake [2.14ms]
+(pass) keeps simulator, incomplete human observations and missing numeric capacity receipts closed [0.15ms]
+
+ 4 pass
+ 1 fail
+ 26 expect() calls
+Ran 5 tests across 1 file. [1443.00ms]

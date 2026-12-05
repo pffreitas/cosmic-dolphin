@@ -14,14 +14,8 @@ export class DefaultMessageHandler implements MessageHandler {
     this.logger.warn(`No specific handler found for message`, {
       msg_id: message.msg_id,
       message_type: message.message?.type || "unknown",
-      message: message.message,
     });
 
-    // Just log the message for debugging purposes
-    this.logger.debug("Processing unknown message type", {
-      msg_id: message.msg_id,
-      payload: message.message,
-    });
   }
 
   getMessageType(): string {

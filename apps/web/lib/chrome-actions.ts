@@ -24,7 +24,7 @@ export interface OpenSaveDialogDetail {
 /** Opens the Save a link dialog, optionally with a URL already in it. */
 export function openSaveDialog(detail: OpenSaveDialogDetail = {}): void {
   window.dispatchEvent(
-    new CustomEvent<OpenSaveDialogDetail>(OPEN_SAVE_DIALOG_EVENT, { detail })
+    new CustomEvent<OpenSaveDialogDetail>(OPEN_SAVE_DIALOG_EVENT, { detail }),
   );
 }
 
@@ -39,3 +39,5 @@ export function focusOmnibox(): boolean {
   input.select();
   return true;
 }
+
+export const SEARCH_SIGN_OUT_EVENT = "cd:search-sign-out";

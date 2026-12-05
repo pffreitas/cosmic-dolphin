@@ -1,0 +1,87 @@
+{
+  "claim": "Actual exact SQL/Linux API/proxy/generated-client capacity; controlled model timings are not provider acceptance",
+  "environment": {
+    "rttMs": 50,
+    "megabitsPerSecond": 5,
+    "concurrentOwners": 10,
+    "rounds": 5,
+    "firstRun": "unwarmed API; DB seeded/analyzed, not an OS-cold claim"
+  },
+  "counts": [
+    {
+      "saves": "10000",
+      "chunks": "250000"
+    },
+    {
+      "saves": "10000",
+      "chunks": "250000"
+    },
+    {
+      "saves": "10000",
+      "chunks": "250000"
+    },
+    {
+      "saves": "10000",
+      "chunks": "250000"
+    },
+    {
+      "saves": "10000",
+      "chunks": "250000"
+    },
+    {
+      "saves": "10000",
+      "chunks": "250000"
+    },
+    {
+      "saves": "10000",
+      "chunks": "250000"
+    },
+    {
+      "saves": "10000",
+      "chunks": "250000"
+    },
+    {
+      "saves": "10000",
+      "chunks": "250000"
+    },
+    {
+      "saves": "10000",
+      "chunks": "250000"
+    }
+  ],
+  "samples": 100,
+  "failures": 0,
+  "ownerAdmissionViolations": 0,
+  "duplicateIds": 0,
+  "successfulSamples": 100,
+  "findAllP95Ms": 2818.2571660000003,
+  "findSuccessP95Ms": 2818.2571660000003,
+  "runRanges": [
+    {
+      "run": 0,
+      "p50Ms": 1767.5042919999996,
+      "p95Ms": 2793.2032080000004
+    },
+    {
+      "run": 1,
+      "p50Ms": 1671.1478339999994,
+      "p95Ms": 2818.358874999999
+    },
+    {
+      "run": 2,
+      "p50Ms": 1625.6367919999993,
+      "p95Ms": 2822.566166999999
+    },
+    {
+      "run": 3,
+      "p50Ms": 1605.8592089999984,
+      "p95Ms": 2767.458208
+    },
+    {
+      "run": 4,
+      "p50Ms": 1550.4517500000002,
+      "p95Ms": 2789.5977920000005
+    }
+  ],
+  "controlledAskFirstProseP95Ms": 1167.403833000004
+}

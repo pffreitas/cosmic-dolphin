@@ -1,0 +1,26 @@
+bun test v1.3.11 (af24e281)
+
+src/tests/search-v2-transport.test.ts:
+{"event":"transport_cancellation","kind":"auth_http","cancelMs":4}
+(pass) reaches held authentication HTTP transport within1s of client Abort [45.15ms]
+{"event":"transport_cancellation","kind":"postgres","cancelMs":14}
+(pass) cancels an actual held PostgreSQL statement within1s of client Abort [31.11ms]
+(pass) propagates Ask Abort through the AI SDK to held model HTTP without paid retry [41.14ms]
+{"event":"transport_cancellation","kind":"model_http","cancelMs":1,"modelCalls":1}
+(pass) classifies unexpected SSE EOF with one framed terminal error [2.01ms]
+(pass) enforces separate per-owner60 Find/5 Ask allowances and bounded typed errors [136.46ms]
+
+src/tests/legacy-search-privacy.test.ts:
+(pass) logs safe metadata for retained legacy retrieval/enrichment failures without changing returned rows
+(pass) suppresses AI SDK raw provider-error logging for retained legacy Ask and retains results→sources ordering [2.01ms]
+
+src/tests/search-health.test.ts:
+(pass) alerts only above five percent after100 outcomes and expires the five-minute window [1.00ms]
+
+src/tests/search-alert-prefix.test.ts:
+(pass) records production-prefixed HTTP outcomes once and alerts at the real request window [64.22ms]
+
+ 9 pass
+ 0 fail
+ 216 expect() calls
+Ran 9 tests across 4 files. [774.00ms]

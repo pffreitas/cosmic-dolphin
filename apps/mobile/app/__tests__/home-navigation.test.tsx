@@ -15,6 +15,7 @@ import HomeScreen from "../(tabs)/index";
 import { useHomeFeed } from "@/hooks/useHomeFeed";
 import { FloatingNavigation } from "@/components/web-home/FloatingNavigation";
 
+jest.mock('@/contexts/SearchContext', () => ({ useNativeSearch: () => ({ controller: { fresh: jest.fn() } }) }));
 jest.mock("@/contexts/AuthContext", () => ({
   useAuth: () => ({ user: { id: "reader", email: "reader@example.com" }, signOut: jest.fn(async () => {}) }),
 }));
@@ -68,7 +69,7 @@ it("uses the floating drawer to navigate and opens Save over the current Library
   }, { initialUrl: "/" });
   expect(screen.queryAllByRole("tab")).toHaveLength(0);
   fireEvent.press(screen.getByRole("button", { name: "Open navigation" }));
-  expect(screen.getByRole("button", { name: "Search" })).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Search" })).toBeNull();
   fireEvent.press(screen.getByRole("button", { name: "All saves" }));
   expect(await screen.findByText("Library destination")).toBeTruthy();
   fireEvent.press(screen.getByRole("button", { name: "Open navigation" }));

@@ -1,433 +1,563 @@
 "use client";
-
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { Loader2, Search as SearchIcon, SearchX } from "lucide-react";
-import type { Collection, HybridSearchResultItem } from "@cosmic-dolphin/api-client";
-
-import { cn } from "@/lib/utils";
-import { PageHeader } from "@/components/ui/page-header";
+import { SlidersHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { EmptyState } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
-import { Segmented, SegmentedItem } from "@/components/ui/segmented";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { LibraryRowSkeleton } from "@/components/bookmark/library-row";
-import { SearchClientAPI } from "@/lib/api/search-client";
+import { useSearchSession } from "@/components/providers/search-provider";
+import { intentKey, normalizeQuery, scopeLabel } from "@/lib/search/intent";
+import { SearchV2Row } from "./search-v2-row";
+import { SearchV2Answer, failureCopy } from "./search-v2-answer";
+import { SearchFilters } from "./search-filters";
+import { SearchPreview } from "./search-preview";
 
-import { SearchAnswer, SearchAnswerSkeleton } from "./search-answer";
-import { SearchList, SearchRow } from "./search-row";
-import {
-  DATE_RANGE_OPTIONS,
-  READ_STATUS_OPTIONS,
-  hasActiveFilters,
-  searchHref,
-  tagOptions,
-  toAnswerSources,
-  toSearchItem,
-  type AnswerSourceLink,
-  type SearchItem,
-  type SearchView as SearchViewParams,
-} from "./search-data";
-
-const ALL = "__all__";
-
-export interface SearchViewProps {
-  view: SearchViewParams;
-  /** For the collection filter. The Library's own list, so the names match. */
-  collections: Collection[];
-}
-
-type Phase = "idle" | "running" | "done" | "error";
-
-/**
- * Search — docs/design-system/pages.md § Search.
- *
- * A query field pinned under the header, an AI answer that names what it read,
- * and results as library rows. The whole view lives in the query string, so a
- * filtered search survives a refresh and can be sent to someone.
- *
- * Results and answer arrive on one SSE stream, in a fixed order: results,
- * then the sources, then the prose. The order is the server's guarantee and
- * this component depends on it — `SearchAnswer` renders nothing until it has
- * sources, which is rule 8 held from the client's end as well.
- */
-export function SearchView({ view, collections }: SearchViewProps) {
-  const router = useRouter();
-
-  const [draft, setDraft] = React.useState(view.q);
-  const [items, setItems] = React.useState<SearchItem[]>([]);
-  const [answer, setAnswer] = React.useState("");
-  const [sources, setSources] = React.useState<AnswerSourceLink[]>([]);
-  const [phase, setPhase] = React.useState<Phase>("idle");
-  /** The answer's own lifecycle. It outlives the list's more often than not. */
-  const [answering, setAnswering] = React.useState(false);
-  const [error, setError] = React.useState<string | undefined>();
-  /** The query the rows on screen actually answer — what the marks highlight. */
-  const [ranQuery, setRanQuery] = React.useState("");
-
-  // The field is only reset from the URL, never from its own state: retyping
-  // while a search runs must not be clobbered when the stream lands.
+export const SEARCH_INPUT_ID = "search-query";
+export function SearchView() {
+  const { state, session } = useSearchSession(),
+    router = useRouter();
+  const routeOwner = React.useRef<string | null>(null);
+  const mountedEntry = React.useRef<object | null>(null);
   React.useEffect(() => {
-    setDraft(view.q);
-  }, [view.q]);
-
-  const run = React.useCallback(
-    async (params: SearchViewParams, signal: AbortSignal) => {
-      setItems([]);
-      setAnswer("");
-      setSources([]);
-      setError(undefined);
-      setPhase("running");
-      setAnswering(true);
-      setRanQuery(params.q);
-
-      const now = new Date();
-
-      // The answer streams alongside the list rather than in front of it. They
-      // are two different questions — the list honours the reader's filters,
-      // the answer is built from the whole library, because narrowing what a
-      // question may be answered from is not something a date filter should
-      // silently do — and the rows must not wait on a language model.
-      void SearchClientAPI.askWithStream(
-        params.q,
-        {
-          onResults: () => undefined,
-          onSources: (incoming) => {
-            if (signal.aborted) return;
-            setSources(toAnswerSources(incoming));
-          },
-          onChunk: (text) => {
-            if (signal.aborted) return;
-            setAnswer((previous) => previous + text);
-          },
-          onDone: () => {
-            if (!signal.aborted) setAnswering(false);
-          },
-          onError: (message) => {
-            if (signal.aborted) return;
-            // A failed answer is not a failed search. The rows still land.
-            setAnswering(false);
-            console.error("Search answer failed:", message);
-          },
-        },
-        signal
-      )
-        .catch((cause) => {
-          if (!signal.aborted) console.error("Search answer failed:", cause);
-        })
-        .finally(() => {
-          if (!signal.aborted) setAnswering(false);
-        });
-
-      try {
-        const listed = await SearchClientAPI.hybridSearch({
-          q: params.q,
-          collectionId: params.collectionId,
-          tag: params.tag,
-          readStatus: params.readStatus,
-          dateRange: params.dateRange,
-        });
-
-        if (signal.aborted) return;
-
-        setItems(
-          (listed.results as HybridSearchResultItem[]).map((result) =>
-            toSearchItem(result, params.q, now)
-          )
-        );
-        setPhase("done");
-      } catch (cause) {
-        if (signal.aborted) return;
-        console.error("Search failed:", cause);
-        setError("Search failed. Try again.");
-        setPhase("error");
-      }
-    },
-    []
-  );
-
-  // Keyed on the view's fields rather than on the object: the page rebuilds
-  // `view` on every navigation, and depending on its identity would re-run the
-  // search on renders that changed nothing.
-  const { q, collectionId, tag, readStatus, dateRange } = view;
-
-  React.useEffect(() => {
-    if (!q) {
-      setPhase("idle");
-      setAnswering(false);
-      setItems([]);
-      setAnswer("");
-      setSources([]);
+    if (state.auth !== "signed-in") {
       return;
     }
-
-    const controller = new AbortController();
-    void run(
-      { q, collectionId, tag, readStatus, dateRange },
-      controller.signal
-    );
-    return () => controller.abort();
-  }, [run, q, collectionId, tag, readStatus, dateRange]);
-
-  const go = React.useCallback(
-    (next: SearchViewParams) => {
-      router.push(searchHref(next), { scroll: false });
-    },
-    [router]
-  );
-
-  const submit = (event: React.FormEvent) => {
-    event.preventDefault();
-    const q = draft.trim();
-    if (!q) return;
-    go({ ...view, q });
-  };
-
-  const tags = React.useMemo(() => {
-    const fromResults = tagOptions(items);
-    if (view.tag && !fromResults.some((tag) => tag === view.tag)) {
-      return [view.tag, ...fromResults];
+    const ownerChanged =
+      routeOwner.current !== null && routeOwner.current !== state.ownerId;
+    routeOwner.current = state.ownerId;
+    const prior = window.history.state?.cdSearch;
+    const foreignEntry =
+      !!prior && (prior.owner !== state.ownerId || prior.epoch !== state.epoch);
+    const incomingQuery =
+      ownerChanged || foreignEntry
+        ? ""
+        : (new URL(window.location.href).searchParams.get("q") ?? "");
+    if (ownerChanged || foreignEntry)
+      window.history.replaceState(
+        { ...window.history.state, cdSearch: undefined },
+        "",
+        "/search",
+      );
+    let id = window.history.state?.cdSearch?.id;
+    if (
+      !id ||
+      window.history.state.cdSearch.owner !== state.ownerId ||
+      window.history.state.cdSearch.epoch !== state.epoch
+    ) {
+      id = crypto.randomUUID();
+      window.history.replaceState(
+        {
+          ...window.history.state,
+          cdSearch: { id, owner: state.ownerId, epoch: state.epoch },
+        },
+        "",
+      );
     }
-    return fromResults;
-  }, [items, view.tag]);
-
-  const collectionLabel =
-    collections.find((collection) => collection.id === view.collectionId)
-      ?.name ?? "Any collection";
-
-  const dateLabel =
-    DATE_RANGE_OPTIONS.find((option) => option.value === view.dateRange)
-      ?.label ?? "Any time";
-
-  const running = phase === "running";
-  const searched = view.q.length > 0;
-
-  return (
-    <div className="flex flex-col gap-5 pb-6">
-      <PageHeader
-        title="Search"
-        description="Words and meaning, across everything you have saved — titles, summaries and the full text."
-      />
-      {/*
-        Pinned under the header. The field is the page's subject, and a reader
-        scrolling a long result list is a reader about to refine the query.
-      */}
-      <form
-        onSubmit={submit}
-        role="search"
-        className={cn(
-          // top-14 clears the app shell's 56px top bar.
-          "sticky top-14 z-20 -mx-4 flex flex-col gap-3 px-4 pb-3 pt-3 sm:-mx-6 sm:px-6",
-          "bg-bg"
-        )}
-      >
-        <div className="relative">
-          {running ? (
-            <Loader2
-              aria-hidden="true"
-              className="absolute left-3.5 top-1/2 size-4 -translate-y-1/2 animate-spin text-fg-tertiary motion-reduce:animate-none motion-reduce:opacity-60"
-            />
-          ) : (
-            <SearchIcon
-              aria-hidden="true"
-              className="absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-fg-tertiary [stroke-width:1.8]"
-            />
-          )}
-          <Input
-            value={draft}
-            onChange={(event) => setDraft(event.target.value)}
-            placeholder="Search everything you have saved"
-            aria-label="Search your library"
-            className="h-12 pl-10 pr-3 text-[15px]"
-            autoFocus
-          />
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <Segmented
-            value={view.readStatus}
-            onValueChange={(value) =>
-              go({ ...view, readStatus: value as SearchViewParams["readStatus"] })
-            }
-            aria-label="Read status"
-          >
-            {READ_STATUS_OPTIONS.map((option) => (
-              <SegmentedItem key={option.value} value={option.value}>
-                {option.label}
-              </SegmentedItem>
-            ))}
-          </Segmented>
-
-          <Select
-            value={view.collectionId ?? ALL}
-            onValueChange={(value) =>
-              go({
-                ...view,
-                collectionId: value === ALL ? undefined : value,
-              })
-            }
-          >
-            <SelectTrigger
-              className="h-8 w-auto min-w-[150px] gap-2 text-[13px]"
-              aria-label="Collection"
-            >
-              {/*
-                The label is passed explicitly rather than left to Radix to
-                infer from the selected item. Radix fills the trigger by
-                portalling the chosen item's text into it, which needs the
-                content to have mounted — so a filter restored from the URL
-                reads as an empty box until the reader opens it once.
-              */}
-              <SelectValue>{collectionLabel}</SelectValue>
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value={ALL}>Any collection</SelectItem>
-              {collections.map((collection) => (
-                <SelectItem key={collection.id} value={collection.id}>
-                  {collection.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-
-          <Select
-            value={view.tag ?? ALL}
-            onValueChange={(value) =>
-              go({ ...view, tag: value === ALL ? undefined : value })
-            }
-          >
-            <SelectTrigger
-              className="h-8 w-auto min-w-[120px] gap-2 text-[13px]"
-              disabled={tags.length === 0}
-              aria-label="Tag"
-            >
-              <SelectValue>{view.tag ?? "Any tag"}</SelectValue>
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value={ALL}>Any tag</SelectItem>
-              {tags.map((tag) => (
-                <SelectItem key={tag} value={tag}>
-                  {tag}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-
-          <Select
-            value={view.dateRange}
-            onValueChange={(value) =>
-              go({ ...view, dateRange: value as SearchViewParams["dateRange"] })
-            }
-          >
-            <SelectTrigger
-              className="h-8 w-auto min-w-[120px] gap-2 text-[13px]"
-              aria-label="Saved when"
-            >
-              <SelectValue>{dateLabel}</SelectValue>
-            </SelectTrigger>
-            <SelectContent>
-              {DATE_RANGE_OPTIONS.map((option) => (
-                <SelectItem key={option.value} value={option.value}>
-                  {option.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-
-          {hasActiveFilters(view) ? (
+    mountedEntry.current = {};
+    session.enterRoute(id, incomingQuery);
+    const pop = () => {
+      session.leaveRoute(window.scrollY);
+      const entry = window.history.state?.cdSearch;
+      const nextId =
+        entry?.owner === state.ownerId && entry?.epoch === state.epoch
+          ? entry.id
+          : crypto.randomUUID();
+      if (entry?.id !== nextId)
+        window.history.replaceState(
+          {
+            ...window.history.state,
+            cdSearch: { id: nextId, owner: state.ownerId, epoch: state.epoch },
+          },
+          "",
+        );
+      session.enterRoute(
+        nextId,
+        entry && (entry.owner !== state.ownerId || entry.epoch !== state.epoch)
+          ? ""
+          : (new URL(window.location.href).searchParams.get("q") ?? ""),
+      );
+    };
+    const refocus = () => {
+      if (!document.hidden) void session.revalidateCapabilities();
+    };
+    window.addEventListener("popstate", pop);
+    window.addEventListener("focus", refocus);
+    document.addEventListener("visibilitychange", refocus);
+    return () => {
+      window.removeEventListener("popstate", pop);
+      window.removeEventListener("focus", refocus);
+      document.removeEventListener("visibilitychange", refocus);
+      mountedEntry.current = null;
+      const scroll = window.scrollY;
+      queueMicrotask(() => {
+        if (
+          !mountedEntry.current &&
+          session.getSnapshot().epoch === state.epoch
+        )
+          session.leaveRoute(scroll);
+      });
+    };
+  }, [session, state.ownerId, state.epoch, state.auth]);
+  function writeRoute() {
+    const intent = session.getSnapshot().intent;
+    const url = intent?.query
+      ? `/search?q=${encodeURIComponent(intent.query)}`
+      : "/search";
+    window.history.replaceState(window.history.state, "", url);
+  }
+  function find() {
+    void session.find();
+    writeRoute();
+  }
+  function open(id: string) {
+    session.leaveRoute(window.scrollY);
+    router.push(`/bookmarks/${id}`);
+  }
+  if (state.auth === "unknown")
+    return (
+      <p role="status" className="mx-auto max-w-4xl text-sm text-fg-secondary">
+        Checking your account…
+      </p>
+    );
+  if (state.auth !== "signed-in")
+    return (
+      <div className="mx-auto max-w-xl py-12">
+        <h1 className="font-serif text-3xl font-semibold">
+          Search your saved ideas
+        </h1>
+        <p className="my-4 text-fg-secondary">
+          Sign in to search your private library.
+        </p>
+        {state.historyError ? (
+          <div role="status">
+            <p>{state.historyError}</p>
             <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={() =>
-                go({ q: view.q, readStatus: "all", dateRange: "any" })
-              }
+              variant="secondary"
+              className="min-h-11"
+              onClick={() => void session.deleteHistory("retry")}
             >
-              Clear filters
+              Retry deletion
             </Button>
+          </div>
+        ) : null}
+        <Button
+          variant="primary"
+          className="min-h-11"
+          onClick={() => router.push("/sign-in?redirect_to=%2Fsearch")}
+        >
+          Sign in
+        </Button>
+      </div>
+    );
+  if (!state.routeEntered) return <p role="status">Opening Search…</p>;
+  const differs =
+    !!state.intent && normalizeQuery(state.draft) !== state.intent.query;
+  const active =
+    state.answer?.phase === "preparing" || state.answer?.phase === "streaming";
+  const canAsk =
+    !!state.intent &&
+    !!state.page &&
+    !differs &&
+    state.online &&
+    !state.changed &&
+    !active &&
+    state.phase !== "loading" &&
+    state.capabilities?.ask === "ready";
+  const collection = state.facets.collections.find(
+    (c) => c.id === state.scope.collectionId,
+  );
+  const limited = state.page?.coverage.status === "limited";
+  return (
+    <div className="mx-auto w-full max-w-6xl pb-8">
+      <div className="mb-7 flex items-start gap-4">
+        <div className="min-w-0 flex-1">
+          <h1 className="font-serif text-4xl font-semibold tracking-tight">
+            Search
+          </h1>
+          {!state.intent ? (
+            <p className="mt-3 max-w-lg text-sm leading-relaxed text-fg-secondary">
+              Find a phrase, title or link in your saves.
+            </p>
           ) : null}
         </div>
-      </form>
-
-      {!searched ? (
-        <EmptyState
-          icon={SearchIcon}
-          title="Search everything you have saved"
-          description="Ask a question and get an answer built from your own library, with the saves it came from named underneath."
-        />
-      ) : null}
-
-      {searched && answering && sources.length === 0 ? (
-        <SearchAnswerSkeleton />
-      ) : null}
-
-      <SearchAnswer answer={answer} sources={sources} streaming={answering} />
-
-      {searched && phase === "error" ? (
-        <EmptyState
-          icon={SearchX}
-          title="That search did not come back"
-          description={error}
-          action={
-            <Button onClick={() => go(view)} variant="primary">
-              Try again
-            </Button>
+      </div>
+      <form
+        role="search"
+        onSubmit={(event) => {
+          event.preventDefault();
+          find();
+        }}
+        className="flex flex-wrap gap-2"
+      >
+        <label className="sr-only" htmlFor={SEARCH_INPUT_ID}>
+          Search all your saves
+        </label>
+        <Input
+          id={SEARCH_INPUT_ID}
+          value={state.draft}
+          onChange={(event) => session.setDraft(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === "Enter" && event.nativeEvent.isComposing)
+              event.preventDefault();
+          }}
+          aria-describedby={
+            state.validation
+              ? "search-validation"
+              : differs
+                ? "search-draft-notice"
+                : undefined
           }
+          inputMode="search"
+          enterKeyHint="search"
+          autoComplete="off"
+          placeholder="Search your saved ideas"
+          className="h-12 min-w-0 flex-1 basis-48 text-base"
         />
+        <Button type="submit" variant="primary" className="min-h-12">
+          Find
+        </Button>
+        <Button
+          type="button"
+          variant="ghost"
+          className="min-h-12"
+          onClick={() => {
+            session.clear();
+            writeRoute();
+          }}
+        >
+          Clear
+        </Button>
+      </form>
+      {state.validation ? (
+        <p
+          id="search-validation"
+          role="alert"
+          className="mt-2 text-sm text-fg-secondary"
+        >
+          {state.validation}
+        </p>
       ) : null}
-
-      {searched && running && items.length === 0 ? (
-        <SearchList>
-          {[0, 1, 2, 3].map((index) => (
-            <LibraryRowSkeleton key={index} />
-          ))}
-        </SearchList>
-      ) : null}
-
-      {items.length > 0 ? (
-        <div className="flex flex-col gap-2">
-          <p className="font-sans text-[12.5px] leading-[1.4] text-fg-secondary">
-            {items.length} {items.length === 1 ? "result" : "results"}
-            {hasActiveFilters(view) ? " in this filter" : ""}
+      <div className="my-5 flex flex-wrap items-center justify-between gap-3 border-y border-line py-4">
+        <div className="min-w-0">
+          <p className="break-words text-sm font-medium">
+            {scopeLabel(
+              state.scope,
+              collection?.path?.join(" › ") ?? collection?.label,
+            )}
           </p>
-          <SearchList>
-            {items.map((item) => (
-              <SearchRow key={item.key} item={item} query={ranQuery} />
-            ))}
-          </SearchList>
+          {state.intent ? (
+            <p className="mt-1 break-words text-sm text-fg-secondary">
+              Results for “{state.intent.query}”
+            </p>
+          ) : null}
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Button
+            variant="secondary"
+            className="min-h-11"
+            icon={<SlidersHorizontal aria-hidden="true" />}
+            onClick={() => session.openFilters()}
+          >
+            Filters
+          </Button>
+          <Button
+            variant="secondary"
+            className="min-h-11"
+            disabled={!canAsk}
+            onClick={() => void session.ask()}
+          >
+            {differs ? "Submit search first" : "Ask in this scope"}
+          </Button>
+        </div>
+      </div>
+      {differs ? (
+        <p
+          id="search-draft-notice"
+          role="status"
+          className="mb-5 text-sm text-fg-secondary"
+        >
+          Submit search first. Your draft has not been searched. Results
+          {state.answer ? " and answer" : ""} still use “{state.intent?.query}”.
+        </p>
+      ) : null}
+      {!state.online ? (
+        <div role="status" className="mb-5 rounded-md border border-line p-4">
+          <p>
+            Offline. Only previously loaded matches for this search are shown.
+            Coverage may be incomplete or out of date.
+          </p>
+          <p className="mt-1 text-sm text-fg-secondary">
+            Connect, then choose Retry search. Ask is available online.
+          </p>
+        </div>
+      ) : state.phase === "offline" ? (
+        <Button
+          variant="secondary"
+          className="mb-5 min-h-11"
+          onClick={() => void session.refresh()}
+        >
+          Retry search
+        </Button>
+      ) : null}
+      {state.online && state.capabilityPhase === "loading" ? (
+        <p role="status" className="mb-5 text-sm text-fg-secondary">
+          Checking Search availability…
+        </p>
+      ) : null}
+      {state.online &&
+      (state.capabilityError ||
+        state.capabilities?.find === "unavailable" ||
+        state.capabilities?.ask === "unavailable") ? (
+        <div role="status" className="mb-5">
+          <p>
+            {state.capabilityError
+              ? failureCopy(state.capabilityError)
+              : state.capabilities?.find === "unavailable"
+                ? "Search is unavailable. Your query and scope are still here."
+                : "Ask is unavailable. Your search and scope are still here."}
+          </p>
+          <Button
+            variant="secondary"
+            className="min-h-11"
+            onClick={() => void session.loadCapabilities()}
+          >
+            Retry availability
+          </Button>
         </div>
       ) : null}
-
-      {searched && phase === "done" && items.length === 0 ? (
-        <EmptyState
-          icon={SearchX}
-          title={`Nothing saved matches “${view.q}”`}
-          description={
-            hasActiveFilters(view)
-              ? "Every filter narrows this further. Clearing them may bring the save back."
-              : "Try fewer words, or save something on the subject and search again."
-          }
-          action={
-            hasActiveFilters(view) ? (
+      {!state.intent ? (
+        <section aria-label="Recent searches" className="max-w-2xl pt-5">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <h2 className="font-serif text-2xl font-semibold">
+              Recent searches
+            </h2>
+            <Button
+              variant="ghost"
+              className="min-h-11"
+              onClick={() => void session.deleteHistory("clear")}
+            >
+              Clear recent searches
+            </Button>
+          </div>
+          {state.historyError ? (
+            <div role="status">
+              <p>{state.historyError}</p>
               <Button
-                variant="primary"
-                onClick={() =>
-                  go({ q: view.q, readStatus: "all", dateRange: "any" })
-                }
+                variant="secondary"
+                className="min-h-11"
+                onClick={() => void session.deleteHistory("retry")}
               >
-                Clear filters
+                Retry deletion
               </Button>
-            ) : undefined
-          }
-        />
-      ) : null}
+            </div>
+          ) : state.history.length ? (
+            <ul>
+              {state.history.map((r) => (
+                <li
+                  key={intentKey(r.intent)}
+                  className="flex items-center gap-3 border-b border-line py-3"
+                >
+                  <Button
+                    variant="ghost"
+                    className="min-h-11 min-w-0 flex-1 justify-start whitespace-normal text-left"
+                    onClick={() => {
+                      void session.replay(r.intent);
+                      writeRoute();
+                    }}
+                  >
+                    <span>
+                      <span className="block break-words font-medium">
+                        {r.intent.query}
+                      </span>
+                      <span className="block text-xs text-fg-secondary">
+                        {scopeLabel(r.intent.scope)}
+                      </span>
+                    </span>
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    className="min-h-11"
+                    aria-label={`Remove recent search ${r.intent.query}`}
+                    onClick={() =>
+                      void session.deleteHistory("remove", intentKey(r.intent))
+                    }
+                  >
+                    Remove
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-sm text-fg-secondary">No recent searches.</p>
+          )}
+          <p className="mt-5 text-xs text-fg-tertiary">
+            Up to 10 searches on this device for 30 days. Queries and filters
+            only.
+          </p>
+        </section>
+      ) : (
+        <div
+          className={`grid items-start gap-7 ${state.answer ? "lg:grid-cols-[minmax(0,1fr)_minmax(320px,.85fr)]" : "grid-cols-1"}`}
+        >
+          <section
+            aria-label="Search results"
+            className={state.answer ? "order-2 min-w-0 lg:order-1" : "min-w-0"}
+          >
+            <p className="mb-2 text-sm text-fg-secondary" role="status">
+              {state.phase === "loading" ? "Finding matches… " : ""}
+              {state.rows.length} saves loaded
+            </p>
+            {limited ? (
+              <div role="status" className="my-4 border-l-2 border-accent pl-4">
+                <p className="font-medium">Search is limited</p>
+                <p className="mt-1 text-sm text-fg-secondary">
+                  Literal: {state.page?.coverage.literal}. Related:{" "}
+                  {state.page?.coverage.semantic}.{" "}
+                  {state.page?.coverage.unembeddedSaves
+                    ? `${state.page.coverage.unembeddedSaves} saves have no current embeddings. `
+                    : ""}
+                  Coverage is incomplete.
+                </p>
+                <Button
+                  variant="ghost"
+                  className="min-h-11"
+                  onClick={() => void session.refresh()}
+                >
+                  Retry search
+                </Button>
+              </div>
+            ) : null}
+            {state.phase === "error" ? (
+              <div
+                role="status"
+                className="my-4 rounded-md border border-line p-4"
+              >
+                <h2 className="font-serif text-xl font-semibold">
+                  {state.changed
+                    ? "Your results need a refresh"
+                    : "Search is unavailable"}
+                </h2>
+                <p className="my-3 text-sm text-fg-secondary">
+                  {failureCopy(state.error, state.retryAfter)}
+                  {state.rows.length
+                    ? " Previously loaded rows remain here."
+                    : ""}
+                </p>
+                <Button
+                  variant="primary"
+                  className="min-h-11"
+                  onClick={() =>
+                    void (state.changed
+                      ? session.refresh()
+                      : state.moreFailed
+                        ? session.more()
+                        : session.refresh())
+                  }
+                >
+                  {state.changed ? "Refresh results" : "Retry Find"}
+                </Button>
+                {state.error === "NOT_FOUND" ? (
+                  <Button
+                    variant="ghost"
+                    className="min-h-11"
+                    onClick={() => {
+                      session.openFilters();
+                    }}
+                  >
+                    Reset filters
+                  </Button>
+                ) : null}
+              </div>
+            ) : null}
+            {state.rows.length ? (
+              <ul>
+                {state.rows.map((hit) => (
+                  <SearchV2Row
+                    key={hit.bookmarkId}
+                    hit={hit}
+                    evidenceRejected={state.rejectedTokens?.includes(
+                      hit.evidence.evidenceToken,
+                    )}
+                    onOpen={() => open(hit.bookmarkId)}
+                    onPreview={() =>
+                      void session.preview(
+                        hit.bookmarkId,
+                        hit.title,
+                        hit.domain,
+                        hit.evidence,
+                      )
+                    }
+                  />
+                ))}
+              </ul>
+            ) : state.phase === "ready" && !limited ? (
+              <div className="py-10">
+                <h2 className="font-serif text-2xl font-semibold">
+                  No matches in this scope
+                </h2>
+                <p className="my-3 text-sm text-fg-secondary">
+                  Try different words or adjust your filters.
+                </p>
+                <Button
+                  variant="secondary"
+                  className="min-h-11"
+                  onClick={() =>
+                    document.getElementById(SEARCH_INPUT_ID)?.focus()
+                  }
+                >
+                  Edit search
+                </Button>
+              </div>
+            ) : state.phase === "offline" ? (
+              <p>No previously loaded matches. Other saves may match online.</p>
+            ) : null}
+            {state.page?.hasMore && !state.changed ? (
+              <Button
+                variant="secondary"
+                className="mt-5 min-h-11"
+                disabled={!state.online || state.phase === "loading"}
+                onClick={() => void session.more()}
+              >
+                Load more matches
+              </Button>
+            ) : state.phase === "ready" && !limited && state.rows.length ? (
+              <p className="mt-5 text-sm text-fg-tertiary">
+                All available matches in this scope are loaded.
+              </p>
+            ) : null}
+          </section>
+          {state.answer ? (
+            <div className="order-1 min-w-0 lg:order-2">
+              <SearchV2Answer
+                answer={state.answer}
+                online={state.online}
+                canRetry={canAsk}
+                onStop={() => session.stopAsk()}
+                onRetry={() => void session.ask()}
+                onRemove={() => session.removeAnswer()}
+                onPreview={(source, evidence) =>
+                  void session.preview(
+                    source.bookmarkId,
+                    source.title,
+                    source.domain,
+                    evidence,
+                  )
+                }
+              />
+              {state.changed ? (
+                <Button
+                  variant="secondary"
+                  className="mt-4 min-h-11"
+                  onClick={() => void session.refresh()}
+                >
+                  Refresh results
+                </Button>
+              ) : null}
+            </div>
+          ) : null}
+        </div>
+      )}
+      <SearchFilters />
+      <SearchPreview onOpen={open} />
     </div>
   );
 }

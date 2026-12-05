@@ -38,6 +38,8 @@ describe("Bookmark Content Refactor Integration", () => {
     } as jest.Mocked<WebScrapingService>;
 
     mockContentChunkRepository = {
+      stageTextGeneration:jest.fn(async () => ({ generation:"fixture-generation",sourceVersion:"fixture-source",chunkIds:[] })),
+      publishTextGeneration:jest.fn(async () => true),
       createTextChunk: jest.fn(),
       updateTextChunkEmbedding: jest.fn(),
       findByScrapedContentId: jest.fn(),
@@ -158,7 +160,7 @@ describe("Bookmark Content Refactor Integration", () => {
 
       const after = (await service.findByIdAndUser(row.id, testUserId))!;
       expect(after.title).toBe("My own title");
-      expect(after.quickAccess).toBe("My own title");
+      expect(after.quickAccess).toBe("My own title https://example.com/slow");
       expect(after.metadata?.wordCount).toBe(4);
       expect(bookmark.title).toBe("example.com");
     });
@@ -556,6 +558,7 @@ describe("Bookmark Content Refactor Integration", () => {
             isArchived: true,
             isFavorite: true,
             title: "Owner retitled",
+            cosmicBriefSummary:"Owner revised brief",
           });
         }
         return original(input);
@@ -568,7 +571,7 @@ describe("Bookmark Content Refactor Integration", () => {
       expect(after!.isArchived).toBe(true);
       expect(after!.isFavorite).toBe(true);
       expect(after!.title).toBe("Owner retitled");
-      expect(after!.cosmicBriefSummary).toBe("Generated brief summary");
+      expect(after!.cosmicBriefSummary).toBe("Owner revised brief");
     });
 
     it("should support updating bookmark metadata without affecting scraped content", async () => {

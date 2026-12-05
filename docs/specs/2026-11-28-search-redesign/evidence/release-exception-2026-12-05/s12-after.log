@@ -1,0 +1,55 @@
+bun test v1.3.11 (af24e281)
+
+scripts/search-release/api-spec.test.ts:
+(pass) preserves exact runtime token keys through deployment with logging false [0.29ms]
+(pass) preserves exact runtime token keys through deployment with logging true [0.69ms]
+(pass) rejects missing, malformed and mismatched token maps before writing a deployment spec [0.17ms]
+
+scripts/search-release/qualification.test.ts:
+(pass) rejects development Related recovery failure at qualification [5.17ms]
+(pass) rejects development Related recovery failure at judge-only [194.94ms]
+(pass) rejects development Related recovery failure at judge-only-existing [196.23ms]
+(pass) rejects unsigned, stale, foreign-candidate and tampered evidence intake [1.63ms]
+(pass) keeps simulator, incomplete human observations and missing numeric capacity receipts closed [0.17ms]
+
+scripts/search-release/readiness.test.ts:
+(pass) Search publication fails closed > rejects missing, mismatched and stale receipts before any live publication [0.28ms]
+
+scripts/search-release/authorization.test.ts:
+(pass) Registered documented exception > accepts the registered unqualified receipt with real safety prerequisites and PR280 provenance [0.27ms]
+(pass) Registered documented exception > requires explicit policy selection and both independent feature flags [0.10ms]
+(pass) Registered documented exception > rejects missing, unregistered, foreign, expired and forged exception authorization [0.43ms]
+(pass) Registered documented exception > rejects wrong GitHub merge sha [0.06ms]
+(pass) Registered documented exception > rejects wrong GitHub merge PR
+(pass) Registered documented exception > rejects wrong GitHub merge unmerged [0.04ms]
+(pass) Registered documented exception > rejects wrong GitHub merge branch
+(pass) Registered documented exception > rejects wrong GitHub merge repository
+(pass) Registered documented exception > retains trusted artifact and main workflow checks for expiredArtifact [0.06ms]
+(pass) Registered documented exception > retains trusted artifact and main workflow checks for wrongProducerSha
+(pass) Registered documented exception > retains trusted artifact and main workflow checks for foreignBranch
+(pass) Registered documented exception > retains trusted artifact and main workflow checks for failedWorkflow
+(pass) Registered documented exception > retains trusted artifact and main workflow checks for untrustedWorkflow
+(pass) Registered documented exception > keeps backend dirty safety closed
+(pass) Registered documented exception > keeps backend invalid safety closed
+(pass) Registered documented exception > keeps backend preChangeFinalizers safety closed
+(pass) Registered documented exception > keeps image, migration, model, key and replica safety closed [0.26ms]
+(pass) Normal qualified authorization stays required > accepts qualified authorization and its trusted qualification artifact provenance [0.08ms]
+(pass) Normal qualified authorization stays required > still rejects missing normal independentHeldout qualification [0.01ms]
+(pass) Normal qualified authorization stays required > still rejects missing normal humanGrounding qualification
+(pass) Normal qualified authorization stays required > still rejects missing normal ownerAndEvidence qualification
+(pass) Normal qualified authorization stays required > still rejects missing normal linuxCapacity qualification
+(pass) Normal qualified authorization stays required > still rejects missing normal physicalIosProxy qualification
+(pass) Normal qualified authorization stays required > still rejects missing normal physicalAndroidProxy qualification
+(pass) Normal qualified authorization stays required > still rejects missing normal spokenAccessibility qualification [0.02ms]
+(pass) Normal qualified authorization stays required > still rejects missing normal readerReturn qualification
+(pass) Normal qualified authorization stays required > still rejects missing normal legacyInstalledApi qualification
+(pass) Normal qualified authorization stays required > still rejects missing normal newClientOldApi qualification
+(pass) Normal qualified authorization stays required > still rejects missing normal mixedRollout qualification
+(pass) Normal qualified authorization stays required > still rejects missing normal v2Rollback qualification [0.02ms]
+(pass) Normal qualified authorization stays required > keeps failed recovery, absent metrics and exception policy out of the normal path [0.03ms]
+(pass) fresh publication re-probes every configured replica with authenticated capabilities [0.36ms]
+
+ 41 pass
+ 0 fail
+ 119 expect() calls
+Ran 41 tests across 4 files. [737.00ms]

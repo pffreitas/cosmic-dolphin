@@ -1,0 +1,69 @@
+$ jest --passWithNoTests --runInBand --runTestsByPath lib/__tests__/search-controller.test.ts lib/__tests__/search-offline.test.ts
+FAIL lib/__tests__/search-controller.test.ts
+  ● natural blank deletion cancels held Find and rejects its late rows without losing filters
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+       98 |   await settle();
+       99 |   controller.draft("");
+    > 100 |   expect(signal?.aborted).toBe(true);
+          |                           ^
+      101 |   expect(controller.getSnapshot()).toMatchObject({ phase: "idle", draft: "", scope: scoped.scope, hits: [] });
+      102 |   expect(controller.getSnapshot().intent).toBeUndefined();
+      103 |   release({ ...page(), intent: scoped });
+
+      at Object.toBe (lib/__tests__/search-controller.test.ts:100:27)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● natural whitespace deletion cancels held Ask and rejects late prose
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      123 |   const runId = controller.getSnapshot().ask!.runId;
+      124 |   controller.draft(" \t ");
+    > 125 |   expect(signal?.aborted).toBe(true);
+          |                           ^
+      126 |   expect(controller.getSnapshot()).toMatchObject({ phase: "idle", draft: "", scope: scoped.scope, hits: [] });
+      127 |   expect(controller.getSnapshot().ask).toBeUndefined();
+      128 |   deliver({ event: "delta", runId, sequence: 2, text: "late prose [1]" });
+
+      at Object.toBe (lib/__tests__/search-controller.test.ts:125:27)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL lib/__tests__/search-offline.test.ts
+  ● retains canonical online tag scopes offline and deduplicates folded vocabulary
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 3
+    + Received  + 1
+
+    - Array [
+    -   "save-001",
+    - ]
+    + Array []
+
+      17 |   for (const tag of ["important", "café", "Cafe\u0301"]) {
+      18 |     const result = offlineFind("owner", { query: "saved", scope: { ...globalSearchScope(), tag } }, records, "now");
+    > 19 |     expect(result.hits.map((hit) => hit.bookmarkId)).toEqual(["save-001"]);
+         |                                                      ^
+      20 |     expect(result.tags.map((choice) => choice.id)).toEqual(["café", "important"]);
+      21 |   }
+      22 | });
+
+      at Object.toEqual (lib/__tests__/search-offline.test.ts:19:54)
+
+Test Suites: 2 failed, 2 total
+Tests:       3 failed, 10 passed, 13 total
+Snapshots:   0 total
+Time:        0.788 s, estimated 1 s
+Ran all test suites within paths "lib/__tests__/search-controller.test.ts", "lib/__tests__/search-offline.test.ts".
+error: script "test" exited with code 1

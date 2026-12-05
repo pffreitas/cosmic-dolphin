@@ -1,5 +1,8 @@
-import { Kysely, sql } from "kysely";
+import { Kysely, sql, Transaction } from "kysely";
 import { BaseRepository } from "./base.repository";
+import { randomUUID } from "node:crypto";
+import { SearchWriterSourceConflict } from "./search-projection";
+import type { ChunkResult } from "../services/chunking.service";
 import {
   Database,
   ContentChunk,
@@ -25,10 +28,13 @@ export interface CreateTextChunkData {
 }
 
 export interface ContentChunkRepository {
+  stageTextGeneration(sourceId: string, text: string, chunks: ChunkResult[], expectedSourceVersion: string, ownerId: string): Promise<{ generation: string; sourceVersion: string; chunkIds: string[] }>;
+  publishTextGeneration(sourceId: string, sourceVersion: string, generation: string, model: string, expectedCount: number, ownerId: string): Promise<boolean>;
   createTextChunk(data: CreateTextChunkData): Promise<TypeScriptTextChunk>;
   updateTextChunkEmbedding(
     chunkId: string,
-    embedding: number[]
+    embedding: number[],
+    model?: string
   ): Promise<void>;
   findByScrapedContentId(
     scrapedContentId: string
@@ -50,6 +56,43 @@ export class ContentChunkRepositoryImpl
 {
   constructor(db: Kysely<Database>) {
     super(db);
+  }
+
+  private async lockSource(trx: Transaction<Database>, sourceId: string, ownerId: string) {
+    const pointer=await trx.selectFrom("scraped_url_contents").select("bookmark_id").where("id","=",sourceId).executeTakeFirst();
+    if(!pointer) return null;
+    const owner=await trx.selectFrom("bookmarks").select("id").where("id","=",pointer.bookmark_id).where("user_id","=",ownerId).forUpdate().executeTakeFirst();
+    if(!owner) return null;
+    return await trx.selectFrom("scraped_url_contents").selectAll().where("id","=",sourceId).where("bookmark_id","=",pointer.bookmark_id).forUpdate().executeTakeFirst() ?? null;
+  }
+  async stageTextGeneration(sourceId: string, text: string, chunks: ChunkResult[], expectedSourceVersion: string, ownerId: string) {
+    return this.db.transaction().execute(async trx => {
+      const source=await this.lockSource(trx,sourceId,ownerId);
+      if(!source || source.search_source_version!==expectedSourceVersion || source.search_text!==text) throw new SearchWriterSourceConflict();
+      const points=Array.from(text),generation=randomUUID(),chunkIds:string[]=[];
+      for(const chunk of chunks) {
+        if(chunk.startPosition<0 || chunk.endPosition>points.length || chunk.endPosition<=chunk.startPosition || points.slice(chunk.startPosition,chunk.endPosition).join("")!==chunk.content) throw new Error("Invalid source chunk offsets");
+        const base=await trx.insertInto("content_chunks").values({ scraped_content_id:sourceId,chunk_type:"text",index:chunk.index,size:chunk.size,start_position:chunk.startPosition,end_position:chunk.endPosition,source_version:source.search_source_version,generation }).returning("id").executeTakeFirstOrThrow();
+        await trx.insertInto("text_chunks").values({ chunk_id:base.id,content:chunk.content }).execute();chunkIds.push(base.id);
+      }
+      return { generation,sourceVersion:source.search_source_version,chunkIds };
+    });
+  }
+  async publishTextGeneration(sourceId: string, sourceVersion: string, generation: string, model: string, expectedCount: number, ownerId: string): Promise<boolean> {
+    return this.db.transaction().execute(async trx => {
+      const source=await this.lockSource(trx,sourceId,ownerId);
+      if(!source || source.search_source_version!==sourceVersion) return false;
+      const chunks=await trx.selectFrom("content_chunks as c").innerJoin("text_chunks as t","t.chunk_id","c.id").select(["c.index","c.start_position","c.end_position","c.source_version","t.content","t.embedding_model"]).where("c.scraped_content_id","=",sourceId).where("c.generation","=",generation).where("t.embedding","is not",null).where(sql<boolean>`vector_norm(t.embedding)>0`).orderBy("c.index").execute();
+      const points=Array.from(source.search_text ?? "");let covered=0;
+      if(!Number.isInteger(expectedCount) || expectedCount<1 || chunks.length!==expectedCount) return false;
+      for(const [index,chunk] of chunks.entries()) {
+        if(chunk.index!==index || chunk.source_version!==sourceVersion || chunk.embedding_model!==model || chunk.start_position<0 || chunk.end_position<=covered || chunk.end_position>points.length || points.slice(chunk.start_position,chunk.end_position).join("")!==chunk.content || points.slice(covered,chunk.start_position).join("").trim()) return false;
+        covered=chunk.end_position;
+      }
+      if(covered!==points.length) return false;
+      await trx.updateTable("scraped_url_contents").set({ active_chunk_generation:generation }).where("id","=",sourceId).execute();
+      await trx.deleteFrom("content_chunks").where("scraped_content_id","=",sourceId).where("chunk_type","=","text").where("generation","is distinct from",generation).execute();return true;
+    });
   }
 
   async createTextChunk(
@@ -98,11 +141,13 @@ export class ContentChunkRepositoryImpl
 
   async updateTextChunkEmbedding(
     chunkId: string,
-    embedding: number[]
+    embedding: number[],
+    model?: string
   ): Promise<void> {
+    if(embedding.length!==1536 || embedding.some(value => !Number.isFinite(value)) || !embedding.some(value => value!==0)) throw new Error("Invalid Search embedding vector");
     return this.executeQuery(async () => {
       const vectorStr = `[${embedding.join(",")}]`;
-      await sql`UPDATE text_chunks SET embedding = ${vectorStr}::vector WHERE chunk_id = ${chunkId}`.execute(
+      await sql`UPDATE text_chunks SET embedding = ${vectorStr}::vector, embedding_model=${model ?? null} WHERE chunk_id = ${chunkId}`.execute(
         this.db
       );
     }, "updateTextChunkEmbedding");

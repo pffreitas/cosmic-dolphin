@@ -1,64 +1,70 @@
-import React from 'react';
-import { act, render, waitFor } from '@testing-library/react-native';
+import React from "react";
+import { act, render, waitFor } from "@testing-library/react-native";
 
-import { AuthProvider, useAuth } from '../AuthContext';
-import { ShareKeyManager } from '@/lib/share-key';
-import type { SharedShareKey } from '@/lib/share-key';
-import { supabase } from '@/lib/supabase';
-import { clearBookmarkCache } from '@/lib/bookmark-cache';
+import { AuthProvider, useAuth } from "../AuthContext";
+import { ShareKeyManager } from "@/lib/share-key";
+import type { SharedShareKey } from "@/lib/share-key";
+import { supabase } from "@/lib/supabase";
+import { clearBookmarkCache } from "@/lib/bookmark-cache";
+import { searchHistory, globalSearchScope } from "@/lib/search-history";
 
-jest.mock('@/lib/bookmark-cache', () => ({
+jest.mock("@/lib/bookmark-cache", () => ({
   clearBookmarkCache: jest.fn(),
 }));
 
-jest.mock('@/lib/supabase', () => ({
+jest.mock("@/lib/supabase", () => ({
   supabase: {
     auth: {
       getSession: jest.fn(),
       onAuthStateChange: jest.fn(),
       signOut: jest.fn(),
+      signInWithPassword: jest.fn(async () => ({ error: null })),
     },
   },
 }));
 
-jest.mock('expo-auth-session', () => ({
-  makeRedirectUri: jest.fn(() => 'cosmicdolphin://auth/callback'),
+jest.mock("expo-auth-session", () => ({
+  makeRedirectUri: jest.fn(() => "cosmicdolphin://auth/callback"),
 }));
 
-jest.mock('expo-auth-session/build/QueryParams', () => ({
+jest.mock("expo-auth-session/build/QueryParams", () => ({
   getQueryParams: jest.fn(() => ({ params: {}, errorCode: null })),
 }));
 
-jest.mock('expo-web-browser', () => ({
+jest.mock("expo-web-browser", () => ({
   maybeCompleteAuthSession: jest.fn(),
   openAuthSessionAsync: jest.fn(),
 }));
 
-jest.mock('expo-linking', () => ({
+jest.mock("expo-linking", () => ({
   addEventListener: jest.fn(() => ({ remove: jest.fn() })),
   getInitialURL: jest.fn(() => Promise.resolve(null)),
 }));
 
-const userId = 'user-1';
+const userId = "user-1";
 
-function CaptureAuth({ onValue }: { onValue: (value: ReturnType<typeof useAuth>) => void }) {
+function CaptureAuth({
+  onValue,
+}: {
+  onValue: (value: ReturnType<typeof useAuth>) => void;
+}) {
   const auth = useAuth();
   onValue(auth);
   return null;
 }
 
-describe('AuthProvider cache cleanup', () => {
+describe("AuthProvider cache cleanup", () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    jest.spyOn(console, 'log').mockImplementation(() => {});
-    jest.spyOn(console, 'error').mockImplementation(() => {});
+    jest.spyOn(console, "log").mockImplementation(() => {});
+    jest.spyOn(console, "error").mockImplementation(() => {});
 
     (supabase.auth.getSession as jest.Mock).mockResolvedValue({
       data: {
         session: {
           user: {
             id: userId,
-            email: 'user@example.com',
+            email: "user@example.com",
           },
         },
       },
@@ -78,20 +84,46 @@ describe('AuthProvider cache cleanup', () => {
     jest.restoreAllMocks();
   });
 
-  it('clears the signed-in user bookmark cache after sign out', async () => {
+  it("clears the signed-in user bookmark cache after sign out", async () => {
     let authValue: ReturnType<typeof useAuth> | undefined;
 
     let item: SharedShareKey | null = null;
-    const shareKeys = new ShareKeyManager({ apiBaseUrl: "https://fixture.invalid", api: {
-      issue: async () => ({ id: "fixture-key-id", key: `cdsk_${"a".repeat(43)}` }), revoke: async () => {},
-    }, storage: { read: async () => item, write: async value => { item = value; }, remove: async () => { item = null; }, deviceId: async () => "fixture-installation" } });
+    const shareKeys = new ShareKeyManager({
+      apiBaseUrl: "https://fixture.invalid",
+      api: {
+        issue: async () => ({
+          id: "fixture-key-id",
+          key: `cdsk_${"a".repeat(43)}`,
+        }),
+        revoke: async () => {},
+      },
+      storage: {
+        read: async () => item,
+        write: async (value) => {
+          item = value;
+        },
+        remove: async () => {
+          item = null;
+        },
+        deviceId: async () => "fixture-installation",
+      },
+    });
     render(
       <AuthProvider shareKeys={shareKeys}>
-        <CaptureAuth onValue={(value) => { authValue = value; }} />
-      </AuthProvider>
+        <CaptureAuth
+          onValue={(value) => {
+            authValue = value;
+          }}
+        />
+      </AuthProvider>,
     );
 
     await waitFor(() => expect(authValue?.isLoading).toBe(false));
+    await searchHistory.commit(
+      userId,
+      { query: "private recent", scope: globalSearchScope() },
+      () => true,
+    );
 
     await act(async () => {
       await authValue!.signOut();
@@ -99,5 +131,59 @@ describe('AuthProvider cache cleanup', () => {
 
     expect(supabase.auth.signOut).toHaveBeenCalled();
     expect(clearBookmarkCache).toHaveBeenCalledWith(userId);
+    expect(await searchHistory.load(userId)).toEqual([]);
+  });
+
+  it("retains continuing-session bootstrap history and erases it on an explicit same-owner sign-in", async () => {
+    await searchHistory.commit(
+      userId,
+      { query: "prior session", scope: globalSearchScope() },
+      () => true,
+    );
+    let authValue: ReturnType<typeof useAuth> | undefined;
+    const shareKeys = new ShareKeyManager({
+      apiBaseUrl: "https://fixture.invalid",
+      api: {
+        issue: async () => ({
+          id: "fixture-key-id",
+          key: `cdsk_${"a".repeat(43)}`,
+        }),
+        revoke: async () => {},
+      },
+      storage: {
+        read: async () => null,
+        write: async () => {},
+        remove: async () => {},
+        deviceId: async () => "fixture-installation",
+      },
+    });
+    render(
+      <AuthProvider shareKeys={shareKeys}>
+        <CaptureAuth
+          onValue={(value) => {
+            authValue = value;
+          }}
+        />
+      </AuthProvider>,
+    );
+    await waitFor(() => expect(authValue?.isLoading).toBe(false));
+    expect(await searchHistory.load(userId)).toHaveLength(1);
+    const generation = authValue!.ownerEpoch;
+    act(() => authValue!.requireSignIn());
+    expect(authValue!.isReauthenticating).toBe(true);
+    await act(async () => {
+      await authValue!.signInWithEmail(
+        "fixture@example.invalid",
+        "fixture-password",
+      );
+    });
+    const callback = (supabase.auth.onAuthStateChange as jest.Mock).mock
+      .calls[0][0];
+    await act(async () => {
+      await callback("SIGNED_IN", { user: { id: userId } });
+    });
+    expect(await searchHistory.load(userId)).toEqual([]);
+    expect(authValue!.ownerEpoch).toBeGreaterThan(generation);
+    expect(authValue!.isReauthenticating).toBe(false);
   });
 });

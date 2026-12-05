@@ -24,7 +24,7 @@ const services = { bookmark, webScraping, shareKey: new ShareKeyServiceImpl(new 
 } as unknown as ServiceContainer;
 /** Bookmark ids with a message waiting in the real `bookmarks` queue. */
 async function queuedBookmarkIds(): Promise<string[]> {
-  const result = await sql<{ id: string }>`SELECT message->'data'->>'bookmarkId' AS id FROM pgmq.q_bookmarks ORDER BY msg_id`.execute(db);
+  const result = await sql<{ id: string }>`SELECT message->'data'->>'bookmarkId' AS id FROM pgmq.q_bookmarks WHERE message->>'type'='bookmark_process' ORDER BY msg_id`.execute(db);
   return result.rows.map(row => row.id);
 }
 let app: FastifyInstance; let address: string; let owner: string; let zone: string;
@@ -36,8 +36,10 @@ const authenticate = async (request: FastifyRequest, reply: FastifyReply) => {
 };
 beforeAll(async () => {
   await utils.waitForConnection();
-  expect(process.env.DATABASE_URL).toBe("postgres://postgres:postgres@127.0.0.1:5433/postgres");
-  expect(process.env.NODE_ENV).toBe("test"); expect(process.env.COMPOSE_PROJECT_NAME).toBe("cosmic-dolphin");
+  const target=new URL(process.env.DATABASE_URL!);
+  expect(target.hostname).toBe("127.0.0.1");expect(target.username).toBe("postgres");expect(target.pathname).toBe("/postgres");
+  expect(target.port).toBe(process.env.TEST_DB_ALLOWED_PORT || "5433");
+  expect(process.env.NODE_ENV).toBe("test"); expect(process.env.COMPOSE_PROJECT_NAME).toBeTruthy();
   zone = (await sql<{ name: string }>`SELECT name FROM pg_timezone_names WHERE name IN ('UTC','Pacific/Honolulu','Asia/Tokyo') AND (now() AT TIME ZONE name)::time >= time '06:00' LIMIT 1`.execute(db)).rows[0].name;
   app = Fastify({ logger: { serializers: { error: (error: any) => ({ message: error?.message, code: error?.code, causeMessage: error?.cause?.message, causeCode: error?.cause?.code }) }, stream: { write: (line: string) => logs.push(JSON.parse(line)) } } });
   app.addHook("onRequest", restrictShareKeyRoutes);
@@ -93,7 +95,7 @@ async function receipt(name: string, fields: Record<string, unknown>) {
   const snapshot = await sourceReceipt();
   await mkdir(process.env.T10_RECEIPT_DIR, { recursive: true });
   await writeFile(resolve(process.env.T10_RECEIPT_DIR, `${name}.json`), JSON.stringify({ ...snapshot,
-    dbHost: "127.0.0.1:5433", apiHost: address, authProof: "Isolated fictional owner boundary, not normal issuer", ...fields }, null, 2));
+    dbHost: new URL(process.env.DATABASE_URL!).host, apiHost: address, authProof: "Isolated fictional owner boundary, not normal issuer", ...fields }, null, 2));
 }
 
 it("keeps the same five server slots/reasons across capture, two done writes and a second client", async () => {

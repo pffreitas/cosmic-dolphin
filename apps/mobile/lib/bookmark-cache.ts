@@ -130,6 +130,13 @@ export async function getCachedLibrary(userId: string): Promise<Bookmark[]> {
   return bookmarks.filter((bookmark): bookmark is Bookmark => bookmark !== null);
 }
 
+export async function getCachedSearchLibrary(userId: string) {
+  const index = await readIndex(userId);
+  const records = await Promise.all(index.bookmarkIds.map(id => readRecord(userId, id)));
+  return { cachedAt: index.cachedAt, bookmarks: records.flatMap(record =>
+    record?.bookmark.userId === userId ? [record.bookmark] : []) };
+}
+
 export async function cacheBookmarks(
   userId: string,
   bookmarks: Bookmark[]

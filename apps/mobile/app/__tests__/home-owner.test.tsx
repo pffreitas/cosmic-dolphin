@@ -11,6 +11,7 @@ import HomeScreen from "../(tabs)/index";
 
 let mockSession: any;
 let mockAuthChange: (event: string, session: any) => void;
+jest.mock('@/contexts/SearchContext', () => ({ useNativeSearch: () => ({ controller: { fresh: jest.fn() } }) }));
 jest.mock("@/lib/supabase", () => ({ supabase: { auth: {
   getSession: jest.fn(async () => ({ data: { session: mockSession } })),
   onAuthStateChange: jest.fn(callback => { mockAuthChange = callback; return { data: { subscription: { unsubscribe: jest.fn() } } }; }),

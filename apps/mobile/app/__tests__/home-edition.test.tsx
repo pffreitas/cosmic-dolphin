@@ -8,6 +8,7 @@ import { MobileAPI } from "@/lib/mobile-api";
 import type { Bookmark, FeedItem } from "@cosmic-dolphin/api-client";
 const mockSave = jest.fn(async () => "capture");
 const mockAcknowledge = jest.fn();
+jest.mock('@/contexts/SearchContext', () => ({ useNativeSearch: () => ({ controller: { fresh: jest.fn() } }) }));
 jest.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: { id: "reader", email: "reader@example.invalid", user_metadata: { full_name: "Paulo Freitas" } } }) }));
 jest.mock("@/contexts/PreferencesContext", () => ({ usePreferences: () => ({ appearance: "light" }) }));
 jest.mock("@/contexts/CaptureContext", () => ({ useCaptures: () => ({ captures: [], save: mockSave, confirm: jest.fn(), acknowledge: mockAcknowledge, revision: 0, drain: jest.fn(async () => {}) }) }));
@@ -101,15 +102,12 @@ it("keeps the ranking reason server-side: Home shows neither it nor a disclosure
   expect(screen.queryByText("The exact server-written reason.")).toBeNull();
   expect(screen.queryByRole("button", { name: "Why this appeared" })).toBeNull();
 });
-it("saves directly from the omnibox and keeps keyword search separate", async () => {
+it("opens global Search from one header action while Save stays separate", async () => {
   const route = home(); await screen.findByText("Article lead");
-  const input = screen.getByLabelText("Paste a link to save it, or search your library");
-  fireEvent.changeText(input, "https://example.com/article");
-  fireEvent(input, "submitEditing");
-  await waitFor(() => expect(mockSave).toHaveBeenCalledWith(expect.objectContaining({ sourceUrl: "https://example.com/article" })));
-  expect(input.props.value).toBe("");
-  fireEvent.changeText(input, "agent memory"); fireEvent(input, "submitEditing");
+  expect(screen.queryByLabelText("Paste a link to save it, or search your library")).toBeNull();
+  fireEvent.press(screen.getByLabelText("Search all your saves"));
   await screen.findByText("Search destination"); expect(route.getPathname()).toBe("/search");
+  expect(mockSave).not.toHaveBeenCalled();
 });
 it("validates the first-save field, then submits the URL through the real capture boundary", async () => {
   (MobileAPI.feed as jest.Mock).mockResolvedValue({ items: [] });

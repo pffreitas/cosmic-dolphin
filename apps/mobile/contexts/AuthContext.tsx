@@ -9,6 +9,7 @@ import { Alert, AppState, Platform } from 'react-native';
 import { shareKeys as defaultShareKeys } from '@/lib/share-key-client';
 import type { ShareKeyManager } from '@/lib/share-key';
 import { clearBookmarkCache } from '@/lib/bookmark-cache';
+import { searchHistory } from '@/lib/search-history';
 
 // Required for web only
 WebBrowser.maybeCompleteAuthSession();
@@ -24,6 +25,8 @@ type AuthContextType = {
   signOut: () => Promise<void>;
   signOutBusy: boolean;
   signOutError: string;
+  isReauthenticating: boolean;
+  requireSignIn: () => void;
   sendMagicLink: (email: string) => Promise<void>;
 };
 
@@ -42,7 +45,9 @@ export function AuthProvider({ children, shareKeys = defaultShareKeys }: { child
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [ownerEpoch, setOwnerEpoch] = useState(0);
+  const [isReauthenticating, setIsReauthenticating] = useState(false);
   const owner = useRef<string | null>(null);
+  const explicitSignIn = useRef(false);
   const observeSession = React.useCallback((next: Session | null) => {
     const id = next?.user.id ?? null;
     if (owner.current !== id) {
@@ -92,6 +97,7 @@ export function AuthProvider({ children, shareKeys = defaultShareKeys }: { child
     const { access_token, refresh_token } = params;
 
     if (!access_token) return null;
+    explicitSignIn.current = true;
 
     const { data, error } = await supabase.auth.setSession({
       access_token,
@@ -163,6 +169,15 @@ export function AuthProvider({ children, shareKeys = defaultShareKeys }: { child
           hasSession: !!session,
           userEmail: session?.user?.email 
         });
+        if (event === 'SIGNED_IN' && session && (explicitSignIn.current || owner.current !== session.user.id)) {
+          if (owner.current === session.user.id) setOwnerEpoch(epoch => epoch + 1);
+          void searchHistory.purge(session.user.id).catch(() => {});
+          explicitSignIn.current = false;
+        }
+        if (event === 'SIGNED_OUT' && owner.current) {
+          void searchHistory.purge(owner.current).catch(() => {});
+        }
+        if (event === 'SIGNED_IN' || event === 'SIGNED_OUT') setIsReauthenticating(false);
         observeSession(session);
         setIsLoading(false);
       }
@@ -176,6 +191,7 @@ export function AuthProvider({ children, shareKeys = defaultShareKeys }: { child
 
   // Sign in with Google OAuth
   const signInWithGoogle = async () => {
+    explicitSignIn.current = true;
     try {
       const { data, error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
@@ -206,6 +222,7 @@ export function AuthProvider({ children, shareKeys = defaultShareKeys }: { child
 
   // Sign in with email and password
   const signInWithEmail = async (email: string, password: string) => {
+    explicitSignIn.current = true;
     try {
       const { error } = await supabase.auth.signInWithPassword({
         email,
@@ -251,6 +268,7 @@ export function AuthProvider({ children, shareKeys = defaultShareKeys }: { child
     if (!signedInUserId) return Promise.resolve();
     setSignOutBusy(true);
     setSignOutError('');
+    void searchHistory.purge(signedInUserId).catch(() => {});
     const pending = shareKeys.signOut(signedInUserId, async () => {
       const { error } = await supabase.auth.signOut();
       if (error) throw error;
@@ -268,6 +286,7 @@ export function AuthProvider({ children, shareKeys = defaultShareKeys }: { child
 
   // Send magic link
   const sendMagicLink = async (email: string) => {
+    explicitSignIn.current = true;
     try {
       const { error } = await supabase.auth.signInWithOtp({
         email,
@@ -300,6 +319,8 @@ export function AuthProvider({ children, shareKeys = defaultShareKeys }: { child
     signOut,
     signOutBusy,
     signOutError,
+    isReauthenticating,
+    requireSignIn: () => setIsReauthenticating(true),
     sendMagicLink,
   };
 

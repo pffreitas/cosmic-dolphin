@@ -856,6 +856,111 @@
       "purpose": "Current main integration, exact candidate verification and PR-readiness state.",
       "task": true,
       "maxBytes": 6000
+    },
+    "docs/specs/2026-11-28-search-redesign.md": {
+      "status": "active",
+      "purpose": "Approved Search redesign requirements, Studio/header-only amendments and implementation authority.",
+      "maxBytes": 65000,
+      "code": [
+        "packages/apispec/search.tsp",
+        "apps/api/src/routes/search.ts",
+        "packages/shared/src/services/search.service.ts",
+        "apps/web/components/search/search-view.tsx",
+        "apps/mobile/app/search.tsx"
+      ]
+    },
+    "docs/specs/2026-11-28-search-redesign/implementation.md": {
+      "status": "active",
+      "purpose": "Current Search implementation state and approval scope.",
+      "maxBytes": 6000,
+      "task": true
+    },
+    "docs/specs/2026-11-28-search-redesign/implementation-history.md": {
+      "status": "historical",
+      "purpose": "Dated Search approval and execution receipts; not current task instructions."
+    },
+    "docs/audits/search/2026-11-28/inventory.md": {
+      "status": "historical",
+      "purpose": "Frozen Search audit at 775674e; historical source evidence, not runtime or execution authority."
+    },
+    "docs/audits/search/2026-11-28/desktop.md": {
+      "status": "historical",
+      "purpose": "Frozen Search audit at 775674e; historical source evidence, not runtime or execution authority."
+    },
+    "docs/audits/search/2026-11-28/mobile-web.md": {
+      "status": "historical",
+      "purpose": "Frozen Search audit at 775674e; historical source evidence, not runtime or execution authority."
+    },
+    "docs/audits/search/2026-11-28/native.md": {
+      "status": "historical",
+      "purpose": "Frozen Search audit at 775674e; historical source evidence, not runtime or execution authority."
+    },
+    "docs/specs/2026-11-28-search-redesign/coverage.md": {
+      "status": "active",
+      "purpose": "Search requirement coverage and remaining implementation proof.",
+      "maxBytes": 26000
+    },
+    "docs/specs/2026-11-28-search-redesign/verification.md": {
+      "status": "historical",
+      "purpose": "Dated Search implementation checks and explicit proof limits.",
+      "maxBytes": 16000,
+      "code": [
+        "scripts/search-capacity.ts",
+        "scripts/search-capacity-runtime.ts",
+        "scripts/serve-search-fixture.ts"
+      ]
+    },
+    "scripts/fixtures/search/README.md": {
+      "status": "active",
+      "purpose": "Search evaluation fixture provenance and execution protocol.",
+      "maxBytes": 16000,
+      "code": [
+        "scripts/evaluate-search.ts",
+        "scripts/evaluation.test.ts",
+        "packages/shared/src/services/search-evaluation.ts"
+      ]
+    },
+    "scripts/search-release/README.md": {
+      "status": "active",
+      "purpose": "Search readiness evidence and publication protocol.",
+      "maxBytes": 20000,
+      "code": [
+        "scripts/search-release/collect-readiness.ts",
+        "scripts/search-release/readiness.ts",
+        "scripts/search-release/qualify.ts",
+        "scripts/search-release/readiness.test.ts",
+        "scripts/search-release/qualification.test.ts"
+      ]
+    },
+    "docs/specs/2026-11-28-search-redesign/review-r1.md": {
+      "status": "historical",
+      "purpose": "Independent whole-feature Search review at bbccddd2, with stable findings and proof limits.",
+      "maxBytes": 42000
+    },
+    "docs/specs/2026-11-28-search-redesign/corrections-r1.md": {
+      "status": "historical",
+      "purpose": "Executed Search review corrections and exact regression inputs; independent approval is separate.",
+      "maxBytes": 38000
+    },
+    "docs/specs/2026-11-28-search-redesign/review-r2.md": {
+      "status": "historical",
+      "purpose": "Independent Search correction approval at76e04381 and explicit activation proof limits.",
+      "maxBytes": 24000
+    },
+    "docs/specs/2026-11-28-search-redesign/release-2026-12-05.md": {
+      "status": "active",
+      "purpose": "Current authorized Search release and remaining publication decision.",
+      "maxBytes": 9000
+    },
+    "docs/specs/2026-11-28-search-redesign/review-r3.md": {
+      "status": "historical",
+      "purpose": "Independent Search release-input review atc5a80e2a and S12 reproduction.",
+      "maxBytes": 24000
+    },
+    "docs/specs/2026-11-28-search-redesign/review-r4.md": {
+      "status": "historical",
+      "purpose": "Focused S12 correction approval at a3744130; production proof remains separate.",
+      "maxBytes": 18000
     }
   },
   "typecheckExceptions": {}

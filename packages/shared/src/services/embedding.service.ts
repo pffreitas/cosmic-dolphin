@@ -17,6 +17,7 @@ export interface EmbeddingsResult {
 }
 
 export interface EmbeddingCallOptions {
+  maxRetries?: number;
   /** Aborts the provider request; a run's deadline reaches it through this. */
   signal?: AbortSignal;
 }
@@ -66,6 +67,7 @@ export class EmbeddingServiceImpl implements EmbeddingService {
       model: this.model,
       value: text,
       abortSignal: options.signal,
+      maxRetries: options.maxRetries,
     });
 
     const usage = toProcessingUsage(
@@ -95,6 +97,7 @@ export class EmbeddingServiceImpl implements EmbeddingService {
       model: this.model,
       values: texts,
       abortSignal: options.signal,
+      maxRetries: options.maxRetries,
     });
 
     const usage = toProcessingUsage(

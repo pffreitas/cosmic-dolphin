@@ -10,6 +10,7 @@ export class AppController {
       status: "ok",
       timestamp: new Date().toISOString(),
       service: "worker",
+      buildSha:process.env.BUILD_SHA || "unknown",
     };
   }
 }

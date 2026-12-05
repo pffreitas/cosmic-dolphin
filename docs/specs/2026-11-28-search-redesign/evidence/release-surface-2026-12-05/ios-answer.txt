@@ -1,0 +1,25 @@
+Page: com.cosmicdolphin.app
+App: com.cosmicdolphin.app
+Snapshot: 21 visible nodes
+@e1 [application] "Cosmic Dolphin"
+@e2 [button] "Go back"
+@e3 [text] "Search"
+@e4 [text-field] "starter" [editable]
+@e5 [button] "Clear search"
+@e6 [button] "Find"
+@e7 [scroll-area] [scrollable]
+  [content below scroll-area hidden]
+@e8 [text] "All your saves · Including Archive"
+@e9 [button] "Filters"
+@e10 [button] "Ask your saves"
+@e11 [text] "From your saves"
+@e12 [text] "Answer for “starter” · All your saves · Including Archive"
+@e13 [text] "This is a deterministic transport fixture with an original passage citation. [1]"
+@e14 [button] "Inspect citation [1]"
+@e15 [text] "Answer complete"
+@e16 [button] "Retry Ask"
+@e17 [button] "Remove answer"
+@e18 [button] "[1] A cell aging experiment · example.invalid"
+@e19 [button] "[2] A review checklist · example.invalid"
+@e20 [button] "[3] A quieter room · example.invalid"
+@e21 [button] "[4] A weekly spending plan · example.invalid"

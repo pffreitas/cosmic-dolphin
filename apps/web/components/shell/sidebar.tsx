@@ -15,7 +15,6 @@ import {
   Layers,
   LogOut,
   Plus,
-  Search,
   UserRound,
   type LucideIcon,
 } from "lucide-react";
@@ -25,6 +24,8 @@ import type {
 } from "@cosmic-dolphin/api-client";
 
 import { cn } from "@/lib/utils";
+import { SEARCH_SIGN_OUT_EVENT } from "@/lib/chrome-actions";
+import { createClient } from "@/utils/supabase/client";
 import { signOutAction } from "@/app/actions";
 import { NavigationBrandmark } from "@/components/brand/logo";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -48,23 +49,7 @@ import {
 } from "@/components/bookmark/library/tree";
 import { useLibraryDnd } from "./library-dnd";
 
-/**
- * The app sidebar — docs/design-system/patterns.md § App shell.
- *
- * Three groups, top to bottom, in the order a reader reaches for them:
- *
- *  1. **Destinations** — Home, Explore, Search. Where you go.
- *  2. **Library** — All saves, Inbox, Read later, Archive, then the
- *     collections. What you have. This used to be a rail inside the Library
- *     page; promoting it here makes a collection one click from anywhere and
- *     turns the AI's filing into the app's navigation, which is the product's
- *     argument made visible.
- *  3. **You** — the account menu, pinned to the bottom.
- *
- * Every row is a 32px link with a 16px glyph. Exactly one row in the whole
- * sidebar is `aria-current="page"` at a time; the groups never duplicate a
- * destination, which is why Library is a group and not also a link above it.
- */
+
 export interface ShellUser {
   name: string;
   email?: string | null;
@@ -105,12 +90,6 @@ const DESTINATIONS: Destination[] = [
     href: "/explore",
     icon: Compass,
     match: (p) => p.startsWith("/explore"),
-  },
-  {
-    label: "Search",
-    href: "/search",
-    icon: Search,
-    match: (p) => p.startsWith("/search"),
   },
 ];
 
@@ -494,7 +473,12 @@ function AccountMenu({
           <DropdownMenuRadioItem value="system">Match system</DropdownMenuRadioItem>
         </DropdownMenuRadioGroup>
         <DropdownMenuSeparator />
-        <form action={signOutAction}>
+        <form action={signOutAction} onSubmit={async (event) => {
+          event.preventDefault();
+          window.dispatchEvent(new Event(SEARCH_SIGN_OUT_EVENT));
+          await createClient().auth.signOut({ scope: "local" });
+          await signOutAction();
+        }}>
           <DropdownMenuItem asChild>
             <button type="submit" className="w-full">
               <LogOut aria-hidden="true" className="size-4 [stroke-width:1.7]" />
