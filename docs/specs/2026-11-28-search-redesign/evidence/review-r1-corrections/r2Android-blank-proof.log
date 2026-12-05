@@ -1,0 +1,104 @@
+Page: com.cosmicdolphin.searchproof
+App: com.cosmicdolphin.searchproof
+Snapshot: 24 visible nodes (35 total)
+Collapsed 11 Android helper nodes from the agent-facing text snapshot; use --raw or --json for the full hierarchy.
+@e1 [scroll-area] [scrollable]
+@e2 [button] "Go back"
+@e3 [text] ""
+@e4 [text-field] "starter" [editable]
+@e5 [button] "Clear search"
+@e6 [text] ""
+@e7 [button] "Find"
+@e9 [scroll-area] "All your saves · Including Archive, From your saves, Answer for “starter” · All your saves · Including Archive, This is a deterministic transport fixture with an original passage citation. [1], Answer complete" [scrollable]
+  [content below scroll-area hidden]
+@e11 [button] "Filters"
+@e13 [button] "Ask your saves"
+@e18 [button] "Inspect citation [1]"
+@e21 [button] "Retry Ask"
+@e23 [button] "Remove answer"
+@e25 [button] "[1] A cell aging experiment · example.invalid"
+@e26 [text] [same label as parent]
+@e27 [button] "[2] A review checklist · example.invalid"
+@e28 [text] [same label as parent]
+@e29 [button] "[3] A quieter room · example.invalid"
+@e30 [text] [same label as parent]
+@e31 [button] "[4] A weekly spending plan · example.invalid"
+@e32 [text] [same label as parent]
+@e33 [button] "[5] A lighter walking pack · example.invalid"
+@e34 [text] [same label as parent]
+@e35 [button] "[6] Spaced vocabulary practice · example.invalid"
+
+Tapped @e21 (226, 1432)
+
+Page: com.cosmicdolphin.searchproof
+App: com.cosmicdolphin.searchproof
+Snapshot: 26 visible nodes (35 total)
+Collapsed 9 Android helper nodes from the agent-facing text snapshot; use --raw or --json for the full hierarchy.
+@e1 [scroll-area] [scrollable]
+@e2 [button] "Go back"
+@e3 [text] ""
+@e4 [text-field] "starter" [editable]
+@e5 [button] "Clear search"
+@e6 [text] ""
+@e7 [button] "Find"
+@e9 [scroll-area] "All your saves · Including Archive, From your saves, Answer for “starter” · All your saves · Including Archive, Answering…" [scrollable]
+  [content below scroll-area hidden]
+@e11 [button] "Filters"
+@e13 [button] "Ask your saves" [disabled]
+@e18 [button] "Stop answer"
+@e20 [button] "Remove answer"
+@e22 [button] "[1] A cell aging experiment · example.invalid"
+@e23 [text] [same label as parent]
+@e24 [button] "[2] A review checklist · example.invalid"
+@e25 [text] [same label as parent]
+@e26 [button] "[3] A quieter room · example.invalid"
+@e27 [text] [same label as parent]
+@e28 [button] "[4] A weekly spending plan · example.invalid"
+@e29 [text] [same label as parent]
+@e30 [button] "[5] A lighter walking pack · example.invalid"
+@e31 [text] [same label as parent]
+@e32 [button] "[6] Spaced vocabulary practice · example.invalid"
+@e33 [text] [same label as parent]
+@e34 [button] "[7] Compost in a vegetable plot · example.invalid"
+@e35 [text] [same label as parent]
+
+Filled 0 chars
+settled after 556ms: +11 -24 (~11 unchanged)
+- @e4 [text-field] "starter"
+- @e5 [button] "Clear search"
+- @e6 [text] ""
++ @e4~s875557 [text-field] "Find a saved idea"
+- @e15 [group] "From your saves"
+- @e16 [text] "Answer for “starter” · All your saves · Including Archive"
+- @e17 [text] "Answering…"
+- @e18 [button] "Stop answer"
+- @e19 [text] "Stop answer"
++ @e13~s875557 [group] "Find a saved idea"
++ @e14~s875557 [text] "Search a title, phrase, note or URL. Find comes first. Ask when you want an answer from original articles."
++ @e15~s875557 [group] "Recent searches"
++ @e16~s875557 [button] "Clear recent searches"
++ @e17~s875557 [text] "Clear recent searches"
++ @e18~s875557 [button] "starter"
++ @e19~s875557 [text] "starter"
++ @e20~s875557 [button] "Remove starter"
++ @e21~s875557 [text] "Remove starter"
++ @e22~s875557 [text] "All your saves · Including Archive"
+… changed lines truncated
+
+Page: com.cosmicdolphin.searchproof
+App: com.cosmicdolphin.searchproof
+Snapshot: 11 visible nodes (22 total)
+Collapsed 11 Android helper nodes from the agent-facing text snapshot; use --raw or --json for the full hierarchy.
+@e1 [scroll-area] [scrollable]
+@e2 [button] "Go back"
+@e3 [text] ""
+@e4 [text-field] "Find a saved idea" [focused] [editable]
+@e5 [button] "Find"
+@e7 [scroll-area] "All your saves · Including Archive, Find a saved idea, Search a title, phrase, note or URL. Find comes first. Ask when you want an answer from original articles., Recent searches" [scrollable]
+@e9 [button] "Filters"
+@e11 [button] "Ask your saves" [disabled]
+@e16 [button] "Clear recent searches"
+@e18 [button] "starter"
+@e20 [button] "Remove starter"
+
+PASS: active-before-delete; blank idle after; no stale rows/answer

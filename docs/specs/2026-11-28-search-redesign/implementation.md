@@ -4,20 +4,20 @@
 
 | Current state | Recorded result |
 | --- | --- |
-| Observation | 2026-12-05; integrated source committed at 771322fc; comment cleanup e8f32f1b passes; available native/web diagnostic verification and controlled capacity complete; independent review next |
-| Candidate | source e8f32f1b after frozen771322fcb325e59d40df473ee76ee01e69027651; base ef06f4dcbb5eb13182a1ed27728add881434f888; documentation commit and final image stamp follow |
+| Observation | 2026-12-05; all11 review findings corrected and tested. Lead additionally fixed stale frozen-selection reuse and verified real Next fresh entry plus both native valid streams/blank deletion. |
+| Candidate | code a58e0f90c06b537d2a4fb6dc20c45b1ee35470f3 after correction freeze1f7cb19cf446463edf46f473cc66073323f73c9d; base ef06f4dcbb5eb13182a1ed27728add881434f888; documentation/final-image candidate follows |
 | Approval | Paulo: "approved.. go ahead with $cosmic-mode and implement this" on 2026-12-04; r13 scope, Studio and header-only Search entry; implementation and feature PR authorized |
 | Execution | in-progress |
-| Implementation | pending; complete integrated code and targeted tests committed; final independent review has not run |
+| Implementation | pending; code corrections and local regressions pass, independent recheck and PR delivery outstanding |
 | Merge | not-applicable; no merge grant in this task |
 | Deployment | not-applicable; no production migration, deployment or TestFlight grant |
 | Acceptance | pending; controlled Find capacity meets bounded complete/degraded timing; broad semantic is limited, real-provider attributed prose and human/physical/spoken qualification absent |
-| Outcome | Approved artifacts copied to current-main worktree; original checkout and unrelated work preserved |
+| Outcome | Three Lead fixes and eight correction-owner fixes committed. Full shared627/API449/worker49/web586/native478 suites, generated/types/build and bounded runtime checks pass; approval not inferred. |
 | Owner | Codex Lead — integration, verification, review and PR delivery; Sol 6.1 / Codex / high implementation owner, user-authorized substitution; Lead owns coverage, integration, review and PR |
-| Next action | Commit inspected coverage and receipts; rebuild final-SHA image stamps; independent whole-feature Sol review (0/3), then one feature PR |
+| Next action | Freeze docs and perform exact-image checks; fresh independent Sol round2 checks changed code/openS1–S11 against same base, then resolve findings before feature PR |
 | Blocker / uncertainty | Synthetic development recovery 14/20 fails. Genuine provider capacity Ask produces unavailable/abstention, not qualifying prose. Physical phones/spoken AT and heldout human judgments unavailable. Policy remains inactive; no publication receipt or release. |
-| Review | implementation Sol loop 0/3; conditional extension to 5 only under the skill's evidenced security/auth/data/state rule; one ledger covers subsequent feature and PR fixes |
-| Evidence | Approved hashes retained. Full shared 621/API 448/worker 49, native 455+2skip/web 563+1skip, generated/8-task types/builds and local transport receipts; available native/web controls and capacity raw JSON linked in verification.md; final review/images pending. |
+| Review | 1/3 spent; round1 CHANGES REQUESTED. S1–S11 fixed pending independent round2. Conditional cap5 only evidenced security/auth/data/state rule; ledger retained. |
+| Evidence | [Review r1](review-r1.md), [corrections](corrections-r1.md), [post-correction receipts](evidence/review-r1-corrections/verification.json). Old bbccddd2 image proof is historical; new image stage and independent approval pending. |
 | Requirements | [Approved r13](../2026-11-28-search-redesign.md), [Studio prototype](prototype.html), [frozen audit](../../audits/search/2026-11-28/inventory.md) |
 | Verification | [Dated partial receipts](verification.md); native runtime gaps and physical unavailability retained |
 | History | [Approval and checkpoint history](implementation-history.md) |

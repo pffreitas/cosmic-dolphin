@@ -91,3 +91,19 @@ The owner reproduced the native sign-out fixture omission at the existing share-
 Owner committed core 67262c0a, readiness c20593ff and harness 771322fc. Full shared 621/API 448/worker 49/monitoring SQL 15/harness 5 and client suites/types/generation/builds pass, with confirmed base skips/lint failure recorded separately. Independent no-comments report proposed 18 blocks / 41 comment lines and six proven external keeps; Lead applied the accepted comment-only cleanup at e8f32f1b, no architecture flags or behavior changes. Affected lint, full workspace8-task types and scripts types passed.
 
 Controlled capacity standard/larger five-run workloads return100/100 HTTP 200 each, with zero identity violations. Broad requests all degrade at the exact semantic deadline; narrow requests complete. Timing/coverage/identity/provider receipts are retained under evidence/capacity-2026-12-05 and explained in verification.md. Genuine provider unavailable/abstention outcomes do not count as attributed-prose qualification. Physical, spoken and heldout human quality remain open; policy is inactive. No implementation-review round or PR has occurred yet. Origin/main remains base ef06f4d.
+
+
+## 2026-12-05 — Independent review round1, corrections active
+
+Fresh GPT-6.1 Sol/Codex/high reviewer returned CHANGES REQUESTED on bbccddd2: ten blockers and one should across S1–S11. The Lead confirmed the named source boundaries. The durable review-r1.md records exact triggers and proof; the implementation review ledger is1/3 spent, not reset by code ownership changes.
+
+Lead regressions reproduced S8 natural blank deletion leaving Find/Ask active, S10 canonical online tag disappearing offline, and S11 production-prefixed HTTP outcomes bypassing the failure meter. They failed before code changes and passed afterward. Commit4539dfb2 adds native cancellation/late-completion/scope and case/NFC tag regressions (13 passing targeted tests);310789b2 adds real prefixed HTTP failure-window proof (one passing test). Scoped native/API types and changed-file lint pass. These are fixed pending independent recheck, not review approval.
+
+S1/S2/S3/S4/S5/S6/S7/S9 remain assigned to a fresh correction owner with unchanged public scope and generated wire contract. No PR, merge, deploy, policy activation or fabricated qualification evidence follows from the prior passing suites.
+
+
+## 2026-12-05 — Review corrections frozen, second review next
+
+Correction owner completed S1/S2/S3/S4/S5/S6/S7/S9 through1f7cb19c, preserving Lead S8/S10/S11. See corrections-r1.md for first failures, minimal structures, commits, tests and hashes. Full shared627/API449/worker49/web586+1skip/native478+2skip, generated contract, eight-task types, SQL guards and web production build pass. No physical, human or real-prose acceptance is inferred.
+
+Lead found a remaining S4 edge: failed judge-only re-evaluation left a prior frozen selection file intact. The extended real CLI regression failed, then passed after a58e0f90 invalidated that derived selection on failed current controls. Eight pure harness tests and scripts types pass; no DB/model calls. Real Next header reentry after a completed answer returned global idle with a changed route ID. Both current-JS native apps completed a valid cited stream and natural blank deletion removed active/received work. Owned browser/web/Metro were stopped; fixture and owned DBs remain for final review. All eleven findings remain fixed-pending-independent-recheck, ledger1/3 spent. No PR/merge/deploy/activation.

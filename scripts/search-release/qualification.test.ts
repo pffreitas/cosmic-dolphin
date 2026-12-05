@@ -8,7 +8,6 @@ import { chooseRelatedThreshold, semanticMetrics, type SearchEvaluationQuery } f
 
 const sha = "a".repeat(40);
 it.each(["qualification", "judge-only", "judge-only-existing"])("rejects development Related recovery failure at %s", async (mode) => {
-  // Synthetic signed unit-test inputs only, never candidate acceptance evidence.
   const directory = await mkdtemp(join(tmpdir(), "search-development-control-"));
   const corpus = JSON.parse(await readFile(new URL("../fixtures/search/corpus-and-key-v1.json", import.meta.url), "utf8"));
   const queries = corpus.queries as SearchEvaluationQuery[];
