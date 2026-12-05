@@ -101,7 +101,7 @@ function SearchRoute({ prefill }: { prefill?: string }) {
   const announcement = state.ask
     ? `Answer ${state.ask.phase}`
     : state.phase === "ready"
-      ? `${state.hits.length} matches loaded${state.offline ? " on this phone" : ""}`
+      ? `${state.hits.length} ${state.hits.length === 1 ? "match" : "matches"} loaded${state.offline ? " on this phone" : ""}`
       : `Search ${state.phase}`;
   useEffect(() => {
     AccessibilityInfo.announceForAccessibility(announcement);
@@ -479,7 +479,9 @@ function SearchRoute({ prefill }: { prefill?: string }) {
               ) : null}
               {state.phase === "ready" ? (
                 <Copy>
-                  {state.hits.length} matches loaded for “{state.intent?.query}”
+                  {state.hits.length}{" "}
+                  {state.hits.length === 1 ? "match" : "matches"} loaded for “
+                  {state.intent?.query}”
                 </Copy>
               ) : null}
               {state.phase === "ready" && !state.hits.length ? (

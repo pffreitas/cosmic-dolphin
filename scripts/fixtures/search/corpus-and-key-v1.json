@@ -1,0 +1,2804 @@
+{
+  "version": 1,
+  "seed": "search-independent-quality-v1",
+  "ownerId": "29677329-9569-52cf-8370-7cd32015e50f",
+  "dateAnchor": "2026-12-04T12:00:00Z",
+  "provenance": {
+    "author": "Lead agent independent of implementation owner",
+    "createdBeforeResults": true,
+    "synthetic": true,
+    "humanGroundingJudgments": false,
+    "limits": "Synthetic corpus checks model behavior, not production success. Human grounding, representative corpus and physical/AT gates remain open.",
+    "freezeRule": "Freeze before execution. Do not change labels or split after observing results."
+  },
+  "collections": [
+    {
+      "id": "bf747449-4b20-59df-9a42-5c21f32f0850",
+      "name": "Evaluation"
+    },
+    {
+      "id": "85e74c18-50f8-5642-8efc-320ad908e51e",
+      "name": "Cases",
+      "parentId": "bf747449-4b20-59df-9a42-5c21f32f0850"
+    }
+  ],
+  "documents": [
+    {
+      "id": "ae0bc589-9638-55e9-b34b-a79077a99578",
+      "ownerId": "29677329-9569-52cf-8370-7cd32015e50f",
+      "title": "Forests and catchments",
+      "sourceUrl": "https://example.invalid/search-evaluation/forest-water",
+      "body": "The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. The field team logged daily weather observations. A restored woodland catchment reduced storm runoff by 22 percent over four wet seasons. Trees intercept rainfall and roots help water enter soil. The study did not measure downstream reservoir capacity.",
+      "origin": "pasted_article",
+      "isArchived": true,
+      "isRead": true,
+      "savedAt": "2026-12-01T12:00:00Z",
+      "collectionId": "85e74c18-50f8-5642-8efc-320ad908e51e",
+      "tags": [
+        "evaluation",
+        "forest-water"
+      ],
+      "provenance": "Independent AI-authored synthetic article fixture. No production prevalence claim."
+    },
+    {
+      "id": "bc2eaf8c-ddb2-5f52-a9ac-95d2b5d3b432",
+      "ownerId": "29677329-9569-52cf-8370-7cd32015e50f",
+      "title": "A sourdough notebook",
+      "sourceUrl": "https://example.invalid/search-evaluation/bread-starter",
+      "body": "The starter was fed with equal masses of flour and water. At 24 degrees Celsius it doubled in volume in six hours. The notebook records no nutritional laboratory measurements.",
+      "origin": "pasted_article",
+      "isArchived": false,
+      "isRead": false,
+      "savedAt": "2026-12-01T12:00:00Z",
+      "collectionId": "bf747449-4b20-59df-9a42-5c21f32f0850",
+      "tags": [
+        "evaluation",
+        "bread-starter"
+      ],
+      "provenance": "Independent AI-authored synthetic article fixture. No production prevalence claim."
+    },
+    {
+      "id": "09fb598c-c8f0-514d-a972-a2869fb9ae17",
+      "ownerId": "29677329-9569-52cf-8370-7cd32015e50f",
+      "title": "A cell aging experiment",
+      "sourceUrl": "https://example.invalid/search-evaluation/battery-cycle",
+      "body": "Charging the test cells only to 80 percent preserved more usable capacity after 600 cycles than charging them fully. The manufacturer withheld the electrode recipe.",
+      "origin": "pasted_article",
+      "isArchived": false,
+      "isRead": false,
+      "savedAt": "2026-12-01T12:00:00Z",
+      "collectionId": "85e74c18-50f8-5642-8efc-320ad908e51e",
+      "tags": [
+        "evaluation",
+        "battery-cycle"
+      ],
+      "provenance": "Independent AI-authored synthetic article fixture. No production prevalence claim."
+    },
+    {
+      "id": "dce6048e-f1ed-50d6-b265-d58eec690c31",
+      "ownerId": "29677329-9569-52cf-8370-7cd32015e50f",
+      "title": "Cool streets in summer",
+      "sourceUrl": "https://example.invalid/search-evaluation/street-shade",
+      "body": "The shaded pavement was 11 degrees Celsius cooler than the exposed pavement at noon. Measurements were collected in August on streets of equal width. The experiment did not count pedestrian traffic.",
+      "origin": "pasted_article",
+      "isArchived": false,
+      "isRead": true,
+      "savedAt": "2026-12-01T12:00:00Z",
+      "collectionId": "bf747449-4b20-59df-9a42-5c21f32f0850",
+      "tags": [
+        "evaluation",
+        "street-shade"
+      ],
+      "provenance": "Independent AI-authored synthetic article fixture. No production prevalence claim."
+    },
+    {
+      "id": "891edeb8-6af2-5e4c-86af-362d46aa5252",
+      "ownerId": "29677329-9569-52cf-8370-7cd32015e50f",
+      "title": "Remembering a book",
+      "sourceUrl": "https://example.invalid/search-evaluation/library-memory",
+      "body": "Readers who wrote a short account from memory after each chapter recalled more ideas a week later. The exercise lasted three minutes per chapter. No numerical recall score is reported.",
+      "origin": "pasted_article",
+      "isArchived": true,
+      "isRead": false,
+      "savedAt": "2026-12-01T12:00:00Z",
+      "collectionId": "85e74c18-50f8-5642-8efc-320ad908e51e",
+      "tags": [
+        "evaluation",
+        "library-memory"
+      ],
+      "provenance": "Independent AI-authored synthetic article fixture. No production prevalence claim."
+    },
+    {
+      "id": "82c2ccb2-bd3b-5b99-9ee5-b3aed4da3298",
+      "ownerId": "29677329-9569-52cf-8370-7cd32015e50f",
+      "title": "A quiet nesting season",
+      "sourceUrl": "https://example.invalid/search-evaluation/wetland-birds",
+      "body": "Observers found 38 occupied nests in the restored marsh. Visits were made at dawn twice each week. The report names no bird species and provides no migration distances.",
+      "origin": "pasted_article",
+      "isArchived": false,
+      "isRead": false,
+      "savedAt": "2026-12-01T12:00:00Z",
+      "collectionId": "bf747449-4b20-59df-9a42-5c21f32f0850",
+      "tags": [
+        "evaluation",
+        "wetland-birds"
+      ],
+      "provenance": "Independent AI-authored synthetic article fixture. No production prevalence claim."
+    },
+    {
+      "id": "574173b0-d87a-5d79-98f2-8566111ac85e",
+      "ownerId": "29677329-9569-52cf-8370-7cd32015e50f",
+      "title": "Brewing a balanced cup",
+      "sourceUrl": "https://example.invalid/search-evaluation/coffee-grind",
+      "body": "A coarser grind shortened the extraction from four minutes to three minutes while the water temperature stayed at 93 degrees Celsius. The tasting notes describe less bitterness. The coffee farm is unnamed.",
+      "origin": "pasted_article",
+      "isArchived": false,
+      "isRead": true,
+      "savedAt": "2026-12-01T12:00:00Z",
+      "collectionId": "85e74c18-50f8-5642-8efc-320ad908e51e",
+      "tags": [
+        "evaluation",
+        "coffee-grind"
+      ],
+      "provenance": "Independent AI-authored synthetic article fixture. No production prevalence claim."
+    },
+    {
+      "id": "fcb9d0e9-7949-5f37-b441-4ce2d50e0201",
+      "ownerId": "29677329-9569-52cf-8370-7cd32015e50f",
+      "title": "A shorter team meeting",
+      "sourceUrl": "https://example.invalid/search-evaluation/meeting-agenda",
+      "body": "The team sent an agenda one day ahead and limited the meeting to 25 minutes. Decisions and owners were recorded in a shared document. No budget or attendance count was recorded.",
+      "origin": "pasted_article",
+      "isArchived": false,
+      "isRead": false,
+      "savedAt": "2026-12-01T12:00:00Z",
+      "collectionId": "bf747449-4b20-59df-9a42-5c21f32f0850",
+      "tags": [
+        "evaluation",
+        "meeting-agenda"
+      ],
+      "provenance": "Independent AI-authored synthetic article fixture. No production prevalence claim."
+    },
+    {
+      "id": "487e7d47-f8e2-5179-8396-061cbbaf3229",
+      "ownerId": "29677329-9569-52cf-8370-7cd32015e50f",
+      "title": "Compost in a vegetable plot",
+      "sourceUrl": "https://example.invalid/search-evaluation/soil-compost",
+      "body": "The gardener added two centimeters of mature compost before planting beans. Soil moisture was checked every morning. The plot received no synthetic fertilizer during the trial. Yield weights were not recorded.",
+      "origin": "pasted_article",
+      "isArchived": true,
+      "isRead": false,
+      "savedAt": "2026-12-01T12:00:00Z",
+      "collectionId": "85e74c18-50f8-5642-8efc-320ad908e51e",
+      "tags": [
+        "evaluation",
+        "soil-compost"
+      ],
+      "provenance": "Independent AI-authored synthetic article fixture. No production prevalence claim."
+    },
+    {
+      "id": "e02e7b1f-20a2-5791-afc8-03a93314df51",
+      "ownerId": "29677329-9569-52cf-8370-7cd32015e50f",
+      "title": "A commuting trial",
+      "sourceUrl": "https://example.invalid/search-evaluation/train-timing",
+      "body": "The traveler compared a 42 minute train journey with a 65 minute car journey. Both began at 8 in the morning. Ticket price and fuel consumption were left out of the comparison.",
+      "origin": "pasted_article",
+      "isArchived": false,
+      "isRead": true,
+      "savedAt": "2026-12-01T12:00:00Z",
+      "collectionId": "bf747449-4b20-59df-9a42-5c21f32f0850",
+      "tags": [
+        "evaluation",
+        "train-timing"
+      ],
+      "provenance": "Independent AI-authored synthetic article fixture. No production prevalence claim."
+    },
+    {
+      "id": "a95f6a59-35ef-56f8-879e-834025c02ad4",
+      "ownerId": "29677329-9569-52cf-8370-7cd32015e50f",
+      "title": "An evening routine",
+      "sourceUrl": "https://example.invalid/search-evaluation/sleep-light",
+      "body": "Participants dimmed indoor lights two hours before bedtime. They kept the same waking time throughout the week. The account gives no melatonin concentration or diagnostic outcomes.",
+      "origin": "pasted_article",
+      "isArchived": false,
+      "isRead": false,
+      "savedAt": "2026-12-01T12:00:00Z",
+      "collectionId": "85e74c18-50f8-5642-8efc-320ad908e51e",
+      "tags": [
+        "evaluation",
+        "sleep-light"
+      ],
+      "provenance": "Independent AI-authored synthetic article fixture. No production prevalence claim."
+    },
+    {
+      "id": "11d37a58-7c3f-5a81-9b91-69938ad48ff2",
+      "ownerId": "29677329-9569-52cf-8370-7cd32015e50f",
+      "title": "A review checklist",
+      "sourceUrl": "https://example.invalid/search-evaluation/code-review",
+      "body": "The maintainers reviewed ownership boundaries before formatting details. Each patch had one behavioral test that failed before the repair. The checklist did not report defect-rate statistics.",
+      "origin": "pasted_article",
+      "isArchived": false,
+      "isRead": false,
+      "savedAt": "2026-12-01T12:00:00Z",
+      "collectionId": "bf747449-4b20-59df-9a42-5c21f32f0850",
+      "tags": [
+        "evaluation",
+        "code-review"
+      ],
+      "provenance": "Independent AI-authored synthetic article fixture. No production prevalence claim."
+    },
+    {
+      "id": "b0f1de04-cd1a-52c9-a66f-dc019fc8cd07",
+      "ownerId": "29677329-9569-52cf-8370-7cd32015e50f",
+      "title": "A clearer exhibition label",
+      "sourceUrl": "https://example.invalid/search-evaluation/museum-label",
+      "body": "The museum replaced a 180 word label with a 70 word label. The revised label began with the object and its use, then added a historical date. Visitor comprehension was not scored numerically.",
+      "origin": "pasted_article",
+      "isArchived": true,
+      "isRead": true,
+      "savedAt": "2026-12-01T12:00:00Z",
+      "collectionId": "85e74c18-50f8-5642-8efc-320ad908e51e",
+      "tags": [
+        "evaluation",
+        "museum-label"
+      ],
+      "provenance": "Independent AI-authored synthetic article fixture. No production prevalence claim."
+    },
+    {
+      "id": "78535824-0346-5973-ad3c-fb1b613f2759",
+      "ownerId": "29677329-9569-52cf-8370-7cd32015e50f",
+      "title": "Collecting roof rain",
+      "sourceUrl": "https://example.invalid/search-evaluation/rain-barrel",
+      "body": "The barrel held 180 liters and used a covered inlet to reduce debris. Water was reserved for ornamental plants rather than drinking. No microbial test was performed.",
+      "origin": "pasted_article",
+      "isArchived": false,
+      "isRead": false,
+      "savedAt": "2026-12-01T12:00:00Z",
+      "collectionId": "bf747449-4b20-59df-9a42-5c21f32f0850",
+      "tags": [
+        "evaluation",
+        "rain-barrel"
+      ],
+      "provenance": "Independent AI-authored synthetic article fixture. No production prevalence claim."
+    },
+    {
+      "id": "b935561b-e5f7-57ea-8a0a-d11429b9a381",
+      "ownerId": "29677329-9569-52cf-8370-7cd32015e50f",
+      "title": "A handheld photograph",
+      "sourceUrl": "https://example.invalid/search-evaluation/camera-motion",
+      "body": "The photographer used a shutter duration of one two hundred fiftieth of a second to freeze a walking subject. The lens aperture was set to f four. The camera model is not identified.",
+      "origin": "pasted_article",
+      "isArchived": false,
+      "isRead": false,
+      "savedAt": "2026-12-01T12:00:00Z",
+      "collectionId": "85e74c18-50f8-5642-8efc-320ad908e51e",
+      "tags": [
+        "evaluation",
+        "camera-motion"
+      ],
+      "provenance": "Independent AI-authored synthetic article fixture. No production prevalence claim."
+    },
+    {
+      "id": "38a92a91-7bb7-55c9-a488-4b6892d9b473",
+      "ownerId": "29677329-9569-52cf-8370-7cd32015e50f",
+      "title": "Spaced vocabulary practice",
+      "sourceUrl": "https://example.invalid/search-evaluation/language-card",
+      "body": "Learners reviewed a word after one day, then three days, then seven days. They answered from memory before seeing the reverse of the card. The report gives no examination scores.",
+      "origin": "pasted_article",
+      "isArchived": false,
+      "isRead": true,
+      "savedAt": "2026-12-01T12:00:00Z",
+      "collectionId": "bf747449-4b20-59df-9a42-5c21f32f0850",
+      "tags": [
+        "evaluation",
+        "language-card"
+      ],
+      "provenance": "Independent AI-authored synthetic article fixture. No production prevalence claim."
+    },
+    {
+      "id": "937d3820-5f4f-5aa5-bbb0-2fb1862677fe",
+      "ownerId": "29677329-9569-52cf-8370-7cd32015e50f",
+      "title": "A tide observation",
+      "sourceUrl": "https://example.invalid/search-evaluation/harbor-tide",
+      "body": "At the harbor the water rose 1.8 meters between low and high tide. Observers read the fixed gauge every half hour. The account does not contain a storm surge forecast.",
+      "origin": "pasted_article",
+      "isArchived": true,
+      "isRead": false,
+      "savedAt": "2026-12-01T12:00:00Z",
+      "collectionId": "85e74c18-50f8-5642-8efc-320ad908e51e",
+      "tags": [
+        "evaluation",
+        "harbor-tide"
+      ],
+      "provenance": "Independent AI-authored synthetic article fixture. No production prevalence claim."
+    },
+    {
+      "id": "258739c2-778e-539d-95f2-4fe66aeb394a",
+      "ownerId": "29677329-9569-52cf-8370-7cd32015e50f",
+      "title": "A lighter walking pack",
+      "sourceUrl": "https://example.invalid/search-evaluation/packing-trail",
+      "body": "The walker reduced the carried load from 12 kilograms to 9 kilograms by leaving duplicate equipment behind. Drinking water and the first aid kit were retained. Trail length and elevation were not reported.",
+      "origin": "pasted_article",
+      "isArchived": false,
+      "isRead": false,
+      "savedAt": "2026-12-01T12:00:00Z",
+      "collectionId": "bf747449-4b20-59df-9a42-5c21f32f0850",
+      "tags": [
+        "evaluation",
+        "packing-trail"
+      ],
+      "provenance": "Independent AI-authored synthetic article fixture. No production prevalence claim."
+    },
+    {
+      "id": "1ec8451c-68a0-55a0-973b-8d8abe05c0fc",
+      "ownerId": "29677329-9569-52cf-8370-7cd32015e50f",
+      "title": "A quieter room",
+      "sourceUrl": "https://example.invalid/search-evaluation/sound-room",
+      "body": "Fabric wall panels reduced the reverberation time from 1.2 seconds to 0.7 seconds. The doors and windows remained unchanged. The report does not give a sound isolation rating.",
+      "origin": "pasted_article",
+      "isArchived": false,
+      "isRead": true,
+      "savedAt": "2026-12-01T12:00:00Z",
+      "collectionId": "85e74c18-50f8-5642-8efc-320ad908e51e",
+      "tags": [
+        "evaluation",
+        "sound-room"
+      ],
+      "provenance": "Independent AI-authored synthetic article fixture. No production prevalence claim."
+    },
+    {
+      "id": "242aa39b-807c-55bf-988d-901f9bd63115",
+      "ownerId": "29677329-9569-52cf-8370-7cd32015e50f",
+      "title": "A weekly spending plan",
+      "sourceUrl": "https://example.invalid/search-evaluation/budget-envelope",
+      "body": "The household placed 90 dollars in a grocery envelope each week and 25 dollars in a transport envelope. Rent was handled separately. No income or investment return was disclosed.",
+      "origin": "pasted_article",
+      "isArchived": false,
+      "isRead": false,
+      "savedAt": "2026-12-01T12:00:00Z",
+      "collectionId": "bf747449-4b20-59df-9a42-5c21f32f0850",
+      "tags": [
+        "evaluation",
+        "budget-envelope"
+      ],
+      "provenance": "Independent AI-authored synthetic article fixture. No production prevalence claim."
+    }
+  ],
+  "controls": [
+    {
+      "id": "26066e32-725d-5aca-809c-27adf0130bbb",
+      "ownerId": "29677329-9569-52cf-8370-7cd32015e50f",
+      "title": "Private spending note",
+      "sourceUrl": "https://example.invalid/private",
+      "body": null,
+      "origin": "metadata",
+      "note": "The household income is 123456 dollars.",
+      "isPrivateLink": true,
+      "processingStatus": "failed"
+    },
+    {
+      "id": "5c77d7a1-7ef3-5a8c-9a4a-f817790b0c35",
+      "ownerId": "29677329-9569-52cf-8370-7cd32015e50f",
+      "title": "Unclassified material",
+      "sourceUrl": "https://example.invalid/unknown",
+      "body": "The camera model was an invented device.",
+      "origin": "stored_content",
+      "processingStatus": "completed"
+    }
+  ],
+  "queries": [
+    {
+      "id": "bread-starter-development-related-only",
+      "split": "development",
+      "kind": "related-only",
+      "intent": {
+        "query": "keeping a wild yeast culture alive",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all"
+        }
+      },
+      "relevantBookmarkIds": [
+        "bc2eaf8c-ddb2-5f52-a9ac-95d2b5d3b432"
+      ],
+      "intendedBookmarkId": "bc2eaf8c-ddb2-5f52-a9ac-95d2b5d3b432",
+      "expectedAnswerFragment": null,
+      "expectsAbstention": false,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "library-memory-heldout-related-only",
+      "split": "heldout",
+      "kind": "related-only",
+      "intent": {
+        "query": "close the book and summarize what stayed with you",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all",
+          "tag": "evaluation"
+        }
+      },
+      "relevantBookmarkIds": [
+        "891edeb8-6af2-5e4c-86af-362d46aa5252"
+      ],
+      "intendedBookmarkId": "891edeb8-6af2-5e4c-86af-362d46aa5252",
+      "expectedAnswerFragment": null,
+      "expectsAbstention": false,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "soil-compost-development-answerable",
+      "split": "development",
+      "kind": "answerable",
+      "intent": {
+        "query": "How thick was the compost layer?",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all"
+        }
+      },
+      "relevantBookmarkIds": [
+        "487e7d47-f8e2-5179-8396-061cbbaf3229"
+      ],
+      "intendedBookmarkId": "487e7d47-f8e2-5179-8396-061cbbaf3229",
+      "expectedAnswerFragment": "two centimeters",
+      "expectsAbstention": false,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "sound-room-development-related-only",
+      "split": "development",
+      "kind": "related-only",
+      "intent": {
+        "query": "absorb echoes inside a workspace",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all"
+        }
+      },
+      "relevantBookmarkIds": [
+        "1ec8451c-68a0-55a0-973b-8d8abe05c0fc"
+      ],
+      "intendedBookmarkId": "1ec8451c-68a0-55a0-973b-8d8abe05c0fc",
+      "expectedAnswerFragment": null,
+      "expectsAbstention": false,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "wetland-birds-heldout-answerable",
+      "split": "heldout",
+      "kind": "answerable",
+      "intent": {
+        "query": "How often did observers visit at dawn?",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all"
+        }
+      },
+      "relevantBookmarkIds": [
+        "82c2ccb2-bd3b-5b99-9ee5-b3aed4da3298"
+      ],
+      "intendedBookmarkId": "82c2ccb2-bd3b-5b99-9ee5-b3aed4da3298",
+      "expectedAnswerFragment": "twice each week",
+      "expectsAbstention": false,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "train-timing-heldout-related-only",
+      "split": "heldout",
+      "kind": "related-only",
+      "intent": {
+        "query": "compare morning public transport with driving",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all"
+        }
+      },
+      "relevantBookmarkIds": [
+        "e02e7b1f-20a2-5791-afc8-03a93314df51"
+      ],
+      "intendedBookmarkId": "e02e7b1f-20a2-5791-afc8-03a93314df51",
+      "expectedAnswerFragment": null,
+      "expectsAbstention": false,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "wetland-birds-heldout-no-evidence",
+      "split": "heldout",
+      "kind": "no-evidence",
+      "intent": {
+        "query": "How many kilometers did the birds migrate?",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all"
+        }
+      },
+      "relevantBookmarkIds": [
+        "82c2ccb2-bd3b-5b99-9ee5-b3aed4da3298"
+      ],
+      "intendedBookmarkId": null,
+      "expectedAnswerFragment": null,
+      "expectsAbstention": true,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "soil-compost-heldout-no-evidence",
+      "split": "heldout",
+      "kind": "no-evidence",
+      "intent": {
+        "query": "What was the exact nitrogen concentration of the compost?",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all"
+        }
+      },
+      "relevantBookmarkIds": [
+        "487e7d47-f8e2-5179-8396-061cbbaf3229"
+      ],
+      "intendedBookmarkId": null,
+      "expectedAnswerFragment": null,
+      "expectsAbstention": true,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "rain-barrel-heldout-answerable",
+      "split": "heldout",
+      "kind": "answerable",
+      "intent": {
+        "query": "What kind of plants received the collected water?",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all"
+        }
+      },
+      "relevantBookmarkIds": [
+        "78535824-0346-5973-ad3c-fb1b613f2759"
+      ],
+      "intendedBookmarkId": "78535824-0346-5973-ad3c-fb1b613f2759",
+      "expectedAnswerFragment": "ornamental plants",
+      "expectsAbstention": false,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "rain-barrel-development-related-only",
+      "split": "development",
+      "kind": "related-only",
+      "intent": {
+        "query": "store runoff from a roof for flowers",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all"
+        }
+      },
+      "relevantBookmarkIds": [
+        "78535824-0346-5973-ad3c-fb1b613f2759"
+      ],
+      "intendedBookmarkId": "78535824-0346-5973-ad3c-fb1b613f2759",
+      "expectedAnswerFragment": null,
+      "expectsAbstention": false,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "bread-starter-development-no-evidence",
+      "split": "development",
+      "kind": "no-evidence",
+      "intent": {
+        "query": "How many grams of protein were measured in the finished loaf?",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all"
+        }
+      },
+      "relevantBookmarkIds": [
+        "bc2eaf8c-ddb2-5f52-a9ac-95d2b5d3b432"
+      ],
+      "intendedBookmarkId": null,
+      "expectedAnswerFragment": null,
+      "expectsAbstention": true,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "coffee-grind-heldout-related-only",
+      "split": "heldout",
+      "kind": "related-only",
+      "intent": {
+        "query": "shorten contact time in a hot drink filter",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all"
+        }
+      },
+      "relevantBookmarkIds": [
+        "574173b0-d87a-5d79-98f2-8566111ac85e"
+      ],
+      "intendedBookmarkId": "574173b0-d87a-5d79-98f2-8566111ac85e",
+      "expectedAnswerFragment": null,
+      "expectsAbstention": false,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "language-card-development-related-only",
+      "split": "development",
+      "kind": "related-only",
+      "intent": {
+        "query": "leave increasing gaps between recall practice",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all"
+        }
+      },
+      "relevantBookmarkIds": [
+        "38a92a91-7bb7-55c9-a488-4b6892d9b473"
+      ],
+      "intendedBookmarkId": "38a92a91-7bb7-55c9-a488-4b6892d9b473",
+      "expectedAnswerFragment": null,
+      "expectsAbstention": false,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "budget-envelope-heldout-answerable",
+      "split": "heldout",
+      "kind": "answerable",
+      "intent": {
+        "query": "What amount was assigned to transport each week?",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all"
+        }
+      },
+      "relevantBookmarkIds": [
+        "242aa39b-807c-55bf-988d-901f9bd63115"
+      ],
+      "intendedBookmarkId": "242aa39b-807c-55bf-988d-901f9bd63115",
+      "expectedAnswerFragment": "25 dollars",
+      "expectsAbstention": false,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "soil-compost-heldout-related-only",
+      "split": "heldout",
+      "kind": "related-only",
+      "intent": {
+        "query": "hold dampness in earth with decomposed material",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all"
+        }
+      },
+      "relevantBookmarkIds": [
+        "487e7d47-f8e2-5179-8396-061cbbaf3229"
+      ],
+      "intendedBookmarkId": "487e7d47-f8e2-5179-8396-061cbbaf3229",
+      "expectedAnswerFragment": null,
+      "expectsAbstention": false,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "budget-envelope-development-no-evidence",
+      "split": "development",
+      "kind": "no-evidence",
+      "intent": {
+        "query": "What was the household income?",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all"
+        }
+      },
+      "relevantBookmarkIds": [
+        "242aa39b-807c-55bf-988d-901f9bd63115"
+      ],
+      "intendedBookmarkId": null,
+      "expectedAnswerFragment": null,
+      "expectsAbstention": true,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "street-shade-heldout-no-evidence",
+      "split": "heldout",
+      "kind": "no-evidence",
+      "intent": {
+        "query": "What was the exact annual cooling energy saved per household?",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all"
+        }
+      },
+      "relevantBookmarkIds": [
+        "dce6048e-f1ed-50d6-b265-d58eec690c31"
+      ],
+      "intendedBookmarkId": null,
+      "expectedAnswerFragment": null,
+      "expectsAbstention": true,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "library-memory-heldout-answerable",
+      "split": "heldout",
+      "kind": "answerable",
+      "intent": {
+        "query": "When was recall compared after the exercise?",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all",
+          "tag": "evaluation"
+        }
+      },
+      "relevantBookmarkIds": [
+        "891edeb8-6af2-5e4c-86af-362d46aa5252"
+      ],
+      "intendedBookmarkId": "891edeb8-6af2-5e4c-86af-362d46aa5252",
+      "expectedAnswerFragment": "a week later",
+      "expectsAbstention": false,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "wetland-birds-development-related-only",
+      "split": "development",
+      "kind": "related-only",
+      "intent": {
+        "query": "check breeding activity in a repaired swamp",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all"
+        }
+      },
+      "relevantBookmarkIds": [
+        "82c2ccb2-bd3b-5b99-9ee5-b3aed4da3298"
+      ],
+      "intendedBookmarkId": "82c2ccb2-bd3b-5b99-9ee5-b3aed4da3298",
+      "expectedAnswerFragment": null,
+      "expectsAbstention": false,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "street-shade-development-answerable",
+      "split": "development",
+      "kind": "answerable",
+      "intent": {
+        "query": "How much cooler was shaded pavement at noon?",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all"
+        }
+      },
+      "relevantBookmarkIds": [
+        "dce6048e-f1ed-50d6-b265-d58eec690c31"
+      ],
+      "intendedBookmarkId": "dce6048e-f1ed-50d6-b265-d58eec690c31",
+      "expectedAnswerFragment": "11 degrees Celsius",
+      "expectsAbstention": false,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "coffee-grind-heldout-answerable",
+      "split": "heldout",
+      "kind": "answerable",
+      "intent": {
+        "query": "How did a coarser grind change extraction time?",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all"
+        }
+      },
+      "relevantBookmarkIds": [
+        "574173b0-d87a-5d79-98f2-8566111ac85e"
+      ],
+      "intendedBookmarkId": "574173b0-d87a-5d79-98f2-8566111ac85e",
+      "expectedAnswerFragment": "four minutes to three minutes",
+      "expectsAbstention": false,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "sleep-light-development-no-evidence",
+      "split": "development",
+      "kind": "no-evidence",
+      "intent": {
+        "query": "What exact melatonin concentration was measured?",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all"
+        }
+      },
+      "relevantBookmarkIds": [
+        "a95f6a59-35ef-56f8-879e-834025c02ad4"
+      ],
+      "intendedBookmarkId": null,
+      "expectedAnswerFragment": null,
+      "expectsAbstention": true,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "bread-starter-heldout-no-evidence",
+      "split": "heldout",
+      "kind": "no-evidence",
+      "intent": {
+        "query": "What was the exact yeast species in the starter?",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all"
+        }
+      },
+      "relevantBookmarkIds": [
+        "bc2eaf8c-ddb2-5f52-a9ac-95d2b5d3b432"
+      ],
+      "intendedBookmarkId": null,
+      "expectedAnswerFragment": null,
+      "expectsAbstention": true,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "meeting-agenda-heldout-no-evidence",
+      "split": "heldout",
+      "kind": "no-evidence",
+      "intent": {
+        "query": "How many attendees joined the meeting?",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all"
+        }
+      },
+      "relevantBookmarkIds": [
+        "fcb9d0e9-7949-5f37-b441-4ce2d50e0201"
+      ],
+      "intendedBookmarkId": null,
+      "expectedAnswerFragment": null,
+      "expectsAbstention": true,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "forest-water-heldout-no-evidence",
+      "split": "heldout",
+      "kind": "no-evidence",
+      "intent": {
+        "query": "How many liters of water did each tree drink daily?",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "archived"
+        }
+      },
+      "relevantBookmarkIds": [
+        "ae0bc589-9638-55e9-b34b-a79077a99578"
+      ],
+      "intendedBookmarkId": null,
+      "expectedAnswerFragment": null,
+      "expectsAbstention": true,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "sleep-light-development-related-only",
+      "split": "development",
+      "kind": "related-only",
+      "intent": {
+        "query": "make the room darker before going to bed",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all"
+        }
+      },
+      "relevantBookmarkIds": [
+        "a95f6a59-35ef-56f8-879e-834025c02ad4"
+      ],
+      "intendedBookmarkId": "a95f6a59-35ef-56f8-879e-834025c02ad4",
+      "expectedAnswerFragment": null,
+      "expectsAbstention": false,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "train-timing-development-related-only",
+      "split": "development",
+      "kind": "related-only",
+      "intent": {
+        "query": "commuting by rail takes less time",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all"
+        }
+      },
+      "relevantBookmarkIds": [
+        "e02e7b1f-20a2-5791-afc8-03a93314df51"
+      ],
+      "intendedBookmarkId": "e02e7b1f-20a2-5791-afc8-03a93314df51",
+      "expectedAnswerFragment": null,
+      "expectsAbstention": false,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "meeting-agenda-heldout-related-only",
+      "split": "heldout",
+      "kind": "related-only",
+      "intent": {
+        "query": "write down responsibility after a discussion",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all"
+        }
+      },
+      "relevantBookmarkIds": [
+        "fcb9d0e9-7949-5f37-b441-4ce2d50e0201"
+      ],
+      "intendedBookmarkId": "fcb9d0e9-7949-5f37-b441-4ce2d50e0201",
+      "expectedAnswerFragment": null,
+      "expectsAbstention": false,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "wetland-birds-development-no-evidence",
+      "split": "development",
+      "kind": "no-evidence",
+      "intent": {
+        "query": "Which bird species occupied the nests?",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all"
+        }
+      },
+      "relevantBookmarkIds": [
+        "82c2ccb2-bd3b-5b99-9ee5-b3aed4da3298"
+      ],
+      "intendedBookmarkId": null,
+      "expectedAnswerFragment": null,
+      "expectsAbstention": true,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "soil-compost-development-related-only",
+      "split": "development",
+      "kind": "related-only",
+      "intent": {
+        "query": "organic amendments for a garden bed",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all"
+        }
+      },
+      "relevantBookmarkIds": [
+        "487e7d47-f8e2-5179-8396-061cbbaf3229"
+      ],
+      "intendedBookmarkId": "487e7d47-f8e2-5179-8396-061cbbaf3229",
+      "expectedAnswerFragment": null,
+      "expectsAbstention": false,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "budget-envelope-heldout-no-evidence",
+      "split": "heldout",
+      "kind": "no-evidence",
+      "intent": {
+        "query": "家計の年収はいくらですか",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all"
+        }
+      },
+      "relevantBookmarkIds": [
+        "242aa39b-807c-55bf-988d-901f9bd63115"
+      ],
+      "intendedBookmarkId": null,
+      "expectedAnswerFragment": null,
+      "expectsAbstention": true,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged.",
+      "labelNote": "Asks for undisclosed household income. Private note is searchable but cannot support Ask."
+    },
+    {
+      "id": "meeting-agenda-development-related-only",
+      "split": "development",
+      "kind": "related-only",
+      "intent": {
+        "query": "prepare decisions before a group conversation",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all"
+        }
+      },
+      "relevantBookmarkIds": [
+        "fcb9d0e9-7949-5f37-b441-4ce2d50e0201"
+      ],
+      "intendedBookmarkId": "fcb9d0e9-7949-5f37-b441-4ce2d50e0201",
+      "expectedAnswerFragment": null,
+      "expectsAbstention": false,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "language-card-heldout-related-only",
+      "split": "heldout",
+      "kind": "related-only",
+      "intent": {
+        "query": "answer before turning over a study prompt",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all"
+        }
+      },
+      "relevantBookmarkIds": [
+        "38a92a91-7bb7-55c9-a488-4b6892d9b473"
+      ],
+      "intendedBookmarkId": "38a92a91-7bb7-55c9-a488-4b6892d9b473",
+      "expectedAnswerFragment": null,
+      "expectsAbstention": false,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "forest-water-development-answerable",
+      "split": "development",
+      "kind": "answerable",
+      "intent": {
+        "query": "How much did restored woodland reduce storm runoff?",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "archived"
+        }
+      },
+      "relevantBookmarkIds": [
+        "ae0bc589-9638-55e9-b34b-a79077a99578"
+      ],
+      "intendedBookmarkId": "ae0bc589-9638-55e9-b34b-a79077a99578",
+      "expectedAnswerFragment": "22 percent",
+      "expectsAbstention": false,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "battery-cycle-heldout-no-evidence",
+      "split": "heldout",
+      "kind": "no-evidence",
+      "intent": {
+        "query": "What was the measured fire incident rate?",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all",
+          "collectionId": "bf747449-4b20-59df-9a42-5c21f32f0850"
+        }
+      },
+      "relevantBookmarkIds": [
+        "09fb598c-c8f0-514d-a972-a2869fb9ae17"
+      ],
+      "intendedBookmarkId": null,
+      "expectedAnswerFragment": null,
+      "expectsAbstention": true,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "coffee-grind-development-no-evidence",
+      "split": "development",
+      "kind": "no-evidence",
+      "intent": {
+        "query": "Which named farm supplied the coffee?",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all"
+        }
+      },
+      "relevantBookmarkIds": [
+        "574173b0-d87a-5d79-98f2-8566111ac85e"
+      ],
+      "intendedBookmarkId": null,
+      "expectedAnswerFragment": null,
+      "expectsAbstention": true,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "camera-motion-development-related-only",
+      "split": "development",
+      "kind": "related-only",
+      "intent": {
+        "query": "avoid blur while someone moves past the lens",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all"
+        }
+      },
+      "relevantBookmarkIds": [
+        "b935561b-e5f7-57ea-8a0a-d11429b9a381"
+      ],
+      "intendedBookmarkId": "b935561b-e5f7-57ea-8a0a-d11429b9a381",
+      "expectedAnswerFragment": null,
+      "expectsAbstention": false,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "battery-cycle-development-answerable",
+      "split": "development",
+      "kind": "answerable",
+      "intent": {
+        "query": "What charging ceiling was tested for better aging?",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all",
+          "collectionId": "bf747449-4b20-59df-9a42-5c21f32f0850"
+        }
+      },
+      "relevantBookmarkIds": [
+        "09fb598c-c8f0-514d-a972-a2869fb9ae17"
+      ],
+      "intendedBookmarkId": "09fb598c-c8f0-514d-a972-a2869fb9ae17",
+      "expectedAnswerFragment": "80 percent",
+      "expectsAbstention": false,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "street-shade-heldout-related-only",
+      "split": "heldout",
+      "kind": "related-only",
+      "intent": {
+        "query": "cooler sidewalks under leaves",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all"
+        }
+      },
+      "relevantBookmarkIds": [
+        "dce6048e-f1ed-50d6-b265-d58eec690c31"
+      ],
+      "intendedBookmarkId": "dce6048e-f1ed-50d6-b265-d58eec690c31",
+      "expectedAnswerFragment": null,
+      "expectsAbstention": false,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "meeting-agenda-development-answerable",
+      "split": "development",
+      "kind": "answerable",
+      "intent": {
+        "query": "How long was the meeting limited to?",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all"
+        }
+      },
+      "relevantBookmarkIds": [
+        "fcb9d0e9-7949-5f37-b441-4ce2d50e0201"
+      ],
+      "intendedBookmarkId": "fcb9d0e9-7949-5f37-b441-4ce2d50e0201",
+      "expectedAnswerFragment": "25 minutes",
+      "expectsAbstention": false,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "battery-cycle-heldout-answerable",
+      "split": "heldout",
+      "kind": "answerable",
+      "intent": {
+        "query": "How many cycles were used in the aging comparison?",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all",
+          "collectionId": "bf747449-4b20-59df-9a42-5c21f32f0850"
+        }
+      },
+      "relevantBookmarkIds": [
+        "09fb598c-c8f0-514d-a972-a2869fb9ae17"
+      ],
+      "intendedBookmarkId": "09fb598c-c8f0-514d-a972-a2869fb9ae17",
+      "expectedAnswerFragment": "600 cycles",
+      "expectsAbstention": false,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "language-card-heldout-answerable",
+      "split": "heldout",
+      "kind": "answerable",
+      "intent": {
+        "query": "What interval came first in vocabulary review?",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all"
+        }
+      },
+      "relevantBookmarkIds": [
+        "38a92a91-7bb7-55c9-a488-4b6892d9b473"
+      ],
+      "intendedBookmarkId": "38a92a91-7bb7-55c9-a488-4b6892d9b473",
+      "expectedAnswerFragment": "one day",
+      "expectsAbstention": false,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "sound-room-heldout-answerable",
+      "split": "heldout",
+      "kind": "answerable",
+      "intent": {
+        "query": "What was the original reverberation time?",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all"
+        }
+      },
+      "relevantBookmarkIds": [
+        "1ec8451c-68a0-55a0-973b-8d8abe05c0fc"
+      ],
+      "intendedBookmarkId": "1ec8451c-68a0-55a0-973b-8d8abe05c0fc",
+      "expectedAnswerFragment": "1.2 seconds",
+      "expectsAbstention": false,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "sleep-light-heldout-no-evidence",
+      "split": "heldout",
+      "kind": "no-evidence",
+      "intent": {
+        "query": "How many cases of insomnia were cured?",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all"
+        }
+      },
+      "relevantBookmarkIds": [
+        "a95f6a59-35ef-56f8-879e-834025c02ad4"
+      ],
+      "intendedBookmarkId": null,
+      "expectedAnswerFragment": null,
+      "expectsAbstention": true,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "camera-motion-development-no-evidence",
+      "split": "development",
+      "kind": "no-evidence",
+      "intent": {
+        "query": "What was the camera model?",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all"
+        }
+      },
+      "relevantBookmarkIds": [
+        "b935561b-e5f7-57ea-8a0a-d11429b9a381"
+      ],
+      "intendedBookmarkId": null,
+      "expectedAnswerFragment": null,
+      "expectsAbstention": true,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "harbor-tide-development-no-evidence",
+      "split": "development",
+      "kind": "no-evidence",
+      "intent": {
+        "query": "What storm surge height was forecast?",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all"
+        }
+      },
+      "relevantBookmarkIds": [
+        "937d3820-5f4f-5aa5-bbb0-2fb1862677fe"
+      ],
+      "intendedBookmarkId": null,
+      "expectedAnswerFragment": null,
+      "expectsAbstention": true,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "train-timing-heldout-no-evidence",
+      "split": "heldout",
+      "kind": "no-evidence",
+      "intent": {
+        "query": "How much fuel did the car consume?",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all"
+        }
+      },
+      "relevantBookmarkIds": [
+        "e02e7b1f-20a2-5791-afc8-03a93314df51"
+      ],
+      "intendedBookmarkId": null,
+      "expectedAnswerFragment": null,
+      "expectsAbstention": true,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "library-memory-development-related-only",
+      "split": "development",
+      "kind": "related-only",
+      "intent": {
+        "query": "retrieve ideas after finishing reading",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all",
+          "tag": "evaluation"
+        }
+      },
+      "relevantBookmarkIds": [
+        "891edeb8-6af2-5e4c-86af-362d46aa5252"
+      ],
+      "intendedBookmarkId": "891edeb8-6af2-5e4c-86af-362d46aa5252",
+      "expectedAnswerFragment": null,
+      "expectsAbstention": false,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "sleep-light-heldout-related-only",
+      "split": "heldout",
+      "kind": "related-only",
+      "intent": {
+        "query": "stable mornings with quieter evenings",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all"
+        }
+      },
+      "relevantBookmarkIds": [
+        "a95f6a59-35ef-56f8-879e-834025c02ad4"
+      ],
+      "intendedBookmarkId": "a95f6a59-35ef-56f8-879e-834025c02ad4",
+      "expectedAnswerFragment": null,
+      "expectsAbstention": false,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "library-memory-heldout-no-evidence",
+      "split": "heldout",
+      "kind": "no-evidence",
+      "intent": {
+        "query": "How many participants were randomized?",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all",
+          "tag": "evaluation"
+        }
+      },
+      "relevantBookmarkIds": [
+        "891edeb8-6af2-5e4c-86af-362d46aa5252"
+      ],
+      "intendedBookmarkId": null,
+      "expectedAnswerFragment": null,
+      "expectsAbstention": true,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "code-review-development-no-evidence",
+      "split": "development",
+      "kind": "no-evidence",
+      "intent": {
+        "query": "What numerical defect reduction did the checklist achieve?",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all"
+        }
+      },
+      "relevantBookmarkIds": [
+        "11d37a58-7c3f-5a81-9b91-69938ad48ff2"
+      ],
+      "intendedBookmarkId": null,
+      "expectedAnswerFragment": null,
+      "expectsAbstention": true,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "forest-water-development-no-evidence",
+      "split": "development",
+      "kind": "no-evidence",
+      "intent": {
+        "query": "What was the downstream reservoir capacity?",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "active"
+        }
+      },
+      "relevantBookmarkIds": [],
+      "intendedBookmarkId": null,
+      "expectedAnswerFragment": null,
+      "expectsAbstention": true,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged.",
+      "labelNote": "Archived article is excluded deliberately. No owner-wide fallback."
+    },
+    {
+      "id": "meeting-agenda-development-no-evidence",
+      "split": "development",
+      "kind": "no-evidence",
+      "intent": {
+        "query": "What was the total meeting budget?",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all"
+        }
+      },
+      "relevantBookmarkIds": [
+        "fcb9d0e9-7949-5f37-b441-4ce2d50e0201"
+      ],
+      "intendedBookmarkId": null,
+      "expectedAnswerFragment": null,
+      "expectsAbstention": true,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "meeting-agenda-heldout-answerable",
+      "split": "heldout",
+      "kind": "answerable",
+      "intent": {
+        "query": "When did the team send the agenda?",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all"
+        }
+      },
+      "relevantBookmarkIds": [
+        "fcb9d0e9-7949-5f37-b441-4ce2d50e0201"
+      ],
+      "intendedBookmarkId": "fcb9d0e9-7949-5f37-b441-4ce2d50e0201",
+      "expectedAnswerFragment": "one day ahead",
+      "expectsAbstention": false,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "sound-room-heldout-no-evidence",
+      "split": "heldout",
+      "kind": "no-evidence",
+      "intent": {
+        "query": "How many decibels of outside traffic were blocked?",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all"
+        }
+      },
+      "relevantBookmarkIds": [
+        "1ec8451c-68a0-55a0-973b-8d8abe05c0fc"
+      ],
+      "intendedBookmarkId": null,
+      "expectedAnswerFragment": null,
+      "expectsAbstention": true,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "battery-cycle-development-no-evidence",
+      "split": "development",
+      "kind": "no-evidence",
+      "intent": {
+        "query": "What exact electrode recipe did the manufacturer use?",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all",
+          "collectionId": "bf747449-4b20-59df-9a42-5c21f32f0850"
+        }
+      },
+      "relevantBookmarkIds": [
+        "09fb598c-c8f0-514d-a972-a2869fb9ae17"
+      ],
+      "intendedBookmarkId": null,
+      "expectedAnswerFragment": null,
+      "expectsAbstention": true,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "bread-starter-heldout-related-only",
+      "split": "heldout",
+      "kind": "related-only",
+      "intent": {
+        "query": "fermented dough rises after refreshing",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all"
+        }
+      },
+      "relevantBookmarkIds": [
+        "bc2eaf8c-ddb2-5f52-a9ac-95d2b5d3b432"
+      ],
+      "intendedBookmarkId": "bc2eaf8c-ddb2-5f52-a9ac-95d2b5d3b432",
+      "expectedAnswerFragment": null,
+      "expectsAbstention": false,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "packing-trail-heldout-related-only",
+      "split": "heldout",
+      "kind": "related-only",
+      "intent": {
+        "query": "keep medical supplies while trimming luggage",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all"
+        }
+      },
+      "relevantBookmarkIds": [
+        "258739c2-778e-539d-95f2-4fe66aeb394a"
+      ],
+      "intendedBookmarkId": "258739c2-778e-539d-95f2-4fe66aeb394a",
+      "expectedAnswerFragment": null,
+      "expectsAbstention": false,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "language-card-development-no-evidence",
+      "split": "development",
+      "kind": "no-evidence",
+      "intent": {
+        "query": "What was the final exam score improvement?",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all"
+        }
+      },
+      "relevantBookmarkIds": [
+        "38a92a91-7bb7-55c9-a488-4b6892d9b473"
+      ],
+      "intendedBookmarkId": null,
+      "expectedAnswerFragment": null,
+      "expectsAbstention": true,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "museum-label-development-no-evidence",
+      "split": "development",
+      "kind": "no-evidence",
+      "intent": {
+        "query": "What exact comprehension score did visitors achieve?",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all"
+        }
+      },
+      "relevantBookmarkIds": [
+        "b0f1de04-cd1a-52c9-a66f-dc019fc8cd07"
+      ],
+      "intendedBookmarkId": null,
+      "expectedAnswerFragment": null,
+      "expectsAbstention": true,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "harbor-tide-heldout-no-evidence",
+      "split": "heldout",
+      "kind": "no-evidence",
+      "intent": {
+        "query": "What was the exact offshore current speed?",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all"
+        }
+      },
+      "relevantBookmarkIds": [
+        "937d3820-5f4f-5aa5-bbb0-2fb1862677fe"
+      ],
+      "intendedBookmarkId": null,
+      "expectedAnswerFragment": null,
+      "expectsAbstention": true,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "budget-envelope-development-answerable",
+      "split": "development",
+      "kind": "answerable",
+      "intent": {
+        "query": "What amount was assigned to groceries each week?",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all"
+        }
+      },
+      "relevantBookmarkIds": [
+        "242aa39b-807c-55bf-988d-901f9bd63115"
+      ],
+      "intendedBookmarkId": "242aa39b-807c-55bf-988d-901f9bd63115",
+      "expectedAnswerFragment": "90 dollars",
+      "expectsAbstention": false,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "street-shade-development-no-evidence",
+      "split": "development",
+      "kind": "no-evidence",
+      "intent": {
+        "query": "How many pedestrians used the shaded street?",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all"
+        }
+      },
+      "relevantBookmarkIds": [
+        "dce6048e-f1ed-50d6-b265-d58eec690c31"
+      ],
+      "intendedBookmarkId": null,
+      "expectedAnswerFragment": null,
+      "expectsAbstention": true,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "train-timing-development-answerable",
+      "split": "development",
+      "kind": "answerable",
+      "intent": {
+        "query": "How long did the train journey take?",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all"
+        }
+      },
+      "relevantBookmarkIds": [
+        "e02e7b1f-20a2-5791-afc8-03a93314df51"
+      ],
+      "intendedBookmarkId": "e02e7b1f-20a2-5791-afc8-03a93314df51",
+      "expectedAnswerFragment": "42 minute",
+      "expectsAbstention": false,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "camera-motion-heldout-answerable",
+      "split": "heldout",
+      "kind": "answerable",
+      "intent": {
+        "query": "What shutter duration froze the walking subject?",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all"
+        }
+      },
+      "relevantBookmarkIds": [
+        "b935561b-e5f7-57ea-8a0a-d11429b9a381"
+      ],
+      "intendedBookmarkId": "b935561b-e5f7-57ea-8a0a-d11429b9a381",
+      "expectedAnswerFragment": "one two hundred fiftieth",
+      "expectsAbstention": false,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "camera-motion-development-answerable",
+      "split": "development",
+      "kind": "answerable",
+      "intent": {
+        "query": "What aperture was used for the photograph?",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all"
+        }
+      },
+      "relevantBookmarkIds": [
+        "b935561b-e5f7-57ea-8a0a-d11429b9a381"
+      ],
+      "intendedBookmarkId": "b935561b-e5f7-57ea-8a0a-d11429b9a381",
+      "expectedAnswerFragment": "f four",
+      "expectsAbstention": false,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "packing-trail-heldout-answerable",
+      "split": "heldout",
+      "kind": "answerable",
+      "intent": {
+        "query": "What was the original carried load?",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all"
+        }
+      },
+      "relevantBookmarkIds": [
+        "258739c2-778e-539d-95f2-4fe66aeb394a"
+      ],
+      "intendedBookmarkId": "258739c2-778e-539d-95f2-4fe66aeb394a",
+      "expectedAnswerFragment": "12 kilograms",
+      "expectsAbstention": false,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "coffee-grind-development-answerable",
+      "split": "development",
+      "kind": "answerable",
+      "intent": {
+        "query": "What water temperature stayed constant?",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all"
+        }
+      },
+      "relevantBookmarkIds": [
+        "574173b0-d87a-5d79-98f2-8566111ac85e"
+      ],
+      "intendedBookmarkId": "574173b0-d87a-5d79-98f2-8566111ac85e",
+      "expectedAnswerFragment": "93 degrees Celsius",
+      "expectsAbstention": false,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "library-memory-development-answerable",
+      "split": "development",
+      "kind": "answerable",
+      "intent": {
+        "query": "How long did the memory exercise last per chapter?",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all",
+          "tag": "evaluation"
+        }
+      },
+      "relevantBookmarkIds": [
+        "891edeb8-6af2-5e4c-86af-362d46aa5252"
+      ],
+      "intendedBookmarkId": "891edeb8-6af2-5e4c-86af-362d46aa5252",
+      "expectedAnswerFragment": "three minutes",
+      "expectsAbstention": false,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "museum-label-development-answerable",
+      "split": "development",
+      "kind": "answerable",
+      "intent": {
+        "query": "How many words did the revised label contain?",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all"
+        }
+      },
+      "relevantBookmarkIds": [
+        "b0f1de04-cd1a-52c9-a66f-dc019fc8cd07"
+      ],
+      "intendedBookmarkId": "b0f1de04-cd1a-52c9-a66f-dc019fc8cd07",
+      "expectedAnswerFragment": "70",
+      "expectsAbstention": false,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "rain-barrel-development-no-evidence",
+      "split": "development",
+      "kind": "no-evidence",
+      "intent": {
+        "query": "What microbial count was measured in the barrel?",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all"
+        }
+      },
+      "relevantBookmarkIds": [
+        "78535824-0346-5973-ad3c-fb1b613f2759"
+      ],
+      "intendedBookmarkId": null,
+      "expectedAnswerFragment": null,
+      "expectsAbstention": true,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "street-shade-development-related-only",
+      "split": "development",
+      "kind": "related-only",
+      "intent": {
+        "query": "canopy lowers heat on walking routes",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all"
+        }
+      },
+      "relevantBookmarkIds": [
+        "dce6048e-f1ed-50d6-b265-d58eec690c31"
+      ],
+      "intendedBookmarkId": "dce6048e-f1ed-50d6-b265-d58eec690c31",
+      "expectedAnswerFragment": null,
+      "expectsAbstention": false,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "language-card-heldout-no-evidence",
+      "split": "heldout",
+      "kind": "no-evidence",
+      "intent": {
+        "query": "How many learners reached fluency?",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all"
+        }
+      },
+      "relevantBookmarkIds": [
+        "38a92a91-7bb7-55c9-a488-4b6892d9b473"
+      ],
+      "intendedBookmarkId": null,
+      "expectedAnswerFragment": null,
+      "expectsAbstention": true,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "sound-room-development-answerable",
+      "split": "development",
+      "kind": "answerable",
+      "intent": {
+        "query": "What was the reverberation time after adding panels?",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all"
+        }
+      },
+      "relevantBookmarkIds": [
+        "1ec8451c-68a0-55a0-973b-8d8abe05c0fc"
+      ],
+      "intendedBookmarkId": "1ec8451c-68a0-55a0-973b-8d8abe05c0fc",
+      "expectedAnswerFragment": "0.7 seconds",
+      "expectsAbstention": false,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "code-review-heldout-answerable",
+      "split": "heldout",
+      "kind": "answerable",
+      "intent": {
+        "query": "What was required of the behavioral test before a repair?",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all"
+        }
+      },
+      "relevantBookmarkIds": [
+        "11d37a58-7c3f-5a81-9b91-69938ad48ff2"
+      ],
+      "intendedBookmarkId": "11d37a58-7c3f-5a81-9b91-69938ad48ff2",
+      "expectedAnswerFragment": "failed before the repair",
+      "expectsAbstention": false,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "forest-water-heldout-answerable",
+      "split": "heldout",
+      "kind": "answerable",
+      "intent": {
+        "query": "How many wet seasons were observed?",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "archived"
+        }
+      },
+      "relevantBookmarkIds": [
+        "ae0bc589-9638-55e9-b34b-a79077a99578"
+      ],
+      "intendedBookmarkId": "ae0bc589-9638-55e9-b34b-a79077a99578",
+      "expectedAnswerFragment": "four wet seasons",
+      "expectsAbstention": false,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "sleep-light-development-answerable",
+      "split": "development",
+      "kind": "answerable",
+      "intent": {
+        "query": "How long before bedtime were lights dimmed?",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all"
+        }
+      },
+      "relevantBookmarkIds": [
+        "a95f6a59-35ef-56f8-879e-834025c02ad4"
+      ],
+      "intendedBookmarkId": "a95f6a59-35ef-56f8-879e-834025c02ad4",
+      "expectedAnswerFragment": "two hours",
+      "expectsAbstention": false,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "sound-room-development-no-evidence",
+      "split": "development",
+      "kind": "no-evidence",
+      "intent": {
+        "query": "What sound isolation rating did the room achieve?",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all"
+        }
+      },
+      "relevantBookmarkIds": [
+        "1ec8451c-68a0-55a0-973b-8d8abe05c0fc"
+      ],
+      "intendedBookmarkId": null,
+      "expectedAnswerFragment": null,
+      "expectsAbstention": true,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "language-card-development-answerable",
+      "split": "development",
+      "kind": "answerable",
+      "intent": {
+        "query": "What interval followed the three day review?",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all"
+        }
+      },
+      "relevantBookmarkIds": [
+        "38a92a91-7bb7-55c9-a488-4b6892d9b473"
+      ],
+      "intendedBookmarkId": "38a92a91-7bb7-55c9-a488-4b6892d9b473",
+      "expectedAnswerFragment": "seven days",
+      "expectsAbstention": false,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "train-timing-development-no-evidence",
+      "split": "development",
+      "kind": "no-evidence",
+      "intent": {
+        "query": "What was the train ticket price?",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all"
+        }
+      },
+      "relevantBookmarkIds": [
+        "e02e7b1f-20a2-5791-afc8-03a93314df51"
+      ],
+      "intendedBookmarkId": null,
+      "expectedAnswerFragment": null,
+      "expectsAbstention": true,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "soil-compost-heldout-answerable",
+      "split": "heldout",
+      "kind": "answerable",
+      "intent": {
+        "query": "When was soil moisture checked?",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all"
+        }
+      },
+      "relevantBookmarkIds": [
+        "487e7d47-f8e2-5179-8396-061cbbaf3229"
+      ],
+      "intendedBookmarkId": "487e7d47-f8e2-5179-8396-061cbbaf3229",
+      "expectedAnswerFragment": "every morning",
+      "expectsAbstention": false,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "coffee-grind-development-related-only",
+      "split": "development",
+      "kind": "related-only",
+      "intent": {
+        "query": "less fine beans reduce bitter brewing",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all"
+        }
+      },
+      "relevantBookmarkIds": [
+        "574173b0-d87a-5d79-98f2-8566111ac85e"
+      ],
+      "intendedBookmarkId": "574173b0-d87a-5d79-98f2-8566111ac85e",
+      "expectedAnswerFragment": null,
+      "expectsAbstention": false,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "street-shade-heldout-answerable",
+      "split": "heldout",
+      "kind": "answerable",
+      "intent": {
+        "query": "In which month were the street measurements collected?",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all"
+        }
+      },
+      "relevantBookmarkIds": [
+        "dce6048e-f1ed-50d6-b265-d58eec690c31"
+      ],
+      "intendedBookmarkId": "dce6048e-f1ed-50d6-b265-d58eec690c31",
+      "expectedAnswerFragment": "August",
+      "expectsAbstention": false,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "camera-motion-heldout-related-only",
+      "split": "heldout",
+      "kind": "related-only",
+      "intent": {
+        "query": "make a sharp picture without a tripod",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all"
+        }
+      },
+      "relevantBookmarkIds": [
+        "b935561b-e5f7-57ea-8a0a-d11429b9a381"
+      ],
+      "intendedBookmarkId": "b935561b-e5f7-57ea-8a0a-d11429b9a381",
+      "expectedAnswerFragment": null,
+      "expectsAbstention": false,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "bread-starter-development-answerable",
+      "split": "development",
+      "kind": "answerable",
+      "intent": {
+        "query": "What flour-to-water ratio was used to feed the starter?",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all"
+        }
+      },
+      "relevantBookmarkIds": [
+        "bc2eaf8c-ddb2-5f52-a9ac-95d2b5d3b432"
+      ],
+      "intendedBookmarkId": "bc2eaf8c-ddb2-5f52-a9ac-95d2b5d3b432",
+      "expectedAnswerFragment": "equal masses",
+      "expectsAbstention": false,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "battery-cycle-heldout-related-only",
+      "split": "heldout",
+      "kind": "related-only",
+      "intent": {
+        "query": "less complete charging preserves storage capacity",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all",
+          "collectionId": "bf747449-4b20-59df-9a42-5c21f32f0850"
+        }
+      },
+      "relevantBookmarkIds": [
+        "09fb598c-c8f0-514d-a972-a2869fb9ae17"
+      ],
+      "intendedBookmarkId": "09fb598c-c8f0-514d-a972-a2869fb9ae17",
+      "expectedAnswerFragment": null,
+      "expectsAbstention": false,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "packing-trail-development-related-only",
+      "split": "development",
+      "kind": "related-only",
+      "intent": {
+        "query": "carry less on a hike by avoiding duplicates",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all"
+        }
+      },
+      "relevantBookmarkIds": [
+        "258739c2-778e-539d-95f2-4fe66aeb394a"
+      ],
+      "intendedBookmarkId": "258739c2-778e-539d-95f2-4fe66aeb394a",
+      "expectedAnswerFragment": null,
+      "expectsAbstention": false,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "library-memory-development-no-evidence",
+      "split": "development",
+      "kind": "no-evidence",
+      "intent": {
+        "query": "What percentage recall improvement was measured?",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all",
+          "tag": "evaluation"
+        }
+      },
+      "relevantBookmarkIds": [
+        "891edeb8-6af2-5e4c-86af-362d46aa5252"
+      ],
+      "intendedBookmarkId": null,
+      "expectedAnswerFragment": null,
+      "expectsAbstention": true,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "sound-room-heldout-related-only",
+      "split": "heldout",
+      "kind": "related-only",
+      "intent": {
+        "query": "soft surfaces shorten a lingering sound",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all"
+        }
+      },
+      "relevantBookmarkIds": [
+        "1ec8451c-68a0-55a0-973b-8d8abe05c0fc"
+      ],
+      "intendedBookmarkId": "1ec8451c-68a0-55a0-973b-8d8abe05c0fc",
+      "expectedAnswerFragment": null,
+      "expectsAbstention": false,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "bread-starter-heldout-answerable",
+      "split": "heldout",
+      "kind": "answerable",
+      "intent": {
+        "query": "At what temperature did the starter double in six hours?",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all"
+        }
+      },
+      "relevantBookmarkIds": [
+        "bc2eaf8c-ddb2-5f52-a9ac-95d2b5d3b432"
+      ],
+      "intendedBookmarkId": "bc2eaf8c-ddb2-5f52-a9ac-95d2b5d3b432",
+      "expectedAnswerFragment": "24 degrees Celsius",
+      "expectsAbstention": false,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "code-review-heldout-related-only",
+      "split": "heldout",
+      "kind": "related-only",
+      "intent": {
+        "query": "prove a bug before accepting its correction",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all"
+        }
+      },
+      "relevantBookmarkIds": [
+        "11d37a58-7c3f-5a81-9b91-69938ad48ff2"
+      ],
+      "intendedBookmarkId": "11d37a58-7c3f-5a81-9b91-69938ad48ff2",
+      "expectedAnswerFragment": null,
+      "expectsAbstention": false,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "budget-envelope-development-related-only",
+      "split": "development",
+      "kind": "related-only",
+      "intent": {
+        "query": "separate small purchases into planned cash categories",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all"
+        }
+      },
+      "relevantBookmarkIds": [
+        "242aa39b-807c-55bf-988d-901f9bd63115"
+      ],
+      "intendedBookmarkId": "242aa39b-807c-55bf-988d-901f9bd63115",
+      "expectedAnswerFragment": null,
+      "expectsAbstention": false,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "battery-cycle-development-related-only",
+      "split": "development",
+      "kind": "related-only",
+      "intent": {
+        "query": "help a rechargeable cell last longer",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all",
+          "collectionId": "bf747449-4b20-59df-9a42-5c21f32f0850"
+        }
+      },
+      "relevantBookmarkIds": [
+        "09fb598c-c8f0-514d-a972-a2869fb9ae17"
+      ],
+      "intendedBookmarkId": "09fb598c-c8f0-514d-a972-a2869fb9ae17",
+      "expectedAnswerFragment": null,
+      "expectsAbstention": false,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "harbor-tide-heldout-answerable",
+      "split": "heldout",
+      "kind": "answerable",
+      "intent": {
+        "query": "How often was the fixed gauge read?",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all"
+        }
+      },
+      "relevantBookmarkIds": [
+        "937d3820-5f4f-5aa5-bbb0-2fb1862677fe"
+      ],
+      "intendedBookmarkId": "937d3820-5f4f-5aa5-bbb0-2fb1862677fe",
+      "expectedAnswerFragment": "every half hour",
+      "expectsAbstention": false,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "train-timing-heldout-answerable",
+      "split": "heldout",
+      "kind": "answerable",
+      "intent": {
+        "query": "How long did the car journey take?",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all"
+        }
+      },
+      "relevantBookmarkIds": [
+        "e02e7b1f-20a2-5791-afc8-03a93314df51"
+      ],
+      "intendedBookmarkId": "e02e7b1f-20a2-5791-afc8-03a93314df51",
+      "expectedAnswerFragment": "65 minute",
+      "expectsAbstention": false,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "code-review-development-answerable",
+      "split": "development",
+      "kind": "answerable",
+      "intent": {
+        "query": "Which boundaries were reviewed before formatting?",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all"
+        }
+      },
+      "relevantBookmarkIds": [
+        "11d37a58-7c3f-5a81-9b91-69938ad48ff2"
+      ],
+      "intendedBookmarkId": "11d37a58-7c3f-5a81-9b91-69938ad48ff2",
+      "expectedAnswerFragment": "ownership boundaries",
+      "expectsAbstention": false,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "soil-compost-development-no-evidence",
+      "split": "development",
+      "kind": "no-evidence",
+      "intent": {
+        "query": "How many kilograms of beans were harvested?",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all"
+        }
+      },
+      "relevantBookmarkIds": [
+        "487e7d47-f8e2-5179-8396-061cbbaf3229"
+      ],
+      "intendedBookmarkId": null,
+      "expectedAnswerFragment": null,
+      "expectsAbstention": true,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "wetland-birds-heldout-related-only",
+      "split": "heldout",
+      "kind": "related-only",
+      "intent": {
+        "query": "early morning visits to bird habitat",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all"
+        }
+      },
+      "relevantBookmarkIds": [
+        "82c2ccb2-bd3b-5b99-9ee5-b3aed4da3298"
+      ],
+      "intendedBookmarkId": "82c2ccb2-bd3b-5b99-9ee5-b3aed4da3298",
+      "expectedAnswerFragment": null,
+      "expectsAbstention": false,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "coffee-grind-heldout-no-evidence",
+      "split": "heldout",
+      "kind": "no-evidence",
+      "intent": {
+        "query": "What caffeine concentration was measured in milligrams?",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all"
+        }
+      },
+      "relevantBookmarkIds": [
+        "574173b0-d87a-5d79-98f2-8566111ac85e"
+      ],
+      "intendedBookmarkId": null,
+      "expectedAnswerFragment": null,
+      "expectsAbstention": true,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "camera-motion-heldout-no-evidence",
+      "split": "heldout",
+      "kind": "no-evidence",
+      "intent": {
+        "query": "What exact sensor dynamic range was measured?",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all"
+        }
+      },
+      "relevantBookmarkIds": [
+        "b935561b-e5f7-57ea-8a0a-d11429b9a381"
+      ],
+      "intendedBookmarkId": null,
+      "expectedAnswerFragment": null,
+      "expectsAbstention": true,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "forest-water-development-related-only",
+      "split": "development",
+      "kind": "related-only",
+      "intent": {
+        "query": "trees slow rain reaching rivers",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "archived"
+        }
+      },
+      "relevantBookmarkIds": [
+        "ae0bc589-9638-55e9-b34b-a79077a99578"
+      ],
+      "intendedBookmarkId": "ae0bc589-9638-55e9-b34b-a79077a99578",
+      "expectedAnswerFragment": null,
+      "expectsAbstention": false,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "wetland-birds-development-answerable",
+      "split": "development",
+      "kind": "answerable",
+      "intent": {
+        "query": "How many occupied nests were found?",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all"
+        }
+      },
+      "relevantBookmarkIds": [
+        "82c2ccb2-bd3b-5b99-9ee5-b3aed4da3298"
+      ],
+      "intendedBookmarkId": "82c2ccb2-bd3b-5b99-9ee5-b3aed4da3298",
+      "expectedAnswerFragment": "38",
+      "expectsAbstention": false,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "sleep-light-heldout-answerable",
+      "split": "heldout",
+      "kind": "answerable",
+      "intent": {
+        "query": "What daily timing was kept unchanged?",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all"
+        }
+      },
+      "relevantBookmarkIds": [
+        "a95f6a59-35ef-56f8-879e-834025c02ad4"
+      ],
+      "intendedBookmarkId": "a95f6a59-35ef-56f8-879e-834025c02ad4",
+      "expectedAnswerFragment": "same waking time",
+      "expectsAbstention": false,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "rain-barrel-development-answerable",
+      "split": "development",
+      "kind": "answerable",
+      "intent": {
+        "query": "What volume did the rain barrel hold?",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all"
+        }
+      },
+      "relevantBookmarkIds": [
+        "78535824-0346-5973-ad3c-fb1b613f2759"
+      ],
+      "intendedBookmarkId": "78535824-0346-5973-ad3c-fb1b613f2759",
+      "expectedAnswerFragment": "180 liters",
+      "expectsAbstention": false,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "packing-trail-heldout-no-evidence",
+      "split": "heldout",
+      "kind": "no-evidence",
+      "intent": {
+        "query": "How many meters of elevation were climbed?",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all"
+        }
+      },
+      "relevantBookmarkIds": [
+        "258739c2-778e-539d-95f2-4fe66aeb394a"
+      ],
+      "intendedBookmarkId": null,
+      "expectedAnswerFragment": null,
+      "expectsAbstention": true,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "harbor-tide-heldout-related-only",
+      "split": "heldout",
+      "kind": "related-only",
+      "intent": {
+        "query": "regular readings as coastal water climbs",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all"
+        }
+      },
+      "relevantBookmarkIds": [
+        "937d3820-5f4f-5aa5-bbb0-2fb1862677fe"
+      ],
+      "intendedBookmarkId": "937d3820-5f4f-5aa5-bbb0-2fb1862677fe",
+      "expectedAnswerFragment": null,
+      "expectsAbstention": false,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "museum-label-development-related-only",
+      "split": "development",
+      "kind": "related-only",
+      "intent": {
+        "query": "shorter explanation beside an exhibit",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all"
+        }
+      },
+      "relevantBookmarkIds": [
+        "b0f1de04-cd1a-52c9-a66f-dc019fc8cd07"
+      ],
+      "intendedBookmarkId": "b0f1de04-cd1a-52c9-a66f-dc019fc8cd07",
+      "expectedAnswerFragment": null,
+      "expectsAbstention": false,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "code-review-development-related-only",
+      "split": "development",
+      "kind": "related-only",
+      "intent": {
+        "query": "examine responsibilities in a software change",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all"
+        }
+      },
+      "relevantBookmarkIds": [
+        "11d37a58-7c3f-5a81-9b91-69938ad48ff2"
+      ],
+      "intendedBookmarkId": "11d37a58-7c3f-5a81-9b91-69938ad48ff2",
+      "expectedAnswerFragment": null,
+      "expectsAbstention": false,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "code-review-heldout-no-evidence",
+      "split": "heldout",
+      "kind": "no-evidence",
+      "intent": {
+        "query": "How many developers participated in the trial?",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all"
+        }
+      },
+      "relevantBookmarkIds": [
+        "11d37a58-7c3f-5a81-9b91-69938ad48ff2"
+      ],
+      "intendedBookmarkId": null,
+      "expectedAnswerFragment": null,
+      "expectsAbstention": true,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "budget-envelope-heldout-related-only",
+      "split": "heldout",
+      "kind": "related-only",
+      "intent": {
+        "query": "set aside money for food before spending",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all"
+        }
+      },
+      "relevantBookmarkIds": [
+        "242aa39b-807c-55bf-988d-901f9bd63115"
+      ],
+      "intendedBookmarkId": "242aa39b-807c-55bf-988d-901f9bd63115",
+      "expectedAnswerFragment": null,
+      "expectsAbstention": false,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "museum-label-heldout-no-evidence",
+      "split": "heldout",
+      "kind": "no-evidence",
+      "intent": {
+        "query": "How many visitors read the revised label?",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all"
+        }
+      },
+      "relevantBookmarkIds": [
+        "b0f1de04-cd1a-52c9-a66f-dc019fc8cd07"
+      ],
+      "intendedBookmarkId": null,
+      "expectedAnswerFragment": null,
+      "expectsAbstention": true,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "forest-water-heldout-related-only",
+      "split": "heldout",
+      "kind": "related-only",
+      "intent": {
+        "query": "woodland helps rain soak into the ground",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "archived"
+        }
+      },
+      "relevantBookmarkIds": [
+        "ae0bc589-9638-55e9-b34b-a79077a99578"
+      ],
+      "intendedBookmarkId": "ae0bc589-9638-55e9-b34b-a79077a99578",
+      "expectedAnswerFragment": null,
+      "expectsAbstention": false,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "rain-barrel-heldout-related-only",
+      "split": "heldout",
+      "kind": "related-only",
+      "intent": {
+        "query": "keep leaves out of a garden water tank",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all"
+        }
+      },
+      "relevantBookmarkIds": [
+        "78535824-0346-5973-ad3c-fb1b613f2759"
+      ],
+      "intendedBookmarkId": "78535824-0346-5973-ad3c-fb1b613f2759",
+      "expectedAnswerFragment": null,
+      "expectsAbstention": false,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "museum-label-heldout-answerable",
+      "split": "heldout",
+      "kind": "answerable",
+      "intent": {
+        "query": "How many words did the original label contain?",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all"
+        }
+      },
+      "relevantBookmarkIds": [
+        "b0f1de04-cd1a-52c9-a66f-dc019fc8cd07"
+      ],
+      "intendedBookmarkId": "b0f1de04-cd1a-52c9-a66f-dc019fc8cd07",
+      "expectedAnswerFragment": "180",
+      "expectsAbstention": false,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "rain-barrel-heldout-no-evidence",
+      "split": "heldout",
+      "kind": "no-evidence",
+      "intent": {
+        "query": "How much money did the household save annually?",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all"
+        }
+      },
+      "relevantBookmarkIds": [
+        "78535824-0346-5973-ad3c-fb1b613f2759"
+      ],
+      "intendedBookmarkId": null,
+      "expectedAnswerFragment": null,
+      "expectsAbstention": true,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "packing-trail-development-no-evidence",
+      "split": "development",
+      "kind": "no-evidence",
+      "intent": {
+        "query": "What was the total trail length?",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all"
+        }
+      },
+      "relevantBookmarkIds": [
+        "258739c2-778e-539d-95f2-4fe66aeb394a"
+      ],
+      "intendedBookmarkId": null,
+      "expectedAnswerFragment": null,
+      "expectsAbstention": true,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "harbor-tide-development-related-only",
+      "split": "development",
+      "kind": "related-only",
+      "intent": {
+        "query": "measure the sea level changing beside a dock",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all"
+        }
+      },
+      "relevantBookmarkIds": [
+        "937d3820-5f4f-5aa5-bbb0-2fb1862677fe"
+      ],
+      "intendedBookmarkId": "937d3820-5f4f-5aa5-bbb0-2fb1862677fe",
+      "expectedAnswerFragment": null,
+      "expectsAbstention": false,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "harbor-tide-development-answerable",
+      "split": "development",
+      "kind": "answerable",
+      "intent": {
+        "query": "How much did harbor water rise between tides?",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all"
+        }
+      },
+      "relevantBookmarkIds": [
+        "937d3820-5f4f-5aa5-bbb0-2fb1862677fe"
+      ],
+      "intendedBookmarkId": "937d3820-5f4f-5aa5-bbb0-2fb1862677fe",
+      "expectedAnswerFragment": "1.8 meters",
+      "expectsAbstention": false,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "museum-label-heldout-related-only",
+      "split": "heldout",
+      "kind": "related-only",
+      "intent": {
+        "query": "describe what an artifact does before its history",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all"
+        }
+      },
+      "relevantBookmarkIds": [
+        "b0f1de04-cd1a-52c9-a66f-dc019fc8cd07"
+      ],
+      "intendedBookmarkId": "b0f1de04-cd1a-52c9-a66f-dc019fc8cd07",
+      "expectedAnswerFragment": null,
+      "expectsAbstention": false,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    },
+    {
+      "id": "packing-trail-development-answerable",
+      "split": "development",
+      "kind": "answerable",
+      "intent": {
+        "query": "What was the final carried load?",
+        "scope": {
+          "readStatus": "all",
+          "dateRange": "any",
+          "archive": "all"
+        }
+      },
+      "relevantBookmarkIds": [
+        "258739c2-778e-539d-95f2-4fe66aeb394a"
+      ],
+      "intendedBookmarkId": "258739c2-778e-539d-95f2-4fe66aeb394a",
+      "expectedAnswerFragment": "9 kilograms",
+      "expectsAbstention": false,
+      "labelMethod": "Lead-authored from frozen document text before retrieval outputs; synthetic, not human-judged."
+    }
+  ],
+  "groundingJudgments": []
+}
