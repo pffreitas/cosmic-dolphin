@@ -13,6 +13,12 @@ on:
       - "scripts/search-release/**"
   workflow_dispatch:
 
+permissions:
+  contents: read
+  actions: read
+  pull-requests: read
+  attestations: read
+
 env:
   NODE_VERSION: "22"
   JAVA_VERSION: "17"

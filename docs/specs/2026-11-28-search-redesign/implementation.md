@@ -14,8 +14,8 @@
 | Acceptance | pending; controlled Find capacity meets bounded complete/degraded timing; broad semantic is limited, real-provider attributed prose and human/physical/spoken qualification absent |
 | Outcome | Studio global header Search implemented and independently approved. Shared627/API449/worker49/web586/native478 suites pass; exact Linux9 tests/216 assertions and8 browser checks pass. |
 | Owner | Codex Lead — integration, verification, review and PR delivery; Sol 6.1 / Codex / high implementation owner, user-authorized substitution; Lead owns coverage, integration, review and PR |
-| Next action | Resolve the pending nonphysical qualification exception, integrate reviewed release inputs and publish authorized production stages. |
-| Blocker / uncertainty | Synthetic development recovery 14/20 fails. Genuine provider capacity Ask produces unavailable/abstention, not qualifying prose. Physical phones/spoken AT and heldout human judgments unavailable. Policy remains inactive; no publication receipt or release. |
+| Next action | Integrate the user-authorized documented exception, final-review release inputs and publish/verify each production stage. |
+| Blocker / uncertainty | Synthetic development recovery 14/20 fails. Genuine provider capacity Ask produces unavailable/abstention, not qualifying prose. Physical phones/spoken AT and heldout human judgments unavailable. Ordinary qualified policy remains inactive; the registered exception policy is not yet deployed; no publication receipt yet; production is authorized with documented exceptions in the release record. |
 | Review | 2/3 spent; round1 CHANGES REQUESTED, round2 APPROVE at76e04381. S1–S11 resolved. Usage unavailable; conditional cap5 unchanged; ledger retained. |
 | Evidence | [Review r2](review-r2.md), [corrections](corrections-r1.md), [exact archive proof](evidence/review-r2/verification.json) and [platform regressions](evidence/review-r1-corrections/verification.json). Earlier image receipts are historical. |
 | Requirements | [Approved r13](../2026-11-28-search-redesign.md), [Studio prototype](prototype.html), [frozen audit](../../audits/search/2026-11-28/inventory.md) |
