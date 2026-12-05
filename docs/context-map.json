@@ -894,6 +894,43 @@
     "docs/audits/search/2026-11-28/native.md": {
       "status": "historical",
       "purpose": "Frozen Search audit at 775674e; historical source evidence, not runtime or execution authority."
+    },
+    "docs/specs/2026-11-28-search-redesign/coverage.md": {
+      "status": "active",
+      "purpose": "Search requirement coverage and remaining implementation proof.",
+      "maxBytes": 26000
+    },
+    "docs/specs/2026-11-28-search-redesign/verification.md": {
+      "status": "historical",
+      "purpose": "Dated Search implementation checks and explicit proof limits.",
+      "maxBytes": 16000,
+      "code": [
+        "scripts/search-capacity.ts",
+        "scripts/search-capacity-runtime.ts",
+        "scripts/serve-search-fixture.ts"
+      ]
+    },
+    "scripts/fixtures/search/README.md": {
+      "status": "active",
+      "purpose": "Search evaluation fixture provenance and execution protocol.",
+      "maxBytes": 16000,
+      "code": [
+        "scripts/evaluate-search.ts",
+        "scripts/evaluation.test.ts",
+        "packages/shared/src/services/search-evaluation.ts"
+      ]
+    },
+    "scripts/search-release/README.md": {
+      "status": "active",
+      "purpose": "Search readiness evidence and publication protocol.",
+      "maxBytes": 20000,
+      "code": [
+        "scripts/search-release/collect-readiness.ts",
+        "scripts/search-release/readiness.ts",
+        "scripts/search-release/qualify.ts",
+        "scripts/search-release/readiness.test.ts",
+        "scripts/search-release/qualification.test.ts"
+      ]
     }
   },
   "typecheckExceptions": {}

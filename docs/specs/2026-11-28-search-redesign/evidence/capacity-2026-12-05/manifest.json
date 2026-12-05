@@ -1,0 +1,35 @@
+{
+  "sourceCommit": "771322fcb325e59d40df473ee76ee01e69027651",
+  "observedOn": "2026-12-05",
+  "claim": "Controlled Linux API/PostgreSQL/proxy/generated-client capacity; 50 broad limited responses +50 narrow complete responses per100-sample workload; not semantic quality or real-provider prose qualification",
+  "files": [
+    {
+      "file": "standard-metrics.json",
+      "sha256": "3fd9d80f8577bdf8062b2f7aad38b6a01ef374848feaa3293d8f2babf5e49d43"
+    },
+    {
+      "file": "standard-observations.json",
+      "sha256": "bb332b2f9606466bb35a485abfc936532ee7ce25ee98478c2cdb97c4521918be"
+    },
+    {
+      "file": "pagination-identities.json",
+      "sha256": "e9e7eeb151bb5b39cda5cf4bff700236068ad3fdae3508686a1f95e07bb7ead6"
+    },
+    {
+      "file": "larger-metrics.json",
+      "sha256": "12d3f59514510562f13866d158bceae8e1240919f31e010113b6d2fbe9a216c6"
+    },
+    {
+      "file": "larger-observations.json",
+      "sha256": "93548166e3da2705a56dd377e47e2825f8cf1bcff3468d8c9ff182da4ccbd959"
+    },
+    {
+      "file": "provider-batch1-ask.json",
+      "sha256": "7ad3e1fbd9cfd0b7a9d2b621ac0bec8fd8574c33a93757b2762c01ddecdc904a"
+    },
+    {
+      "file": "provider-batch2-ask.json",
+      "sha256": "1c565e78f9e6c1afe7a19e7bd9eb065e7e3dd6ffb903977b3fb7e61a0d0fe5ee"
+    }
+  ]
+}
