@@ -1,0 +1,81 @@
+{
+  "candidate": "76e043817afc11b0546d771ec1bcf5f4cec788df",
+  "base": "ef06f4dcbb5eb13182a1ed27728add881434f888",
+  "archiveSha256": "b52ab4a954a4f01e2031f7d043f4e25740cd27be316834203bfbbd028c5746c2",
+  "apiImage": "sha256:6ca3385c2508c21665f8150d50229e08297cda488d3577aa8b0c05b4a621e754",
+  "workerImage": "sha256:da56088c40def246bfb342c9b9036e4e0709250572a77325c3e3c04f0db4f9ae",
+  "result": "pass",
+  "proof": "exact archive Linux runtime, not release qualification",
+  "apiTests": 9,
+  "apiAssertions": 216,
+  "workerSmokeChecks": 8,
+  "initialBrowserHarnessFailure": "bind-mounted script unavailable; exact archived script streamed into ephemeral container; failure receipt retained",
+  "activation": "unqualified",
+  "artifacts": [
+    {
+      "path": "linux-api-76e04381-build.log",
+      "bytes": 2504,
+      "sha256": "3b77385ddc3779a5f48f556c267ed81ceb378907413c128ba9b936fa40dd4289"
+    },
+    {
+      "path": "linux-worker-76e04381-build.log",
+      "bytes": 4425,
+      "sha256": "ca600b2c2d4e5f27ffb96cd2be2aee990e64d5919c12a000b6f8b35b5c47610d"
+    },
+    {
+      "path": "linux-76e04381-image-identities.txt",
+      "bytes": 287,
+      "sha256": "86c2a5cf1d78b8821b5ee1af27158b45a5033c101b13b43fb2a229a2a8eed153"
+    },
+    {
+      "path": "linux-api-76e04381-health.json",
+      "bytes": 108,
+      "sha256": "3df01076d23ba278699d6eb66234d86efc95bd688292ec2a3eca7c488417ef09"
+    },
+    {
+      "path": "linux-worker-76e04381-health.json",
+      "bytes": 127,
+      "sha256": "f74475c209cd182d5ce69f08c9710c3ab420c7f603237256fefc03bf679c2b62"
+    },
+    {
+      "path": "linux-76e04381-transport.log",
+      "bytes": 1348,
+      "sha256": "ba0b7a2983ba0172eb133bd018abffffdf2f93574ce010b578be0d19e3da36ed"
+    },
+    {
+      "path": "linux-worker-76e04381-browser.log",
+      "bytes": 54,
+      "sha256": "c1a5d0eb1dd76881d94dfb5400f2fdd75e4c7230031ad2d4c1c59c54242d7f77"
+    },
+    {
+      "path": "linux-worker-76e04381-browser-stdin.log",
+      "bytes": 557,
+      "sha256": "64070a8110210be4c704ceb7e77e1b061c155c7ecd75076896b7a775672da850"
+    },
+    {
+      "path": "76e04381-archive-sha256.txt",
+      "bytes": 124,
+      "sha256": "917888ca853e5f1eed05df7c7aca2481d24eb853c5de1dcb157f634e89be88d9"
+    },
+    {
+      "path": "76e04381-transport-schema.log",
+      "bytes": 16,
+      "sha256": "a98c8a3ea2886eab9e7542a16f98799b37d17d7b1734f2451e11e6196dd82a3c"
+    },
+    {
+      "path": "76e04381-owned-resources.txt",
+      "bytes": 601,
+      "sha256": "32972a2cb55de538d436231f6ab01cb21d25ee69b61f04a8dee35c30e9e9db64"
+    }
+  ],
+  "review": {
+    "verdict": "APPROVE",
+    "rounds": 2,
+    "cap": 3,
+    "model": "gpt-6.1-sol",
+    "provider": "codex",
+    "reasoningEffort": "high",
+    "usage": null,
+    "sourceReportSha256": "e1f248c1f0d8aad0c7f27488c39aecbc7e6d1df94a53bb2f3236dd88e1b7741a"
+  }
+}

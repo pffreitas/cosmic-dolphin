@@ -1,0 +1,120 @@
+#0 building with "colima-search-redesign-proof-0601978d" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 2.02kB done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/oven/bun:1.3.11
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/debian:trixie-slim
+#3 ...
+
+#4 [internal] load metadata for docker.io/oven/bun:1.3.11-alpine
+#4 DONE 0.4s
+
+#3 [internal] load metadata for docker.io/library/debian:trixie-slim
+#3 DONE 0.4s
+
+#5 [internal] load .dockerignore
+#5 transferring context: 732B done
+#5 DONE 0.0s
+
+#6 FROM docker.io/oven/bun:1.3.11-alpine@sha256:7ed9f74c326d1c260abe247ac423ccbf5ac92af62bb442d515d1f92f21e8ea9b
+#6 resolve docker.io/oven/bun:1.3.11-alpine@sha256:7ed9f74c326d1c260abe247ac423ccbf5ac92af62bb442d515d1f92f21e8ea9b done
+#6 DONE 0.0s
+
+#7 [browser 1/4] FROM docker.io/library/debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0
+#7 resolve docker.io/library/debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0 done
+#7 DONE 0.0s
+
+#8 [stage-1  1/21] FROM docker.io/oven/bun:1.3.11@sha256:0733e50325078969732ebe3b15ce4c4be5082f18c4ac1a0f0ca4839c2e4e42a7
+#8 resolve docker.io/oven/bun:1.3.11@sha256:0733e50325078969732ebe3b15ce4c4be5082f18c4ac1a0f0ca4839c2e4e42a7 done
+#8 DONE 0.0s
+
+#9 [internal] load build context
+#9 transferring context: 3.21MB 0.1s done
+#9 DONE 0.1s
+
+#10 [stage-1  3/21] COPY --from=browser /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
+#10 CACHED
+
+#11 [stage-1 11/21] COPY apps/mobile/package.json ./apps/mobile/
+#11 CACHED
+
+#12 [stage-1  5/21] WORKDIR /app
+#12 CACHED
+
+#13 [stage-1  8/21] COPY apps/worker/package.json ./apps/worker/
+#13 CACHED
+
+#14 [stage-1  4/21] RUN lightpanda version
+#14 CACHED
+
+#15 [stage-1 12/21] COPY packages/apispec/package.json ./packages/apispec/
+#15 CACHED
+
+#16 [stage-1 10/21] COPY apps/web/package.json ./apps/web/
+#16 CACHED
+
+#17 [stage-1 13/21] COPY packages/api-client/package.json ./packages/api-client/
+#17 CACHED
+
+#18 [browser 2/4] COPY --from=oven/bun:1.3.11-alpine /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
+#18 CACHED
+
+#19 [browser 4/4] RUN sed -i 's|http://deb.debian.org|https://deb.debian.org|g' /etc/apt/sources.list.d/debian.sources     && apt-get -o Acquire::https::CaInfo=/etc/ssl/certs/ca-certificates.crt update     && apt-get -o Acquire::https::CaInfo=/etc/ssl/certs/ca-certificates.crt install -y --no-install-recommends ca-certificates curl     && LIGHTPANDA_DOWNLOAD_TIMEOUT=900 sh /tmp/install-lightpanda.sh /usr/local/bin/lightpanda
+#19 CACHED
+
+#20 [stage-1  7/21] COPY packages/shared/package.json ./packages/shared/
+#20 CACHED
+
+#21 [stage-1  2/21] COPY --from=browser /usr/local/bin/lightpanda /usr/local/bin/lightpanda
+#21 CACHED
+
+#22 [browser 3/4] COPY scripts/install-lightpanda.sh /tmp/install-lightpanda.sh
+#22 CACHED
+
+#23 [stage-1  6/21] COPY package.json bun.lock ./
+#23 CACHED
+
+#24 [stage-1  9/21] COPY apps/api/package.json ./apps/api/
+#24 CACHED
+
+#25 [stage-1 14/21] RUN bun install --frozen-lockfile --ignore-scripts
+#25 CACHED
+
+#26 [stage-1 15/21] COPY packages/shared ./packages/shared
+#26 DONE 0.0s
+
+#27 [stage-1 16/21] COPY apps/worker ./apps/worker
+#27 DONE 0.0s
+
+#28 [stage-1 17/21] COPY tsconfig.json ./
+#28 DONE 0.0s
+
+#29 [stage-1 18/21] COPY packages/api-client ./packages/api-client
+#29 DONE 0.0s
+
+#30 [stage-1 19/21] RUN bun run --cwd packages/api-client build
+#30 0.165 $ tsc && tsc -p tsconfig.esm.json
+#30 DONE 2.7s
+
+#31 [stage-1 20/21] RUN bun run --cwd packages/shared build
+#31 0.159 $ bun run tsc
+#31 DONE 2.7s
+
+#32 [stage-1 21/21] RUN bun run --cwd apps/worker build
+#32 0.132 $ nest build
+#32 DONE 3.0s
+
+#33 exporting to image
+#33 exporting layers 0.1s done
+#33 exporting manifest sha256:df5d927e8c806b30063b2785869b46d7f1087e047b34259a621be41f7f14e467 done
+#33 exporting config sha256:310aa40b9f17c1a7086ea99a42a09ea9113480f2c00c2249265ed2171604ffef done
+#33 exporting attestation manifest sha256:e1f5fcbb56d9a24fd22a8b6aa2c7d1f69f76a2c835dbba6ee79f6adde5ea2814 done
+#33 exporting manifest list sha256:da56088c40def246bfb342c9b9036e4e0709250572a77325c3e3c04f0db4f9ae done
+#33 naming to docker.io/library/cosmic-search-worker:76e04381
+#33 naming to docker.io/library/cosmic-search-worker:76e04381 done
+#33 unpacking to docker.io/library/cosmic-search-worker:76e04381 0.1s done
+#33 DONE 0.2s

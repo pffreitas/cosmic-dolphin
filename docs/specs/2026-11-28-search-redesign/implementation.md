@@ -4,20 +4,20 @@
 
 | Current state | Recorded result |
 | --- | --- |
-| Observation | 2026-12-05; all11 review findings corrected and tested. Lead additionally fixed stale frozen-selection reuse and verified real Next fresh entry plus both native valid streams/blank deletion. |
-| Candidate | code a58e0f90c06b537d2a4fb6dc20c45b1ee35470f3 after correction freeze1f7cb19cf446463edf46f473cc66073323f73c9d; base ef06f4dcbb5eb13182a1ed27728add881434f888; documentation/final-image candidate follows |
+| Observation | 2026-12-05; independent Sol round2 APPROVE resolves S1–S11 and stale CLI selection. Actual web/native flows and exact-archive Linux checks pass. |
+| Candidate | reviewed implementation 76e043817afc11b0546d771ec1bcf5f4cec788df; base ef06f4dcbb5eb13182a1ed27728add881434f888; subsequent delivery records change only docs/evidence |
 | Approval | Paulo: "approved.. go ahead with $cosmic-mode and implement this" on 2026-12-04; r13 scope, Studio and header-only Search entry; implementation and feature PR authorized |
 | Execution | in-progress |
-| Implementation | pending; code corrections and local regressions pass, independent recheck and PR delivery outstanding |
+| Implementation | complete; 76e043817afc11b0546d771ec1bcf5f4cec788df code, regressions and independent approval; PR delivery outstanding |
 | Merge | not-applicable; no merge grant in this task |
 | Deployment | not-applicable; no production migration, deployment or TestFlight grant |
 | Acceptance | pending; controlled Find capacity meets bounded complete/degraded timing; broad semantic is limited, real-provider attributed prose and human/physical/spoken qualification absent |
-| Outcome | Three Lead fixes and eight correction-owner fixes committed. Full shared627/API449/worker49/web586/native478 suites, generated/types/build and bounded runtime checks pass; approval not inferred. |
+| Outcome | Studio global header Search implemented and independently approved. Shared627/API449/worker49/web586/native478 suites pass; exact Linux9 tests/216 assertions and8 browser checks pass. |
 | Owner | Codex Lead — integration, verification, review and PR delivery; Sol 6.1 / Codex / high implementation owner, user-authorized substitution; Lead owns coverage, integration, review and PR |
-| Next action | Freeze docs and perform exact-image checks; fresh independent Sol round2 checks changed code/openS1–S11 against same base, then resolve findings before feature PR |
+| Next action | Publish final docs/evidence with one feature PR; handle required PR checks, then remove task-owned fixtures and retain the active checkout/open PR branch. |
 | Blocker / uncertainty | Synthetic development recovery 14/20 fails. Genuine provider capacity Ask produces unavailable/abstention, not qualifying prose. Physical phones/spoken AT and heldout human judgments unavailable. Policy remains inactive; no publication receipt or release. |
-| Review | 1/3 spent; round1 CHANGES REQUESTED. S1–S11 fixed pending independent round2. Conditional cap5 only evidenced security/auth/data/state rule; ledger retained. |
-| Evidence | [Review r1](review-r1.md), [corrections](corrections-r1.md), [post-correction receipts](evidence/review-r1-corrections/verification.json). Old bbccddd2 image proof is historical; new image stage and independent approval pending. |
+| Review | 2/3 spent; round1 CHANGES REQUESTED, round2 APPROVE at76e04381. S1–S11 resolved. Usage unavailable; conditional cap5 unchanged; ledger retained. |
+| Evidence | [Review r2](review-r2.md), [corrections](corrections-r1.md), [exact archive proof](evidence/review-r2/verification.json) and [platform regressions](evidence/review-r1-corrections/verification.json). Earlier image receipts are historical. |
 | Requirements | [Approved r13](../2026-11-28-search-redesign.md), [Studio prototype](prototype.html), [frozen audit](../../audits/search/2026-11-28/inventory.md) |
 | Verification | [Dated partial receipts](verification.md); native runtime gaps and physical unavailability retained |
 | History | [Approval and checkpoint history](implementation-history.md) |
@@ -34,3 +34,9 @@
 [Coverage accounting](coverage.md) maps every FR, NFR, acceptance criterion, failure row and applicable S-1–S-9 state to an actual test or receipt. A missing row remains unfinished. API changes start in TypeSpec; generated client source is never hand-edited. Keep existing capture, reader writes and public-slug boundaries correct.
 
 The endpoint is one complete, tested and Sol-reviewed feature PR. Main merge and deployment remain outside the current grant. Follow [execution](../../agents/execution.md), [verification](../../agents/verification.md) and current task requirements. Approval does not assert runtime quality or native transport proof.
+
+## Remaining qualification and retained state
+
+Required activation work is not tech debt: development recovery must reach18/20, human judgments must freeze the development policy and qualify heldout answers, and real-phone/proxy plus spoken accessibility evidence must pass the receipt protocol. No such evidence or release grant is present. The baseline unused-variable lint finding is unchanged and outside this feature.
+
+Only task-labelled Linux databases/startups and local fixture are retained for final PR checks; their removal follows those checks. Preserve the active worktree, open PR branch and unrelated `.Jules/sentinel.md`. Original checkout, original native app data, shared Docker context and environment files remain untouched.
