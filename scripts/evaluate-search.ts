@@ -1,4 +1,4 @@
-import { readFile, writeFile, mkdir } from "node:fs/promises";
+import { readFile, writeFile, mkdir, rm } from "node:fs/promises";
 import { createHash, randomUUID } from "node:crypto";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -119,7 +119,7 @@ if (process.argv.includes("--judge-only")) {
             "heldout",
           ),
     activationHold:
-      "Missing candidate observations or human ratings block selection. Ratings bind to immutable claims. Heldout must run only at the frozen selected threshold.",
+      "Development recovery, complete observations and human ratings are required before freezing. Ratings bind to immutable claims; heldout uses only the frozen selection.",
   };
   if (threshold !== undefined && related !== undefined && relatedDevelopment?.pass)
     await writeFile(
@@ -137,6 +137,8 @@ if (process.argv.includes("--judge-only")) {
         2,
       ),
     );
+  else
+    await rm(join(output, "frozen-policy-selection.json"), { force: true });
   await writeFile(
     join(output, "human-rated-metrics.json"),
     JSON.stringify(metrics, null, 2),

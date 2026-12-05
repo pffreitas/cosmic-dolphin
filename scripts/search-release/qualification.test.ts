@@ -7,7 +7,7 @@ import { qualify, validateQualificationEvidence } from "./qualify";
 import { chooseRelatedThreshold, semanticMetrics, type SearchEvaluationQuery } from "../../packages/shared/src/services/search-evaluation";
 
 const sha = "a".repeat(40);
-it.each(["qualification", "judge-only"])("rejects development Related recovery failure at %s", async (mode) => {
+it.each(["qualification", "judge-only", "judge-only-existing"])("rejects development Related recovery failure at %s", async (mode) => {
   // Synthetic signed unit-test inputs only, never candidate acceptance evidence.
   const directory = await mkdtemp(join(tmpdir(), "search-development-control-"));
   const corpus = JSON.parse(await readFile(new URL("../fixtures/search/corpus-and-key-v1.json", import.meta.url), "utf8"));
@@ -45,7 +45,7 @@ it.each(["qualification", "judge-only"])("rejects development Related recovery f
       await expect(qualify(path, sha, { "synthetic-unit-test-reviewer": publicKey.export({ format: "pem", type: "spki" }).toString() })).rejects.toThrow("Development Related recovery/positive controls failed");
       return;
     }
-    await rm(join(directory, "frozen-policy-selection.json"));
+    if (mode === "judge-only") await rm(join(directory, "frozen-policy-selection.json"));
     const child = Bun.spawn([process.execPath, new URL("../evaluate-search.ts", import.meta.url).pathname, "--judge-only", "--input", join(directory, "corpus.json"), "--output", directory, "--judgments", join(directory, "grounding-judgments.json")], { stdout: "pipe", stderr: "pipe" });
     const error = await new Response(child.stderr).text();
     expect(await child.exited).toBe(0);
