@@ -21,7 +21,6 @@ import {
   type ReadinessReceipt,
 } from "./readiness";
 
-// Synthetic test inputs never leave this suite or become release receipts.
 const sha = "a".repeat(40),
   repository = "pffreitas/cosmic-dolphin";
 const now = Date.parse("2026-12-05T12:00:00Z");
