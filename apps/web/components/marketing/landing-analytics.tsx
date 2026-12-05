@@ -13,7 +13,7 @@ type LandingEvent =
   | ["landing_format_select", { sample_format: string }]
   | ["landing_media_play", { sample_format: "audio" | "short_video" }];
 
-// The root tag is disabled on private routes. Only bounded landing events belong here.
+
 export function trackLandingEvent(...args: LandingEvent) {
   const { gtag } = window as Window & {
     gtag?: (command: "event", ...args: LandingEvent) => void;

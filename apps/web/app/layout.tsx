@@ -144,11 +144,6 @@ export default async function RootLayout({
 
                     <HandleClaimPrompt isLoggedIn={isLoggedIn} />
 
-                    {/*
-                    The Save a link dialog, without a trigger of its own: the
-                    omnibox saves directly, and the navigation drawer's Save and the
-                    omnibox's *Behind a login* open it (lib/chrome-actions.ts).
-                  */}
                     {isLoggedIn && <NewBookmarkButton showTrigger={false} />}
 
                     <GlobalCommandDialog />

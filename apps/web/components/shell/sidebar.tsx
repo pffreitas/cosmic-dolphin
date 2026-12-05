@@ -49,23 +49,7 @@ import {
 } from "@/components/bookmark/library/tree";
 import { useLibraryDnd } from "./library-dnd";
 
-/**
- * The app sidebar — docs/design-system/patterns.md § App shell.
- *
- * Three groups, top to bottom, in the order a reader reaches for them:
- *
- *  1. **Destinations** — Home, Explore. Where you go.
- *  2. **Library** — All saves, Inbox, Read later, Archive, then the
- *     collections. What you have. This used to be a rail inside the Library
- *     page; promoting it here makes a collection one click from anywhere and
- *     turns the AI's filing into the app's navigation, which is the product's
- *     argument made visible.
- *  3. **You** — the account menu, pinned to the bottom.
- *
- * Every row is a 32px link with a 16px glyph. Exactly one row in the whole
- * sidebar is `aria-current="page"` at a time; the groups never duplicate a
- * destination, which is why Library is a group and not also a link above it.
- */
+
 export interface ShellUser {
   name: string;
   email?: string | null;

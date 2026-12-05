@@ -402,8 +402,6 @@ export class SearchV2Service {
     } catch (error) {
       await sql`rollback to savepoint literal_acceleration`.execute(trx);
       check(signal);
-      // The literal operator is an accelerator, never an eligibility grammar.
-      // A token unsupported by PGroonga still receives exact substring matching.
       rows = await sql<{
         id: string;
       }>`select b.id from bookmarks b where b.user_id=${owner}

@@ -53,7 +53,6 @@ it("chooses Related candidates from development and keeps heldout observations o
 });
 
 it("requires real hash-bound human judgments and resolves the lowest passing development Ask candidate", () => {
-  // These are unit-test records only, never qualification evidence or actual ratings.
   const observations: SearchAnswerObservation[] = [-1, 0.8].flatMap(
     (threshold) =>
       queries.map((query) => ({

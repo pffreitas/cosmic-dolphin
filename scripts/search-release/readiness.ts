@@ -222,8 +222,6 @@ if (import.meta.main) {
   const receipt: ReadinessReceipt = JSON.parse(await readFile(path, "utf8"));
   await validateReceipt(receipt, sha, repository, receipt.runId);
   await validateProvenance(receipt, Number(artifact), repository, sha);
-  // Re-probe the public candidate immediately before publication. The workflow
-  // separately verifies the GitHub attestation binding these exact file bytes.
   const allowed = JSON.parse(
     process.env.SEARCH_READINESS_API_ORIGINS || "[]",
   ) as string[];

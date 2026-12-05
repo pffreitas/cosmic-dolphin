@@ -1,4 +1,4 @@
-/** The tag is disabled before navigation can expose any private URL. */
+
 export const SAFE_ANALYTICS_BOOTSTRAP = `
 (function () {
   var id = 'G-Z7RBS9TF0F';

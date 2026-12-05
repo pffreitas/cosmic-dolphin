@@ -1,4 +1,4 @@
-/** Bounded process-local window forwarded through the existing operational logger. */
+
 export class SearchFailureWindow {
   private readonly seconds = new Map<
     number,

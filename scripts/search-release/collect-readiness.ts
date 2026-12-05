@@ -62,8 +62,6 @@ const deployment = async (id: string, component: "services" | "workers") => {
 try {
   const api = await deployment(required("SEARCH_API_APP_ID"), "services"),
     worker = await deployment(required("SEARCH_WORKER_APP_ID"), "workers");
-  // This is read-only. Old finalizers must be drained by the release owner;
-  // this collector never kills a job, modifies data or activates a flag.
   const indexes = await sql<{
     dirty: string;
     missing: string;

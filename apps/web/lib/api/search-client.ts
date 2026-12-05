@@ -63,7 +63,7 @@ async function request<T>(
         const body = await cause.response.json();
         if (typeof body.code === "string") code = body.code;
       } catch {
-        /* Status remains actionable. */
+
       }
       throw new SearchFailure(
         code,

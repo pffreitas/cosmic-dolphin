@@ -17,7 +17,7 @@ const invalid = () => {
 };
 const bytes = (text: string) => new TextEncoder().encode(text).length;
 
-/** Validate complete frames and run identity before generated deserialization. */
+
 export async function readAskStream(
   body: ReadableStream<Uint8Array>,
   runId: string,

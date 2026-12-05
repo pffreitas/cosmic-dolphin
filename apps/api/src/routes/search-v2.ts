@@ -310,7 +310,7 @@ export async function registerSearchV2(
           throw new SearchV2Error("INVALID_REQUEST", 400);
         const events = ready().ask(request.userId!, request.body, signal);
         const iterator = events[Symbol.asyncIterator]();
-        const first = await iterator.next(); // Revisions/capabilities fail before SSE headers.
+        const first = await iterator.next();
         if (first.done) throw new SearchV2Error("STREAM_INVALID", 503, true);
         if (
           Buffer.byteLength(

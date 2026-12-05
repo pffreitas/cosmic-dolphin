@@ -1,4 +1,4 @@
-/** Real HTTP/auth/PG/AI-SDK cancellation; deterministic transport, not model quality. */
+
 import { beforeAll, afterAll, it, expect } from "bun:test";
 import Fastify from "fastify";
 import { randomUUID } from "node:crypto";

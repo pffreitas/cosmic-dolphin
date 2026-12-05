@@ -19,11 +19,11 @@ COPY packages/apispec/package.json ./packages/apispec/
 # Install dependencies; workspace builds run explicitly after their source is copied.
 RUN bun install --frozen-lockfile --ignore-scripts
 
-# Build the generated contract before its shared-service consumers.
+
 COPY packages/api-client ./packages/api-client
 RUN bun run --cwd packages/api-client build
 
-# Copy shared package source and build it
+
 COPY packages/shared ./packages/shared
 COPY tsconfig.json ./
 RUN bun run --cwd packages/shared build

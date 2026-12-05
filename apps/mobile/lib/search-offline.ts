@@ -69,7 +69,7 @@ export function offlineFind(
       continue;
     const days = { week: 7, month: 30, year: 365, any: Infinity }[s.dateRange];
     if (s.dateRange !== "any" && date < now - days * 86400000) continue;
-    // Never inspect notes, full body or rich article-cache fields.
+
     const fields: {
       field: SearchEvidenceV2["field"];
       text: string;

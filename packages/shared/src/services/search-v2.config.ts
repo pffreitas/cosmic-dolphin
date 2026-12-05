@@ -1,7 +1,7 @@
 import { SearchTokenCodec } from "./search-v2.domain";
 import type { SearchV2Controls, SearchPolicyV1 } from "./search-v2.service";
 
-// Activation requires the evaluation artifact, not a similarity guessed in code.
+
 export const SEARCH_POLICIES: Readonly<Record<string, SearchPolicyV1>> = {
   "search-policy-v1": {
     id: "search-policy-v1",

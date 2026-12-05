@@ -24,7 +24,6 @@ import { registerSearchV2 } from "../apps/api/src/routes/search-v2";
 import { registerRateLimiting } from "../apps/api/src/plugins/rate-limit";
 import { config } from "../apps/api/src/config/environment";
 
-// Actual SQL/API/proxy/client capacity. Dense fixture vectors do not measure relevance.
 const option = (name: string, fallback: string) =>
   process.argv.includes(name)
     ? process.argv[process.argv.indexOf(name) + 1]
