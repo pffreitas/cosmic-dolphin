@@ -13,8 +13,7 @@ type LandingEvent =
   | ["landing_format_select", { sample_format: string }]
   | ["landing_media_play", { sample_format: "audio" | "short_video" }];
 
-// The existing Google tag handles page views. Only explicit, bounded interaction
-// data belongs here: no search strings, saved URLs or account identifiers.
+// The root tag is disabled on private routes. Only bounded landing events belong here.
 export function trackLandingEvent(...args: LandingEvent) {
   const { gtag } = window as Window & {
     gtag?: (command: "event", ...args: LandingEvent) => void;

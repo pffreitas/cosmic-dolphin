@@ -1,0 +1,423 @@
+import { describe, expect, it, vi } from "vitest";
+import type { SearchPageV2 } from "@cosmic-dolphin/api-client";
+import { SearchSession } from "../session";
+import { GLOBAL_SCOPE } from "../intent";
+import { SearchHistory } from "../history";
+import { SearchFailure } from "../stream";
+vi.mock("@/lib/api/search-client", () => ({ SearchClientAPI: {} }));
+const ownerA = "10000000-0000-4000-8000-000000000001",
+  ownerB = "10000000-0000-4000-8000-000000000002";
+const intent = { query: "saved idea", scope: { ...GLOBAL_SCOPE } };
+const memory = () => {
+  const values = new Map<string, string>();
+  return {
+    values,
+    getItem: (key: string) => values.get(key) ?? null,
+    setItem: (key: string, value: string) => {
+      values.set(key, value);
+    },
+    removeItem: (key: string) => {
+      values.delete(key);
+    },
+  };
+};
+const page = (query = "saved idea", id = "save"): SearchPageV2 => ({
+  version: 2,
+  requestId: "request",
+  intent: { query, scope: { ...GLOBAL_SCOPE } },
+  dateAnchor: new Date("2026-12-04T00:00:00Z"),
+  ownerRevision: "1",
+  policyVersion: "1",
+  coverage: {
+    literal: "ok",
+    semantic: "ok",
+    status: "complete",
+    unembeddedSaves: 0,
+  },
+  hits: [
+    {
+      bookmarkId: id,
+      title: "Saved idea",
+      domain: "example.com",
+      sourceUrl: "https://example.com",
+      savedAt: new Date(),
+      updatedAt: new Date(),
+      collectionPath: [],
+      tags: [],
+      isRead: false,
+      isArchived: false,
+      isPrivateLink: false,
+      processingStatus: "completed",
+      match: "literal",
+      displayTruncated: [],
+      evidence: {
+        field: "article",
+        origin: "extracted_article",
+        text: "saved idea",
+        ranges: [],
+        sourceVersion: "version",
+        evidenceToken: "token",
+      },
+    },
+  ],
+  returnedCount: 1,
+  hasMore: false,
+});
+function setup() {
+  const api = {
+    query: vi.fn().mockResolvedValue(page()),
+    capabilities: vi.fn().mockResolvedValue({ ask: "ready", find: "ready" }),
+    ask: vi.fn().mockResolvedValue(undefined),
+    facets: vi.fn().mockResolvedValue({ items: [], hasMore: false }),
+    evidence: vi.fn(),
+  };
+  const session = new SearchSession(memory(), api as never);
+  session.setOwner(ownerA, "signed-in");
+  return { api, session };
+}
+const deferred = <T>() => {
+  let resolve!: (v: T) => void;
+  const promise = new Promise<T>((r) => {
+    resolve = r;
+  });
+  return { resolve, promise };
+};
+describe("Search ownership and deliberate intent", () => {
+  it("clears all private state synchronously and rejects held A completions after B", async () => {
+    const { api, session } = setup(),
+      held = deferred<SearchPageV2>();
+    api.query.mockReturnValueOnce(held.promise);
+    session.setDraft("saved idea");
+    const find = session.find();
+    session.openFilters();
+    const authority = api.query.mock.calls[0][0];
+    session.setOwner(ownerB, "signed-in");
+    expect(session.getSnapshot()).toMatchObject({
+      draft: "",
+      rows: [],
+      scope: GLOBAL_SCOPE,
+    });
+    expect(session.getSnapshot().answer).toBeUndefined();
+    expect(session.getSnapshot().preview).toBeUndefined();
+    expect(session.getSnapshot().filterDraft).toBeUndefined();
+    expect(authority.current()).toBe(false);
+    expect(authority.signal.aborted).toBe(true);
+    held.resolve(page());
+    await find;
+    expect(session.getSnapshot().rows).toEqual([]);
+  });
+  it("keeps an unsent draft on Apply and Refresh, disables Ask for that draft", async () => {
+    const { api, session } = setup();
+    await session.find(intent);
+    session.setDraft("unsent words");
+    session.openFilters();
+    session.editFilters({ ...GLOBAL_SCOPE, archive: "archived" });
+    api.query.mockResolvedValueOnce({
+      ...page(),
+      intent: { ...intent, scope: { ...GLOBAL_SCOPE, archive: "archived" } },
+    });
+    session.applyFilters();
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(session.getSnapshot().draft).toBe("unsent words");
+    expect(api.query.mock.calls.at(-1)?.[1]).toEqual({
+      ...intent,
+      scope: { ...GLOBAL_SCOPE, archive: "archived" },
+    });
+    await session.ask();
+    expect(api.ask).not.toHaveBeenCalled();
+    await session.refresh();
+    expect(session.getSnapshot().draft).toBe("unsent words");
+  });
+  it("never auto-Asks, retries create attempts, clear keeps deliberate filters", async () => {
+    const { session, api } = setup();
+    await session.find(intent);
+    expect(api.ask).not.toHaveBeenCalled();
+    const old = session.getSnapshot().attempt;
+    await session.refresh();
+    expect(session.getSnapshot().attempt).toBeGreaterThan(old);
+    session.openFilters();
+    session.editFilters({ ...GLOBAL_SCOPE, readStatus: "read" });
+    session.applyFilters();
+    session.clear();
+    expect(session.getSnapshot()).toMatchObject({
+      phase: "idle",
+      rows: [],
+      scope: { ...GLOBAL_SCOPE, readStatus: "read" },
+    });
+  });
+  it("retains only same-intent offline rows and never auto-retries on reconnect", async () => {
+    const { session, api } = setup();
+    await session.find(intent);
+    session.setOnline(false);
+    expect(session.getSnapshot().rows).toHaveLength(1);
+    await session.find({ ...intent, query: "another" });
+    expect(session.getSnapshot().rows).toEqual([]);
+    const calls = api.query.mock.calls.length;
+    session.setOnline(true);
+    expect(api.query).toHaveBeenCalledTimes(calls);
+  });
+  it("keeps earlier rows for failed continuation and retries that cursor", async () => {
+    const { session, api } = setup();
+    api.query.mockResolvedValueOnce({
+      ...page(),
+      hasMore: true,
+      nextCursor: "next",
+    });
+    await session.find(intent);
+    api.query.mockRejectedValueOnce(new SearchFailure("SEARCH_UNAVAILABLE"));
+    await session.more();
+    expect(session.getSnapshot().rows).toHaveLength(1);
+    api.query.mockResolvedValueOnce(page("saved idea", "save2"));
+    await session.more();
+    expect(api.query.mock.calls.at(-1)?.[2]).toBe("next");
+    expect(session.getSnapshot().rows).toHaveLength(2);
+  });
+  it("removes a rejected quote and Refresh preserves draft while closing old evidence", async () => {
+    const { session, api } = setup();
+    await session.find(intent);
+    const hit = session.getSnapshot().rows[0];
+    api.evidence.mockRejectedValueOnce(new SearchFailure("EVIDENCE_CHANGED"));
+    await session.preview(hit.bookmarkId, hit.title, hit.domain, hit.evidence);
+    expect(session.getSnapshot().preview).toMatchObject({ phase: "changed" });
+    expect(session.getSnapshot().preview?.evidence).toBeUndefined();
+    await session.preview(hit.bookmarkId, hit.title, hit.domain, hit.evidence);
+    expect(api.evidence).toHaveBeenCalledTimes(1);
+    session.setDraft("unsent");
+    await session.refresh();
+    expect(session.getSnapshot()).toMatchObject({
+      draft: "unsent",
+      preview: undefined,
+      answer: undefined,
+    });
+  });
+  it("restores deliberate scope and loaded rows on reader Back without restarting Ask", async () => {
+    const { session, api } = setup();
+    session.enterRoute("route-a", "");
+    await session.find(intent);
+    session.leaveRoute(300);
+    session.enterRoute("fresh-b", "");
+    expect(session.getSnapshot().rows).toEqual([]);
+    session.leaveRoute(0);
+    session.enterRoute("route-a", "");
+    expect(session.getSnapshot().rows).toHaveLength(1);
+    expect(session.getSnapshot().intent).toEqual(intent);
+    expect(api.query).toHaveBeenCalledTimes(1);
+    expect(api.ask).not.toHaveBeenCalled();
+  });
+  it("loads all owner-wide facet pages independently of hits", async () => {
+    const { session, api } = setup();
+    api.facets
+      .mockResolvedValueOnce({
+        items: [{ id: "parent", label: "Reading", path: ["Reading"] }],
+        hasMore: true,
+        nextCursor: "next",
+      })
+      .mockResolvedValueOnce({
+        items: [{ id: "child", label: "Notes", path: ["Reading", "Notes"] }],
+        hasMore: false,
+      });
+    await session.loadFacets();
+    expect(session.getSnapshot().facets.collections).toHaveLength(2);
+    expect(api.facets.mock.calls[1].slice(1)).toEqual(["collections", "next"]);
+  });
+});
+describe("Find and Ask failure classification", () => {
+  it("retains limited zero as successful limited coverage, never converts it to failure or complete", async () => {
+    const { session, api } = setup();
+    api.query.mockResolvedValueOnce({
+      ...page(),
+      hits: [],
+      returnedCount: 0,
+      coverage: {
+        literal: "failed",
+        semantic: "ok",
+        status: "limited",
+        unembeddedSaves: 1,
+      },
+    });
+    await session.find(intent);
+    expect(session.getSnapshot()).toMatchObject({
+      phase: "ready",
+      rows: [],
+      page: { coverage: { status: "limited", literal: "failed" } },
+    });
+  });
+  it("keeps explicit Ask on loaded scope and classifies terminal error without paid retry", async () => {
+    const { session, api } = setup();
+    await session.find(intent);
+    api.ask.mockImplementationOnce(async (_authority, request, accept) => {
+      accept({
+        event: "error",
+        runId: request.runId,
+        sequence: 0,
+        code: "ASK_OUTPUT_LIMIT",
+        usedSourceNumbers: [],
+      });
+    });
+    await session.ask();
+    expect(api.ask).toHaveBeenCalledTimes(1);
+    expect(api.ask.mock.calls[0][1]).toMatchObject({
+      intent,
+      dateAnchor: page().dateAnchor,
+      ownerRevision: "1",
+    });
+    expect(session.getSnapshot().answer).toMatchObject({
+      phase: "error",
+      code: "ASK_OUTPUT_LIMIT",
+    });
+  });
+  it("rejects late Ask output after Clear and keeps a stopped answer inspectable", async () => {
+    const { session, api } = setup();
+    await session.find(intent);
+    const held = deferred<void>();
+    let accept: ((event: unknown) => void) | undefined;
+    api.ask.mockImplementationOnce(async (_a, _r, receive) => {
+      accept = receive;
+      await held.promise;
+    });
+    const asking = session.ask();
+    session.stopAsk();
+    expect(session.getSnapshot().answer?.phase).toBe("stopped");
+    session.clear();
+    accept?.({ event: "delta", runId: "old", sequence: 0, text: "late [1]" });
+    held.resolve();
+    await asking;
+    expect(session.getSnapshot().answer).toBeUndefined();
+  });
+  it("retains older rows and offers refresh on corpus change; AUTH_REQUIRED clears everything", async () => {
+    const { session, api } = setup();
+    await session.find(intent);
+    api.query.mockRejectedValueOnce(new SearchFailure("RESULTS_CHANGED"));
+    await session.refresh();
+    expect(session.getSnapshot()).toMatchObject({
+      changed: true,
+      phase: "error",
+    });
+    expect(session.getSnapshot().rows).toHaveLength(1);
+    api.query.mockRejectedValueOnce(new SearchFailure("AUTH_REQUIRED"));
+    await session.refresh();
+    expect(session.getSnapshot()).toMatchObject({
+      auth: "signed-out",
+      ownerId: null,
+      rows: [],
+      draft: "",
+    });
+  });
+});
+describe("serialized local history", () => {
+  it("allows an owner-bound failed purge Retry while signed out without admitting recents", async () => {
+    const store = memory();
+    let fail = true;
+    const api = {
+      query: vi.fn().mockResolvedValue(page()),
+      capabilities: vi.fn().mockResolvedValue({ find: "ready", ask: "ready" }),
+    };
+    const session = new SearchSession(
+      {
+        ...store,
+        removeItem: (key) => {
+          if (fail && !key.endsWith(":pending-purge")) throw Error("disk");
+          store.removeItem(key);
+        },
+      },
+      api as never,
+    );
+    session.setOwner(ownerA, "signed-in");
+    await session.find(intent);
+    await vi.waitFor(() =>
+      expect(store.values.get(`search-history:v1:${ownerA}`)).toBeTruthy(),
+    );
+    session.setOwner(null, "signed-out", false, true);
+    await vi.waitFor(() =>
+      expect(session.getSnapshot().historyError).toContain(
+        "could not be erased",
+      ),
+    );
+    expect(session.getSnapshot().history).toEqual([]);
+    fail = false;
+    await session.deleteHistory("retry");
+    expect(store.values.get(`search-history:v1:${ownerA}`)).toBeUndefined();
+    expect(session.getSnapshot()).toMatchObject({
+      auth: "signed-out",
+      history: [],
+    });
+    expect(session.getSnapshot().historyError).toBeUndefined();
+  });
+
+  it("bounds records, canonical deduplicates, expires and excludes future or corrupt records", async () => {
+    const store = memory(),
+      now = Date.parse("2026-12-04T00:00:00Z"),
+      h = new SearchHistory(ownerA, store, () => now);
+    for (let i = 0; i < 12; i++)
+      await h.commit({ ...intent, query: `idea ${i}` });
+    expect(await h.read()).toHaveLength(10);
+    await h.commit({ ...intent, query: " idea   11 " });
+    expect(await h.read()).toHaveLength(10);
+    expect((await h.read())[0].intent.query).toBe("idea 11");
+    store.values.set(
+      h.key,
+      JSON.stringify({
+        version: 1,
+        ownerId: ownerA,
+        records: [
+          { intent, committedAt: "2026-10-01T00:00:00Z" },
+          { intent, committedAt: "2027-01-01T00:00:00Z" },
+        ],
+      }),
+    );
+    expect(await h.read()).toEqual([]);
+    store.values.set(h.key, "{broken");
+    expect(await h.read()).toEqual([]);
+  });
+  it("finishes dispatched writes before deletion and rejects queued stale promotions", async () => {
+    const store = memory(),
+      held = deferred<void>();
+    let started = false;
+    const h = new SearchHistory(ownerA, {
+      ...store,
+      setItem: async (key, value) => {
+        if (key === h.key && !started) {
+          started = true;
+          await held.promise;
+        }
+        store.setItem(key, value);
+      },
+    });
+    const first = h.commit(intent);
+    await Promise.resolve();
+    await Promise.resolve();
+    const queued = h.commit({ ...intent, query: "late" }),
+      purge = h.delete("purge");
+    held.resolve();
+    await Promise.all([first, queued, purge]);
+    expect(store.values.get(h.key)).toBeUndefined();
+    expect(await h.read()).toEqual([]);
+  });
+  it("quarantines failed purge including new bootstrap, then Retry erases it", async () => {
+    const store = memory();
+    let fail = true;
+    const storage = {
+      ...store,
+      removeItem: (key: string) => {
+        if (
+          fail &&
+          key.includes("search-history:v1:") &&
+          !key.endsWith("pending-purge")
+        )
+          throw Error("disk");
+        store.removeItem(key);
+      },
+    };
+    const h = new SearchHistory(ownerA, storage);
+    await h.commit(intent);
+    await expect(h.delete("purge")).rejects.toThrow();
+    expect(await h.read()).toEqual([]);
+    await h.commit({ ...intent, query: "blocked" });
+    const bootstrap = new SearchHistory(ownerA, storage);
+    expect(await bootstrap.read()).toEqual([]);
+    fail = false;
+    await bootstrap.retry();
+    expect(store.values.get(h.key)).toBeUndefined();
+  });
+});

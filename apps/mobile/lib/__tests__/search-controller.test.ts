@@ -1,0 +1,225 @@
+import {
+  SearchController,
+  type SearchDependencies,
+} from "../search-controller";
+import { SearchFailure } from "../search-v2";
+import { globalSearchScope } from "../search-history";
+import type { SearchPageV2 } from "@cosmic-dolphin/api-client";
+jest.mock("../supabase", () => ({
+  supabase: { auth: { getSession: jest.fn() } },
+}));
+jest.mock("expo/fetch", () => ({ fetch: jest.fn() }));
+const intent = { query: "first", scope: globalSearchScope() };
+const page = (query = "first", id = "save"): SearchPageV2 => ({
+  version: 2,
+  requestId: "req",
+  intent: { ...intent, query },
+  dateAnchor: new Date("2026-12-04"),
+  ownerRevision: "1",
+  policyVersion: "p",
+  coverage: {
+    literal: "ok",
+    semantic: "ok",
+    status: "complete",
+    unembeddedSaves: 0,
+  },
+  hits: [
+    {
+      bookmarkId: id,
+      title: "Article",
+      domain: "example.com",
+      sourceUrl: "https://example.com",
+      savedAt: new Date(),
+      updatedAt: new Date(),
+      collectionPath: [],
+      tags: [],
+      isRead: false,
+      isArchived: false,
+      isPrivateLink: false,
+      processingStatus: "completed",
+      match: "literal",
+      evidence: {
+        field: "article",
+        origin: "extracted_article",
+        text: "First",
+        ranges: [],
+        sourceVersion: "v",
+        evidenceToken: "t",
+      },
+      displayTruncated: [],
+    },
+  ],
+  returnedCount: 1,
+  hasMore: false,
+});
+function setup() {
+  const client = {
+    searchV2Capabilities: jest.fn<any, any>(async () => ({
+      version: 2,
+      find: "ready",
+      ask: "ready",
+    })),
+    searchV2Query: jest.fn<any, any>(async () => page()),
+    searchV2Facets: jest.fn<any, any>(async () => ({
+      items: [],
+      hasMore: false,
+      ownerRevision: "1",
+    })),
+    searchV2Evidence: jest.fn(),
+  };
+  const deps = {
+    client: jest.fn<any, any>(async () => client),
+    cache: jest.fn<any, any>(async () => ({
+      bookmarks: [],
+      cachedAt: "2026-12-03",
+    })),
+    stream: jest.fn(),
+  } as unknown as SearchDependencies;
+  return {
+    client,
+    deps,
+    controller: new SearchController("owner", 1, () => true, deps),
+  };
+}
+async function settle() {
+  for (let n = 0; n < 12; n++) await Promise.resolve();
+}
+it("separates drafts, Apply and committed retrieval, with no automatic Ask", async () => {
+  const { controller, client, deps } = setup();
+  controller.draft("first");
+  await controller.find(intent, false);
+  controller.draft("unsent");
+  controller.apply({ ...globalSearchScope(), readStatus: "unread" });
+  await settle();
+  expect(client.searchV2Query.mock.calls.at(-1)?.[0]).toMatchObject({
+    searchQueryRequestV2: {
+      intent: { query: "first", scope: { readStatus: "unread" } },
+    },
+  });
+  expect(controller.getSnapshot().draft).toBe("unsent");
+  expect(deps.stream).not.toHaveBeenCalled();
+  await controller.ask();
+  expect(deps.stream).not.toHaveBeenCalled();
+});
+it("fences old completions on same-query Retry and synchronous owner disposal", async () => {
+  const { controller, client } = setup();
+  let resolve!: (value: SearchPageV2) => void;
+  client.searchV2Query.mockImplementationOnce(
+    () => new Promise((r) => (resolve = r)),
+  );
+  const old = controller.find(intent, false);
+  await settle();
+  const fresh = controller.find(intent, false);
+  await fresh;
+  resolve(page("first", "stale"));
+  await old;
+  expect(controller.getSnapshot().hits[0].bookmarkId).toBe("save");
+  client.searchV2Query.mockImplementationOnce(
+    () => new Promise((r) => (resolve = r)),
+  );
+  const pending = controller.find(intent, false);
+  await settle();
+  controller.dispose();
+  resolve(page());
+  await pending;
+  expect(controller.getSnapshot().hits).toEqual([]);
+  expect(controller.getSnapshot().draft).toBe("");
+});
+it("retains rows on page error and retries the same cursor, then offers changed-corpus refresh", async () => {
+  const { controller, client } = setup();
+  client.searchV2Query.mockResolvedValueOnce({
+    ...page(),
+    hasMore: true,
+    nextCursor: "cursor",
+  });
+  await controller.find(intent, false);
+  client.searchV2Query.mockRejectedValueOnce(
+    new SearchFailure("SEARCH_UNAVAILABLE"),
+  );
+  await controller.more();
+  expect(controller.getSnapshot().hits).toHaveLength(1);
+  client.searchV2Query.mockResolvedValueOnce({
+    ...page("first", "two"),
+    ownerRevision: "2",
+  });
+  await controller.more();
+  expect(client.searchV2Query.mock.calls.at(-1)?.[0]).toMatchObject({
+    searchQueryRequestV2: { cursor: "cursor" },
+  });
+  expect(controller.getSnapshot().error).toBe("RESULTS_CHANGED");
+  expect(controller.getSnapshot().hits).toHaveLength(1);
+});
+it("stops and rejects late run chunks, keeps state/place for reader return, and never retries paid work automatically", async () => {
+  const { controller, deps } = setup();
+  await controller.find(intent, false);
+  let deliver!: (value: any) => void;
+  let release!: (value?: unknown) => void;
+  (deps.stream as jest.Mock).mockImplementation(
+    (_client, _request, _signal, callback) => {
+      deliver = callback;
+      return new Promise((r) => (release = r));
+    },
+  );
+  controller.draft("first");
+  const running = controller.ask();
+  await settle();
+  const runId = controller.getSnapshot().ask!.runId;
+  deliver({ event: "sources", runId, sequence: 1, sources: [] });
+  controller.place(500);
+  controller.stop();
+  deliver({ event: "delta", runId, sequence: 2, text: "late [1]" });
+  release();
+  await running;
+  expect(controller.getSnapshot().ask?.text).toBe("");
+  expect(controller.getSnapshot().ask?.phase).toBe("stopped");
+  expect(controller.getSnapshot().scrollOffset).toBe(500);
+  expect(controller.getSnapshot().intent).toEqual(intent);
+  expect(deps.stream).toHaveBeenCalledTimes(1);
+});
+it("uses only capability404 for unsupported-version cached fallback and preserves filters", async () => {
+  const { controller, client, deps } = setup();
+  client.searchV2Capabilities.mockRejectedValueOnce({
+    response: { status: 404 },
+  });
+  await controller.find(
+    { ...intent, scope: { ...intent.scope, readStatus: "unread" } },
+    false,
+  );
+  expect(controller.getSnapshot().offline).toBeDefined();
+  expect(controller.getSnapshot().scope.readStatus).toBe("unread");
+  expect(deps.cache).toHaveBeenCalledWith("owner");
+  client.searchV2Capabilities.mockRejectedValueOnce(
+    new SearchFailure("CAPABILITY_UNAVAILABLE"),
+  );
+  await controller.find(intent, false);
+  expect(controller.getSnapshot().phase).toBe("error");
+  expect(controller.getSnapshot().offline).toBeUndefined();
+});
+it("pages all owner-wide facet choices and rejects stale preview tokens without displaying their quote", async () => {
+  const { controller, client } = setup();
+  client.searchV2Facets
+    .mockResolvedValueOnce({
+      items: [{ id: "a", label: "Child", path: ["Parent A", "Child"] }],
+      hasMore: true,
+      nextCursor: "more",
+      ownerRevision: "1",
+    })
+    .mockResolvedValueOnce({
+      items: [{ id: "b", label: "Child", path: ["Parent B", "Child"] }],
+      hasMore: false,
+      ownerRevision: "1",
+    });
+  await controller.loadFacets();
+  expect(controller.getSnapshot().facets.collections).toHaveLength(2);
+  client.searchV2Evidence.mockRejectedValueOnce(
+    new SearchFailure("EVIDENCE_CHANGED"),
+  );
+  await controller.preview("save", "title", "domain", page().hits[0].evidence);
+  expect(controller.getSnapshot().preview).toMatchObject({
+    phase: "error",
+    error: "EVIDENCE_CHANGED",
+  });
+  expect(controller.getSnapshot().preview?.evidence).toBeUndefined();
+  controller.retryPreview();
+  expect(client.searchV2Evidence).toHaveBeenCalledTimes(1);
+});

@@ -1,159 +1,120 @@
 import {
   Configuration,
-  SearchApi,
-  HybridSearchResponse,
-  SearchAnswerSource,
-  SearchDateRange,
-  SearchReadStatus,
+  ResponseError,
+  SearchV2Api,
+  type SearchAskRequestV2,
+  type SearchAskEventV2,
+  type SearchIntentV2,
 } from "@cosmic-dolphin/api-client";
 import { createClient } from "@/utils/supabase/client";
+import { readAskStream, SearchFailure } from "@/lib/search/stream";
 
-function getApiBasePath(): string {
+export interface SearchAuthority {
+  ownerId: string;
+  current: () => boolean;
+  signal: AbortSignal;
+}
+async function client(authority: SearchAuthority) {
+  if (!authority.current() || authority.signal.aborted)
+    throw new DOMException("Aborted", "AbortError");
+  const { data, error } = await createClient().auth.getSession();
+  if (!authority.current() || authority.signal.aborted)
+    throw new DOMException("Aborted", "AbortError");
+  if (
+    error ||
+    data.session?.user.id !== authority.ownerId ||
+    !data.session.access_token
+  )
+    throw new SearchFailure("AUTH_REQUIRED");
   const basePath = process.env.NEXT_PUBLIC_API_URL;
-  if (!basePath) {
-    throw new Error(
-      "NEXT_PUBLIC_API_URL is not set. Please configure it in your environment variables."
-    );
-  }
-  return basePath;
-}
-
-async function getAccessToken(): Promise<string> {
-  const supabase = createClient();
-  const {
-    data: { session },
-  } = await supabase.auth.getSession();
-  return session?.access_token || "";
-}
-
-async function getSearchApiInstance(): Promise<SearchApi> {
-  const accessToken = await getAccessToken();
-  return new SearchApi(
+  if (!basePath) throw new SearchFailure("CAPABILITY_UNAVAILABLE");
+  return new SearchV2Api(
     new Configuration({
-      basePath: getApiBasePath(),
-      accessToken,
-    })
+      basePath,
+      accessToken: data.session.access_token,
+      headers:{ "X-Search-Platform":"web" },
+    }),
   );
 }
-
-export interface SearchQuery {
-  q: string;
-  limit?: number;
-  collectionId?: string;
-  tag?: string;
-  readStatus?: SearchReadStatus;
-  dateRange?: SearchDateRange;
-}
-
-export namespace SearchClientAPI {
-  /**
-   * Throws rather than returning an empty list on failure.
-   *
-   * A swallowed error here is a search that reports "nothing matches" when the
-   * truth is "the request never landed" — the same screen for two states that
-   * need different words and different offers. `/search` renders its error
-   * state from this throwing; the palette catches it and shows nothing.
-   */
-  export async function hybridSearch(
-    query: SearchQuery
-  ): Promise<HybridSearchResponse> {
-    const searchApi = await getSearchApiInstance();
-    return searchApi.searchHybridSearch({
-      q: query.q,
-      limit: query.limit,
-      collectionId: query.collectionId,
-      tag: query.tag,
-      readStatus: query.readStatus,
-      dateRange: query.dateRange,
+async function request<T>(
+  authority: SearchAuthority,
+  run: (api: SearchV2Api, init: RequestInit) => Promise<T>,
+): Promise<T> {
+  try {
+    const api = await client(authority);
+    const result = await run(api, {
+      signal: authority.signal,
+      cache: "no-store",
+      referrerPolicy: "no-referrer",
     });
-  }
-
-  export interface SSECallbacks {
-    onResults: (results: HybridSearchResponse["results"]) => void;
-    /**
-     * The bookmarks the answer will be built from. Always arrives before the
-     * first chunk, and an empty array means no answer is coming — the server
-     * will not write one it cannot attribute.
-     */
-    onSources: (sources: SearchAnswerSource[]) => void;
-    onChunk: (text: string) => void;
-    onDone: () => void;
-    onError: (error: string) => void;
-  }
-
-  export async function askWithStream(
-    query: string,
-    callbacks: SSECallbacks,
-    signal?: AbortSignal
-  ): Promise<void> {
-    const accessToken = await getAccessToken();
-    const basePath = getApiBasePath();
-
-    const response = await fetch(`${basePath}/search/ask`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${accessToken}`,
-      },
-      body: JSON.stringify({ query }),
-      signal,
-    });
-
-    if (!response.ok) {
-      callbacks.onError(`Search failed with status ${response.status}`);
-      return;
-    }
-
-    const reader = response.body?.getReader();
-    if (!reader) {
-      callbacks.onError("No response stream available");
-      return;
-    }
-
-    const decoder = new TextDecoder();
-    let buffer = "";
-    let currentEvent = "";
-
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-
-      buffer += decoder.decode(value, { stream: true });
-
-      const lines = buffer.split("\n");
-      buffer = lines.pop() || "";
-
-      for (const line of lines) {
-        if (line.startsWith("event: ")) {
-          currentEvent = line.slice(7);
-        } else if (line.startsWith("data: ")) {
-          const data = line.slice(6);
-          try {
-            const parsed = JSON.parse(data);
-
-            switch (currentEvent) {
-              case "results":
-                callbacks.onResults(parsed.results);
-                break;
-              case "sources":
-                callbacks.onSources(parsed.sources ?? []);
-                break;
-              case "chunk":
-                callbacks.onChunk(parsed.text);
-                break;
-              case "done":
-                callbacks.onDone();
-                break;
-              case "error":
-                callbacks.onError(parsed.error);
-                break;
-            }
-            currentEvent = "";
-          } catch {
-            // incomplete data split across reads — keep currentEvent for next iteration
-          }
-        }
+    if (!authority.current() || authority.signal.aborted)
+      throw new DOMException("Aborted", "AbortError");
+    return result;
+  } catch (cause) {
+    if (cause instanceof ResponseError) {
+      const retry = Number(cause.response.headers.get("Retry-After"));
+      let code =
+        cause.response.status === 401
+          ? "AUTH_REQUIRED"
+          : cause.response.status === 429
+            ? "RATE_LIMITED"
+            : "SEARCH_UNAVAILABLE";
+      try {
+        const body = await cause.response.json();
+        if (typeof body.code === "string") code = body.code;
+      } catch {
+        /* Status remains actionable. */
       }
+      throw new SearchFailure(
+        code,
+        Number.isInteger(retry) && retry > 0 ? retry : undefined,
+      );
     }
+    throw cause;
   }
 }
+export const SearchClientAPI = {
+  capabilities: (a: SearchAuthority) =>
+    request(a, (api, init) => api.searchV2Capabilities(init)),
+  query: (
+    a: SearchAuthority,
+    intent: SearchIntentV2,
+    cursor?: string,
+    mode: "hybrid" | "literal" = "hybrid",
+    limit = 20,
+  ) =>
+    request(a, (api, init) =>
+      api.searchV2Query(
+        { searchQueryRequestV2: { intent, cursor, mode, limit } },
+        init,
+      ),
+    ),
+  facets: (a: SearchAuthority, kind: "collections" | "tags", cursor?: string) =>
+    request(a, (api, init) =>
+      api.searchV2Facets({ kind, cursor, limit: 50 }, init),
+    ),
+  evidence: (a: SearchAuthority, evidenceToken: string) =>
+    request(a, (api, init) =>
+      api.searchV2Evidence(
+        { searchV2EvidenceRequest: { evidenceToken } },
+        init,
+      ),
+    ),
+  ask: async (
+    a: SearchAuthority,
+    input: SearchAskRequestV2,
+    accept: (event: SearchAskEventV2) => void,
+  ) => {
+    const raw = await request(a, (api, init) =>
+      api.searchV2AskV2Raw({ searchAskRequestV2: input }, init),
+    );
+    if (
+      !raw.raw.headers.get("Content-Type")?.includes("text/event-stream") ||
+      !raw.raw.body
+    )
+      throw new SearchFailure("STREAM_INVALID");
+    await readAskStream(raw.raw.body, input.runId, a.signal, (event) => {
+      if (a.current() && !a.signal.aborted) accept(event);
+    });
+  },
+};

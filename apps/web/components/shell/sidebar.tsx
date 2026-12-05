@@ -15,7 +15,6 @@ import {
   Layers,
   LogOut,
   Plus,
-  Search,
   UserRound,
   type LucideIcon,
 } from "lucide-react";
@@ -25,6 +24,8 @@ import type {
 } from "@cosmic-dolphin/api-client";
 
 import { cn } from "@/lib/utils";
+import { SEARCH_SIGN_OUT_EVENT } from "@/lib/chrome-actions";
+import { createClient } from "@/utils/supabase/client";
 import { signOutAction } from "@/app/actions";
 import { NavigationBrandmark } from "@/components/brand/logo";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -53,7 +54,7 @@ import { useLibraryDnd } from "./library-dnd";
  *
  * Three groups, top to bottom, in the order a reader reaches for them:
  *
- *  1. **Destinations** — Home, Explore, Search. Where you go.
+ *  1. **Destinations** — Home, Explore. Where you go.
  *  2. **Library** — All saves, Inbox, Read later, Archive, then the
  *     collections. What you have. This used to be a rail inside the Library
  *     page; promoting it here makes a collection one click from anywhere and
@@ -105,12 +106,6 @@ const DESTINATIONS: Destination[] = [
     href: "/explore",
     icon: Compass,
     match: (p) => p.startsWith("/explore"),
-  },
-  {
-    label: "Search",
-    href: "/search",
-    icon: Search,
-    match: (p) => p.startsWith("/search"),
   },
 ];
 
@@ -494,7 +489,12 @@ function AccountMenu({
           <DropdownMenuRadioItem value="system">Match system</DropdownMenuRadioItem>
         </DropdownMenuRadioGroup>
         <DropdownMenuSeparator />
-        <form action={signOutAction}>
+        <form action={signOutAction} onSubmit={async (event) => {
+          event.preventDefault();
+          window.dispatchEvent(new Event(SEARCH_SIGN_OUT_EVENT));
+          await createClient().auth.signOut({ scope: "local" });
+          await signOutAction();
+        }}>
           <DropdownMenuItem asChild>
             <button type="submit" className="w-full">
               <LogOut aria-hidden="true" className="size-4 [stroke-width:1.7]" />

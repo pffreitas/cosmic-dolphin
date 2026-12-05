@@ -1,0 +1,312 @@
+import React from "react";
+import {
+  act,
+  fireEvent,
+  render,
+  renderHook,
+  waitFor,
+} from "@testing-library/react-native";
+import { AppState, BackHandler, Keyboard } from "react-native";
+import { useAuth } from "../AuthContext";
+import { SearchProvider, useNativeSearch } from "../SearchContext";
+import { searchClient, streamAsk } from "@/lib/search-v2";
+import SearchScreen from "@/app/search";
+import { colors as mockColors } from "@/constants/theme";
+import { globalSearchScope } from "@/lib/search-history";
+jest.mock("../AuthContext", () => ({ useAuth: jest.fn() }));
+jest.mock("@/lib/search-v2", () => ({
+  searchClient: jest.fn(),
+  streamAsk: jest.fn(),
+  searchFailure: async (error: any) => ({
+    code: error.code || "SEARCH_UNAVAILABLE",
+  }),
+  SearchFailure: class extends Error {
+    code: string;
+    constructor(value: string) {
+      super(value);
+      this.code = value;
+    }
+  },
+}));
+jest.mock("@/hooks/useTheme", () => ({
+  useTheme: () => ({ colors: mockColors.light, scheme: "light" }),
+}));
+jest.mock("@/hooks/useReducedMotion", () => ({ useReducedMotion: () => true }));
+const mockPush = jest.fn(),
+  mockBack = jest.fn(),
+  mockReplace = jest.fn(),
+  mockRequireSignIn = jest.fn(),
+  mockRemove = jest.fn();
+let mockParams: { q?: string } = {};
+jest.mock("expo-router", () => ({
+  useRouter: () => ({ push: mockPush, back: mockBack, replace: mockReplace }),
+  useNavigation: () => ({ addListener: () => mockRemove }),
+  useLocalSearchParams: () => mockParams,
+  useFocusEffect: jest.fn(),
+}));
+const intent = { query: "article", scope: globalSearchScope() };
+const page = {
+  version: 2,
+  requestId: "r",
+  intent,
+  dateAnchor: new Date("2026-12-04"),
+  ownerRevision: "1",
+  policyVersion: "p",
+  coverage: {
+    literal: "ok",
+    semantic: "ok",
+    status: "complete",
+    unembeddedSaves: 0,
+  },
+  hits: [
+    {
+      bookmarkId: "save",
+      title: "Private article A",
+      sourceUrl: "https://example.test",
+      domain: "example.test",
+      savedAt: new Date(),
+      updatedAt: new Date(),
+      collectionPath: [],
+      tags: [],
+      isRead: false,
+      isArchived: false,
+      isPrivateLink: false,
+      processingStatus: "completed",
+      match: "literal",
+      evidence: {
+        field: "article",
+        origin: "extracted_article",
+        text: "Original words",
+        ranges: [],
+        sourceVersion: "v",
+        evidenceToken: "token",
+      },
+      displayTruncated: [],
+    },
+  ],
+  returnedCount: 1,
+  hasMore: false,
+};
+beforeEach(() => {
+  jest.clearAllMocks();
+  mockParams = {};
+  (useAuth as jest.Mock).mockReturnValue({
+    user: { id: "owner-a" },
+    ownerEpoch: 1,
+    isLoading: false,
+  });
+  (searchClient as jest.Mock).mockResolvedValue({
+    searchV2Capabilities: async () => ({ find: "ready", ask: "ready" }),
+    searchV2Query: async () => page,
+    searchV2Facets: async () => ({
+      items: [],
+      hasMore: false,
+      ownerRevision: "1",
+    }),
+    searchV2Evidence: async () => ({
+      bookmarkId: "save",
+      title: "Private article A",
+      domain: "example.test",
+      evidence: page.hits[0].evidence,
+    }),
+  });
+});
+it("resets draft, rows and sheet synchronously on A→B with late transport blocked", async () => {
+  const wrapper = ({ children }: { children: React.ReactNode }) => (
+    <SearchProvider>{children}</SearchProvider>
+  );
+  const { result, rerender } = renderHook(() => useNativeSearch(), { wrapper });
+  let release!: (value: any) => void;
+  (searchClient as jest.Mock).mockReturnValueOnce(
+    new Promise((r) => (release = r)),
+  );
+  const old = result.current.controller;
+  act(() => old.draft("private A"));
+  const pending = old.find(intent, false);
+  (useAuth as jest.Mock).mockReturnValue({
+    user: { id: "owner-b" },
+    ownerEpoch: 2,
+    isLoading: false,
+  });
+  rerender({});
+  expect(result.current.state.draft).toBe("");
+  expect(result.current.state.hits).toEqual([]);
+  await act(async () => {
+    release({
+      searchV2Capabilities: async () => ({ find: "ready", ask: "ready" }),
+      searchV2Query: async () => page,
+    });
+    await pending;
+  });
+  expect(result.current.state.hits).toEqual([]);
+  expect(old.getSnapshot().hits).toEqual([]);
+});
+it("submits URL as Find, separates preview/open, preserves unsent draft during Apply and removes owner-private UI on switch", async () => {
+  const view = render(
+    <SearchProvider>
+      <SearchScreen />
+    </SearchProvider>,
+  );
+  fireEvent.changeText(view.getByLabelText("Search all your saves"), "article");
+  expect(searchClient).not.toHaveBeenCalled();
+  fireEvent.press(view.getByLabelText("Find"));
+  await waitFor(() => expect(view.getByText("Private article A")).toBeTruthy());
+  fireEvent.changeText(
+    view.getByLabelText("Search all your saves"),
+    "https://example.test/unsent",
+  );
+  expect(
+    view.getByLabelText("Submit search first").props.accessibilityState
+      .disabled,
+  ).toBe(true);
+  fireEvent.press(view.getByLabelText("Filters"));
+  await waitFor(() =>
+    expect(
+      view.getByLabelText("Apply filters").props.accessibilityState.disabled,
+    ).toBe(false),
+  );
+  fireEvent.press(view.getByLabelText("Apply filters"));
+  await waitFor(() =>
+    expect(view.getByLabelText("Search all your saves").props.value).toBe(
+      "https://example.test/unsent",
+    ),
+  );
+  fireEvent.press(view.getByLabelText("Preview match"));
+  await waitFor(() =>
+    expect(view.getAllByText("Original words")).toHaveLength(1),
+  );
+  expect(mockPush).not.toHaveBeenCalled();
+  fireEvent.press(view.getByLabelText("Close preview"));
+  fireEvent.press(view.getByLabelText("Open save"));
+  expect(mockPush).toHaveBeenCalledWith("/bookmark/save");
+  expect(streamAsk).not.toHaveBeenCalled();
+  (useAuth as jest.Mock).mockReturnValue({
+    user: { id: "owner-b" },
+    ownerEpoch: 2,
+    isLoading: false,
+  });
+  view.rerender(
+    <SearchProvider>
+      <SearchScreen />
+    </SearchProvider>,
+  );
+  expect(view.queryByText("Private article A")).toBeNull();
+  expect(view.getByLabelText("Search all your saves").props.value).toBe("");
+});
+it("does not carry a route prefill from A to B, and hides all private data while auth is unknown", () => {
+  mockParams = { q: "private A" };
+  const view = render(
+    <SearchProvider>
+      <SearchScreen />
+    </SearchProvider>,
+  );
+  expect(view.getByLabelText("Search all your saves").props.value).toBe(
+    "private A",
+  );
+  (useAuth as jest.Mock).mockReturnValue({
+    user: { id: "owner-b" },
+    ownerEpoch: 2,
+    isLoading: false,
+  });
+  view.rerender(
+    <SearchProvider>
+      <SearchScreen />
+    </SearchProvider>,
+  );
+  expect(view.getByLabelText("Search all your saves").props.value).toBe("");
+  (useAuth as jest.Mock).mockReturnValue({
+    user: { id: "owner-b" },
+    ownerEpoch: 2,
+    isLoading: true,
+  });
+  view.rerender(
+    <SearchProvider>
+      <SearchScreen />
+    </SearchProvider>,
+  );
+  expect(view.queryByLabelText("Search all your saves")).toBeNull();
+  expect(view.getByText("Checking your account")).toBeTruthy();
+});
+it("clears private Search on auth rejection and admits explicit sign-in recovery with a retained SDK session", async () => {
+  (useAuth as jest.Mock).mockReturnValue({
+    user: { id: "owner-a" },
+    ownerEpoch: 1,
+    isLoading: false,
+    requireSignIn: mockRequireSignIn,
+  });
+  (searchClient as jest.Mock).mockResolvedValueOnce({
+    searchV2Capabilities: async () => {
+      throw { code: "AUTH_REQUIRED" };
+    },
+  });
+  const view = render(
+    <SearchProvider>
+      <SearchScreen />
+    </SearchProvider>,
+  );
+  fireEvent.changeText(view.getByLabelText("Search all your saves"), "article");
+  fireEvent.press(view.getByLabelText("Find"));
+  await waitFor(() => expect(view.getByLabelText("Sign in")).toBeTruthy());
+  expect(view.queryByText("Private article A")).toBeNull();
+  fireEvent.press(view.getByLabelText("Sign in"));
+  expect(mockRequireSignIn).toHaveBeenCalledTimes(1);
+  expect(mockReplace).toHaveBeenCalledWith("/(auth)/sign-in");
+});
+it("aborts Ask on background and gives Back keyboard then sheet before route", async () => {
+  let background!: (state: import("react-native").AppStateStatus) => void;
+  const appListener = jest
+    .spyOn(AppState, "addEventListener")
+    .mockImplementation((_event, callback) => {
+      background = callback;
+      return { remove: jest.fn() };
+    });
+  let back!: () => boolean | null | undefined;
+  const backListener = jest
+    .spyOn(BackHandler, "addEventListener")
+    .mockImplementation((_event, callback) => {
+      back = callback;
+      return { remove: jest.fn() };
+    });
+  const keyboardVisible = jest
+    .spyOn(Keyboard, "isVisible")
+    .mockReturnValue(false);
+  const dismiss = jest.spyOn(Keyboard, "dismiss");
+  const view = render(
+    <SearchProvider>
+      <SearchScreen />
+    </SearchProvider>,
+  );
+  fireEvent.changeText(view.getByLabelText("Search all your saves"), "article");
+  fireEvent.press(view.getByLabelText("Find"));
+  await waitFor(() =>
+    expect(
+      view.getByLabelText("Ask your saves").props.accessibilityState.disabled,
+    ).toBe(false),
+  );
+  let signal!: AbortSignal;
+  (streamAsk as jest.Mock).mockImplementation((_client, _request, s) => {
+    signal = s;
+    return new Promise(() => {});
+  });
+  fireEvent.press(view.getByLabelText("Ask your saves"));
+  await waitFor(() => expect(signal).toBeDefined());
+  act(() => background("background"));
+  expect(signal.aborted).toBe(true);
+  expect(
+    view.getByText("Stopped · received answer is incomplete"),
+  ).toBeTruthy();
+  fireEvent.press(view.getByLabelText("Filters"));
+  keyboardVisible.mockReturnValue(true);
+  act(() => expect(back()).toBe(true));
+  expect(dismiss).toHaveBeenCalled();
+  expect(view.getByText("Search filters")).toBeTruthy();
+  keyboardVisible.mockReturnValue(false);
+  act(() => expect(back()).toBe(true));
+  expect(view.queryByText("Search filters")).toBeNull();
+  expect(mockBack).not.toHaveBeenCalled();
+  view.unmount();
+  appListener.mockRestore();
+  backListener.mockRestore();
+  keyboardVisible.mockRestore();
+  dismiss.mockRestore();
+});
