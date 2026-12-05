@@ -946,6 +946,11 @@
       "status": "historical",
       "purpose": "Independent Search correction approval at76e04381 and explicit activation proof limits.",
       "maxBytes": 24000
+    },
+    "docs/specs/2026-11-28-search-redesign/release-2026-12-05.md": {
+      "status": "active",
+      "purpose": "Current authorized Search release and remaining publication decision.",
+      "maxBytes": 9000
     }
   },
   "typecheckExceptions": {}

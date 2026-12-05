@@ -7,14 +7,14 @@
 | Observation | 2026-12-05; independent Sol round2 APPROVE resolves S1–S11 and stale CLI selection. Actual web/native flows and exact-archive Linux checks pass. |
 | Candidate | reviewed implementation 76e043817afc11b0546d771ec1bcf5f4cec788df; base ef06f4dcbb5eb13182a1ed27728add881434f888; subsequent delivery records change only docs/evidence |
 | Approval | Paulo: "approved.. go ahead with $cosmic-mode and implement this" on 2026-12-04; r13 scope, Studio and header-only Search entry; implementation and feature PR authorized |
-| Execution | complete |
+| Execution | in-progress |
 | Implementation | complete; 76e043817afc11b0546d771ec1bcf5f4cec788df code, regressions and independent approval; [feature PR280](https://github.com/pffreitas/cosmic-dolphin/pull/280) delivered with docs/evidence |
-| Merge | not-applicable; no merge grant in this task |
-| Deployment | not-applicable; no production migration, deployment or TestFlight grant |
+| Merge | pending; authorized by Paulo on2026-12-05, not merged |
+| Deployment | pending; production now authorized, physical checks waived; [release record](release-2026-12-05.md) |
 | Acceptance | pending; controlled Find capacity meets bounded complete/degraded timing; broad semantic is limited, real-provider attributed prose and human/physical/spoken qualification absent |
 | Outcome | Studio global header Search implemented and independently approved. Shared627/API449/worker49/web586/native478 suites pass; exact Linux9 tests/216 assertions and8 browser checks pass. |
 | Owner | Codex Lead — integration, verification, review and PR delivery; Sol 6.1 / Codex / high implementation owner, user-authorized substitution; Lead owns coverage, integration, review and PR |
-| Next action | Human review of PR280; live PR checks remain the delivery/merge gate. Activation work requires the qualification evidence and separate release authority below. |
+| Next action | Resolve the pending nonphysical qualification exception, integrate reviewed release inputs and publish authorized production stages. |
 | Blocker / uncertainty | Synthetic development recovery 14/20 fails. Genuine provider capacity Ask produces unavailable/abstention, not qualifying prose. Physical phones/spoken AT and heldout human judgments unavailable. Policy remains inactive; no publication receipt or release. |
 | Review | 2/3 spent; round1 CHANGES REQUESTED, round2 APPROVE at76e04381. S1–S11 resolved. Usage unavailable; conditional cap5 unchanged; ledger retained. |
 | Evidence | [Review r2](review-r2.md), [corrections](corrections-r1.md), [exact archive proof](evidence/review-r2/verification.json) and [platform regressions](evidence/review-r1-corrections/verification.json). Earlier image receipts are historical. |
@@ -33,7 +33,7 @@
 
 [Coverage accounting](coverage.md) maps every FR, NFR, acceptance criterion, failure row and applicable S-1–S-9 state to an actual test or receipt. A missing row remains unfinished. API changes start in TypeSpec; generated client source is never hand-edited. Keep existing capture, reader writes and public-slug boundaries correct.
 
-The PR-only endpoint is delivered at [PR280](https://github.com/pffreitas/cosmic-dolphin/pull/280). PR-triggered checks are observed through T3; their live state is authoritative. Main merge and deployment remain outside the current grant. Follow [execution](../../agents/execution.md), [verification](../../agents/verification.md) and current task requirements. Approval does not assert runtime quality or native transport proof.
+The PR-only endpoint is delivered at [PR280](https://github.com/pffreitas/cosmic-dolphin/pull/280). PR-triggered checks are observed through T3; their live state is authoritative. Paulo subsequently authorized production with a physical-device waiver; the current grant and outstanding choice are in the release record. Follow [execution](../../agents/execution.md), [verification](../../agents/verification.md) and current task requirements. Approval does not assert runtime quality or native transport proof.
 
 ## Remaining qualification and retained state
 

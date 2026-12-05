@@ -1,0 +1,67 @@
+Page: com.cosmicdolphin.app
+App: com.cosmicdolphin.app
+Snapshot: 63 visible nodes
+@e1 [application] "Cosmic Dolphin"
+@e2 [button] "Go back"
+@e3 [text] "Search"
+@e4 [text-field] "Find a saved idea" [focused] [editable]
+@e5 [button] "Find"
+@e6 [scroll-area] [scrollable]
+  [content below scroll-area hidden]
+@e7 [text] "Evaluation · Including Archive"
+@e8 [button] "Filters"
+@e9 [button] "Ask your saves" [disabled]
+@e10 [text] "Find a saved idea"
+@e11 [text] "Search a title, phrase, note or URL. Find comes first. Ask when you want an answer from original articles."
+@e12 [button] "Clear recent searches"
+@e13 [text] "Recent searches"
+@e14 [button] "starter"
+@e15 [button] "Remove starter"
+@e16 [text] "Evaluation · Including Archive"
+@e17 [other] "inputView"
+@e18 [other] "SystemInputAssistantView"
+@e19 [other] "CenterPageView"
+@e20 [scroll-area] [scrollable]
+@e21 [other] "Typing Predictions"
+@e22 [keyboard]
+@e23 [other] "UIKeyboardLayoutStar Preview"
+@e24 [key] "Padding-Left" [unmeasured]
+@e25 [key] "Padding-Right" [unmeasured]
+@e26 [key] "Padding-Left" [unmeasured]
+@e27 [key] "Padding-Right" [unmeasured]
+@e28 [key] "Padding-Left" [unmeasured]
+@e29 [key] "Padding-Right" [unmeasured]
+@e30 [key] "q"
+@e31 [key] "w"
+@e32 [key] "e"
+@e33 [key] "r"
+@e34 [key] "t"
+@e35 [key] "y"
+@e36 [key] "u"
+@e37 [key] "i"
+@e38 [key] "o"
+@e39 [key] "p"
+@e40 [key] "a"
+@e41 [key] "s"
+@e42 [key] "d"
+@e43 [key] "f"
+@e44 [key] "g"
+@e45 [key] "h"
+@e46 [key] "j"
+@e47 [key] "k"
+@e48 [key] "l"
+@e49 [key] "shift"
+@e50 [key] "z"
+@e51 [key] "x"
+@e52 [key] "c"
+@e53 [key] "v"
+@e54 [key] "b"
+@e55 [key] "n"
+@e56 [key] "m"
+@e57 [key] "apagar"
+@e58 [key] "numbers"
+@e59 [key] "space"
+@e60 [key] "buscar"
+@e61 [button] "Next keyboard"
+@e62 [button] "Dictate"
+@e63 [button] "Dictate"

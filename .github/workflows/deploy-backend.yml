@@ -197,6 +197,11 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          SEARCH_V2_ENABLED: ${{ vars.SEARCH_V2_ENABLED }}
+          SEARCH_ASK_V2_ENABLED: ${{ vars.SEARCH_ASK_V2_ENABLED }}
+          SEARCH_POLICY_ID: ${{ vars.SEARCH_POLICY_ID }}
+          SEARCH_TOKEN_KEY_ID: ${{ vars.SEARCH_TOKEN_KEY_ID }}
+          SEARCH_TOKEN_KEYS: ${{ secrets.SEARCH_TOKEN_KEYS }}
         with:
           token: ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}
           app_spec_location: .do/api-app.yml

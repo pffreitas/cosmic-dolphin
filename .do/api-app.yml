@@ -26,6 +26,32 @@ envs:
 - key: SUPABASE_SERVICE_ROLE_KEY
   scope: RUN_AND_BUILD_TIME
   value: ${SUPABASE_SERVICE_ROLE_KEY}
+- key: OPENROUTER_API_KEY
+  scope: RUN_TIME
+  type: SECRET
+  value: ${OPENROUTER_API_KEY}
+- key: RAG_MODEL
+  scope: RUN_TIME
+  value: openai/gpt-4o-mini
+- key: EMBEDDING_MODEL
+  scope: RUN_TIME
+  value: openai/text-embedding-3-small
+- key: SEARCH_V2_ENABLED
+  scope: RUN_TIME
+  value: ${SEARCH_V2_ENABLED}
+- key: SEARCH_ASK_V2_ENABLED
+  scope: RUN_TIME
+  value: ${SEARCH_ASK_V2_ENABLED}
+- key: SEARCH_POLICY_ID
+  scope: RUN_TIME
+  value: ${SEARCH_POLICY_ID}
+- key: SEARCH_TOKEN_KEY_ID
+  scope: RUN_TIME
+  value: ${SEARCH_TOKEN_KEY_ID}
+- key: SEARCH_TOKEN_KEYS
+  scope: RUN_TIME
+  type: SECRET
+  value: ${SEARCH_TOKEN_KEYS}
 - key: API_PORT
   scope: RUN_AND_BUILD_TIME
   value: "3000"
