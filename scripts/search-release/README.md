@@ -7,6 +7,11 @@ backend readiness artifact is absent, stale, mismatched or unverified. Web
 checks/build do not depend on readiness. Existing production is preserved on a
 pre-cutover failure. This branch does not deploy or activate Search.
 
+API deployment resolves the Search token map as a structured secret string
+before log forwarding serializes the app spec. [The resolver](api-spec.ts)
+preserves the exact runtime JSON through the deploy action's environment
+expansion; [regressions](api-spec.test.ts) cover configured and absent logging.
+
 `search-readiness.yml` is a read-only collection stage on `main`. Its normal
 `qualified` authorization requires an attested `search-qualification-<SHA>`
 artifact from the trusted `search-qualification.yml` receipt intake workflow.

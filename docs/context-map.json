@@ -951,6 +951,11 @@
       "status": "active",
       "purpose": "Current authorized Search release and remaining publication decision.",
       "maxBytes": 9000
+    },
+    "docs/specs/2026-11-28-search-redesign/review-r3.md": {
+      "status": "historical",
+      "purpose": "Independent Search release-input review atc5a80e2a and S12 reproduction.",
+      "maxBytes": 24000
     }
   },
   "typecheckExceptions": {}

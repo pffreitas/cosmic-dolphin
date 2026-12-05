@@ -15,6 +15,8 @@ on:
       - "bun.lock"
       - "scripts/install-lightpanda.sh"
       - "scripts/test-lightpanda.mjs"
+      - "scripts/search-release/api-spec.ts"
+      - "scripts/search-release/api-spec.test.ts"
       - "package.json"
       - ".github/workflows/deploy-backend.yml"
   workflow_dispatch:
@@ -59,6 +61,9 @@ jobs:
 
       - name: Build Worker
         run: bun run --cwd apps/worker build
+
+      - name: Verify API deployment secret serialization
+        run: bun test scripts/search-release/api-spec.test.ts
 
       - name: Verify real Lightpanda extraction and isolation
         env:
@@ -179,6 +184,12 @@ jobs:
         run: |
           docker push registry.digitalocean.com/$REGISTRY_NAME/$IMAGE_NAME_WORKER:$GITHUB_SHA
           docker push registry.digitalocean.com/$REGISTRY_NAME/$IMAGE_NAME_WORKER:latest
+
+      - name: Resolve structured API Search token keys
+        env:
+          SEARCH_TOKEN_KEYS: ${{ secrets.SEARCH_TOKEN_KEYS }}
+          SEARCH_TOKEN_KEY_ID: ${{ vars.SEARCH_TOKEN_KEY_ID }}
+        run: bun --no-env-file scripts/search-release/api-spec.ts .do/api-app.yml
 
       - name: Preserve configured native log forwarding
         env:
