@@ -71,6 +71,8 @@ export class AskDecoder {
   private sequence = 0;
   private phase: "start" | "sources" | "delta" | "terminal" = "start";
   private numbers = new Set<number>();
+  private emittedCitations = new Set<number>();
+  private hasCitedProse = false;
   constructor(
     private runId: string,
     private admit: (event: SearchAskEventV2) => void,
@@ -96,6 +98,15 @@ export class AskDecoder {
   }
   private invalid(): never {
     throw new SearchFailure("STREAM_INVALID");
+  }
+  private reconcileCitations(value: unknown) {
+    if (
+      !Array.isArray(value) ||
+      value.length !== this.emittedCitations.size ||
+      new Set(value).size !== value.length ||
+      value.some((number) => !this.emittedCitations.has(number))
+    )
+      this.invalid();
   }
   private frames() {
     let match: RegExpExecArray | null;
@@ -143,12 +154,8 @@ export class AskDecoder {
           this.invalid();
         this.phase = "sources";
       } else if (name === "error") {
-        if (
-          typeof raw.code !== "string" ||
-          !Array.isArray(raw.usedSourceNumbers) ||
-          raw.usedSourceNumbers.some((n: number) => !this.numbers.has(n))
-        )
-          this.invalid();
+        if (typeof raw.code !== "string") this.invalid();
+        this.reconcileCitations(raw.usedSourceNumbers);
         this.phase = "terminal";
       } else if (this.phase === "sources") {
         if (
@@ -188,17 +195,22 @@ export class AskDecoder {
           raw.text.matchAll(/\[(\d+)\]/g),
           (m: any) => Number(m[1]),
         );
-        if (!citations.length || citations.some((n) => !this.numbers.has(n)))
-          this.invalid();
-      } else if (name === "done" || name === "error") {
         if (
-          !Array.isArray(raw.usedSourceNumbers) ||
-          raw.usedSourceNumbers.some((n: number) => !this.numbers.has(n))
+          !citations.length ||
+          citations.some((n) => !this.numbers.has(n)) ||
+          !/[\p{L}\p{N}]/u.test(raw.text.replace(/\[\d+\]/g, ""))
         )
           this.invalid();
-        if (name === "done" && !["answered", "abstained"].includes(raw.outcome))
+        citations.forEach((number) => this.emittedCitations.add(number));
+        this.hasCitedProse = true;
+      } else if (name === "done") {
+        this.reconcileCitations(raw.usedSourceNumbers);
+        if (
+          !["answered", "abstained"].includes(raw.outcome) ||
+          (raw.outcome === "answered" && !this.hasCitedProse) ||
+          (raw.outcome === "abstained" && this.hasCitedProse)
+        )
           this.invalid();
-        if (name === "error" && typeof raw.code !== "string") this.invalid();
         this.phase = "terminal";
       } else this.invalid();
       try {

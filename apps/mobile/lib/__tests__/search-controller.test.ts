@@ -2,7 +2,7 @@ import {
   SearchController,
   type SearchDependencies,
 } from "../search-controller";
-import { SearchFailure } from "../search-v2";
+import { AskDecoder, SearchFailure } from "../search-v2";
 import { globalSearchScope } from "../search-history";
 import type { SearchPageV2 } from "@cosmic-dolphin/api-client";
 jest.mock("../supabase", () => ({
@@ -243,6 +243,29 @@ it("stops and rejects late run chunks, keeps state/place for reader return, and 
   expect(controller.getSnapshot().scrollOffset).toBe(500);
   expect(controller.getSnapshot().intent).toEqual(intent);
   expect(deps.stream).toHaveBeenCalledTimes(1);
+});
+it("labels a contradictory decoded terminal incomplete and retains its earlier attributed prose", async () => {
+  const { controller, deps } = setup();
+  await controller.find(intent, false);
+  controller.draft(intent.query);
+  (deps.stream as jest.Mock).mockImplementation(async (_client, request, _signal, callback) => {
+    const decoder = new AskDecoder(request.runId, callback);
+    const events = [
+      { event: "start", intent, dateAnchor: page().dateAnchor.toISOString(), ownerRevision: "1", policyVersion: "p", coverage: page().coverage },
+      { event: "sources", sources: [{ number: 1, bookmarkId: "save", title: "Article", domain: "example.com", passages: [page().hits[0].evidence] }] },
+      { event: "delta", text: "Earlier attributed prose [1]. " },
+      { event: "done", outcome: "answered", usedSourceNumbers: [] },
+    ];
+    events.forEach((event, sequence) => decoder.push(new TextEncoder().encode(`event: ${event.event}\ndata: ${JSON.stringify({ ...event, runId: request.runId, sequence })}\n\n`)));
+    decoder.end();
+  });
+  await controller.ask();
+  expect(controller.getSnapshot().ask).toMatchObject({
+    phase: "error",
+    error: "STREAM_INVALID",
+    text: "Earlier attributed prose [1]. ",
+    sources: [{ number: 1, bookmarkId: "save" }],
+  });
 });
 it("uses only capability404 for unsupported-version cached fallback and preserves filters", async () => {
   const { controller, client, deps } = setup();

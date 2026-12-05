@@ -140,6 +140,34 @@ it("rejects invalid UTF8 and oversize frames", () => {
     "STREAM_INVALID",
   );
 });
+it.each([
+  [{ ...done, usedSourceNumbers: [] }, "missing emitted citation"],
+  [{ ...done, usedSourceNumbers: [1, 1] }, "duplicate terminal citation"],
+  [{ ...done, outcome: "abstained", usedSourceNumbers: [] }, "cited abstention"],
+  [{ ...done, event: "error", code: "ASK_TIMEOUT", usedSourceNumbers: [] }, "error omits emitted citation"],
+])("retains attributed prose but rejects contradictory terminal %s (%s)", (terminal) => {
+  const received: SearchAskEventV2[] = [];
+  const decoder = new AskDecoder(runId, (event) => received.push(event));
+  decoder.push(bytes(frame(start) + frame(sources) + frame(delta)));
+  expect(() => decoder.push(bytes(frame(terminal)))).toThrow("STREAM_INVALID");
+  expect(received.map((event) => event.event)).toEqual(["start", "sources", "delta"]);
+  expect(received[2]).toMatchObject({ text: delta.text });
+});
+it.each(["", " [1] ", "... [1] "])("rejects answered without meaningful cited prose %p", (text) => {
+  const events = frame(start) + frame(sources);
+  const terminal = { ...done, sequence: text ? 3 : 2, usedSourceNumbers: text ? [1] : [] };
+  expect(() => parse(events + (text ? frame({ ...delta, text }) : "") + frame(terminal))).toThrow("STREAM_INVALID");
+});
+it("requires exactly the emitted citation set, with no unused source numbers", () => {
+  const twoSources = { ...sources, sources: [...sources.sources, { ...sources.sources[0], number: 2, bookmarkId: "second" }] };
+  expect(() => parse(frame(start) + frame(twoSources) + frame(delta) + frame({ ...done, usedSourceNumbers: [1, 2] }))).toThrow("STREAM_INVALID");
+  expect(parse(frame(start) + frame(twoSources) + frame({ ...delta, text: "Two sources agree [2] [1]. [1] " }) + frame({ ...done, usedSourceNumbers: [1, 2] }))).toHaveLength(4);
+});
+it("accepts uncited abstention and legitimate error terminals before sources or after attributed prose", () => {
+  expect(parse(frame(start) + frame({ ...sources, sources: [] }) + frame({ ...done, sequence: 2, outcome: "abstained", usedSourceNumbers: [] }))).toHaveLength(3);
+  expect(parse(frame(start) + frame({ event: "error", runId, sequence: 1, code: "RESULTS_CHANGED", usedSourceNumbers: [] }))).toHaveLength(2);
+  expect(parse(frame(start) + frame(sources) + frame(delta) + frame({ ...done, event: "error", code: "ASK_OUTPUT_LIMIT" }))).toHaveLength(4);
+});
 it("aborts around held auth acquisition and never dispatches a foreign-owner fetch", async () => {
   let resolve!: (x: any) => void;
   (supabase.auth.getSession as jest.Mock).mockReturnValue(
