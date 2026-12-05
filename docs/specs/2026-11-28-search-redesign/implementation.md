@@ -14,9 +14,9 @@
 | Acceptance | pending; controlled Find capacity meets bounded complete/degraded timing; broad semantic is limited, real-provider attributed prose and human/physical/spoken qualification absent |
 | Outcome | Studio global header Search implemented and independently approved. Shared627/API449/worker49/web586/native478 suites pass; exact Linux9 tests/216 assertions and8 browser checks pass. |
 | Owner | Codex Lead — integration, verification, review and PR delivery; Sol 6.1 / Codex / high implementation owner, user-authorized substitution; Lead owns coverage, integration, review and PR |
-| Next action | Integrate the user-authorized documented exception, final-review release inputs and publish/verify each production stage. |
+| Next action | Push final delivery records, merge green PR280 and publish/verify each authorized production stage. |
 | Blocker / uncertainty | Synthetic development recovery 14/20 fails. Genuine provider capacity Ask produces unavailable/abstention, not qualifying prose. Physical phones/spoken AT and heldout human judgments unavailable. Ordinary qualified policy remains inactive; the registered exception policy is not yet deployed; no publication receipt yet; production is authorized with documented exceptions in the release record. |
-| Review | 3/3 default spent; round2 APPROVE preserves S1–S11. Release round3 S12 token-key serialization fixed pending focused4/5 under the existing auth allowance. Usage unavailable; no reset. |
+| Review | 4/5 conditional spent; release round4 APPROVE at a3744130 resolves S12 and preserves S1–S11. Conditional auth/credential allowance used; no reset; usage unavailable. |
 | Evidence | [Review r2](review-r2.md), [corrections](corrections-r1.md), [exact archive proof](evidence/review-r2/verification.json) and [platform regressions](evidence/review-r1-corrections/verification.json). Earlier image receipts are historical. |
 | Requirements | [Approved r13](../2026-11-28-search-redesign.md), [Studio prototype](prototype.html), [frozen audit](../../audits/search/2026-11-28/inventory.md) |
 | Verification | [Dated partial receipts](verification.md); native runtime gaps and physical unavailability retained |
