@@ -62,7 +62,7 @@ describe("BookmarkProcessorService", () => {
 
   beforeEach(() => {
     mockBookmarkService = {
-      captureSearchWriterFence: jest.fn<any>().mockResolvedValue({ ownerId:"test-user-id",enrichmentRevision:"1",sourceVersion:"test-source-version" }),
+      captureSearchWriterFence: jest.fn<any>().mockImplementation(async () => ({ ownerId:testBookmark.userId,sourceUrl:testBookmark.sourceUrl,enrichmentRevision:"1",sourceVersion:"test-source-version" })),
       finalizeSearchWriter: jest.fn<any>().mockImplementation(async (id:any,_fence:any,data:any,outcome:any,within:any) => {
         if (Object.keys(data).length) await mockBookmarkService.update(id,data);
         try { if (within) await within({}); }
@@ -667,6 +667,7 @@ describe("BookmarkProcessorService", () => {
           usage: { inputTokens: 1, outputTokens: 1, totalTokens: 2 },
         })
       );
+      mockBookmarkService.captureSearchWriterFence.mockResolvedValue({ ownerId:privateBookmark.userId,sourceUrl:privateBookmark.sourceUrl,enrichmentRevision:"1",sourceVersion:null });
       await service.process(privateBookmark.id, privateBookmark.userId);
 
       expect(mockBookmarkService.ensureScrapedContent).not.toHaveBeenCalled();
@@ -2083,8 +2084,9 @@ describe("BookmarkProcessorService", () => {
 
     it("closes the run, sets the status and deletes the message in one transaction on success", async () => {
       await build().process(testBookmark.id, testBookmark.userId, { dispose });
-      // The first status write ("processing") has no transaction work.
+      // Starting has its own fenced transaction; disposal stays in the terminal transaction.
       expect(log).toEqual([
+        "status:processing", "commit",
         "status:completed",
         "repo-for:trx",
         "run:completed",
@@ -2101,7 +2103,7 @@ describe("BookmarkProcessorService", () => {
       await expect(
         build().process(testBookmark.id, testBookmark.userId, { dispose })
       ).rejects.toMatchObject({ shouldRetry: false, terminalPersisted: true });
-      expect(log).toEqual(["status:failed", "repo-for:trx", "run:failed", "dispose:archive", "commit"]);
+      expect(log).toEqual(["status:processing", "commit", "status:failed", "repo-for:trx", "run:failed", "dispose:archive", "commit"]);
     });
 
     it("deletes the message with a soft phase failure, in the same transaction", async () => {
@@ -2111,7 +2113,7 @@ describe("BookmarkProcessorService", () => {
         return original(input);
       });
       await build().process(testBookmark.id, testBookmark.userId, { dispose });
-      expect(log).toEqual(["status:failed", "repo-for:trx", "run:failed", "dispose:delete", "commit"]);
+      expect(log).toEqual(["status:processing", "commit", "status:failed", "repo-for:trx", "run:failed", "dispose:delete", "commit"]);
     });
 
     it("does not touch the message for a retryable failure with attempts left", async () => {
@@ -2125,7 +2127,10 @@ describe("BookmarkProcessorService", () => {
     });
 
     it("does not mark a failure persisted when the terminal write fails, so the message is kept", async () => {
-      mockBookmarkService.finalizeSearchWriter.mockRejectedValueOnce(new Error("status write failed"));
+      mockBookmarkService.finalizeSearchWriter.mockImplementation(async (_id, _fence, _data, outcome) => {
+        if (outcome.status === "processing") return "applied";
+        throw new Error("status write failed");
+      });
       mockBookmarkService.ensureScrapedContent.mockRejectedValue(
         new ContentExtractionError("Transcript not retrieved", "unavailable", true)
       );

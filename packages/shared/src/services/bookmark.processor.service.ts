@@ -363,16 +363,19 @@ export class BookmarkProcessorServiceImpl implements BookmarkProcessorService {
     // in the meantime (archive, favourite, retitle).
     const patch: ProducedFields = {};
     let writerFence: SearchWriterFence | undefined;
+    const captureFence = async () => {
+      const candidate = await this.bookmarkService.captureSearchWriterFence(id, userId, existingBookmark.sourceUrl);
+      if (candidate.ownerId !== userId || candidate.sourceUrl !== existingBookmark.sourceUrl)
+        throw new SearchWriterSourceConflict();
+      return candidate;
+    };
 
     try {
       // Update processing status to 'processing'. Inside the disposal boundary:
       // if it throws, the deadline timer is still cleared.
-      bookmark = await this.bookmarkService.updateProcessingStatus(
-        bookmark.id,
-        "processing"
-      );
-
-      writerFence=await this.bookmarkService.captureSearchWriterFence(id);
+      writerFence = await captureFence();
+      const started = await this.bookmarkService.finalizeSearchWriter(id, writerFence, {}, { status: "processing" });
+      if (started === "source_conflict") throw new SearchWriterSourceConflict();
       if (options.resume) {
         await reporter.resumeRun(bookmark.id, userId);
       } else {
@@ -386,7 +389,7 @@ export class BookmarkProcessorServiceImpl implements BookmarkProcessorService {
       const extraction=storedPrivateArticle?.metadata?.extraction;
       const originalPrivateArticle=Boolean(storedPrivateArticle?.content && (extraction?.provider==="user_paste" || (extraction?.status==="complete" && ["direct","rendered","readability","firecrawl","puppeteer","article"].includes(extraction.provider) && !this.isYouTubeBookmark(bookmark) && !this.isTwitterBookmark(bookmark))));
       if (isPrivateLink && !originalPrivateArticle) {
-        writerFence=await this.bookmarkService.captureSearchWriterFence(id);
+        writerFence=await captureFence();
         bookmark = await this.processPrivateLink(
           session,
           bookmark,
@@ -411,7 +414,7 @@ export class BookmarkProcessorServiceImpl implements BookmarkProcessorService {
               this.requireScrapedContent(bookmark, signal)
             )
           : await this.requireScrapedContent(bookmark, signal);
-        writerFence=await this.bookmarkService.captureSearchWriterFence(id);
+        writerFence=await captureFence();
         const current=await this.bookmarkService.findByIdAndUser(id,userId);
         if(!current) throw new BookmarkNotFoundError(id);
         bookmark=current;
@@ -462,7 +465,7 @@ export class BookmarkProcessorServiceImpl implements BookmarkProcessorService {
                 // post-only row first, so a redelivery replays the post-only turn,
                 // then summarise the post with the unread host named.
                 scrapedContent = await this.bookmarkService.downgradeLinkedSource(bookmark.id, scrapedContent);
-                writerFence=await this.bookmarkService.captureSearchWriterFence(id);
+                writerFence=await captureFence();
                 processable = undefined;
                 Object.assign(bookmark, { cosmicSummary: "", cosmicBriefSummary: "", cosmicKeyPoints: [], searchDocument: undefined });
                 return this.summarise(session, bookmark, getProcessable(), phaseReporter);
@@ -587,6 +590,7 @@ export class BookmarkProcessorServiceImpl implements BookmarkProcessorService {
         how: "delete",
       },writerFence,patch);
     } catch (caught) {
+      if (caught instanceof SearchWriterSourceConflict && !writerFence) throw caught;
       // Whatever an aborted call threw (an AbortError, a provider's own
       // timeout, a half-read response) the cause is the deadline.
       const error =

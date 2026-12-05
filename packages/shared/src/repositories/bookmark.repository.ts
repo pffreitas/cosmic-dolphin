@@ -11,7 +11,7 @@ import { BookmarkMetadata, BookmarkProcessingPhase, ScrapedUrlContents } from ".
 import { PgmqRepositoryImpl } from "./pgmq.repository";
 import { QueueService, QueueServiceImpl } from "../services/queue.service";
 import { startOfUtcDay } from "../services/processing-budget.service";
-import { rebuildSearchProjection, markCurrentSearchWriter, captureSearchWriterFence, finalizeSearchWriter, SearchWriterFence, SearchWriterOutcome } from "./search-projection";
+import { rebuildSearchProjection, markCurrentSearchWriter, captureSearchWriterFence, finalizeSearchWriter, SearchWriterFence, SearchWriterOutcome, SearchWriterSourceConflict } from "./search-projection";
 
 /** Today's processing budget, as the creating transaction needs it. */
 export interface CreateBudget {
@@ -114,7 +114,8 @@ export interface VectorSearchResult {
 }
 
 export interface BookmarkRepository {
-  captureSearchWriterFence(id: string): Promise<SearchWriterFence>;
+  captureSearchWriterFence(id: string, expectedOwner?: string, expectedSourceUrl?: string): Promise<SearchWriterFence>;
+  storeFetchedContent(id: string, fence: SearchWriterFence, contents: Omit<ScrapedUrlContents, "id" | "createdAt" | "updatedAt" | "bookmarkId">, provisionalTitle: string | null): Promise<ScrapedUrlContents>;
   finalizeSearchWriter(id: string, fence: SearchWriterFence, delta: BookmarkUpdate, terminal: BookmarkUpdate, within?: (trx:Kysely<Database>) => Promise<void>): Promise<SearchWriterOutcome>;
   /**
    * Insert a bookmark and queue its processing message in one transaction.
@@ -333,7 +334,7 @@ export class BookmarkRepositoryImpl
     super(db);
   }
 
-  captureSearchWriterFence(id: string) { return captureSearchWriterFence(this.db,id); }
+  captureSearchWriterFence(id: string, expectedOwner?: string, expectedSourceUrl?: string) { return captureSearchWriterFence(this.db,id,expectedOwner,expectedSourceUrl); }
   finalizeSearchWriter(id: string, fence: SearchWriterFence, delta: BookmarkUpdate, terminal: BookmarkUpdate, within?: (trx:Kysely<Database>) => Promise<void>) { return finalizeSearchWriter(this.db,id,fence,delta,terminal,within); }
 
   async createAndQueue(
@@ -482,6 +483,45 @@ export class BookmarkRepositoryImpl
       await rebuildSearchProjection(trx,result.id); return result;
       });
     }, "create");
+  }
+
+  async storeFetchedContent(
+    id: string,
+    fence: SearchWriterFence,
+    contents: Omit<ScrapedUrlContents, "id" | "createdAt" | "updatedAt" | "bookmarkId">,
+    provisionalTitle: string | null,
+  ): Promise<ScrapedUrlContents> {
+    return this.db.transaction().execute(async trx => {
+      await markCurrentSearchWriter(trx);
+      const bookmark = await trx.selectFrom("bookmarks").selectAll().where("id", "=", id).forUpdate().executeTakeFirst();
+      const source = await trx.selectFrom("scraped_url_contents").selectAll().where("bookmark_id", "=", id).forUpdate().executeTakeFirst();
+      if (!bookmark || bookmark.user_id !== fence.ownerId || bookmark.source_url !== fence.sourceUrl ||
+        (source?.search_source_version ?? null) !== fence.sourceVersion)
+        throw new SearchWriterSourceConflict();
+
+      const data = {
+        title: contents.title, content: contents.content, metadata: contents.metadata,
+        images: contents.images ? JSON.stringify(contents.images) : null,
+        links: contents.links ? JSON.stringify(contents.links) : null,
+      };
+      const stored = source
+        ? await trx.updateTable("scraped_url_contents").set(data).where("id", "=", source.id).returningAll().executeTakeFirstOrThrow()
+        : await trx.insertInto("scraped_url_contents").values({ ...data, bookmark_id: id }).returningAll().executeTakeFirstOrThrow();
+      const { extraction: _extraction, ...publicMetadata } = contents.metadata;
+      const title = contents.title || bookmark.title || bookmark.source_url;
+      const replaceTitle = bookmark.title === provisionalTitle && String(bookmark.enrichment_revision) === fence.enrichmentRevision &&
+        publicMetadata.openGraph?.site_name !== "X (formerly Twitter)" && bookmark.metadata?.titleOrigin === "pipeline";
+      await trx.updateTable("bookmarks").set({
+        metadata: { ...publicMetadata, originalUrl: bookmark.metadata?.originalUrl,
+          ...(bookmark.metadata?.privateLink ? { privateLink: bookmark.metadata.privateLink } : {}),
+          ...(bookmark.metadata?.titleOrigin ? { titleOrigin: bookmark.metadata.titleOrigin } : {}) },
+        ...(replaceTitle ? { title } : {}),
+      }).where("id", "=", id).execute();
+      await rebuildSearchProjection(trx, id);
+      return { id: stored.id, bookmarkId: id, title: stored.title, content: stored.content,
+        metadata: stored.metadata, images: stored.images, links: stored.links,
+        createdAt: stored.created_at, updatedAt: stored.updated_at };
+    });
   }
 
   async insertScrapedUrlContents(

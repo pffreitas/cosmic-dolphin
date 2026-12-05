@@ -12,10 +12,11 @@ export async function markCurrentSearchWriter(
   );
 }
 export interface SearchWriterFence {
-  ownerId: string;
-  enrichmentRevision: string;
-  sourceVersion: string | null;
-  titleOrigin?: "pipeline" | "owner";
+  readonly ownerId: string;
+  readonly sourceUrl: string;
+  readonly enrichmentRevision: string;
+  readonly sourceVersion: string | null;
+  readonly titleOrigin?: "pipeline" | "owner";
 }
 export class SearchWriterSourceConflict extends Error {
   constructor() {
@@ -30,6 +31,8 @@ export type SearchWriterOutcome =
 export async function captureSearchWriterFence(
   db: Kysely<Database>,
   id: string,
+  expectedOwner?: string,
+  expectedSourceUrl?: string,
 ): Promise<SearchWriterFence> {
   return db.transaction().execute(async (trx) => {
     await markCurrentSearchWriter(trx);
@@ -39,11 +42,15 @@ export async function captureSearchWriterFence(
         "enrichment_revision",
         "search_document_version",
         "user_id",
+        "source_url",
         "metadata",
       ])
       .where("id", "=", id)
       .forUpdate()
       .executeTakeFirstOrThrow();
+    if ((expectedOwner !== undefined && row.user_id !== expectedOwner) ||
+      (expectedSourceUrl !== undefined && row.source_url !== expectedSourceUrl))
+      throw new SearchWriterSourceConflict();
     if (row.search_document_version === 0)
       await rebuildSearchProjection(trx, id);
     const source = await trx
@@ -53,6 +60,7 @@ export async function captureSearchWriterFence(
       .executeTakeFirst();
     return {
       ownerId: row.user_id,
+      sourceUrl: row.source_url,
       enrichmentRevision: String(row.enrichment_revision),
       sourceVersion: source?.search_source_version ?? null,
       ...(row.metadata?.titleOrigin === "pipeline" ||
@@ -87,6 +95,7 @@ export async function finalizeSearchWriter(
     if (
       !row ||
       row.user_id !== fence.ownerId ||
+      row.source_url !== fence.sourceUrl ||
       (source?.search_source_version ?? null) !== fence.sourceVersion
     )
       outcome = "source_conflict";
