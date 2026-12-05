@@ -338,11 +338,19 @@ export function Sheet({
   visible,
   onClose,
   children,
+  footer,
+  scrollable = true,
+  closeLabel = "Close dialog",
+  back = false,
 }: {
   title: string;
   visible: boolean;
   onClose: () => void;
   children: React.ReactNode;
+  footer?: React.ReactNode;
+  scrollable?: boolean;
+  closeLabel?: string;
+  back?: boolean;
 }) {
   const { colors } = useTheme();
   const reduceMotion = useReducedMotion();
@@ -377,21 +385,48 @@ export function Sheet({
                 {title}
               </Text>
               <TopBarAction
-                icon="close"
-                label="Close dialog"
+                icon={back ? "chevron-back" : "close"}
+                label={closeLabel}
                 onPress={onClose}
               />
             </View>
-            <ScrollView
-              keyboardShouldPersistTaps="handled"
-              contentContainerStyle={{
-                padding: space.s5,
-                paddingTop: space.s2,
-                gap: space.s4,
-              }}
-            >
-              {children}
-            </ScrollView>
+            {scrollable ? (
+              <ScrollView
+                style={{ flexShrink: 1 }}
+                keyboardShouldPersistTaps="handled"
+                contentContainerStyle={{
+                  padding: space.s5,
+                  paddingTop: space.s2,
+                  gap: space.s4,
+                }}
+              >
+                {children}
+              </ScrollView>
+            ) : (
+              <View
+                style={{
+                  flexShrink: 1,
+                  padding: space.s5,
+                  paddingTop: space.s2,
+                  gap: space.s3,
+                }}
+              >
+                {children}
+              </View>
+            )}
+            {footer ? (
+              <View
+                style={{
+                  flexShrink: 0,
+                  padding: space.s5,
+                  paddingTop: space.s3,
+                  borderTopWidth: StyleSheet.hairlineWidth,
+                  borderColor: colors.border,
+                }}
+              >
+                {footer}
+              </View>
+            ) : null}
           </SafeAreaView>
         </KeyboardAvoidingView>
       </View>
@@ -466,6 +501,7 @@ const styles = StyleSheet.create({
   scrim: { flex: 1, justifyContent: "flex-end" },
   sheetWrap: { width: "100%", maxHeight: "85%" },
   sheet: {
+    flexShrink: 1,
     borderTopLeftRadius: radius.lg,
     borderTopRightRadius: radius.lg,
     maxHeight: "100%",
