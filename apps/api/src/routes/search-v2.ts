@@ -44,7 +44,7 @@ export async function registerSearchV2(
       });
   };
   fastify.addHook("onResponse", async (request, reply) => {
-    if (request.routeOptions.url?.startsWith("/search/v2/"))
+    if (request.routeOptions.url?.includes("/search/v2/"))
       record(request, reply);
   });
   const observe = (
