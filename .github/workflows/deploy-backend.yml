@@ -7,6 +7,8 @@ on:
       - "apps/api/**"
       - "apps/worker/**"
       - "packages/shared/**"
+      - "packages/apispec/**"
+      - "packages/api-client/**"
       - "supabase/migrations/**"
       - ".do/api-app.yml"
       - ".do/worker-app.yml"
@@ -45,6 +47,9 @@ jobs:
 
       - name: Compile API contract
         run: bun run apispec:compile
+
+      - name: Build generated API client
+        run: bun run apispec:build
 
       - name: Build shared package
         run: bun run --cwd packages/shared build
@@ -123,6 +128,9 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
+      - name: Build generated API client
+        run: bun run apispec:build
+
       - name: Build shared package
         run: bun run --cwd packages/shared build
 
@@ -141,7 +149,7 @@ jobs:
         run: doctl registry login
 
       - name: Build API Docker image
-        run: docker build -t $IMAGE_NAME_API -f apps/api/Dockerfile .
+        run: docker build --build-arg "BUILD_SHA=$GITHUB_SHA" -t $IMAGE_NAME_API -f apps/api/Dockerfile .
 
       - name: Tag API Docker image
         run: |
@@ -154,7 +162,7 @@ jobs:
           docker push registry.digitalocean.com/$REGISTRY_NAME/$IMAGE_NAME_API:latest
 
       - name: Build Worker Docker image
-        run: docker build -t $IMAGE_NAME_WORKER -f apps/worker/Dockerfile .
+        run: docker build --build-arg "BUILD_SHA=$GITHUB_SHA" -t $IMAGE_NAME_WORKER -f apps/worker/Dockerfile .
 
       - name: Verify packaged browser extraction within worker memory limit
         run: |
