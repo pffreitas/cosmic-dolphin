@@ -90,7 +90,7 @@ BEGIN
   origin := CASE
     WHEN NEW.metadata #>> '{extraction,provider}' = 'user_paste' THEN 'pasted_article'
     WHEN NEW.metadata #>> '{extraction,status}' = 'complete'
-      AND NEW.metadata #>> '{extraction,provider}' IN ('direct','rendered','readability','firecrawl','puppeteer','article')
+      AND NEW.metadata #>> '{extraction,provider}' IN ('direct','rendered','readability','firecrawl','puppeteer','article','lightpanda')
       AND coalesce(site_name,'') NOT IN ('YouTube','X (formerly Twitter)') THEN 'extracted_article'
     ELSE 'non_article' END;
   NEW.search_origin := origin;

@@ -80,6 +80,39 @@ beforeEach(() => {
 });
 
 describe("Search V2 current corpus", () => {
+  it("admits validated Lightpanda articles from stored current generations and excludes non-articles", async () => {
+    const chunks = new ContentChunkRepositoryImpl(db);
+    for (const [site, status, expected] of [
+      ["Publisher", "complete", "extracted_article"],
+      ["YouTube", "complete", "non_article"],
+      ["X (formerly Twitter)", "complete", "non_article"],
+      ["Publisher", "partial", "non_article"],
+    ]) {
+      const row = await save("Lightpanda saved source", { metadata: { openGraph: { site_name: site } } });
+      await repository.insertScrapedUrlContents(row.id, {
+        title: "Source", content: "<p>Lightpanda provenance original passage.</p>",
+        metadata: { extraction: { status, provider: "lightpanda" } },
+      } as any);
+      const source = await db.selectFrom("scraped_url_contents").selectAll().where("bookmark_id", "=", row.id).executeTakeFirstOrThrow();
+      expect(source.metadata.extraction.provider).toBe("lightpanda");
+      expect(source.search_origin).toBe(expected);
+      const pieces = new ChunkingServiceImpl().chunkHtml(source.content);
+      const staged = await chunks.stageTextGeneration(source.id, source.search_text!, pieces, source.search_source_version, owner);
+      for (const id of staged.chunkIds) await chunks.updateTextChunkEmbedding(id, vector, controls.policy.embeddingModel);
+      expect(await chunks.publishTextGeneration(source.id, staged.sourceVersion, staged.generation, controls.policy.embeddingModel, pieces.length, owner)).toBe(true);
+    }
+    const page = await find("provenance");
+    expect(page.hits.filter(hit => hit.evidence.origin === "extracted_article")).toHaveLength(1);
+    expect(page.hits.filter(hit => hit.evidence.origin === "stored_content")).toHaveLength(3);
+    const events = [];
+    for await (const event of service.ask(owner, { intent: page.intent, runId: randomUUID(), dateAnchor: page.dateAnchor, ownerRevision: page.ownerRevision }, signal())) {
+      events.push(event);
+      if (event.event === "sources") break;
+    }
+    expect(events[1]).toMatchObject({ event: "sources", sources: [{ passages: [{ field: "article", origin: "extracted_article" }] }] });
+    expect((events[1] as any).sources).toHaveLength(1);
+  });
+
   it("finds late original text, notes, archive and current legacy edits without reprocessing", async () => {
     const article = await save("Article", {
       is_archived: true,
@@ -709,6 +742,7 @@ describe("Search V2 current corpus", () => {
       .set({ source_url: "https://new-source.invalid/original" })
       .where("id", "=", row.id)
       .execute();
+    const changedSource = await repository.findById(row.id);
     expect(
       await finalizeSearchWriter(
         db,
@@ -717,7 +751,8 @@ describe("Search V2 current corpus", () => {
         { title: "Stale enrichment" },
         { processing_status: "completed" },
       ),
-    ).toBe("metadata_conflict");
+    ).toBe("source_conflict");
+    expect(await repository.findById(row.id)).toEqual(changedSource);
     expect((await repository.findById(row.id))?.source_url).toBe(
       "https://new-source.invalid/original",
     );

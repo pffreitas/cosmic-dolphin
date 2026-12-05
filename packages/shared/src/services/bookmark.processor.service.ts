@@ -387,7 +387,7 @@ export class BookmarkProcessorServiceImpl implements BookmarkProcessorService {
 
       const storedPrivateArticle=isPrivateLink ? await this.bookmarkService.getScrapedUrlContent(id) : null;
       const extraction=storedPrivateArticle?.metadata?.extraction;
-      const originalPrivateArticle=Boolean(storedPrivateArticle?.content && (extraction?.provider==="user_paste" || (extraction?.status==="complete" && ["direct","rendered","readability","firecrawl","puppeteer","article"].includes(extraction.provider) && !this.isYouTubeBookmark(bookmark) && !this.isTwitterBookmark(bookmark))));
+      const originalPrivateArticle=Boolean(storedPrivateArticle?.content && (extraction?.provider==="user_paste" || (extraction?.status==="complete" && ["direct","rendered","readability","firecrawl","puppeteer","article","lightpanda"].includes(extraction.provider) && !this.isYouTubeBookmark(bookmark) && !this.isTwitterBookmark(bookmark))));
       if (isPrivateLink && !originalPrivateArticle) {
         writerFence=await captureFence();
         bookmark = await this.processPrivateLink(
