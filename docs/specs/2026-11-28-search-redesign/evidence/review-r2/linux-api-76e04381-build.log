@@ -1,0 +1,84 @@
+#0 building with "colima-search-redesign-proof-0601978d" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 1.25kB done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/oven/bun:1.3.11-alpine
+#2 DONE 0.4s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 732B done
+#3 DONE 0.0s
+
+#4 FROM docker.io/oven/bun:1.3.11-alpine@sha256:7ed9f74c326d1c260abe247ac423ccbf5ac92af62bb442d515d1f92f21e8ea9b
+#4 resolve docker.io/oven/bun:1.3.11-alpine@sha256:7ed9f74c326d1c260abe247ac423ccbf5ac92af62bb442d515d1f92f21e8ea9b done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 3.77MB 0.1s done
+#5 DONE 0.1s
+
+#6 [ 9/18] COPY apps/mobile/package.json ./apps/mobile/
+#6 CACHED
+
+#7 [ 2/18] WORKDIR /app
+#7 CACHED
+
+#8 [ 4/18] COPY packages/shared/package.json ./packages/shared/
+#8 CACHED
+
+#9 [ 7/18] COPY apps/worker/package.json ./apps/worker/
+#9 CACHED
+
+#10 [ 3/18] COPY package.json bun.lock ./
+#10 CACHED
+
+#11 [ 5/18] COPY packages/api-client/package.json ./packages/api-client/
+#11 CACHED
+
+#12 [ 6/18] COPY apps/api/package.json ./apps/api/
+#12 CACHED
+
+#13 [ 8/18] COPY apps/web/package.json ./apps/web/
+#13 CACHED
+
+#14 [10/18] COPY packages/apispec/package.json ./packages/apispec/
+#14 CACHED
+
+#15 [11/18] RUN bun install --frozen-lockfile --ignore-scripts
+#15 CACHED
+
+#16 [12/18] COPY packages/api-client ./packages/api-client
+#16 DONE 0.0s
+
+#17 [13/18] RUN bun run --cwd packages/api-client build
+#17 0.232 $ tsc && tsc -p tsconfig.esm.json
+#17 DONE 2.9s
+
+#18 [14/18] COPY packages/shared ./packages/shared
+#18 DONE 0.0s
+
+#19 [15/18] COPY tsconfig.json ./
+#19 DONE 0.0s
+
+#20 [16/18] RUN bun run --cwd packages/shared build
+#20 0.106 $ bun run tsc
+#20 DONE 2.8s
+
+#21 [17/18] COPY apps/api ./apps/api
+#21 DONE 0.0s
+
+#22 [18/18] RUN bun run --cwd apps/api build
+#22 0.106 $ bun run tsc
+#22 DONE 2.0s
+
+#23 exporting to image
+#23 exporting layers 0.1s done
+#23 exporting manifest sha256:d9cf782186581541b44ed7f30149c1344b85605cc9191a7f5b147870629ffc6f done
+#23 exporting config sha256:44c100e497f59180d4857c3dc67183eb5478f3b5ffeee3ebc36ff1a0ba47f546 done
+#23 exporting attestation manifest sha256:32873aa867e96b4b6b65e07cfe20ea3717176e0ffa16f3c0b7fa3d3d8237713d done
+#23 exporting manifest list sha256:6ca3385c2508c21665f8150d50229e08297cda488d3577aa8b0c05b4a621e754 done
+#23 naming to docker.io/library/cosmic-search-api:76e04381 done
+#23 unpacking to docker.io/library/cosmic-search-api:76e04381 0.1s done
+#23 DONE 0.3s

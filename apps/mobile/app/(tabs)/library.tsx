@@ -5,6 +5,7 @@ import type { Collection } from "@cosmic-dolphin/api-client";
 import { BookmarkCard } from "@/components/BookmarkCard";
 import { CaptureStatus } from "@/components/CaptureStatus";
 import { TopBarAction } from "@/components/TopBar";
+import { useNativeSearch } from "@/contexts/SearchContext";
 import {
   Button,
   EmptyState,
@@ -25,6 +26,7 @@ import { textStyle } from "@/constants/fonts";
 import { space } from "@/constants/theme";
 export default function LibraryScreen() {
   const router = useRouter();
+  const { controller: search } = useNativeSearch();
   const { colors } = useTheme();
   const params = useLocalSearchParams<{
     collectionId?: string;
@@ -95,8 +97,8 @@ export default function LibraryScreen() {
         <TopBarAction
           appearance="starfield"
           icon="search-outline"
-          label="Search Library"
-          onPress={() => router.push("/search")}
+          label="Search all your saves"
+          onPress={() => { search.fresh(); router.push("/search"); }}
         />
       }
     >

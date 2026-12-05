@@ -37,9 +37,6 @@ export function budgetText(text: string, maxChars = MAX_MODEL_CONTENT_CHARS): {
   };
 }
 
-const PARAGRAPH_SEPARATORS = ["\n\n", "\n"];
-const SENTENCE_ENDINGS = /(?<=[.!?])\s+/;
-const WORD_BOUNDARY = /\s+/;
 
 export interface ChunkingService {
   chunkHtml(html: string, options?: ChunkingOptions): ChunkResult[];
@@ -127,122 +124,30 @@ export class ChunkingServiceImpl implements ChunkingService {
     return this.recursiveSplit(text, maxChunkSize, chunkOverlap);
   }
 
-  private recursiveSplit(
-    text: string,
-    maxSize: number,
-    overlap: number
-  ): ChunkResult[] {
-    if (text.length <= maxSize) {
-      return [
-        {
-          content: text,
-          index: 0,
-          size: text.length,
-          startPosition: 0,
-          endPosition: text.length,
-        },
-      ];
+  private recursiveSplit(text: string, maxSize: number, overlap: number): ChunkResult[] {
+    if (!Number.isInteger(maxSize) || maxSize < 1 || !Number.isInteger(overlap) || overlap < 0 || overlap >= maxSize) {
+      throw new Error("Invalid chunk bounds");
     }
-
-    let segments = this.splitBySeparators(text, PARAGRAPH_SEPARATORS);
-
-    if (segments.length <= 1) {
-      segments = text.split(SENTENCE_ENDINGS).filter((s) => s.length > 0);
-    }
-
-    if (segments.length <= 1) {
-      segments = text.split(WORD_BOUNDARY).filter((s) => s.length > 0);
-    }
-
-    // A long paragraph among short blocks must still fit the chunk, overlap included.
-    const limit = Math.max(1, maxSize - overlap - 1);
-    segments = segments.flatMap((segment) =>
-      segment.length > limit ? this.splitLong(segment, limit) : [segment]
-    );
-
+    const points = Array.from(text);
     const chunks: ChunkResult[] = [];
-    let currentChunk = "";
-    let currentStart = 0;
-    let textPos = 0;
-
-    for (const segment of segments) {
-      const segmentStart = text.indexOf(segment, textPos);
-      if (segmentStart === -1) continue;
-      textPos = segmentStart + segment.length;
-
-      if (
-        currentChunk.length > 0 &&
-        currentChunk.length + segment.length + 1 > maxSize
-      ) {
-        chunks.push({
-          content: currentChunk.trim(),
-          index: chunks.length,
-          size: currentChunk.trim().length,
-          startPosition: currentStart,
-          endPosition: currentStart + currentChunk.trim().length,
-        });
-
-        const overlapText = this.getOverlapText(currentChunk, overlap);
-        currentChunk = overlapText + (overlapText ? " " : "") + segment;
-        currentStart = textPos - currentChunk.length;
-      } else {
-        if (currentChunk.length === 0) {
-          currentStart = segmentStart;
+    let start = 0;
+    while (start < points.length) {
+      while (start < points.length && /\s/u.test(points[start])) start++;
+      if (start >= points.length) break;
+      let end = Math.min(points.length, start + maxSize);
+      if (end < points.length) {
+        const minimum = start + Math.floor(maxSize / 2);
+        for (let boundary = end; boundary > minimum; boundary--) {
+          if (/\s/u.test(points[boundary - 1])) { end = boundary; break; }
         }
-        currentChunk +=
-          (currentChunk.length > 0 ? " " : "") + segment;
       }
+      while (end > start && /\s/u.test(points[end - 1])) end--;
+      if (end <= start) end = Math.min(points.length, start + maxSize);
+      chunks.push({ content: points.slice(start, end).join(""), index: chunks.length,
+        size: end - start, startPosition: start, endPosition: end });
+      if (end === points.length) break;
+      start = Math.max(start + 1, end - overlap);
     }
-
-    if (currentChunk.trim().length > 0) {
-      chunks.push({
-        content: currentChunk.trim(),
-        index: chunks.length,
-        size: currentChunk.trim().length,
-        startPosition: currentStart,
-        endPosition: currentStart + currentChunk.trim().length,
-      });
-    }
-
     return chunks;
-  }
-
-  /** Exact slices of `text`, each at most `limit` long, cut at a sentence end, else a space. */
-  private splitLong(text: string, limit: number): string[] {
-    const pieces: string[] = [];
-    let rest = text.trim();
-    while (rest.length > limit) {
-      const window = rest.slice(0, limit + 1);
-      let cut = 0;
-      for (const match of window.matchAll(/[.!?](?=\s)/g)) cut = match.index! + 1;
-      if (cut <= 0) cut = Math.max(window.lastIndexOf(" "), window.lastIndexOf("\n"));
-      if (cut <= 0) cut = limit;
-      pieces.push(rest.slice(0, cut).trim());
-      rest = rest.slice(cut).trim();
-    }
-    if (rest) pieces.push(rest);
-    return pieces.filter(Boolean);
-  }
-
-  private splitBySeparators(text: string, separators: string[]): string[] {
-    for (const sep of separators) {
-      const parts = text.split(sep).filter((s) => s.trim().length > 0);
-      if (parts.length > 1) {
-        return parts;
-      }
-    }
-    return [text];
-  }
-
-  private getOverlapText(chunk: string, overlapChars: number): string {
-    if (overlapChars <= 0 || chunk.length <= overlapChars) {
-      return "";
-    }
-    const tail = chunk.slice(-overlapChars);
-    const wordBoundary = tail.indexOf(" ");
-    if (wordBoundary > 0) {
-      return tail.slice(wordBoundary + 1);
-    }
-    return tail;
   }
 }

@@ -1,0 +1,29 @@
+### Result
+{"url":"http://127.0.0.1:3083/search","draft":"","completed":0,"routeIdChanged":true,"freshEntry":true}
+### Ran Playwright code
+```js
+await (async page => {
+ const assert=(value,message)=>{if(!value)throw new Error(message);};
+ await page.getByRole('button',{name:'Ask in this scope',exact:true}).click();
+ await page.getByText('Answer complete.',{exact:true}).waitFor({timeout:10000});
+ const oldId=await page.evaluate(()=>history.state?.cdSearch?.id);
+ const oldQuery=await page.getByRole('textbox',{name:'Search all your saves',exact:true}).inputValue();
+ assert(oldQuery==='starter','precondition committed starter');
+ await page.getByRole('link',{name:'Home',exact:true}).click();
+ await page.waitForURL('**/my/dashboard',{timeout:10000});
+ await page.setViewportSize({width:390,height:844});
+ await page.getByRole('button',{name:'Search all your saves',exact:true}).click();
+ await page.getByRole('textbox',{name:'Search all your saves',exact:true}).waitFor();
+ const newId=await page.evaluate(()=>history.state?.cdSearch?.id);
+ const draft=await page.getByRole('textbox',{name:'Search all your saves',exact:true}).inputValue();
+ const completed=await page.getByText('Answer complete.',{exact:true}).count();
+ const result={url:page.url(),draft,completed,routeIdChanged:oldId!==newId};
+ assert(draft===''&&completed===0,'fresh header must be idle: '+JSON.stringify(result));
+ return {...result,freshEntry:true};
+})(page);
+```
+### Page
+- Page URL: http://127.0.0.1:3083/search
+- Console: 3 errors, 0 warnings
+### Events
+- New console entries: .playwright-cli/console-2026-12-05T14-04-29-256Z.log#L5-L64

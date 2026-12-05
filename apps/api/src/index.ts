@@ -17,15 +17,18 @@ import feedRoutes from './routes/feed';
 import picksRoutes from './routes/picks';
 import exploreRoutes from './routes/explore';
 import digestRoutes from './routes/digests';
+import { searchRequestSerializer } from './search-privacy';
 
 const server = Fastify({
   logger: config.NODE_ENV === 'development' ? {
     level: config.LOG_LEVEL,
+    serializers: { req:searchRequestSerializer },
     transport: {
       target: 'pino-pretty'
     }
   } : {
-    level: config.LOG_LEVEL
+    level: config.LOG_LEVEL,
+    serializers: { req:searchRequestSerializer }
   }
 });
 
@@ -56,7 +59,7 @@ server.register(env, {
 
 // Health check route
 server.get('/health', async () => {
-  return { status: 'ok', timestamp: new Date().toISOString() };
+  return { status: 'ok', timestamp: new Date().toISOString(), buildSha:process.env.BUILD_SHA || 'unknown' };
 });
 
 // API routes

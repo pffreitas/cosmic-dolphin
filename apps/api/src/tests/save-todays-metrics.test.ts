@@ -10,8 +10,10 @@ const db = getTestDatabase(); const utils = new DatabaseTestUtils(db); const own
 let owner: string; const observations: Record<string, unknown> = {};
 const start = "2026-03-02T00:00:00Z"; const end = "2026-03-09T00:00:00Z";
 beforeAll(async () => {
-  expect(process.env.DATABASE_URL).toBe("postgres://postgres:postgres@127.0.0.1:5433/postgres");
-  expect(process.env.NODE_ENV).toBe("test"); expect(process.env.COMPOSE_PROJECT_NAME).toBe("cosmic-dolphin");
+  const target=new URL(process.env.DATABASE_URL!);
+  expect(target.hostname).toBe("127.0.0.1");expect(target.username).toBe("postgres");expect(target.pathname).toBe("/postgres");
+  expect(target.port).toBe(process.env.TEST_DB_ALLOWED_PORT || "5433");
+  expect(process.env.NODE_ENV).toBe("test"); expect(process.env.COMPOSE_PROJECT_NAME).toBeTruthy();
   await utils.waitForConnection();
 });
 beforeEach(async () => {
@@ -31,7 +33,7 @@ afterAll(async () => {
   }
 });
 async function query(name: string, zone = "UTC") {
-  const doc = await readFile(resolve(__dirname, "../../../mobile/IMPLEMENTATION.md"), "utf8");
+  const doc = await readFile(resolve(__dirname, "../../../mobile/IMPLEMENTATION-history.md"), "utf8");
   const match = doc.match(new RegExp("<!-- " + name + " -->\\s*```sql\\n([\\s\\S]*?)\\n```"));
   expect(match, "Operator SQL definition must exist").not.toBeNull();
   const statement = match![1];

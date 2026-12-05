@@ -38,6 +38,7 @@ import {
 } from "../repositories/bookmark-processing.repository";
 import type { Kysely } from "kysely";
 import type { Database } from "../database/schema";
+import { SearchWriterSourceConflict, type SearchWriterFence } from "../repositories/search-projection";
 import {
   BookmarkProcessingPhaseName,
   BookmarkProcessingPhaseReporter,
@@ -139,16 +140,20 @@ type ProducedFields = Partial<
     | "cosmicBriefSummary"
     | "cosmicKeyPoints"
     | "cosmicTags"
-    | "searchDocument"
     | "title"
     | "quickAccess"
     | "metadata"
+    | "processingFailureCode"
   >
 >;
 
 interface ChunkingResult {
   textChunkIds: string[];
   chunkTexts: string[];
+  sourceId: string;
+  sourceVersion: string;
+  generation: string;
+  ownerId: string;
 }
 
 class UnusableSourceError extends Error {
@@ -268,13 +273,28 @@ export class BookmarkProcessorServiceImpl implements BookmarkProcessorService {
       message?: string;
       closeRun: boolean;
       how: "delete" | "archive";
-    }
+    },
+    fence?: SearchWriterFence,
+    patch: ProducedFields = {}
   ): Promise<void> {
     const { status, message, closeRun } = outcome;
     const close = (repository?: BookmarkProcessingRepository) =>
       status === "completed"
         ? reporter.completeRun(repository)
         : reporter.failRun(message, repository);
+
+    if (fence) {
+      if (!options.dispose) {
+        try { if(closeRun) await close(); }
+        finally { await this.bookmarkService.finalizeSearchWriter(id,fence,patch,{ status,message }); }
+        return;
+      }
+      await this.bookmarkService.finalizeSearchWriter(id,fence,patch,{ status,message },async transaction => {
+        if (closeRun) await close(this.processingRepositoryFor(transaction));
+        await options.dispose?.(transaction,outcome.how);
+      });
+      return;
+    }
 
     if (!options.dispose) {
       try {
@@ -342,15 +362,20 @@ export class BookmarkProcessorServiceImpl implements BookmarkProcessorService {
     // started, so writing `bookmark` back would undo anything the owner changed
     // in the meantime (archive, favourite, retitle).
     const patch: ProducedFields = {};
+    let writerFence: SearchWriterFence | undefined;
+    const captureFence = async () => {
+      const candidate = await this.bookmarkService.captureSearchWriterFence(id, userId, existingBookmark.sourceUrl);
+      if (candidate.ownerId !== userId || candidate.sourceUrl !== existingBookmark.sourceUrl)
+        throw new SearchWriterSourceConflict();
+      return candidate;
+    };
 
     try {
       // Update processing status to 'processing'. Inside the disposal boundary:
       // if it throws, the deadline timer is still cleared.
-      bookmark = await this.bookmarkService.updateProcessingStatus(
-        bookmark.id,
-        "processing"
-      );
-
+      writerFence = await captureFence();
+      const started = await this.bookmarkService.finalizeSearchWriter(id, writerFence, {}, { status: "processing" });
+      if (started === "source_conflict") throw new SearchWriterSourceConflict();
       if (options.resume) {
         await reporter.resumeRun(bookmark.id, userId);
       } else {
@@ -360,7 +385,11 @@ export class BookmarkProcessorServiceImpl implements BookmarkProcessorService {
       const inScope = (phase: BookmarkProcessingPhaseName) =>
         !options.phase || options.phase === phase;
 
-      if (isPrivateLink) {
+      const storedPrivateArticle=isPrivateLink ? await this.bookmarkService.getScrapedUrlContent(id) : null;
+      const extraction=storedPrivateArticle?.metadata?.extraction;
+      const originalPrivateArticle=Boolean(storedPrivateArticle?.content && (extraction?.provider==="user_paste" || (extraction?.status==="complete" && ["direct","rendered","readability","firecrawl","puppeteer","article","lightpanda"].includes(extraction.provider) && !this.isYouTubeBookmark(bookmark) && !this.isTwitterBookmark(bookmark))));
+      if (isPrivateLink && !originalPrivateArticle) {
+        writerFence=await captureFence();
         bookmark = await this.processPrivateLink(
           session,
           bookmark,
@@ -385,6 +414,11 @@ export class BookmarkProcessorServiceImpl implements BookmarkProcessorService {
               this.requireScrapedContent(bookmark, signal)
             )
           : await this.requireScrapedContent(bookmark, signal);
+        writerFence=await captureFence();
+        const current=await this.bookmarkService.findByIdAndUser(id,userId);
+        if(!current) throw new BookmarkNotFoundError(id);
+        bookmark=current;
+        scrapedContent=(await this.bookmarkService.getScrapedUrlContent(id)) ?? scrapedContent;
 
         if (inScope("extract")) {
           // `wordCount`, `readingTime` and the readable body were written by
@@ -431,6 +465,7 @@ export class BookmarkProcessorServiceImpl implements BookmarkProcessorService {
                 // post-only row first, so a redelivery replays the post-only turn,
                 // then summarise the post with the unread host named.
                 scrapedContent = await this.bookmarkService.downgradeLinkedSource(bookmark.id, scrapedContent);
+                writerFence=await captureFence();
                 processable = undefined;
                 Object.assign(bookmark, { cosmicSummary: "", cosmicBriefSummary: "", cosmicKeyPoints: [], searchDocument: undefined });
                 return this.summarise(session, bookmark, getProcessable(), phaseReporter);
@@ -442,9 +477,7 @@ export class BookmarkProcessorServiceImpl implements BookmarkProcessorService {
             // §8.4: the readable article's title, else the model's, else the post's.
             const prepared = getProcessable();
             const title = (prepared.linked?.status === "used" && prepared.linked.title) || summarised?.title || scrapedContent.title;
-            if (title && title !== bookmark.title && (await this.bookmarkService.replacePipelineTitle(bookmark, title))) {
-              bookmark.title = title;
-            }
+            if (title && title !== bookmark.title && (writerFence.titleOrigin === "pipeline" || bookmark.metadata?.titleOrigin === "pipeline")) { bookmark.title=title; patch.title=title; }
           }
           if (summarised) {
             // A scoped retry that recovers only card data cannot replace the
@@ -468,13 +501,14 @@ export class BookmarkProcessorServiceImpl implements BookmarkProcessorService {
 
         const unusable = failures.find(failure => failure.unusableCode);
         if (unusable?.unusableCode) {
-          await this.bookmarkService.update(id, { cosmicBriefSummary: "", cosmicSummary: "", cosmicKeyPoints: [], processingFailureCode: unusable.unusableCode });
+          for (const key of Object.keys(patch) as (keyof ProducedFields)[]) delete patch[key];
+          Object.assign(patch,{ cosmicBriefSummary:"",cosmicSummary:"",cosmicKeyPoints:[],processingFailureCode:unusable.unusableCode });
           await this.settle(reporter, id, options, {
             status: "failed",
             message: "Unusable source",
             closeRun: true,
             how: "delete",
-          });
+          },writerFence,patch);
           console.info("Processing failure classified", { bookmark_id: id, phase: "summarise", code: unusable.unusableCode });
           return;
         }
@@ -526,31 +560,13 @@ export class BookmarkProcessorServiceImpl implements BookmarkProcessorService {
             "Embed content chunks",
             null,
             async (phaseReporter) => {
-              const chunks = await this.chunkContent(scrapedContent);
+              const chunks = await this.chunkContent(scrapedContent,writerFence);
               await this.embedChunks(chunks, phaseReporter, signal);
             },
             signal
           );
         }
 
-        bookmark.searchDocument = this.buildSearchDocument(
-          bookmark,
-          scrapedContent,
-          processable?.text
-        );
-        patch.searchDocument = bookmark.searchDocument;
-      }
-
-      // One write for everything the run produced. Fields a failed phase never
-      // filled in keep whatever the bookmark already had — a failure subtracts
-      // nothing from the row.
-      //
-      // Filing is not in it, and neither is anything the owner can edit
-      // (`isArchived`, `isFavorite`, `title`): the patch holds only columns a
-      // phase of this run wrote. The `file` phase has already written its
-      // decision through the guarded path.
-      if (Object.keys(patch).length > 0) {
-        await this.bookmarkService.update(id, patch);
       }
 
       if (failures.length > 0) {
@@ -562,7 +578,7 @@ export class BookmarkProcessorServiceImpl implements BookmarkProcessorService {
           message,
           closeRun: true,
           how: "delete",
-        });
+        },writerFence,patch);
         return;
       }
 
@@ -572,8 +588,9 @@ export class BookmarkProcessorServiceImpl implements BookmarkProcessorService {
         status: "completed",
         closeRun: true,
         how: "delete",
-      });
+      },writerFence,patch);
     } catch (caught) {
+      if (caught instanceof SearchWriterSourceConflict && !writerFence) throw caught;
       // Whatever an aborted call threw (an AbortError, a provider's own
       // timeout, a half-read response) the cause is the deadline.
       const error =
@@ -599,9 +616,11 @@ export class BookmarkProcessorServiceImpl implements BookmarkProcessorService {
         // delivery resumes this run.
         throw error;
       }
+      const fatalPatch:ProducedFields={};
       if (error instanceof ContentExtractionError) {
         const code = error.code === "pending" ? "provider" : error.code;
-        await this.bookmarkService.update(id, { processingFailureCode: code });
+        if (writerFence) fatalPatch.processingFailureCode=code;
+        else await this.bookmarkService.update(id, { processingFailureCode: code });
         console.info("Processing failure classified", { bookmark_id: id, phase: "fetch", code });
       }
       // Only a fatal phase reaches here — the fetch, or the timeline itself
@@ -613,13 +632,16 @@ export class BookmarkProcessorServiceImpl implements BookmarkProcessorService {
       // replace `error`, which is what the caller needs to see (and to read
       // `shouldRetry` from). With one, the closure, the status and the
       // message's archival commit together, or not at all.
-      if (options.dispose) {
-        await this.settle(reporter, id, options, {
+      if (writerFence || options.dispose) {
+        try { await this.settle(reporter, id, options, {
           status: "failed",
           message: errorMessage,
           closeRun: reporter.hasStarted(),
           how: "archive",
-        });
+        },writerFence,fatalPatch); } catch(closeError) {
+          if(options.dispose) throw closeError;
+          console.error("Failed to close the processing run",{ code:"PROCESSING_CLOSE_FAILED" });
+        }
       } else {
         try {
           if (reporter.hasStarted()) {
@@ -689,7 +711,7 @@ export class BookmarkProcessorServiceImpl implements BookmarkProcessorService {
     } catch (error) {
       // A phase failure is absorbed so the others can run, but a run that was
       // aborted has no time left: stop, and let the queue deliver it again.
-      if (signal?.aborted) throw error;
+      if (signal?.aborted || error instanceof SearchWriterSourceConflict) throw error;
       const message = error instanceof Error ? error.message : String(error);
       failures?.push({ phase, error: message, ...(error instanceof UnusableSourceError ? { unusableCode: error.code } : {}) });
       return undefined;
@@ -1055,61 +1077,20 @@ export class BookmarkProcessorServiceImpl implements BookmarkProcessorService {
     return { ...budgetText(text), originalChars: text.length, kind };
   }
 
-  private buildSearchDocument(
-    bookmark: Bookmark,
-    content: ScrapedUrlContents,
-    processableText?: string
-  ): string {
-    const cleanedText = processableText ?? this.chunkingService.stripHtml(content.content ?? "");
-    const truncated = cleanedText.slice(0, 5000);
-
-    const parts = [
-      bookmark.title ?? "",
-      bookmark.sourceUrl,
-      bookmark.cosmicBriefSummary ?? "",
-      bookmark.cosmicTags?.join(" ") ?? "",
-      truncated,
-    ];
-
-    return parts.filter(Boolean).join("\n");
-  }
-
   /**
    * `content` is the row the fetch phase persisted and handed down — it
    * carries the id the chunks hang off. This used to re-read it from the
    * database first, which was a query for something already in hand.
    */
   private async chunkContent(
-    content: ScrapedUrlContents
+    content: ScrapedUrlContents,
+    fence?: SearchWriterFence
   ): Promise<ChunkingResult> {
     const chunks = this.chunkingService.chunkHtml(content.content ?? "");
 
-    // Idempotent, because a phase has to be retryable: a reprocess or a
-    // redelivered queue message would otherwise append a second full set of
-    // chunks and double every semantic-search hit for this bookmark.
-    await this.contentChunkRepository.deleteByScrapedContentId(content.id);
-
-    if (chunks.length === 0) {
-      return { textChunkIds: [], chunkTexts: [] };
-    }
-
-    const textChunkIds: string[] = [];
-    for (const chunk of chunks) {
-      const textChunk = await this.contentChunkRepository.createTextChunk({
-        scrapedContentId: content.id,
-        content: chunk.content,
-        index: chunk.index,
-        size: chunk.size,
-        startPosition: chunk.startPosition,
-        endPosition: chunk.endPosition,
-      });
-      textChunkIds.push(textChunk.id);
-    }
-
-    return {
-      textChunkIds,
-      chunkTexts: chunks.map((c) => c.content),
-    };
+    if (!fence?.sourceVersion) throw new Error("Missing Search source fence");
+    const generation=await this.contentChunkRepository.stageTextGeneration(content.id,this.chunkingService.stripHtml(content.content ?? ""),chunks,fence.sourceVersion,fence.ownerId);
+    return { textChunkIds:generation.chunkIds,chunkTexts:chunks.map(chunk => chunk.content),sourceId:content.id,sourceVersion:generation.sourceVersion,generation:generation.generation,ownerId:fence.ownerId };
   }
 
   private async embedChunks(
@@ -1131,8 +1112,13 @@ export class BookmarkProcessorServiceImpl implements BookmarkProcessorService {
     for (let i = 0; i < chunkingResult.textChunkIds.length; i++) {
       await this.contentChunkRepository.updateTextChunkEmbedding(
         chunkingResult.textChunkIds[i],
-        embeddings[i]
+        embeddings[i],
+        this.embeddingService.getModelId()
       );
+    }
+    {
+      const published=await this.contentChunkRepository.publishTextGeneration(chunkingResult.sourceId,chunkingResult.sourceVersion,chunkingResult.generation,this.embeddingService.getModelId(),chunkingResult.textChunkIds.length,chunkingResult.ownerId);
+      if (!published) throw new SearchWriterSourceConflict();
     }
   }
 

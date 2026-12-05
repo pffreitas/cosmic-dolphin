@@ -24,6 +24,7 @@ import { AuthProvider, useAuth } from "@/contexts/AuthContext";
 import { extractSharedUrl } from "@/lib/shareIntent";
 import { androidShares, type AndroidShare } from "@/modules/share-queue";
 import { saveQueue } from "@/lib/save-queue";
+import { SearchProvider } from "@/contexts/SearchContext";
 
 // The React splash takes over only after it has a frame to display.
 void SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -35,7 +36,7 @@ function RootLayoutNav({ onReady, launchVisible }: { onReady: () => void; launch
   const router = useRouter();
   const pathname = usePathname();
   const devGallery = __DEV__ && pathname === "/dev/home";
-  const { session, isLoading } = useAuth();
+  const { session, isLoading, isReauthenticating } = useAuth();
   const skyHeader = pathname === "/" || pathname === "/library" || pathname === "/dev/home" || pathname.startsWith("/bookmark/");
   const statusBarStyle = skyHeader || scheme === "dark" ? "light" : "dark";
 
@@ -141,12 +142,12 @@ function RootLayoutNav({ onReady, launchVisible }: { onReady: () => void; launch
     const inAuthGroup = segments[0] === "(auth)";
     if (!session && !inAuthGroup && !(pathname === "/share" && publicResult)) {
       router.replace("/(auth)/sign-in");
-    } else if (session && inAuthGroup && !arrival) {
+    } else if (session && inAuthGroup && !arrival && !isReauthenticating) {
       router.replace("/(tabs)");
     } else if (navigationLaidOut) {
       onReady();
     }
-  }, [session, segments, isLoading, persisting, arrival, pathname, publicResult, nativeReady, router, devGallery, waitingForShare, navigationLaidOut, onReady]);
+  }, [session, segments, isLoading, isReauthenticating, persisting, arrival, pathname, publicResult, nativeReady, router, devGallery, waitingForShare, navigationLaidOut, onReady]);
 
   // Log any errors with share intent
   useEffect(() => {
@@ -205,8 +206,8 @@ function RootLayoutNav({ onReady, launchVisible }: { onReady: () => void; launch
             name="search"
             options={{
               headerShown: false,
-              presentation: "modal",
-              animation: reduceMotion ? "none" : "slide_from_bottom",
+              presentation: "card",
+              animation: reduceMotion ? "none" : "slide_from_right",
             }}
           />
           <Stack.Screen
@@ -286,7 +287,9 @@ export default function RootLayout() {
           <PreferencesProvider>
             <ShareIntentProvider options={{ debug: false, resetOnBackground: true }}>
               <CaptureProvider>
-                <RootLayoutNav onReady={onReady} launchVisible={!splashFinished} />
+                <SearchProvider>
+                  <RootLayoutNav onReady={onReady} launchVisible={!splashFinished} />
+                </SearchProvider>
               </CaptureProvider>
             </ShareIntentProvider>
           </PreferencesProvider>

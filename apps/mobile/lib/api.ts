@@ -159,12 +159,6 @@ export interface ShareBookmarkResponse {
   shareUrl: string;
 }
 
-export interface HybridSearchResultItem {
-  bookmark: Bookmark;
-  score: number;
-  matchedChunks: string[];
-}
-
 async function getAuthHeaders(expectedUserId?: string): Promise<HeadersInit> {
   const {
     data: { session },
@@ -511,82 +505,6 @@ export namespace BookmarksAPI {
     } catch (error) {
       console.error("Error unsharing bookmark:", error);
       throw error;
-    }
-  }
-}
-
-export namespace SearchAPI {
-  export interface SSECallbacks {
-    onResults: (results: HybridSearchResultItem[]) => void;
-    onChunk: (text: string) => void;
-    onDone: () => void;
-    onError: (error: string) => void;
-  }
-
-  export async function askWithStream(
-    query: string,
-    callbacks: SSECallbacks,
-  ): Promise<void> {
-    const headers = await getAuthHeaders();
-
-    const response = await fetch(`${API_URL}/search/ask`, {
-      method: "POST",
-      headers,
-      body: JSON.stringify({ query }),
-    });
-
-    if (!response.ok) {
-      callbacks.onError(`Search failed with status ${response.status}`);
-      return;
-    }
-
-    const reader = response.body?.getReader();
-    if (!reader) {
-      callbacks.onError("No response stream available");
-      return;
-    }
-
-    const decoder = new TextDecoder();
-    let buffer = "";
-
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-
-      buffer += decoder.decode(value, { stream: true });
-
-      const lines = buffer.split("\n");
-      buffer = lines.pop() || "";
-
-      let currentEvent = "";
-      for (const line of lines) {
-        if (line.startsWith("event: ")) {
-          currentEvent = line.slice(7);
-        } else if (line.startsWith("data: ")) {
-          const data = line.slice(6);
-          try {
-            const parsed = JSON.parse(data);
-
-            switch (currentEvent) {
-              case "results":
-                callbacks.onResults(parsed.results);
-                break;
-              case "chunk":
-                callbacks.onChunk(parsed.text);
-                break;
-              case "done":
-                callbacks.onDone();
-                break;
-              case "error":
-                callbacks.onError(parsed.error);
-                break;
-            }
-          } catch {
-            // skip malformed data
-          }
-          currentEvent = "";
-        }
-      }
     }
   }
 }

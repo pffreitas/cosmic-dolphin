@@ -13,7 +13,7 @@ fi
 destination=${1:-/usr/local/bin/lightpanda}
 artifact=$(mktemp)
 trap 'rm -f "$artifact"' EXIT
-curl -fsSL --retry 3 --max-time 120 "https://github.com/lightpanda-io/browser/releases/download/1.0.2/lightpanda-${asset}-linux" -o "$artifact"
+curl -fsSL --retry 3 --max-time "${LIGHTPANDA_DOWNLOAD_TIMEOUT:-120}" "https://github.com/lightpanda-io/browser/releases/download/1.0.2/lightpanda-${asset}-linux" -o "$artifact"
 echo "$checksum  $artifact" | sha256sum -c -
 install -m 755 "$artifact" "$destination"
 "$destination" version

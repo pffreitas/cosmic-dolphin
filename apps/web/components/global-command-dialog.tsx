@@ -1,378 +1,243 @@
 "use client";
-
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import {
-  Compass,
-  FolderOpen,
-  Home,
-  Library,
-  Link2,
-  Loader2,
-  Search,
-  UserRound,
-} from "lucide-react";
-import type {
-  Collection,
-  HybridSearchResultItem,
-  PublicProfile,
-} from "@cosmic-dolphin/api-client";
-
+import type { SearchHitV2 } from "@cosmic-dolphin/api-client";
 import {
   CommandDialog,
-  CommandGroup,
   CommandInput,
-  CommandItem,
   CommandList,
-  CommandSeparator,
-  CommandShortcut,
+  CommandGroup,
+  CommandItem,
 } from "@/components/ui/command";
-import { Kbd } from "@/components/ui/kbd";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useCommandDialog } from "@/components/providers/command-dialog-provider";
-import { useIsMobile } from "@/hooks/use-mobile";
-import { useDebounce } from "@/hooks/use-debounce";
-import { useAppDispatch } from "@/lib/store/hooks";
-import { saveCapture } from "@/lib/store/slices/bookmarksSlice";
-import { useCaptureToast } from "@/components/bookmark/capture-toast";
-import { BookmarksClientAPI } from "@/lib/api/bookmarks-client";
+import { useSearchSession } from "@/components/providers/search-provider";
 import { SearchClientAPI } from "@/lib/api/search-client";
-import { SocialClientAPI } from "@/lib/api/social-client";
-import { SearchRow } from "@/components/search/search-row";
 import {
-  searchHref,
-  toSearchItem,
-  urlFromQuery,
-  type SearchItem,
-} from "@/components/search/search-data";
+  GLOBAL_SCOPE,
+  normalizeQuery,
+  queryError,
+  intentKey,
+} from "@/lib/search/intent";
+import { SearchFailure } from "@/lib/search/stream";
+import { failureCopy } from "@/components/search/search-v2-answer";
+import { openSaveDialog } from "@/lib/chrome-actions";
 
-/**
- * The command palette — `⌘K`.
- *
- * Sections in **fixed order**: Actions, Your saves, Collections, People. Fixed
- * because a palette whose sections reorder by relevance makes muscle memory
- * impossible: the reader who has pressed ⌘K, typed three letters and hit Enter
- * a hundred times is relying on the shape of the list, not reading it.
- *
- * Saves render `SearchRow` — the same row, with the same provenance line, that
- * `/search` renders. That is the whole of D17's outcome: one vocabulary across
- * the route and the palette, kept by sharing a component rather than by
- * matching a spec twice.
- *
- * **Typing a URL surfaces "Save this link" as the first action.** Pasting a
- * link into a search field is a save that has been mistyped as a query, and
- * the palette answers what was meant. The save itself goes through the same
- * `saveCapture` the header's field uses, so it is optimistic, it never blocks,
- * and it lands in `<PendingCaptures />` like any other paste.
- *
- * There is no bare "Save a link" action. A save needs a URL and the palette's
- * input is the only field in reach, so the action appears exactly when it can
- * be carried out and says what it will do.
- */
 export function GlobalCommandDialog() {
-  const { open, setOpen, seed } = useCommandDialog();
-  const isMobile = useIsMobile();
-  const router = useRouter();
-  const dispatch = useAppDispatch();
-  const announce = useCaptureToast();
-
-  const [value, setValue] = React.useState("");
-  const debounced = useDebounce(value, 250);
-
-  const [items, setItems] = React.useState<SearchItem[]>([]);
-  const [searching, setSearching] = React.useState(false);
-  const [collections, setCollections] = React.useState<Collection[]>([]);
-  const [people, setPeople] = React.useState<PublicProfile[]>([]);
-
-  const query = value.trim();
-  const url = urlFromQuery(value);
-
-  // Collections and following are the reader's own two small lists. Loaded once
-  // when the palette first opens and filtered locally — a keystroke-per-request
-  // round trip for twenty rows the browser already has would be slower than
-  // typing.
-  React.useEffect(() => {
-    if (!open) return;
-    let cancelled = false;
-
-    void (async () => {
-      const [ownCollections, profile] = await Promise.all([
-        BookmarksClientAPI.listCollections().catch(() => []),
-        SocialClientAPI.me(),
-      ]);
-      if (cancelled) return;
-      setCollections(ownCollections);
-
-      if (profile?.handle) {
-        const followed = await SocialClientAPI.following(profile.handle);
-        if (!cancelled) setPeople(followed);
-      }
-    })();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [open]);
-
-  React.useEffect(() => {
-    if (!open) return;
-
-    const term = debounced.trim();
-    if (!term) {
-      setItems([]);
-      setSearching(false);
-      return;
-    }
-
-    let cancelled = false;
-    setSearching(true);
-    const now = new Date();
-
-    void SearchClientAPI.hybridSearch({ q: term, limit: 5 })
-      .then((response) => {
-        if (cancelled) return;
-        setItems(
-          (response.results as HybridSearchResultItem[]).map((result) =>
-            toSearchItem(result, term, now)
-          )
-        );
-      })
-      .catch((error) => {
-        // The palette has no room for an error state. A failed search shows
-        // no saves; the Actions above still work, and `/search` is one of them.
-        if (!cancelled) {
-          setItems([]);
-          console.error("Palette search failed:", error);
-        }
-      })
-      .finally(() => {
-        if (!cancelled) setSearching(false);
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [debounced, open]);
-
-  React.useEffect(() => {
-    if (!open) {
-      setValue("");
-      setItems([]);
-      setSearching(false);
-      return;
-    }
-    // Opened from the omnibox with ⌘K: carry over what was typed there.
-    if (seed) setValue(seed);
-  }, [open, seed]);
-
-  const go = React.useCallback(
-    (href: string) => {
-      setOpen(false);
-      router.push(href);
-    },
-    [router, setOpen]
+  const { state } = useSearchSession(),
+    { open, setOpen } = useCommandDialog();
+  return (
+    <Launcher
+      key={`${state.epoch}:${open}`}
+      open={open}
+      onClose={() => setOpen(false)}
+    />
   );
-
-  const save = React.useCallback(
-    async (link: string) => {
-      setOpen(false);
-      const result = await dispatch(saveCapture({ url: link }));
-      if (saveCapture.fulfilled.match(result)) {
-        announce(result.payload);
-      }
-    },
-    [announce, dispatch, setOpen]
-  );
-
-  const matchingCollections = React.useMemo(() => {
-    if (!query) return collections.slice(0, 5);
-    const needle = query.toLowerCase();
-    return collections
-      .filter((collection) => collection.name.toLowerCase().includes(needle))
-      .slice(0, 5);
-  }, [collections, query]);
-
-  const matchingPeople = React.useMemo(() => {
-    if (!query) return people.slice(0, 5);
-    const needle = query.toLowerCase();
-    return people
-      .filter(
-        (profile) =>
-          profile.handle.toLowerCase().includes(needle) ||
-          (profile.name ?? "").toLowerCase().includes(needle)
-      )
-      .slice(0, 5);
-  }, [people, query]);
-
-  // The palette is desktop chrome. On mobile the bottom bar's Search tab goes
-  // to the route, which is the same vocabulary in a form that fits a thumb.
-  if (isMobile) return null;
-
-  const nothing =
-    query.length > 0 &&
-    !searching &&
-    items.length === 0 &&
-    matchingCollections.length === 0 &&
-    matchingPeople.length === 0;
-
+}
+function Launcher({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const router = useRouter(),
+    { state, session } = useSearchSession();
+  const [draft, setDraft] = React.useState(""),
+    [rows, setRows] = React.useState<SearchHitV2[]>([]);
+  const [phase, setPhase] = React.useState<
+    "idle" | "loading" | "ready" | "error"
+  >("idle");
+  const [error, setError] = React.useState<string>(),
+    [limited, setLimited] = React.useState(false),
+    [retry, setRetry] = React.useState(0);
+  const generation = React.useRef(0);
+  const query = normalizeQuery(draft),
+    validation = queryError(query);
+  React.useEffect(() => {
+    if (
+      !open ||
+      !query ||
+      validation ||
+      state.auth !== "signed-in" ||
+      !state.online
+    )
+      return;
+    const c = new AbortController(),
+      authority = session.authority(c);
+    if (!authority) return;
+    const issued = generation.current,
+      a = {
+        ...authority,
+        current: () => authority.current() && generation.current === issued,
+      };
+    const timer = setTimeout(() => {
+      setPhase("loading");
+      void SearchClientAPI.query(
+        a,
+        { query, scope: { ...GLOBAL_SCOPE } },
+        undefined,
+        "literal",
+        5,
+      ).then(
+        (page) => {
+          if (!a.current() || c.signal.aborted) return;
+          if (
+            intentKey(page.intent) !== intentKey({ query, scope: GLOBAL_SCOPE })
+          ) {
+            setPhase("error");
+            setError("INVALID_RESPONSE");
+            return;
+          }
+          setRows(page.hits);
+          setLimited(page.coverage.status === "limited");
+          setPhase("ready");
+        },
+        (cause) => {
+          if (!a.current() || c.signal.aborted) return;
+          const e =
+            cause instanceof SearchFailure
+              ? cause
+              : new SearchFailure("SEARCH_UNAVAILABLE");
+          if (e.code === "AUTH_REQUIRED") session.setOwner(null, "signed-out");
+          else {
+            setError(e.code);
+            setPhase("error");
+          }
+        },
+      );
+    }, 250);
+    return () => {
+      clearTimeout(timer);
+      c.abort();
+    };
+  }, [open, query, validation, state.auth, state.online, session, retry]);
+  function go(href: string) {
+    onClose();
+    router.push(href);
+  }
   return (
     <CommandDialog
       open={open}
-      onOpenChange={setOpen}
+      onOpenChange={(value) => {
+        if (!value) onClose();
+      }}
+      label="Search all your saves"
       shouldFilter={false}
-      label="Search and commands"
     >
       <CommandInput
-        placeholder="Search your saves, or paste a link…"
-        value={value}
-        onValueChange={setValue}
+        value={draft}
+        onValueChange={(value) => {
+          generation.current++;
+          setDraft(value);
+          setRows([]);
+          setError(undefined);
+          setLimited(false);
+          setPhase("idle");
+        }}
+        placeholder="Search your saved ideas"
+        aria-label="Search all your saves"
       />
       <CommandList>
-        {/* 1 · Actions */}
-        <CommandGroup heading="Actions">
-          {url ? (
-            <CommandItem value="save-this-link" onSelect={() => void save(url)}>
-              <Link2 aria-hidden="true" />
-              <span className="min-w-0 flex-1 truncate">
-                Save this link
-                <span className="ml-2 text-fg-tertiary">{url}</span>
-              </span>
-              <CommandShortcut>
-                <Kbd>↵</Kbd>
-              </CommandShortcut>
-            </CommandItem>
-          ) : null}
-
-          {query ? (
-            <CommandItem
-              value="search-everything"
-              onSelect={() => go(searchHref({ q: query, readStatus: "all", dateRange: "any" }))}
-            >
-              <Search aria-hidden="true" />
-              <span className="min-w-0 flex-1 truncate">
-                Search everything for “{query}”
-              </span>
-            </CommandItem>
-          ) : null}
-
-          <CommandItem value="go-home" onSelect={() => go("/my/dashboard")}>
-            <Home aria-hidden="true" />
-            <span className="flex-1">Home</span>
+        {state.auth === "unknown" ? (
+          <CommandItem disabled>Checking your account…</CommandItem>
+        ) : state.auth !== "signed-in" ? (
+          <CommandItem onSelect={() => go("/sign-in?redirect_to=%2Fsearch")}>
+            Sign in to search your saves
           </CommandItem>
-          <CommandItem value="go-library" onSelect={() => go("/my/library")}>
-            <Library aria-hidden="true" />
-            <span className="flex-1">Library</span>
+        ) : (
+          <>
+            {validation ? (
+              <CommandItem disabled>{validation}</CommandItem>
+            ) : null}
+            {query && !validation ? (
+              <CommandGroup heading="Find">
+                <CommandItem
+                  className="min-h-11"
+                  onSelect={() => go(`/search?q=${encodeURIComponent(query)}`)}
+                >
+                  See all matches for “{query}”
+                </CommandItem>
+              </CommandGroup>
+            ) : null}
+            {!state.online ? (
+              <CommandItem disabled>
+                Offline. Navigation is available; Find needs a connection.
+              </CommandItem>
+            ) : phase === "loading" ? (
+              <CommandItem disabled>Finding literal matches…</CommandItem>
+            ) : phase === "error" ? (
+              <CommandGroup heading="Search is unavailable">
+                <CommandItem disabled>{failureCopy(error)}</CommandItem>
+                <CommandItem
+                  className="min-h-11"
+                  onSelect={() => setRetry((n) => n + 1)}
+                >
+                  Retry preview
+                </CommandItem>
+              </CommandGroup>
+            ) : query && phase === "ready" ? (
+              <CommandGroup
+                heading={limited ? "Limited preview" : "Literal matches"}
+              >
+                {rows.length ? (
+                  rows.map((hit) => (
+                    <CommandItem
+                      key={hit.bookmarkId}
+                      value={hit.bookmarkId}
+                      onSelect={() => go(`/bookmarks/${hit.bookmarkId}`)}
+                      className="min-h-11"
+                    >
+                      <span className="min-w-0">
+                        <span className="block whitespace-normal break-words font-serif text-lg">
+                          {hit.title || hit.domain}
+                        </span>
+                        <span className="block text-xs text-fg-secondary">
+                          {hit.domain} · Open save
+                        </span>
+                      </span>
+                    </CommandItem>
+                  ))
+                ) : (
+                  <CommandItem disabled>
+                    {limited
+                      ? "No preview hits. Search is limited."
+                      : "No literal preview hits. See all matches to search further."}
+                  </CommandItem>
+                )}
+              </CommandGroup>
+            ) : null}
+            {!query && state.history.length && !state.historyError ? (
+              <CommandGroup heading="Recent searches">
+                {state.history.map((r) => (
+                  <CommandItem
+                    key={intentKey(r.intent)}
+                    className="min-h-11"
+                    onSelect={() => {
+                      session.queueReplay(r.intent);
+                      go("/search");
+                    }}
+                  >
+                    {r.intent.query}
+                  </CommandItem>
+                ))}
+              </CommandGroup>
+            ) : null}
+          </>
+        )}
+        <CommandGroup heading="Navigation">
+          <CommandItem className="min-h-11" onSelect={() => go("/")}>
+            Home
           </CommandItem>
-          <CommandItem value="go-explore" onSelect={() => go("/explore")}>
-            <Compass aria-hidden="true" />
-            <span className="flex-1">Explore</span>
+          <CommandItem className="min-h-11" onSelect={() => go("/my/library")}>
+            Library
+          </CommandItem>
+          <CommandItem className="min-h-11" onSelect={() => go("/explore")}>
+            Explore
+          </CommandItem>
+          <CommandItem
+            className="min-h-11"
+            onSelect={() => {
+              onClose();
+              openSaveDialog();
+            }}
+          >
+            Save a link
           </CommandItem>
         </CommandGroup>
-
-        {/* 2 · Your saves — the heading only appears when it has something under it */}
-        {query && (searching || items.length > 0) ? (
-          <>
-            <CommandSeparator />
-            <CommandGroup heading="Your saves">
-              {searching && items.length === 0 ? (
-                <CommandItem value="searching" disabled>
-                  <Loader2
-                    aria-hidden="true"
-                    className="animate-spin motion-reduce:animate-none motion-reduce:opacity-60"
-                  />
-                  <span>Searching your library…</span>
-                </CommandItem>
-              ) : null}
-
-              {items.map((item) => (
-                <CommandItem
-                  key={item.key}
-                  value={`save-${item.key}`}
-                  onSelect={() => go(item.row.href)}
-                  className="items-stretch px-2.5 py-0"
-                >
-                  {/*
-                    The same row `/search` renders, provenance line and all. A
-                    palette that summarised saves differently would be teaching
-                    a second vocabulary for the same object.
-                  */}
-                  <SearchRow
-                    item={item}
-                    query={query}
-                    className="w-full border-b-0"
-                  />
-                </CommandItem>
-              ))}
-            </CommandGroup>
-          </>
-        ) : null}
-
-        {/* 3 · Collections */}
-        {matchingCollections.length > 0 ? (
-          <>
-            <CommandSeparator />
-            <CommandGroup heading="Collections">
-              {matchingCollections.map((collection) => (
-                <CommandItem
-                  key={collection.id}
-                  value={`collection-${collection.id}`}
-                  onSelect={() =>
-                    go(`/my/library?collection_id=${collection.id}`)
-                  }
-                >
-                  <FolderOpen aria-hidden="true" />
-                  <span className="min-w-0 flex-1 truncate">
-                    {collection.name}
-                  </span>
-                </CommandItem>
-              ))}
-            </CommandGroup>
-          </>
-        ) : null}
-
-        {/* 4 · People */}
-        {matchingPeople.length > 0 ? (
-          <>
-            <CommandSeparator />
-            <CommandGroup heading="People">
-              {matchingPeople.map((profile) => (
-                <CommandItem
-                  key={profile.id}
-                  value={`person-${profile.handle}`}
-                  onSelect={() => go(`/u/${profile.handle}`)}
-                >
-                  <Avatar size="inline">
-                    {profile.pictureUrl ? (
-                      <AvatarImage src={profile.pictureUrl} alt="" />
-                    ) : null}
-                    <AvatarFallback>
-                      {(profile.name ?? profile.handle).slice(0, 2)}
-                    </AvatarFallback>
-                  </Avatar>
-                  <span className="min-w-0 flex-1 truncate">
-                    {profile.name ?? profile.handle}
-                    <span className="ml-2 text-fg-tertiary">
-                      @{profile.handle}
-                    </span>
-                  </span>
-                  <UserRound aria-hidden="true" className="text-fg-tertiary" />
-                </CommandItem>
-              ))}
-            </CommandGroup>
-          </>
-        ) : null}
-
-        {/*
-          Not `CommandEmpty`: that renders when cmdk's own filter matches
-          nothing, and the Actions above always match — so it would never
-          appear. This is the real emptiness, which is about the reader's
-          library and not about the list.
-        */}
-        {nothing ? (
-          <p className="px-4 pb-4 pt-2 text-center font-sans text-sm text-fg-secondary">
-            {`Nothing saved matches “${query}”.`}
-          </p>
-        ) : null}
       </CommandList>
     </CommandDialog>
   );

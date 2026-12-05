@@ -26,8 +26,7 @@ import { ContentExtractionError, isIncompleteExtraction } from "./content-extrac
 import { dailyProcessingBudget } from "./processing-budget.service";
 import { bookmarkContentBlocks, limitBookmarkContent, type BookmarkContent } from "./bookmark-content-blocks";
 import { xPostOnlyContent } from "./twitter.service";
-
-const X_SITE_NAME = "X (formerly Twitter)";
+import { SearchWriterSourceConflict, type SearchWriterFence, type SearchWriterOutcome } from "../repositories/search-projection";
 
 export interface PrivateLinkMetadata extends CaptureFields {
   title?: string;
@@ -80,6 +79,8 @@ export interface ReprocessOutcome {
 export type OwnerBookmarkUpdate = Pick<Partial<Bookmark>, "title" | "isArchived" | "cosmicTags" | "cosmicSummary" | "userNote" | "laterUntil">;
 
 export interface BookmarkService {
+  captureSearchWriterFence(id: string, expectedOwner?: string, expectedSourceUrl?: string): Promise<SearchWriterFence>;
+  finalizeSearchWriter(id: string, fence: SearchWriterFence, data: Partial<Bookmark>, outcome: { status:"processing" | "completed" | "failed"; message?:string }, within?: (trx:Kysely<Database>) => Promise<void>): Promise<SearchWriterOutcome>;
   findByUserAndUrl(userId: string, sourceUrl: string): Promise<Bookmark | null>;
   updateByOwner(id: string, userId: string, data: OwnerBookmarkUpdate): Promise<Bookmark>;
   mergeCapture(id: string, userId: string, note?: string, laterUntil?: Date | null): Promise<Bookmark>;
@@ -438,9 +439,10 @@ export class BookmarkServiceImpl implements BookmarkService {
     bookmark: Bookmark,
     signal?: AbortSignal
   ): Promise<ScrapedUrlContents | null> {
-    const existing = await this.bookmarkRepository.getScrapedUrlContent(
-      bookmark.id
-    );
+    const fence = await this.bookmarkRepository.captureSearchWriterFence(bookmark.id, bookmark.userId, bookmark.sourceUrl);
+    if (fence.ownerId !== bookmark.userId || fence.sourceUrl !== bookmark.sourceUrl)
+      throw new SearchWriterSourceConflict();
+    const existing = await this.bookmarkRepository.getScrapedUrlContent(bookmark.id);
     if (existing && !isIncompleteExtraction(existing)) return existing;
 
     const jobId = existing?.metadata?.extraction?.jobId;
@@ -451,31 +453,13 @@ export class BookmarkServiceImpl implements BookmarkService {
     const scraped = Object.keys(context).length
       ? await this.webScrapingService.scrape(bookmark.sourceUrl, context)
       : await this.webScrapingService.scrape(bookmark.sourceUrl);
-    if (existing) {
-      await this.bookmarkRepository.updateScrapedUrlContents(existing.id, scraped);
-    } else {
-      await this.bookmarkRepository.insertScrapedUrlContents(bookmark.id, scraped);
-    }
-
-    // The provisional title and the URL-derived favicon were placeholders.
-    // Now that the real page has been read, replace them — but keep
-    // `originalUrl`, which the scrape knows nothing about.
-    const { extraction, ...publicMetadata } = scraped.metadata;
-    const metadata: BookmarkMetadata = {
-      ...publicMetadata,
-      originalUrl: bookmark.metadata?.originalUrl,
-    };
-    const title = scraped.title || bookmark.title || bookmark.sourceUrl;
-
-    await this.bookmarkRepository.update(bookmark.id, { metadata });
-    // The scraped title replaces only the placeholder this call started from.
-    // If the owner retitled while the fetch was in flight, the write is
-    // refused in SQL and their title stands. An X post's title waits for the
-    // summary, which knows whether the linked article was readable.
-    if (metadata.openGraph?.site_name !== X_SITE_NAME && (await this.replacePipelineTitle(bookmark, title))) {
-      bookmark.title = title;
-    }
-    bookmark.metadata = metadata;
+    const stored = await this.bookmarkRepository.storeFetchedContent(bookmark.id, fence, scraped, bookmark.title ?? null);
+    const current = await this.findByIdAndUser(bookmark.id, bookmark.userId);
+    if (!current || current.sourceUrl !== fence.sourceUrl) throw new SearchWriterSourceConflict();
+    if (fence.titleOrigin === "pipeline" && current.title === scraped.title)
+      bookmark.title = current.title;
+    bookmark.metadata = current.metadata;
+    const extraction = scraped.metadata.extraction;
 
     if (isIncompleteExtraction(scraped)) {
       throw new ContentExtractionError(
@@ -485,7 +469,7 @@ export class BookmarkServiceImpl implements BookmarkService {
       );
     }
 
-    return this.bookmarkRepository.getScrapedUrlContent(bookmark.id);
+    return stored;
   }
 
   async replacePipelineTitle(bookmark: Bookmark, title: string): Promise<boolean> {
@@ -666,6 +650,12 @@ export class BookmarkServiceImpl implements BookmarkService {
       >
     >
   ): Promise<Bookmark> {
+    const updateData=this.toUpdate(data);
+    const bookmark = await this.bookmarkRepository.update(id, updateData);
+    return this.mapDatabaseToBookmark(bookmark);
+  }
+
+  private toUpdate(data: Partial<Bookmark>): BookmarkUpdate {
     const updateData: Omit<
       BookmarkUpdate,
       "collection_id" | "filing_source"
@@ -692,8 +682,18 @@ export class BookmarkServiceImpl implements BookmarkService {
     if (data.searchDocument !== undefined)
       updateData.search_document = data.searchDocument;
 
-    const bookmark = await this.bookmarkRepository.update(id, updateData);
-    return this.mapDatabaseToBookmark(bookmark);
+    return updateData;
+  }
+
+  captureSearchWriterFence(id: string, expectedOwner?: string, expectedSourceUrl?: string) { return this.bookmarkRepository.captureSearchWriterFence(id,expectedOwner,expectedSourceUrl); }
+  finalizeSearchWriter(id: string, fence: SearchWriterFence, data: Partial<Bookmark>, outcome: { status:"processing" | "completed" | "failed"; message?:string }, within?: (trx:Kysely<Database>) => Promise<void>): Promise<SearchWriterOutcome> {
+    return this.bookmarkRepository.finalizeSearchWriter(id,fence,this.toUpdate(data),{
+      processing_status:outcome.status,
+      processing_error:outcome.status === "failed" ? outcome.message ?? "Unknown error" : null,
+      ...(outcome.status === "processing"
+        ? { processing_started_at: new Date(), processing_completed_at: null, processing_failure_code: null }
+        : { processing_completed_at: new Date() }),
+    },within);
   }
 
   async fileByPipeline(

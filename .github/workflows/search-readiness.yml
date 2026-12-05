@@ -1,0 +1,56 @@
+name: Collect Search backend readiness
+on:
+  workflow_dispatch:
+    inputs:
+      qualification_run:
+        description: Successful same-SHA run containing attested actual Search qualification
+        required: true
+permissions:
+  contents: read
+  actions: read
+  id-token: write
+  attestations: write
+jobs:
+  readiness:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.3.11"
+      - run: bun install --frozen-lockfile
+      - run: bun run apispec:build && bun run --cwd packages/shared build
+      - name: Download and verify actual qualification
+        env:
+          GH_TOKEN: ${{ github.token }}
+          QUALIFICATION_RUN: ${{ inputs.qualification_run }}
+        run: |
+          mkdir qualification
+          gh run download "$QUALIFICATION_RUN" --repo "$GITHUB_REPOSITORY" --name "search-qualification-$GITHUB_SHA" --dir qualification
+          gh attestation verify qualification/qualification.json --repo "$GITHUB_REPOSITORY" --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/search-qualification.yml"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$QUALIFICATION_RUN/artifacts" --jq ".artifacts[] | select(.name == \"search-qualification-$GITHUB_SHA\" and .expired == false) | .id" > qualification/artifact-id
+          test "$(wc -l < qualification/artifact-id | tr -d ' ')" = 1
+          echo "SEARCH_QUALIFICATION_ARTIFACT_ID=$(cat qualification/artifact-id)" >> "$GITHUB_ENV"
+      - name: Collect read-only live deployment, writer, index, policy and key evidence
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          DIGITALOCEAN_ACCESS_TOKEN: ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}
+          SEARCH_API_APP_ID: ${{ vars.SEARCH_API_APP_ID }}
+          SEARCH_WORKER_APP_ID: ${{ vars.SEARCH_WORKER_APP_ID }}
+          SEARCH_READINESS_API_ORIGINS: ${{ vars.SEARCH_READINESS_API_ORIGINS }}
+          SEARCH_READINESS_ACCESS_TOKEN: ${{ secrets.SEARCH_READINESS_ACCESS_TOKEN }}
+          SEARCH_TOKEN_KEY_ID: ${{ vars.SEARCH_TOKEN_KEY_ID }}
+          SEARCH_TOKEN_KEYS: ${{ secrets.SEARCH_TOKEN_KEYS }}
+          SEARCH_POLICY_ID: ${{ vars.SEARCH_POLICY_ID }}
+          SEARCH_V2_ENABLED: ${{ vars.SEARCH_V2_ENABLED }}
+          SEARCH_ASK_V2_ENABLED: ${{ vars.SEARCH_ASK_V2_ENABLED }}
+        run: bun --cwd scripts --no-env-file search-release/collect-readiness.ts "$GITHUB_WORKSPACE/qualification/qualification.json" "$GITHUB_WORKSPACE/readiness.json"
+      - uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: readiness.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: search-backend-readiness-${{ github.sha }}
+          path: readiness.json
+          retention-days: 1

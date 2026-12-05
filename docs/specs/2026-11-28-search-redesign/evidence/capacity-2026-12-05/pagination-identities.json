@@ -1,0 +1,85 @@
+{
+  "scope": "complete narrow-tag owner corpus, not total library count",
+  "observations": [
+    {
+      "ownerOrdinal": 7,
+      "pages": 50,
+      "expected": 1000,
+      "retrieved": 1000,
+      "unique": 1000,
+      "complete": true
+    },
+    {
+      "ownerOrdinal": 0,
+      "pages": 50,
+      "expected": 1000,
+      "retrieved": 1000,
+      "unique": 1000,
+      "complete": true
+    },
+    {
+      "ownerOrdinal": 8,
+      "pages": 50,
+      "expected": 1000,
+      "retrieved": 1000,
+      "unique": 1000,
+      "complete": true
+    },
+    {
+      "ownerOrdinal": 2,
+      "pages": 50,
+      "expected": 1000,
+      "retrieved": 1000,
+      "unique": 1000,
+      "complete": true
+    },
+    {
+      "ownerOrdinal": 9,
+      "pages": 50,
+      "expected": 1000,
+      "retrieved": 1000,
+      "unique": 1000,
+      "complete": true
+    },
+    {
+      "ownerOrdinal": 1,
+      "pages": 50,
+      "expected": 1000,
+      "retrieved": 1000,
+      "unique": 1000,
+      "complete": true
+    },
+    {
+      "ownerOrdinal": 3,
+      "pages": 50,
+      "expected": 1000,
+      "retrieved": 1000,
+      "unique": 1000,
+      "complete": true
+    },
+    {
+      "ownerOrdinal": 5,
+      "pages": 50,
+      "expected": 1000,
+      "retrieved": 1000,
+      "unique": 1000,
+      "complete": true
+    },
+    {
+      "ownerOrdinal": 6,
+      "pages": 50,
+      "expected": 1000,
+      "retrieved": 1000,
+      "unique": 1000,
+      "complete": true
+    },
+    {
+      "ownerOrdinal": 4,
+      "pages": 50,
+      "expected": 1000,
+      "retrieved": 1000,
+      "unique": 1000,
+      "complete": true
+    }
+  ]
+}

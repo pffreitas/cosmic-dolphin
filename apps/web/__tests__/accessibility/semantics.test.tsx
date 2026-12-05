@@ -253,9 +253,10 @@ describe("nav marks where you are", () => {
 
   it("names every destination and the collections", () => {
     const html = render(<Sidebar currentPath="/explore" {...SIDEBAR_DATA} />);
-    for (const label of ["Home", "Explore", "Search", "All saves", "Inbox", "Design", "Typography"]) {
+    for (const label of ["Home", "Explore", "All saves", "Inbox", "Design", "Typography"]) {
       expect(html).toContain(`>${label}<`);
     }
+    expect(html).not.toContain('>Search<');
     // R6: collections carry no "AI filed" badge — the machine does not label itself.
     expect(html).not.toContain("AI filed");
   });

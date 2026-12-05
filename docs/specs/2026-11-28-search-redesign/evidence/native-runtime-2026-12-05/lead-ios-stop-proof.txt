@@ -1,0 +1,90 @@
+Page: com.cosmicdolphin.app
+App: com.cosmicdolphin.app
+Snapshot: 23 visible nodes
+@e1 [application] "Cosmic Dolphin"
+@e2 [button] "Go back"
+@e3 [text] "Search"
+@e4 [text-field] "starter" [editable]
+@e5 [button] "Clear search"
+@e6 [button] "Find"
+@e7 [scroll-area] [scrollable]
+  [content below scroll-area hidden]
+@e8 [text] "All your saves · bread-starter · Including Archive"
+@e9 [button] "Filters"
+@e10 [button] "Ask your saves"
+@e11 [text] "From your saves"
+@e12 [text] "Answer for “starter” · All your saves · bread-starter · Including Archive"
+@e13 [text] "This is a deterministic transport fixture with an original passage citation. [1]"
+@e14 [button] "Inspect citation [1]"
+@e15 [text] "Answer complete"
+@e16 [button] "Retry Ask"
+@e17 [button] "Remove answer"
+@e18 [button] "[1] A sourdough notebook · example.invalid"
+@e19 [text] "1 matches loaded for “starter”"
+@e20 [text] "Literal match"
+@e21 [text] "example.invalid · 12/1/2026"
+@e22 [text] "A sourdough notebook"
+@e23 [text] "Evaluation · Unread"
+
+Tapped @e16 (86, 555)
+
+Page: com.cosmicdolphin.app
+App: com.cosmicdolphin.app
+Snapshot: 24 visible nodes
+@e1 [application] "Cosmic Dolphin"
+@e2 [button] "Go back"
+@e3 [text] "Search"
+@e4 [text-field] "starter" [editable]
+@e5 [button] "Clear search"
+@e6 [button] "Find"
+@e7 [scroll-area] [scrollable]
+  [content below scroll-area hidden]
+@e8 [text] "All your saves · bread-starter · Including Archive"
+@e9 [button] "Filters"
+@e10 [button] "Ask your saves" [disabled]
+@e11 [text] "From your saves"
+@e12 [text] "Answer for “starter” · All your saves · bread-starter · Including Archive"
+@e13 [text] "Answering…"
+@e14 [button] "Stop answer"
+@e15 [button] "Remove answer"
+@e16 [button] "[1] A sourdough notebook · example.invalid"
+@e17 [text] "1 matches loaded for “starter”"
+@e18 [text] "Literal match"
+@e19 [text] "example.invalid · 12/1/2026"
+@e20 [text] "A sourdough notebook"
+@e21 [text] "Evaluation · Unread"
+@e22 [text] "URL"
+@e23 [text] "https://example.invalid/search-evaluation/bread-starter"
+@e24 [text] "evaluation · bread-starter"
+
+Tapped @e14 (95, 435)
+
+Page: com.cosmicdolphin.app
+App: com.cosmicdolphin.app
+Snapshot: 24 visible nodes
+@e1 [application] "Cosmic Dolphin"
+@e2 [button] "Go back"
+@e3 [text] "Search"
+@e4 [text-field] "starter" [editable]
+@e5 [button] "Clear search"
+@e6 [button] "Find"
+@e7 [scroll-area] [scrollable]
+  [content below scroll-area hidden]
+@e8 [text] "All your saves · bread-starter · Including Archive"
+@e9 [button] "Filters"
+@e10 [button] "Ask your saves"
+@e11 [text] "From your saves"
+@e12 [text] "Answer for “starter” · All your saves · bread-starter · Including Archive"
+@e13 [text] "Stopped · received answer is incomplete"
+@e14 [button] "Retry Ask"
+@e15 [button] "Remove answer"
+@e16 [button] "[1] A sourdough notebook · example.invalid"
+@e17 [text] "1 matches loaded for “starter”"
+@e18 [text] "Literal match"
+@e19 [text] "example.invalid · 12/1/2026"
+@e20 [text] "A sourdough notebook"
+@e21 [text] "Evaluation · Unread"
+@e22 [text] "URL"
+@e23 [text] "https://example.invalid/search-evaluation/bread-starter"
+@e24 [text] "evaluation · bread-starter"
+
