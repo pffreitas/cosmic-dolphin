@@ -17,7 +17,6 @@ const invalid = () => {
 };
 const bytes = (text: string) => new TextEncoder().encode(text).length;
 
-
 export async function readAskStream(
   body: ReadableStream<Uint8Array>,
   runId: string,
@@ -31,7 +30,9 @@ export async function readAskStream(
     sequence = 0,
     started = false,
     sourced = false,
-    terminal = false;
+    terminal = false,
+    emittedCitedProse = false;
+  const emittedCitations = new Set<number>();
   let sources: SearchAskSourceV2[] = [];
   const cancel = () => {
     void reader.cancel().catch(() => undefined);
@@ -130,21 +131,27 @@ export async function readAskStream(
       );
       if (
         !citations.length ||
-        citations.some((n) => !sources.some((s) => s.number === n))
+        citations.some((n) => !sources.some((s) => s.number === n)) ||
+        !/[\p{L}\p{N}]/u.test(raw.text.replace(/\[\d+\]/g, ""))
       )
         invalid();
+      citations.forEach((number) => emittedCitations.add(number));
+      emittedCitedProse = true;
     }
     if (name === "done" || name === "error") {
       if (
         !Array.isArray(raw.usedSourceNumbers) ||
-        raw.usedSourceNumbers.some(
-          (n: number) => !sources.some((s) => s.number === n),
-        )
+        new Set(raw.usedSourceNumbers).size !== raw.usedSourceNumbers.length ||
+        raw.usedSourceNumbers.length !== emittedCitations.size ||
+        raw.usedSourceNumbers.some((n: number) => !emittedCitations.has(n))
       )
         invalid();
       if (
         name === "done" &&
-        (!sourced || !["answered", "abstained"].includes(raw.outcome))
+        (!sourced ||
+          !["answered", "abstained"].includes(raw.outcome) ||
+          (raw.outcome === "answered" && !emittedCitedProse) ||
+          (raw.outcome === "abstained" && emittedCitedProse))
       )
         invalid();
       if (name === "error" && typeof raw.code !== "string") invalid();

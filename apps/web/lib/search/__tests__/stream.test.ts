@@ -115,6 +115,131 @@ describe("Ask framing and immutable source identity", () => {
       ),
     ).rejects.toMatchObject({ code: "STREAM_INVALID" });
   });
+  it.each([
+    "missing emitted citation",
+    "unused terminal source",
+    "duplicate terminal citation",
+    "empty answered",
+    "citation-only answered",
+    "abstained after prose",
+    "error missing emitted citation",
+    "error unused terminal source",
+    "error duplicate terminal citation",
+  ])(
+    "rejects %s accounting without admitting the contradictory terminal",
+    async (kind) => {
+      const copy = structuredClone(events);
+      const source = copy[1].sources![0];
+      copy[1].sources!.push({ ...source, number: 2, bookmarkId: "save-2" });
+      if (
+        kind === "missing emitted citation" ||
+        kind === "error missing emitted citation"
+      )
+        copy[3].usedSourceNumbers = [];
+      if (
+        kind === "unused terminal source" ||
+        kind === "error unused terminal source"
+      )
+        copy[3].usedSourceNumbers = [1, 2];
+      if (
+        kind === "duplicate terminal citation" ||
+        kind === "error duplicate terminal citation"
+      )
+        copy[3].usedSourceNumbers = [1, 1];
+      if (kind === "abstained after prose") copy[3].outcome = "abstained";
+      if (kind === "citation-only answered") copy[2].text = "[1]. ...";
+      if (kind === "empty answered") {
+        copy.splice(2, 1);
+        copy[2].sequence = 2;
+        copy[2].usedSourceNumbers = [];
+      }
+      const wire = copy
+        .map((event) =>
+          frame(
+            kind.startsWith("error") && event.event === "done"
+              ? { ...event, event: "error", code: "ASK_OUTPUT_LIMIT" }
+              : event,
+          ),
+        )
+        .join("");
+      const received: string[] = [];
+      await expect(
+        readAskStream(
+          stream(wire, 13),
+          runId,
+          new AbortController().signal,
+          (event) => received.push(event.event),
+        ),
+      ).rejects.toMatchObject({ code: "STREAM_INVALID" });
+      expect(received).not.toContain("done");
+      expect(received).not.toContain("error");
+      if (kind !== "empty answered" && kind !== "citation-only answered")
+        expect(received).toContain("delta");
+    },
+  );
+  it("accepts exact citation sets across repeated markers and unordered accounting", async () => {
+    const copy = structuredClone(events);
+    copy[1].sources!.push({
+      ...copy[1].sources![0],
+      number: 2,
+      bookmarkId: "save-2",
+    });
+    copy[2].text = "First claim [1][1].";
+    copy[3].usedSourceNumbers = [2, 1];
+    copy[3].sequence = 4;
+    copy.splice(3, 0, {
+      event: "delta",
+      runId,
+      sequence: 3,
+      text: "Another claim [2].",
+    });
+    await expect(
+      readAskStream(
+        stream(copy.map((event) => frame(event)).join("")),
+        runId,
+        new AbortController().signal,
+        () => {},
+      ),
+    ).resolves.toBeUndefined();
+  });
+  it.each(["abstained", "error before sources", "error after prose"])(
+    "accepts legitimate %s",
+    async (kind) => {
+      const terminal = {
+        event: "error",
+        runId,
+        sequence: 1,
+        code: "RESULTS_CHANGED",
+        usedSourceNumbers: [],
+      };
+      const copy =
+        kind === "abstained"
+          ? [
+              events[0],
+              { ...events[1], sources: [] },
+              {
+                ...events[3],
+                sequence: 2,
+                outcome: "abstained",
+                usedSourceNumbers: [],
+              },
+            ]
+          : kind === "error before sources"
+            ? [events[0], terminal]
+            : [
+                ...events.slice(0, 3),
+                { ...terminal, sequence: 3, usedSourceNumbers: [1] },
+              ];
+      await expect(
+        readAskStream(
+          stream(copy.map((event) => frame(event)).join("")),
+          runId,
+          new AbortController().signal,
+          () => {},
+        ),
+      ).resolves.toBeUndefined();
+    },
+  );
   it("rejects malformed UTF-8 and oversized frames", async () => {
     const bad = new ReadableStream<Uint8Array>({
       start(c) {

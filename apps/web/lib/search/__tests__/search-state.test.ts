@@ -3,7 +3,7 @@ import type { SearchPageV2 } from "@cosmic-dolphin/api-client";
 import { SearchSession } from "../session";
 import { GLOBAL_SCOPE } from "../intent";
 import { SearchHistory } from "../history";
-import { SearchFailure } from "../stream";
+import { readAskStream, SearchFailure } from "../stream";
 vi.mock("@/lib/api/search-client", () => ({ SearchClientAPI: {} }));
 const ownerA = "10000000-0000-4000-8000-000000000001",
   ownerB = "10000000-0000-4000-8000-000000000002";
@@ -329,6 +329,68 @@ describe("Find and Ask failure classification", () => {
       phase: "error",
       code: "ASK_OUTPUT_LIMIT",
     });
+  });
+  it("retains attributed prose as incomplete when the actual decoder rejects terminal accounting", async () => {
+    const { session, api } = setup();
+    await session.find(intent);
+    api.ask.mockImplementationOnce(async (authority, request, accept) => {
+      const wire = [
+        {
+          event: "start",
+          ...request,
+          sequence: 0,
+          policyVersion: "1",
+          coverage: page().coverage,
+        },
+        {
+          event: "sources",
+          runId: request.runId,
+          sequence: 1,
+          sources: [
+            {
+              number: 1,
+              bookmarkId: "save",
+              title: "Saved idea",
+              domain: "example.com",
+              passages: [page().hits[0].evidence],
+            },
+          ],
+        },
+        {
+          event: "delta",
+          runId: request.runId,
+          sequence: 2,
+          text: "An original idea [1].",
+        },
+        {
+          event: "done",
+          runId: request.runId,
+          sequence: 3,
+          outcome: "answered",
+          usedSourceNumbers: [],
+        },
+      ]
+        .map(
+          (event) =>
+            `event: ${event.event}\ndata: ${JSON.stringify(event)}\n\n`,
+        )
+        .join("");
+      const body = new ReadableStream<Uint8Array>({
+        start(controller) {
+          controller.enqueue(new TextEncoder().encode(wire));
+          controller.close();
+        },
+      });
+      await readAskStream(body, request.runId, authority.signal, accept);
+    });
+    await session.ask();
+    expect(session.getSnapshot().answer).toMatchObject({
+      text: "An original idea [1].",
+      phase: "error",
+      code: "STREAM_INVALID",
+      sources: [{ number: 1, title: "Saved idea" }],
+    });
+    expect(api.ask).toHaveBeenCalledTimes(1);
   });
   it("rejects late Ask output after Clear and keeps a stopped answer inspectable", async () => {
     const { session, api } = setup();
