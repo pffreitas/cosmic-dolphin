@@ -124,9 +124,12 @@ export class SearchSession {
     };
   };
   getSnapshot = () => this.state;
-  private patch(patch: Partial<SearchState>) {
-    this.state = { ...this.state, ...patch };
+  private replace(state: SearchState) {
+    this.state = state;
     this.listeners.forEach((fn) => fn());
+  }
+  private patch(patch: Partial<SearchState>) {
+    this.replace({ ...this.state, ...patch });
   }
   private history(owner: string) {
     let h = this.histories.get(owner);
@@ -746,7 +749,7 @@ export class SearchSession {
       record.state.ownerId === this.state.ownerId &&
       record.state.epoch === this.state.epoch
     ) {
-      this.patch({
+      this.replace({
         ...record.state,
         routeEntered: true,
         online: this.state.online,
@@ -765,7 +768,7 @@ export class SearchSession {
         historyError,
         capabilities,
       } = this.state;
-      this.patch({
+      this.replace({
         ...empty(epoch, ownerId, auth),
         routeEntered: true,
         online,

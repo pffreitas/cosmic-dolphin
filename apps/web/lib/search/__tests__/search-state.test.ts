@@ -205,6 +205,69 @@ describe("Search ownership and deliberate intent", () => {
     expect(api.query).toHaveBeenCalledTimes(1);
     expect(api.ask).not.toHaveBeenCalled();
   });
+  it("starts fresh header entry idle after an answer and keeps blank Apply from searching the old query", async () => {
+    const { session, api } = setup();
+    session.enterRoute("answered-route", "");
+    await session.find(intent);
+    api.ask.mockImplementationOnce(async (_authority, request, accept) => {
+      accept({
+        event: "delta",
+        runId: request.runId,
+        sequence: 0,
+        text: "An original idea [1].",
+      });
+      accept({
+        event: "done",
+        runId: request.runId,
+        sequence: 1,
+        outcome: "answered",
+        usedSourceNumbers: [1],
+      });
+    });
+    await session.ask();
+    expect(session.getSnapshot().answer?.phase).toBe("answered");
+    session.leaveRoute(300);
+    session.enterRoute("fresh-header", "");
+    expect(session.getSnapshot()).toMatchObject({
+      draft: "",
+      phase: "idle",
+      scope: GLOBAL_SCOPE,
+      rows: [],
+    });
+    for (const key of [
+      "intent",
+      "page",
+      "answer",
+      "preview",
+      "error",
+      "validation",
+      "retryAfter",
+      "moreFailed",
+      "rejectedTokens",
+      "filterDraft",
+    ] as const)
+      expect(session.getSnapshot()[key]).toBeUndefined();
+    session.openFilters();
+    session.editFilters({ ...GLOBAL_SCOPE, archive: "archived" });
+    session.applyFilters();
+    await Promise.resolve();
+    expect(session.getSnapshot()).toMatchObject({
+      draft: "",
+      phase: "idle",
+      scope: { ...GLOBAL_SCOPE, archive: "archived" },
+    });
+    expect(api.query).toHaveBeenCalledTimes(1);
+    session.leaveRoute(0);
+    session.enterRoute("answered-route", "");
+    expect(session.getSnapshot().intent).toEqual(intent);
+    expect(session.getSnapshot().rows).toHaveLength(1);
+    expect(session.getSnapshot().answer).toMatchObject({
+      phase: "answered",
+      text: "An original idea [1].",
+    });
+    expect(api.query).toHaveBeenCalledTimes(1);
+    expect(api.ask).toHaveBeenCalledTimes(1);
+  });
   it("loads all owner-wide facet pages independently of hits", async () => {
     const { session, api } = setup();
     api.facets
