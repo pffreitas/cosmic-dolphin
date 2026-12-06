@@ -675,6 +675,10 @@
       "status": "reference",
       "purpose": "Dated task/handoff record with original proof limits; current user scope and later source take precedence. No new grant or live result is implied."
     },
+    "docs/design-system/floating-navigation/home-button/tasks.md": {
+      "status": "reference",
+      "purpose": "Dated task/handoff record with original proof limits; current user scope and later source take precedence. No new grant or live result is implied."
+    },
     "docs/design-system/home-parity/tasks.md": {
       "status": "reference",
       "purpose": "Dated task/handoff record with original proof limits; current user scope and later source take precedence. No new grant or live result is implied."
