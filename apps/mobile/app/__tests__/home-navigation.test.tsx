@@ -1,6 +1,6 @@
 import React from "react";
 import { fireEvent, waitFor } from "@testing-library/react-native";
-import { Stack } from "expo-router";
+import { Stack, useRouter } from "expo-router";
 import CollectionsScreen from "../collections";
 import ProfileScreen from "../profile";
 import { MobileAPI } from "@/lib/mobile-api";
@@ -8,7 +8,7 @@ import LibraryScreen from "../(tabs)/library";
 import { useBookmarks } from "@/hooks/useBookmarks";
 import SaveScreen from "../save";
 import { renderRouter, screen } from "expo-router/testing-library";
-import { Text } from "react-native";
+import { Pressable, Text } from "react-native";
 import ProfileRedirect from "../(tabs)/profile";
 import TabLayout from "../(tabs)/_layout";
 import HomeScreen from "../(tabs)/index";
@@ -208,4 +208,88 @@ it.each(["inbox", "archive"])("opens %s through its server scope", async (scope)
 it("falls back to All for an unknown read-status deep link", () => {
   renderRouter({ library: LibraryScreen }, { initialUrl: "/library?readStatus=unknown" });
   expect(useBookmarks).toHaveBeenLastCalledWith(expect.objectContaining({ readStatus: "all" }));
+});
+
+it("hides the floating Home control on Home", () => {
+  renderRouter({
+    "(tabs)/_layout": TabLayout,
+    "(tabs)/index": () => <><Text>Home destination</Text><FloatingNavigation /></>,
+    "(tabs)/capture": () => null,
+    "(tabs)/library": () => <Text>Library destination</Text>,
+    "(tabs)/profile": () => null,
+    "(tabs)/explore": () => null,
+  }, { initialUrl: "/" });
+  expect(screen.getByRole("button", { name: "Open navigation" })).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Go to Home" })).toBeNull();
+});
+
+it("returns to Home from the floating control on a tab", async () => {
+  const route = renderRouter({
+    "(tabs)/_layout": TabLayout,
+    "(tabs)/index": () => <><Text>Home destination</Text><FloatingNavigation /></>,
+    "(tabs)/capture": () => null,
+    "(tabs)/library": () => <Text>Library destination</Text>,
+    "(tabs)/profile": () => null,
+    "(tabs)/explore": () => null,
+  }, { initialUrl: "/(tabs)/library" });
+  expect(screen.getByRole("button", { name: "Go to Home" })).toBeTruthy();
+  fireEvent.press(screen.getByRole("button", { name: "Go to Home" }));
+  expect(await screen.findByText("Home destination")).toBeTruthy();
+  expect(route.getPathname()).toBe("/");
+});
+
+it("clears pushed screens when the floating Home control is pressed", async () => {
+  const HomeStub = () => {
+    const router = useRouter();
+    return (
+      <>
+        <Text>Home destination</Text>
+        <Pressable accessibilityRole="button" accessibilityLabel="Open detail" onPress={() => router.push("/detail")}><Text>Open detail</Text></Pressable>
+        <Pressable accessibilityRole="button" accessibilityLabel="Simulate back" onPress={() => { if (router.canGoBack()) router.back(); }}><Text>Back</Text></Pressable>
+        <FloatingNavigation />
+      </>
+    );
+  };
+  const DetailStub = () => {
+    const router = useRouter();
+    return (
+      <>
+        <Text>Detail destination</Text>
+        <Pressable accessibilityRole="button" accessibilityLabel="Simulate back" onPress={() => { if (router.canGoBack()) router.back(); }}><Text>Back</Text></Pressable>
+        <FloatingNavigation homeActive={false} />
+      </>
+    );
+  };
+  const route = renderRouter({
+    _layout: () => <Stack screenOptions={{ headerShown: false }}><Stack.Screen name="(tabs)" /><Stack.Screen name="detail" /></Stack>,
+    "(tabs)/_layout": TabLayout,
+    "(tabs)/index": HomeStub,
+    "(tabs)/capture": () => null,
+    "(tabs)/library": () => <Text>Library destination</Text>,
+    "(tabs)/profile": () => null,
+    "(tabs)/explore": () => null,
+    detail: DetailStub,
+  }, { initialUrl: "/" });
+  fireEvent.press(screen.getByRole("button", { name: "Open detail" }));
+  expect(await screen.findByText("Detail destination")).toBeTruthy();
+  fireEvent.press(screen.getByRole("button", { name: "Go to Home" }));
+  expect(await screen.findByText("Home destination")).toBeTruthy();
+  expect(route.getPathname()).toBe("/");
+  fireEvent.press(screen.getByRole("button", { name: "Simulate back" }));
+  await waitFor(() => expect(screen.queryByText("Detail destination")).toBeNull());
+});
+
+it("lands on Home from the drawer's Home destination", async () => {
+  const route = renderRouter({
+    "(tabs)/_layout": TabLayout,
+    "(tabs)/index": () => <><Text>Home destination</Text><FloatingNavigation /></>,
+    "(tabs)/capture": () => null,
+    "(tabs)/library": () => <Text>Library destination</Text>,
+    "(tabs)/profile": () => null,
+    "(tabs)/explore": () => null,
+  }, { initialUrl: "/(tabs)/library" });
+  fireEvent.press(screen.getByRole("button", { name: "Open navigation" }));
+  fireEvent.press(screen.getByRole("button", { name: "Home" }));
+  expect(await screen.findByText("Home destination")).toBeTruthy();
+  expect(route.getPathname()).toBe("/");
 });

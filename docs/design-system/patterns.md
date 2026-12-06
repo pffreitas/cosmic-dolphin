@@ -280,6 +280,10 @@ in dark), 10px web backdrop blur / native BlurView, 20px icon at stroke 1.8, `ac
 `shadow-floating-nav`. Hover/press uses `accent-hover` with the same icon ink. The focus ring stays
 outside the circular clip. Content remains scrollable behind it; existing trailing padding keeps
 last-row actions reachable. Tablets retain the top menu and desktop retains the sidebar.
+On native, off Home the circle becomes a 97 × 48 joined capsule: a hairline `accent-fg` divider
+and a 48 × 48 Home segment ("Go to Home") that returns to the Home root and clears any pushed
+screen above it; on Home it stays the single circle with no Home segment in the tree. Web is
+unchanged.
 
 The button opens the existing left navigation sheet. Home, Library filters/collections, Search,
 Explore and the account menu retain their destinations. Save a link opens the existing capture
