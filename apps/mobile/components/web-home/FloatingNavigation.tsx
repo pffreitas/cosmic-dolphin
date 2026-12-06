@@ -2,7 +2,7 @@ import React, { useCallback, useContext, useEffect, useRef, useState } from "rea
 import { AccessibilityInfo, findNodeHandle, Keyboard, Modal, Pressable, View } from "react-native";
 import { BlurView } from "expo-blur";
 import { House, Menu } from "lucide-react-native";
-import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
+import Animated, { Easing, ReduceMotion, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { useFocusEffect, useNavigation, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { BookmarkLibraryCounts } from "@cosmic-dolphin/api-client";
@@ -32,9 +32,10 @@ function NavigationControl({ counts, homeActive = true }: Props) {
   const insets = useSafeAreaInsets();
   const reducedMotion = useReducedMotion();
   const navButton = useRef<View>(null);
-  const { focusStyle, ...focusEvents } = useControlFocus();
-  const { focusStyle: homeFocusStyle, ...homeFocusEvents } = useControlFocus();
-  const homeProgress = useSharedValue(reducedMotion ? 1 : 0);
+  const { focusStyle: navRing, ...navFocusEvents } = useControlFocus();
+  const { focusStyle: homeRing, ...homeFocusEvents } = useControlFocus();
+  const ring = navRing.outlineWidth ? navRing : homeRing;
+  const homeProgress = useSharedValue(0);
   const homeSegmentStyle = useAnimatedStyle(() => ({
     width: homeProgress.value * (space.s7 + 1),
     opacity: homeProgress.value,
@@ -50,10 +51,8 @@ function NavigationControl({ counts, homeActive = true }: Props) {
   }, [menu, counts, fixture, user?.id]);
   useEffect(() => {
     if (homeActive) return;
-    homeProgress.value = reducedMotion
-      ? 1
-      : withTiming(1, { duration: motion.duration, easing: Easing.bezier(...motion.easing) });
-  }, [homeActive, reducedMotion, homeProgress]);
+    homeProgress.value = withTiming(1, { duration: motion.duration, easing: Easing.bezier(...motion.easing), reduceMotion: ReduceMotion.System });
+  }, [homeActive, homeProgress]);
   const closeMenu = () => {
     setMenu(false);
     requestAnimationFrame(() => {
@@ -75,20 +74,20 @@ function NavigationControl({ counts, homeActive = true }: Props) {
     else router.push(href);
   };
   return <>
-    <View style={[{ position: "absolute", left: insets.left + space.s4, bottom: insets.bottom + space.s4, zIndex: 40, borderRadius: radius.pill, boxShadow: webEffects[scheme].shadowFloatingNav }, focusStyle, { outlineColor: colors.focus }]}>
+    <View style={[{ position: "absolute", left: insets.left + space.s4, bottom: insets.bottom + space.s4, zIndex: 40, borderRadius: radius.pill, boxShadow: webEffects[scheme].shadowFloatingNav }, ring, { outlineColor: colors.focus }]}>
       <BlurView intensity={20} tint={scheme === "dark" ? "dark" : "light"} style={{ borderRadius: radius.pill, overflow: "hidden" }}>
-        <View style={{ flexDirection: "row", alignItems: "center" }}>
-          <Pressable ref={navButton} {...focusEvents} accessibilityRole="button" accessibilityLabel="Open navigation" accessibilityState={{ expanded: menu }}
+        <View style={{ flexDirection: "row", alignItems: "center", backgroundColor: colors.navSurface }}>
+          <Pressable ref={navButton} {...navFocusEvents} accessibilityRole="button" accessibilityLabel="Open navigation" accessibilityState={{ expanded: menu }}
             onPress={() => { Keyboard.dismiss(); setMenu(true); }}
-            style={({ pressed }) => ({ width: space.s7, height: space.s7, alignItems: "center", justifyContent: "center", borderRadius: radius.pill, backgroundColor: pressed ? colors.accentHover : colors.navSurface })}>
+            style={({ pressed }) => ({ width: space.s7, height: space.s7, alignItems: "center", justifyContent: "center", borderRadius: radius.pill, backgroundColor: pressed ? colors.accentHover : "transparent" })}>
             <Menu size={20} strokeWidth={1.8} color={colors.accentFg} />
           </Pressable>
           {homeActive === false ? (
-            <Animated.View style={[{ flexDirection: "row", alignItems: "center", overflow: "hidden", backgroundColor: colors.navSurface }, homeSegmentStyle]}>
+            <Animated.View style={[{ flexDirection: "row", alignItems: "center", overflow: "hidden" }, homeSegmentStyle]}>
               <View style={{ width: 1, height: 22, backgroundColor: colors.accentFg, opacity: 0.2 }} />
               <Pressable {...homeFocusEvents} accessibilityRole="button" accessibilityLabel="Go to Home"
                 onPress={goHome}
-                style={({ pressed }) => [homeFocusStyle, { width: space.s7, height: space.s7, alignItems: "center", justifyContent: "center", borderRadius: radius.pill, backgroundColor: pressed ? colors.accentHover : colors.navSurface }]}>
+                style={({ pressed }) => ({ width: space.s7, height: space.s7, alignItems: "center", justifyContent: "center", borderRadius: radius.pill, backgroundColor: pressed ? colors.accentHover : "transparent" })}>
                 <House size={20} strokeWidth={1.8} color={colors.accentFg} />
               </Pressable>
             </Animated.View>
