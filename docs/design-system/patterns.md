@@ -283,7 +283,7 @@ last-row actions reachable. Tablets retain the top menu and desktop retains the 
 On native, off Home the circle becomes a 97 × 48 joined capsule: a hairline `accent-fg` divider
 and a 48 × 48 Home segment ("Go to Home") that returns to the Home root and clears any pushed
 screen above it; on Home it stays the single circle with no Home segment in the tree. Web is
-unchanged.
+unchanged. Evidence and follow-ups: [floating-navigation/home-button/tasks.md](./floating-navigation/home-button/tasks.md).
 
 The button opens the existing left navigation sheet. Home, Library filters/collections, Search,
 Explore and the account menu retain their destinations. Save a link opens the existing capture
