@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import type { SearchHitV2 } from "@cosmic-dolphin/api-client";
+import { Eye } from "lucide-react-native";
+import type { SearchHitV2, SearchRangeV2 } from "@cosmic-dolphin/api-client";
 import { useTheme } from "@/hooks/useTheme";
 import { textStyle } from "@/constants/fonts";
 import { radius, space } from "@/constants/theme";
@@ -16,6 +17,81 @@ export const fieldNames: Record<string, string> = {
   article: "Original article",
   content: "Stored content",
 };
+
+export type EvidenceSegment = { text: string; highlight: boolean };
+export function evidenceSegments(
+  text: string,
+  ranges?: readonly SearchRangeV2[],
+  query?: string,
+): EvidenceSegment[] {
+  if (!text) return [];
+  const points = Array.from(text);
+  const valid = (ranges ?? [])
+    .filter(
+      (r) =>
+        Number.isInteger(r?.start) &&
+        Number.isInteger(r?.end) &&
+        r.start >= 0 &&
+        r.end > r.start &&
+        r.end <= points.length,
+    )
+    .sort((a, b) => a.start - b.start || a.end - b.end);
+  if (valid.length) {
+    const merged: { start: number; end: number }[] = [];
+    for (const range of valid) {
+      const last = merged[merged.length - 1];
+      if (last && range.start <= last.end)
+        last.end = Math.max(last.end, range.end);
+      else merged.push({ ...range });
+    }
+    const segments: EvidenceSegment[] = [];
+    let cursor = 0;
+    for (const range of merged) {
+      if (range.start > cursor)
+        segments.push({
+          text: points.slice(cursor, range.start).join(""),
+          highlight: false,
+        });
+      segments.push({
+        text: points.slice(range.start, range.end).join(""),
+        highlight: true,
+      });
+      cursor = range.end;
+    }
+    if (cursor < points.length)
+      segments.push({ text: points.slice(cursor).join(""), highlight: false });
+    return segments;
+  }
+  const needle = (query ?? "").trim();
+  if (!needle) return [{ text, highlight: false }];
+  const haystack = text.toLowerCase();
+  if (haystack.length !== text.length) return [{ text, highlight: false }];
+  const target = needle.toLowerCase();
+  const segments: EvidenceSegment[] = [];
+  let cursor = 0;
+  for (;;) {
+    const at = haystack.indexOf(target, cursor);
+    if (at < 0) break;
+    if (at > cursor)
+      segments.push({ text: text.slice(cursor, at), highlight: false });
+    segments.push({
+      text: text.slice(at, at + target.length),
+      highlight: true,
+    });
+    cursor = at + target.length;
+  }
+  if (cursor < text.length || !segments.length)
+    segments.push({ text: text.slice(cursor), highlight: false });
+  return segments.filter((s) => s.text.length > 0);
+}
+export function rememberControlNode(
+  controller: { rememberControl: (node?: number) => void },
+  event?: { nativeEvent?: { target?: unknown } },
+) {
+  const node = Number(event?.nativeEvent?.target);
+  controller.rememberControl(Number.isFinite(node) ? node : undefined);
+}
+
 export function searchErrorMessage(error?: string) {
   const [code, retry] = (error || "").split(" · ");
   const messages: Record<string, string> = {
@@ -69,8 +145,7 @@ export function SearchControl({
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={(event) => {
-        const node = Number(event?.nativeEvent.target);
-        controller.rememberControl(Number.isFinite(node) ? node : undefined);
+        rememberControlNode(controller, event);
         onPress();
       }}
       onFocus={() => setFocused(true)}
@@ -132,89 +207,160 @@ export function SearchRow({
 }) {
   const { colors } = useTheme();
   const { state, controller } = useNativeSearch();
+  const [focused, setFocused] = useState(false);
   const rejected = state.rejectedEvidenceTokens.has(hit.evidence.evidenceToken);
+  const segments = evidenceSegments(
+    hit.evidence.text,
+    hit.evidence.ranges,
+    hit.match === "literal" ? state.intent?.query : undefined,
+  );
+  const detail = [
+    hit.collectionPath.map((c) => c.name).join(" / "),
+    hit.isRead ? "Read" : "Unread",
+    hit.isArchived ? "Archived" : undefined,
+    hit.isPrivateLink ? "Private link" : undefined,
+    hit.processingStatus !== "completed" ? hit.processingStatus : undefined,
+    hit.readingTimeMinutes ? `${hit.readingTimeMinutes} min` : undefined,
+  ]
+    .filter(Boolean)
+    .join(" · ");
   return (
     <View style={[searchStyles.result, { borderColor: colors.border }]}>
-      <View style={searchStyles.wrap}>
-        <Text style={[textStyle("meta"), { color: colors.accent }]}>
-          {hit.match === "literal" ? "Literal match" : "Related"}
-        </Text>
-        <SearchCopy>
-          {hit.domain} · {hit.savedAt.toLocaleDateString()}
-        </SearchCopy>
-      </View>
-      <Text
-        accessibilityRole="header"
-        style={[searchStyles.title, { color: colors.fg }]}
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`Open save, ${hit.title}`}
+        onPress={(event) => {
+          rememberControlNode(controller, event);
+          open();
+        }}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
+        style={({ pressed }) => [
+          searchStyles.rowOpen,
+          {
+            opacity: pressed ? 0.7 : 1,
+            outlineWidth: focused ? 2 : 0,
+            outlineColor: colors.focus,
+            outlineOffset: 2,
+          },
+        ]}
       >
-        {hit.title}
-      </Text>
-      <SearchCopy>
-        {[
-          hit.collectionPath.map((c) => c.name).join(" / "),
-          hit.isRead ? "Read" : "Unread",
-          hit.isArchived ? "Archived" : undefined,
-          hit.isPrivateLink ? "Private link" : undefined,
-          hit.processingStatus !== "completed"
-            ? hit.processingStatus
-            : undefined,
-          hit.readingTimeMinutes ? `${hit.readingTimeMinutes} min` : undefined,
-        ]
-          .filter(Boolean)
-          .join(" · ")}
-      </SearchCopy>
-      {rejected ? (
-        <SearchCopy>
-          This passage has changed. Refresh results to inspect current evidence.
-        </SearchCopy>
-      ) : (
-        <View
-          style={{
-            gap: space.s2,
-            borderLeftWidth: 2,
-            borderLeftColor: colors.accentBorder,
-            paddingLeft: space.s3,
-          }}
-        >
-          <Text style={[textStyle("label"), { color: colors.fgSecondary }]}>
-            {fieldNames[hit.evidence.field]}
-          </Text>
-          <Text
-            style={{
-              fontFamily: "Inter",
-              fontSize: 16,
-              lineHeight: 26,
-              color: colors.fgSecondary,
-            }}
-          >
-            {hit.evidence.text}
+        <View style={searchStyles.wrap}>
+          {hit.match === "related" ? (
+            <Text style={[textStyle("meta"), { color: colors.accent }]}>
+              Related
+            </Text>
+          ) : null}
+          <Text style={[textStyle("meta"), { color: colors.fgTertiary }]}>
+            {hit.domain} ·{" "}
+            {hit.savedAt.toLocaleDateString(undefined, {
+              month: "short",
+              day: "numeric",
+              year: "numeric",
+            })}
           </Text>
         </View>
-      )}
-      {hit.tags.length ? <SearchCopy>{hit.tags.join(" · ")}</SearchCopy> : null}
-      <View style={searchStyles.wrap}>
-        <SearchControl title="Open save" onPress={open} />
-        <SearchControl title="Preview match" onPress={preview} />
+        <Text
+          accessibilityRole="header"
+          style={[searchStyles.title, { color: colors.fg }]}
+        >
+          {hit.title}
+        </Text>
         {rejected ? (
-          <SearchControl
-            title="Refresh results"
-            onPress={() => controller.retry()}
-          />
-        ) : null}
+          <SearchCopy>
+            This passage has changed. Refresh results to inspect current
+            evidence.
+          </SearchCopy>
+        ) : hit.evidence.text ? (
+          <View style={searchStyles.excerpt}>
+            <Text style={[textStyle("label"), { color: colors.accent }]}>
+              {fieldNames[hit.evidence.field] ?? hit.evidence.field}
+            </Text>
+            <Text style={[textStyle("body"), { color: colors.fgSecondary }]}>
+              {segments.map((segment, index) => (
+                <Text
+                  key={index}
+                  style={
+                    segment.highlight
+                      ? {
+                          backgroundColor: colors.hlBg,
+                          borderBottomWidth: 1,
+                          borderBottomColor: colors.hlLine,
+                          color: colors.fg,
+                          fontFamily: "InterSemibold",
+                        }
+                      : undefined
+                  }
+                >
+                  {segment.text}
+                </Text>
+              ))}
+            </Text>
+          </View>
+        ) : (
+          <Text style={[textStyle("label"), { color: colors.accent }]}>
+            {fieldNames[hit.evidence.field] ?? hit.evidence.field}
+          </Text>
+        )}
+      </Pressable>
+      <View style={searchStyles.meta}>
+        <View style={{ flex: 1 }}>
+          {detail ? (
+            <Text style={[textStyle("meta"), { color: colors.fgTertiary }]}>
+              {detail}
+            </Text>
+          ) : null}
+          {hit.tags.length ? (
+            <Text style={[textStyle("meta"), { color: colors.fgTertiary }]}>
+              {hit.tags.join(" · ")}
+            </Text>
+          ) : null}
+        </View>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Preview match, ${hit.title}`}
+          onPress={(event) => {
+            rememberControlNode(controller, event);
+            preview();
+          }}
+          style={({ pressed }) => [
+            searchStyles.preview,
+            {
+              opacity: pressed ? 0.7 : 1,
+            },
+          ]}
+        >
+          <Eye color={colors.accent} size={space.s4} />
+          <Text
+            style={[
+              textStyle("bodySm"),
+              { color: colors.accent, fontFamily: "InterSemibold" },
+            ]}
+          >
+            Preview
+          </Text>
+        </Pressable>
       </View>
+      {rejected ? (
+        <SearchControl
+          title="Refresh results"
+          onPress={() => controller.retry()}
+        />
+      ) : null}
     </View>
   );
 }
 export const searchStyles = StyleSheet.create({
   fill: { flex: 1 },
-  body: { paddingHorizontal: space.s5, paddingBottom: space.s6, gap: space.s3 },
+  body: { paddingHorizontal: space.s4, paddingBottom: space.s6 },
   control: {
     minHeight: 48,
     paddingHorizontal: space.s3,
     paddingVertical: space.s3,
     justifyContent: "center",
+    alignItems: "center",
     borderWidth: 1,
-    borderRadius: radius.sm,
+    borderRadius: radius.md,
     flexShrink: 1,
   },
   wrap: {
@@ -223,18 +369,26 @@ export const searchStyles = StyleSheet.create({
     gap: space.s2,
     alignItems: "center",
   },
+  meta: { flexDirection: "row", alignItems: "center", gap: space.s2 },
   result: {
-    paddingVertical: space.s5,
-    gap: space.s3,
+    paddingTop: space.s3,
+    paddingBottom: space.s2,
+    gap: space.s1,
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
-  title: { fontFamily: "SourceSerifSemibold", fontSize: 23, lineHeight: 30 },
-  notice: { gap: space.s3, padding: space.s4, borderRadius: radius.md },
-  answer: {
-    padding: space.s4,
-    gap: space.s3,
-    borderWidth: 1,
-    borderRadius: radius.md,
+  title: { fontFamily: "SourceSerifSemibold", fontSize: 21, lineHeight: 27 },
+  rowOpen: { gap: space.s2, paddingVertical: space.s1 },
+  excerpt: { gap: space.s1 },
+  preview: {
+    minHeight: 44,
+    minWidth: 44,
+    paddingVertical: space.s2,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: space.s2,
+    borderRadius: radius.pill,
+    justifyContent: "center",
   },
+  notice: { gap: space.s3, padding: space.s4, borderRadius: radius.md },
   quote: { fontFamily: "SourceSerif", fontSize: 19, lineHeight: 29 },
 });

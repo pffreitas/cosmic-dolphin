@@ -13,6 +13,14 @@ import { searchClient, streamAsk } from "@/lib/search-v2";
 import SearchScreen from "@/app/search";
 import { colors as mockColors } from "@/constants/theme";
 import { globalSearchScope } from "@/lib/search-history";
+jest.mock(
+  "react-native-safe-area-context",
+  () => jest.requireActual("react-native-safe-area-context/jest/mock").default,
+);
+jest.mock("react-native-reanimated", () => ({
+  ...jest.requireActual("react-native-reanimated/mock"),
+  useReducedMotion: () => true,
+}));
 jest.mock("../AuthContext", () => ({ useAuth: jest.fn() }));
 jest.mock("@/lib/search-v2", () => ({
   searchClient: jest.fn(),
@@ -37,7 +45,7 @@ const mockPush = jest.fn(),
   mockReplace = jest.fn(),
   mockRequireSignIn = jest.fn(),
   mockRemove = jest.fn();
-let mockParams: { q?: string } = {};
+let mockParams: { q?: string; from?: string } = {};
 jest.mock("expo-router", () => ({
   useRouter: () => ({ push: mockPush, back: mockBack, replace: mockReplace }),
   useNavigation: () => ({ addListener: () => mockRemove }),
@@ -171,13 +179,13 @@ it("submits URL as Find, separates preview/open, preserves unsent draft during A
       "https://example.test/unsent",
     ),
   );
-  fireEvent.press(view.getByLabelText("Preview match"));
+  fireEvent.press(view.getByLabelText("Preview match, Private article A"));
   await waitFor(() =>
     expect(view.getAllByText("Original words")).toHaveLength(1),
   );
   expect(mockPush).not.toHaveBeenCalled();
   fireEvent.press(view.getByLabelText("Close preview"));
-  fireEvent.press(view.getByLabelText("Open save"));
+  fireEvent.press(view.getByLabelText("Open save, Private article A"));
   expect(mockPush).toHaveBeenCalledWith("/bookmark/save");
   expect(streamAsk).not.toHaveBeenCalled();
   (useAuth as jest.Mock).mockReturnValue({
@@ -234,7 +242,7 @@ it("removes rejected row quotes after closing Preview, preserves Open and refres
     view.getByLabelText("Search all your saves"),
     "unsent next idea",
   );
-  fireEvent.press(view.getByLabelText("Preview match"));
+  fireEvent.press(view.getByLabelText("Preview match, Private article A"));
   await waitFor(() =>
     expect(
       view.getAllByText(
@@ -246,9 +254,9 @@ it("removes rejected row quotes after closing Preview, preserves Open and refres
   fireEvent.press(view.getByLabelText("Close preview"));
   expect(view.queryByText("Original words")).toBeNull();
   expect(view.getByText("Private article A")).toBeTruthy();
-  fireEvent.press(view.getByLabelText("Open save"));
+  fireEvent.press(view.getByLabelText("Open save, Private article A"));
   expect(mockPush).toHaveBeenCalledWith("/bookmark/save");
-  fireEvent.press(view.getByLabelText("Preview match"));
+  fireEvent.press(view.getByLabelText("Preview match, Private article A"));
   await waitFor(() =>
     expect(view.getByLabelText("Close preview")).toBeTruthy(),
   );
@@ -327,6 +335,16 @@ it("keeps old numbered source identity while removing its rejected passage and c
   await waitFor(() =>
     expect(view.getByLabelText("Inspect citation [1]")).toBeTruthy(),
   );
+  fireEvent.press(view.getByLabelText("Back to matches"));
+  fireEvent.changeText(
+    view.getByLabelText("Search all your saves"),
+    "new draft",
+  );
+  fireEvent.press(view.getByLabelText("View answer"));
+  expect(
+    view.getByLabelText("Retry Ask").props.accessibilityState.disabled,
+  ).toBe(true);
+  expect(streamAsk).toHaveBeenCalledTimes(1);
   fireEvent.press(view.getByLabelText("Inspect citation [1]"));
   await waitFor(() =>
     expect(view.getByLabelText("Close preview")).toBeTruthy(),
@@ -416,6 +434,9 @@ it("clears private Search on auth rejection and admits explicit sign-in recovery
   expect(mockReplace).toHaveBeenCalledWith("/(auth)/sign-in");
 });
 it("aborts Ask on background and gives Back keyboard then sheet before route", async () => {
+  const originalAppListener = jest
+    .mocked(AppState.addEventListener)
+    .getMockImplementation();
   let background!: (state: import("react-native").AppStateStatus) => void;
   const appListener = jest
     .spyOn(AppState, "addEventListener")
@@ -458,6 +479,7 @@ it("aborts Ask on background and gives Back keyboard then sheet before route", a
   expect(
     view.getByText("Stopped · received answer is incomplete"),
   ).toBeTruthy();
+  fireEvent.press(view.getByLabelText("Back to matches"));
   fireEvent.press(view.getByLabelText("Filters"));
   keyboardVisible.mockReturnValue(true);
   act(() => expect(back()).toBe(true));
@@ -468,8 +490,71 @@ it("aborts Ask on background and gives Back keyboard then sheet before route", a
   expect(view.queryByText("Search filters")).toBeNull();
   expect(mockBack).not.toHaveBeenCalled();
   view.unmount();
-  appListener.mockRestore();
+  if (originalAppListener) appListener.mockImplementation(originalAppListener);
   backListener.mockRestore();
   keyboardVisible.mockRestore();
   dismiss.mockRestore();
+});
+
+it("offers a fresh search after an empty result without sending a second query", async () => {
+  const query = jest
+    .fn()
+    .mockResolvedValue({ ...page, hits: [], returnedCount: 0 });
+  (searchClient as jest.Mock).mockResolvedValue({
+    searchV2Capabilities: async () => ({ find: "ready", ask: "ready" }),
+    searchV2Query: query,
+  });
+  const view = render(
+    <SearchProvider>
+      <SearchScreen />
+    </SearchProvider>,
+  );
+  fireEvent.changeText(
+    view.getByLabelText("Search all your saves"),
+    intent.query,
+  );
+  fireEvent.press(view.getByLabelText("Find"));
+  await waitFor(() =>
+    expect(view.getByText("No matches in this scope")).toBeTruthy(),
+  );
+  expect(view.queryByLabelText("Ask your saves")).toBeNull();
+  fireEvent.press(view.getByLabelText("Try another search"));
+  expect(view.getByLabelText("Search all your saves").props.value).toBe("");
+  expect(query).toHaveBeenCalledTimes(1);
+  expect(streamAsk).not.toHaveBeenCalled();
+});
+
+it("marks a paginated count as loaded and keeps the continuation explicit", async () => {
+  const query = jest
+    .fn()
+    .mockResolvedValue({ ...page, hasMore: true, nextCursor: "next" });
+  (searchClient as jest.Mock).mockResolvedValue({
+    searchV2Capabilities: async () => ({ find: "ready", ask: "ready" }),
+    searchV2Query: query,
+  });
+  const view = render(
+    <SearchProvider>
+      <SearchScreen />
+    </SearchProvider>,
+  );
+  fireEvent.changeText(
+    view.getByLabelText("Search all your saves"),
+    intent.query,
+  );
+  fireEvent.press(view.getByLabelText("Find"));
+  await waitFor(() => expect(view.getByText("1 match loaded")).toBeTruthy());
+  expect(view.getByLabelText("Load more matches")).toBeTruthy();
+  expect(query).toHaveBeenCalledTimes(1);
+});
+
+it("returns to Home immediately with Reduce Motion enabled", () => {
+  mockParams = { from: "home" };
+  const view = render(
+    <SearchProvider>
+      <SearchScreen />
+    </SearchProvider>,
+  );
+  expect(view.getByTestId("search-scope")).toHaveStyle({ opacity: 1 });
+  fireEvent.press(view.getByLabelText("Back to Home"));
+  expect(mockBack).toHaveBeenCalledTimes(1);
 });

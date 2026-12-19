@@ -7,8 +7,9 @@ import HomeScreen from "../(tabs)/index";
 import { MobileAPI } from "@/lib/mobile-api";
 import type { Bookmark, FeedItem } from "@cosmic-dolphin/api-client";
 const mockSave = jest.fn(async () => "capture");
+const mockFresh = jest.fn();
 const mockAcknowledge = jest.fn();
-jest.mock('@/contexts/SearchContext', () => ({ useNativeSearch: () => ({ controller: { fresh: jest.fn() } }) }));
+jest.mock('@/contexts/SearchContext', () => ({ useNativeSearch: () => ({ controller: { fresh: mockFresh } }) }));
 jest.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: { id: "reader", email: "reader@example.invalid", user_metadata: { full_name: "Paulo Freitas" } } }) }));
 jest.mock("@/contexts/PreferencesContext", () => ({ usePreferences: () => ({ appearance: "light" }) }));
 jest.mock("@/contexts/CaptureContext", () => ({ useCaptures: () => ({ captures: [], save: mockSave, confirm: jest.fn(), acknowledge: mockAcknowledge, revision: 0, drain: jest.fn(async () => {}) }) }));
@@ -105,8 +106,11 @@ it("keeps the ranking reason server-side: Home shows neither it nor a disclosure
 it("opens global Search from one header action while Save stays separate", async () => {
   const route = home(); await screen.findByText("Article lead");
   expect(screen.queryByLabelText("Paste a link to save it, or search your library")).toBeNull();
+  expect(screen.getByText("Search your saves")).toBeTruthy();
   fireEvent.press(screen.getByLabelText("Search all your saves"));
-  await screen.findByText("Search destination"); expect(route.getPathname()).toBe("/search");
+  expect(mockFresh).toHaveBeenCalledTimes(1);
+  await screen.findByText("Search destination");
+  expect(route.getPathnameWithParams()).toBe("/search?from=home");
   expect(mockSave).not.toHaveBeenCalled();
 });
 it("validates the first-save field, then submits the URL through the real capture boundary", async () => {

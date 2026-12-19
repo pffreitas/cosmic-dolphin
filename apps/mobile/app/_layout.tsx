@@ -37,7 +37,7 @@ function RootLayoutNav({ onReady, launchVisible }: { onReady: () => void; launch
   const pathname = usePathname();
   const devGallery = __DEV__ && pathname === "/dev/home";
   const { session, isLoading, isReauthenticating } = useAuth();
-  const skyHeader = pathname === "/" || pathname === "/library" || pathname === "/dev/home" || pathname.startsWith("/bookmark/");
+  const skyHeader = pathname === "/" || pathname === "/library" || (pathname === "/search" && !!session) || pathname === "/dev/home" || pathname.startsWith("/bookmark/");
   const statusBarStyle = skyHeader || scheme === "dark" ? "light" : "dark";
 
   // React Navigation's own theme, fed from Signal so screen transitions and
@@ -204,10 +204,13 @@ function RootLayoutNav({ onReady, launchVisible }: { onReady: () => void; launch
           />
           <Stack.Screen
             name="search"
-            options={{
-              headerShown: false,
-              presentation: "card",
-              animation: reduceMotion ? "none" : "slide_from_right",
+            options={({ route }) => {
+              const fromHome = route.params && "from" in route.params && route.params.from === "home";
+              return {
+                headerShown: false,
+                presentation: "card",
+                animation: fromHome || reduceMotion ? "none" : "slide_from_right",
+              };
             }}
           />
           <Stack.Screen
