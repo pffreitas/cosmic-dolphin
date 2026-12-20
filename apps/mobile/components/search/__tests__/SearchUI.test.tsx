@@ -1,7 +1,11 @@
 import React from "react";
 import { fireEvent, render } from "@testing-library/react-native";
 import type { SearchHitV2 } from "@cosmic-dolphin/api-client";
-import { SearchRow, evidenceSegments } from "../SearchUI";
+import {
+  SearchRow,
+  evidenceSegments,
+  relatedCoverageNote,
+} from "../SearchUI";
 import { colors as mockColors } from "@/constants/theme";
 
 const mockController = { rememberControl: jest.fn(), retry: jest.fn() };
@@ -48,6 +52,42 @@ beforeEach(() => {
     intent: { query: "typography" },
     rejectedEvidenceTokens: new Set<string>(),
   };
+});
+
+describe("relatedCoverageNote", () => {
+  const coverage = {
+    literal: "ok",
+    semantic: "ok",
+    unembeddedSaves: 0,
+    status: "complete",
+  } as const;
+  it("is silent when nothing is missing", () => {
+    expect(relatedCoverageNote(undefined)).toBeUndefined();
+    expect(relatedCoverageNote(coverage)).toBeUndefined();
+    expect(
+      relatedCoverageNote({ ...coverage, status: "limited", literal: "failed" }),
+    ).toBeUndefined();
+  });
+  it("says how many saves only match by words", () => {
+    expect(
+      relatedCoverageNote({ ...coverage, status: "limited", unembeddedSaves: 1 }),
+    ).toBe("1 save can only be found by exact words for now.");
+    expect(
+      relatedCoverageNote({ ...coverage, status: "limited", unembeddedSaves: 5 }),
+    ).toBe("5 saves can only be found by exact words for now.");
+  });
+  it("puts a failed related search first, because a retry fixes it", () => {
+    expect(
+      relatedCoverageNote({
+        ...coverage,
+        status: "limited",
+        semantic: "failed",
+        unembeddedSaves: 5,
+      }),
+    ).toBe(
+      "Related matches didn't load this time. Search again to include them.",
+    );
+  });
 });
 
 describe("evidenceSegments", () => {

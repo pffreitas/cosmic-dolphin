@@ -19,8 +19,8 @@ export interface SearchWriterFence {
   readonly titleOrigin?: "pipeline" | "owner";
 }
 export class SearchWriterSourceConflict extends Error {
-  constructor() {
-    super("Search source changed during processing");
+  constructor(detail?: string) {
+    super(`Search source changed during processing${detail ? `: ${detail}` : ""}`);
     this.name = "SearchWriterSourceConflict";
   }
 }

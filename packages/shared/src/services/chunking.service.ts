@@ -131,6 +131,7 @@ export class ChunkingServiceImpl implements ChunkingService {
     const points = Array.from(text);
     const chunks: ChunkResult[] = [];
     let start = 0;
+    let covered = 0;
     while (start < points.length) {
       while (start < points.length && /\s/u.test(points[start])) start++;
       if (start >= points.length) break;
@@ -142,10 +143,15 @@ export class ChunkingServiceImpl implements ChunkingService {
         }
       }
       while (end > start && /\s/u.test(points[end - 1])) end--;
-      if (end <= start) end = Math.min(points.length, start + maxSize);
+      if (end <= covered) {
+        // Only blank space follows the overlap, so this piece would repeat the last one.
+        start = covered;
+        continue;
+      }
       chunks.push({ content: points.slice(start, end).join(""), index: chunks.length,
         size: end - start, startPosition: start, endPosition: end });
       if (end === points.length) break;
+      covered = end;
       start = Math.max(start + 1, end - overlap);
     }
     return chunks;

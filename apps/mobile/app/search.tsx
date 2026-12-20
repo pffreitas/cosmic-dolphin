@@ -68,6 +68,7 @@ import {
   SearchCopy as Copy,
   SearchRow,
   searchStyles as styles,
+  relatedCoverageNote,
   searchErrorMessage,
 } from "@/components/search/SearchUI";
 
@@ -318,10 +319,7 @@ function SearchRoute({ prefill, from }: { prefill?: string; from?: string }) {
   const hasMore =
     state.page?.hasMore ||
     (state.offline && state.hits.length < state.offline.hits.length);
-  const relatedIncomplete =
-    state.page?.coverage.status === "limited" &&
-    (state.page.coverage.semantic !== "ok" ||
-      state.page.coverage.unembeddedSaves > 0);
+  const coverageNote = relatedCoverageNote(state.page?.coverage);
   const refresh = () => {
     controller.closePreview();
     controller.retry();
@@ -564,9 +562,7 @@ function SearchRoute({ prefill, from }: { prefill?: string; from?: string }) {
                     {hasMore || state.page?.coverage.status === "limited"
                       ? " loaded"
                       : ""}
-                    {relatedIncomplete
-                      ? "\nRelated matches are still being prepared."
-                      : ""}
+                    {coverageNote ? `\n${coverageNote}` : ""}
                   </Text>
                 ) : null}
                 {state.pageLoading ? (
