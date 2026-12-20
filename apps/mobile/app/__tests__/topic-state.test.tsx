@@ -4,7 +4,10 @@ import TopicScreen from "../topic";
 import { MobileAPI } from "@/lib/mobile-api";
 jest.mock("@/lib/api", () => ({ BookmarksAPI: {} }));
 let mockId = "digest:first";
+jest.mock("react-native-safe-area-context", () => jest.requireActual("react-native-safe-area-context/jest/mock").default);
+jest.mock("@/contexts/SearchContext", () => ({ useNativeSearch: () => ({ controller: { fresh: jest.fn() } }) }));
 jest.mock("expo-router", () => ({
+  useFocusEffect: (effect: () => void) => jest.requireActual("react").useEffect(effect, [effect]),
   useRouter: () => ({ back: jest.fn(), replace: jest.fn() }),
   useLocalSearchParams: () => ({ id: mockId }),
 }));

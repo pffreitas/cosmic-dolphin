@@ -1,82 +1,90 @@
 import React from "react";
 import { Keyboard, Pressable, StyleSheet, Text, View } from "react-native";
 import { ChevronRight, Sparkles } from "lucide-react-native";
+import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 import { scopeSummary } from "./SearchSuggestions";
 import { useNativeSearch } from "@/contexts/SearchContext";
 import { useTheme } from "@/hooks/useTheme";
 import { textStyle } from "@/constants/fonts";
-import { radius, space } from "@/constants/theme";
+import { radius, space, webEffects } from "@/constants/theme";
 import {
   SearchControl as Control,
   SearchCopy as Copy,
   searchStyles as styles,
   searchErrorMessage,
 } from "./SearchUI";
-export function SearchMatchHeader({
-  partial,
-  changedDraft,
+/** Height the list keeps clear below its last match. */
+export const ASK_DOCK_SPACE = 88;
+
+/** Matches fade out over this height before they reach the button. */
+const FADE = space.s6;
+
+/** Floats over the matches. Hidden while there is nothing to ask or show. */
+export function SearchAskDock({
   canAsk,
   onShowAnswer,
 }: {
-  partial: boolean;
-  changedDraft: boolean;
   canAsk: boolean;
   onShowAnswer: () => void;
 }) {
   const { state, controller } = useNativeSearch();
-  const { colors } = useTheme();
-  const activeAsk =
+  const { colors, scheme } = useTheme();
+  if (state.phase !== "ready" || !state.hits.length || state.offline)
+    return null;
+  if (!state.ask && !canAsk) return null;
+  const active =
     state.ask?.phase === "starting" || state.ask?.phase === "streaming";
-  const askLabel = state.ask
-    ? activeAsk
+  const label = !state.ask
+    ? "Ask your saves"
+    : active
       ? "Answering…"
-      : "View answer"
-    : changedDraft
-      ? "Submit search first"
-      : "Ask your saves";
-  const canShowAnswer = !!state.ask || canAsk;
+      : "View answer";
   return (
-    <View style={[local.matches, { borderBottomColor: colors.border }]}>
-      <Text
-        accessibilityRole="header"
-        style={[textStyle("title2"), { color: colors.fg }]}
+    <View pointerEvents="box-none" style={local.dock}>
+      <View
+        pointerEvents="none"
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+        style={StyleSheet.absoluteFill}
       >
-        {state.hits.length} {state.hits.length === 1 ? "match" : "matches"}
-        {partial ? " loaded" : ""}
-      </Text>
-      {!state.offline ? (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={askLabel}
-          accessibilityState={{ disabled: !canShowAnswer }}
-          disabled={!canShowAnswer}
-          onPress={() => {
-            Keyboard.dismiss();
-            if (!state.ask) void controller.ask();
-            onShowAnswer();
-          }}
-          style={({ pressed }) => [
-            local.ask,
-            {
-              backgroundColor: colors.accentSoft,
-              opacity: !canShowAnswer ? 0.55 : pressed ? 0.7 : 1,
-            },
+        <Svg width="100%" height={FADE}>
+          <Defs>
+            <LinearGradient id="ask-fade" x1="0" y1="0" x2="0" y2="1">
+              <Stop offset="0" stopColor={colors.bg} stopOpacity={0} />
+              <Stop offset="1" stopColor={colors.bg} stopOpacity={1} />
+            </LinearGradient>
+          </Defs>
+          <Rect width="100%" height={FADE} fill="url(#ask-fade)" />
+        </Svg>
+        <View style={[styles.fill, { backgroundColor: colors.bg }]} />
+      </View>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={label}
+        onPress={() => {
+          Keyboard.dismiss();
+          if (!state.ask) void controller.ask();
+          onShowAnswer();
+        }}
+        style={({ pressed }) => [
+          local.ask,
+          {
+            backgroundColor: colors.accent,
+            boxShadow: webEffects[scheme].shadowFloatingNav,
+            transform: [{ scale: pressed ? 0.97 : 1 }],
+          },
+        ]}
+      >
+        <Sparkles color={colors.accentFg} size={space.s4} />
+        <Text
+          style={[
+            textStyle("body"),
+            { fontFamily: "InterSemibold", color: colors.accentFg },
           ]}
         >
-          <Sparkles color={colors.accent} size={space.s4} />
-          <Text
-            style={[
-              textStyle("bodySm"),
-              {
-                fontFamily: "InterSemibold",
-                color: colors.accent,
-              },
-            ]}
-          >
-            {askLabel}
-          </Text>
-        </Pressable>
-      ) : null}
+          {label}
+        </Text>
+      </Pressable>
     </View>
   );
 }
@@ -86,9 +94,7 @@ export function SearchAnswer({ canAsk }: { canAsk: boolean }) {
   const { colors } = useTheme();
   const answer = state.ask;
   if (!answer) return null;
-  const scope =
-    scopeSummary(state.scope, state.facets) ||
-    "All your saves · Including Archive";
+  const scope = scopeSummary(state.scope, state.facets);
   const active = answer.phase === "starting" || answer.phase === "streaming";
   const cite = (number: number) => {
     const source = answer.sources.find((s) => s.number === number);
@@ -104,7 +110,7 @@ export function SearchAnswer({ canAsk }: { canAsk: boolean }) {
   return (
     <>
       <Copy>
-        “{state.intent?.query}” · {scope}
+        “{state.intent?.query}”{scope ? ` · ${scope}` : ""}
       </Copy>
       {answer.text
         .split(/(?<=\]\s)/u)
@@ -247,21 +253,21 @@ export function SearchAnswer({ canAsk }: { canAsk: boolean }) {
   );
 }
 const local = StyleSheet.create({
-  matches: {
-    flexDirection: "row",
-    flexWrap: "wrap",
+  dock: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    bottom: 0,
+    paddingTop: FADE,
+    paddingBottom: space.s2,
     alignItems: "center",
-    justifyContent: "space-between",
-    gap: space.s2,
-    paddingVertical: space.s3,
-    borderBottomWidth: StyleSheet.hairlineWidth,
   },
   ask: {
     flexDirection: "row",
     alignItems: "center",
     gap: space.s2,
-    minHeight: 44,
-    paddingHorizontal: space.s3,
+    minHeight: 48,
+    paddingHorizontal: space.s5,
     borderRadius: radius.pill,
   },
   citation: {

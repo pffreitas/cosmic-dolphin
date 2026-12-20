@@ -25,6 +25,7 @@ jest.mock("@/lib/supabase", () => ({ supabase: { auth: {
   getSession: () => mockAuthPending ? new Promise(resolve => { mockResolveAuth = resolve; }) : Promise.resolve({ data: { session: mockSession } }),
   onAuthStateChange: (callback: any) => { mockAuthChange = callback; return { data: { subscription: { unsubscribe: jest.fn() } } }; },
 } } }));
+jest.mock("react-native-safe-area-context", () => jest.requireActual("react-native-safe-area-context/jest/mock").default);
 jest.mock("expo-crypto", () => ({ randomUUID: () => require("crypto").randomUUID() }));
 jest.mock("react-native-reanimated", () => ({}));
 jest.mock("expo-font", () => ({ useFonts: () => [true], isLoaded: () => true, loadAsync: jest.fn() }));
@@ -59,7 +60,7 @@ jest.mock("expo-router", () => {
   Stack.Screen = function StackScreen() { return null; };
   return { Stack, useRouter: () => router, usePathname: () => { useRoute(); return mockPath; },
     useSegments: () => [mockPath.startsWith("/(auth)") ? "(auth)" : mockPath === "/share" ? "share" : "(tabs)"],
-    useLocalSearchParams: () => mockParams };
+    useFocusEffect: React.useEffect, useLocalSearchParams: () => mockParams };
 });
 let requests: any[];
 beforeEach(async () => {

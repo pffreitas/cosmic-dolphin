@@ -1,7 +1,6 @@
 import React, { useCallback, useContext, useEffect, useRef, useState } from "react";
 import { HomeFeedFixtureContext } from "@/hooks/HomeFeedFixtureContext";
 import { FlatList, Platform, RefreshControl, ScrollView, StatusBar, Text, TextInput, View, useWindowDimensions } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useRouter, type Href } from "expo-router";
 import type { ContinueReadingItem, FeedItem, FeedScope, LikeResponse } from "@cosmic-dolphin/api-client";
 import { Inbox, Link2, FileText, FolderTree } from "lucide-react-native";
@@ -19,7 +18,7 @@ import { BookmarkActionSheets, type ActionSheet } from "@/components/BookmarkAct
 import { Toast } from "@/components/Toast";
 import { HomeComments } from "@/components/web-home/Comments";
 import { FloatingNavigation } from "@/components/web-home/FloatingNavigation";
-import { HomeToolbar } from "@/components/web-home/Chrome";
+import { AppShell } from "@/components/AppShell";
 import { Action, Copy, Segmented } from "@/components/web-home/Primitives";
 import { NativeFeedItem } from "@/components/web-home/FeedItem";
 import { HOME_SCOPES, captureUrl, greeting, homeKey, homeList, homeRow, resolveHeart, scopeCopy, updatedAt, type HomeLikeRecord, type HomeRow } from "@/components/web-home/data";
@@ -123,8 +122,7 @@ function HomeEdition() {
     setLikes(current => ({ ...current, [key]: { confirmed: reply ? { liked: reply.isLikedByCurrentUser, count: reply.likeCount, seq } : { ...base, seq } } }));
     if (!reply) setError("Couldn't update that like.");
   };
-  return <SafeAreaView edges={["top", "left", "right"]} style={{ flex: 1, backgroundColor: colors.bg }}>
-    <HomeToolbar onError={setError} />
+  return <AppShell place="home">
     <FlatList ref={list} data={listed} keyExtractor={item => homeKey(item)!} extraData={{ expanded, likes, offline: feed.offline }}
       style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: firstRun ? 48 : 40, paddingBottom: 112, backgroundColor: colors.bg }}
       refreshControl={<RefreshControl refreshing={feed.refreshing && !feed.loading} onRefresh={refresh} tintColor={colors.accent} />}
@@ -162,7 +160,7 @@ function HomeEdition() {
     <CaptureFailureToast message={changeError} />
     <Toast message={actionState.toast?.message} undo={actionState.toast?.undo} close={controller.closeToast} />
     <BookmarkActionSheets selection={selection} accountId={user?.id} controller={controller} onChange={setSelection} onClose={() => setSelection(undefined)} />
-  </SafeAreaView>;
+  </AppShell>;
 }
 function ContinueReading({ items }: { items: ContinueReadingItem[] }) {
   const { colors } = useWebTheme();

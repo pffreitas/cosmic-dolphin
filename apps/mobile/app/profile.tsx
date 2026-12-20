@@ -4,6 +4,7 @@ import { useFocusEffect, useRouter } from "expo-router";
 import type { Profile } from "@cosmic-dolphin/api-client";
 import { SignOutControl } from "@/components/SignOutControl";
 import { BookmarkCard } from "@/components/BookmarkCard";
+import { AppShell } from "@/components/AppShell";
 import { TopBarAction } from "@/components/TopBar";
 import {
   Button,
@@ -11,7 +12,6 @@ import {
   layout,
   Notice,
   PageHeading,
-  Screen,
   Sheet,
   SkeletonRows,
 } from "@/components/ui/Signal";
@@ -63,14 +63,11 @@ export default function ProfileScreen() {
     user?.email?.split("@")[0] ||
     "Your profile";
   return (
-    <Screen
-      title="You"
-      onBack={() => {
-        if (router.canGoBack()) router.back();
-        else router.replace("/(tabs)");
-      }}
-      actions={
+    <AppShell
+      contained
+      trailing={
         <TopBarAction
+          appearance="starfield"
           icon="settings-outline"
           label="Settings"
           onPress={() => router.push("/settings")}
@@ -230,6 +227,6 @@ export default function ProfileScreen() {
           }}
         />
       </Sheet>
-    </Screen>
+    </AppShell>
   );
 }

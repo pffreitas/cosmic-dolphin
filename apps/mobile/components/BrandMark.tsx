@@ -46,11 +46,9 @@ export function BrandMark({
 export function BrandSignature({
   size = 36,
   heading = false,
-  appearance,
 }: {
   size?: number;
   heading?: boolean;
-  appearance?: "home";
 }) {
   const { colors } = useTheme();
   return (
@@ -67,9 +65,8 @@ export function BrandSignature({
         accessible={false}
       />
       <Text
-        style={[textStyle("bodySm"), styles.name, { color: appearance === "home" ? colors.homeHeaderFg : colors.fg }]}
-        numberOfLines={appearance === "home" ? undefined : 1}
-        maxFontSizeMultiplier={appearance === "home" ? 1.3 : undefined}
+        style={[textStyle("bodySm"), styles.name, { color: colors.fg }]}
+        numberOfLines={1}
         accessible={false}
       >
         Cosmic Dolphin

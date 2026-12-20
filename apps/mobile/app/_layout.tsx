@@ -35,9 +35,10 @@ function RootLayoutNav({ onReady, launchVisible }: { onReady: () => void; launch
   const reduceMotion = useReducedMotion();
   const router = useRouter();
   const pathname = usePathname();
+  const segments = useSegments();
   const devGallery = __DEV__ && pathname === "/dev/home";
   const { session, isLoading, isReauthenticating } = useAuth();
-  const skyHeader = pathname === "/" || pathname === "/library" || (pathname === "/search" && !!session) || pathname === "/dev/home" || pathname.startsWith("/bookmark/");
+  const skyHeader = devGallery || (!isLoading && segments[0] !== "(auth)");
   const statusBarStyle = skyHeader || scheme === "dark" ? "light" : "dark";
 
   // React Navigation's own theme, fed from Signal so screen transitions and
@@ -57,7 +58,6 @@ function RootLayoutNav({ onReady, launchVisible }: { onReady: () => void; launch
   };
 
   const { drain } = useCaptures();
-  const segments = useSegments();
   const { hasShareIntent, shareIntent, error, resetShareIntent } = useShareIntentContext();
   const owner = useRef(session?.user.id);
   owner.current = session?.user.id;
@@ -205,11 +205,12 @@ function RootLayoutNav({ onReady, launchVisible }: { onReady: () => void; launch
           <Stack.Screen
             name="search"
             options={({ route }) => {
-              const fromHome = route.params && "from" in route.params && route.params.from === "home";
+              // The shared header stays in place, so only the page below it changes.
+              const inPlace = route.params && "from" in route.params && !!route.params.from;
               return {
                 headerShown: false,
                 presentation: "card",
-                animation: fromHome || reduceMotion ? "none" : "slide_from_right",
+                animation: inPlace || reduceMotion ? "none" : "slide_from_right",
               };
             }}
           />

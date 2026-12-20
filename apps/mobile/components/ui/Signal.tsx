@@ -18,36 +18,8 @@ import { radius, space } from "@/constants/theme";
 import { useControlFocus } from "@/hooks/useControlFocus";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { useTheme } from "@/hooks/useTheme";
-import { TopBar, TopBarAction } from "@/components/TopBar";
+import { TopBarAction } from "@/components/TopBar";
 
-export function Screen({
-  children,
-  title,
-  onBack,
-  actions,
-  appearance,
-}: {
-  children: React.ReactNode;
-  title: string;
-  onBack?: () => void;
-  actions?: React.ReactNode;
-  appearance?: "home" | "starfield";
-}) {
-  const { colors } = useTheme();
-  return (
-    <SafeAreaView
-      style={{ flex: 1, backgroundColor: appearance === "home" ? colors.homeHeaderBg : colors.bg }}
-      edges={["top", "left", "right"]}
-    >
-      <TopBar title={title} onBack={onBack} actions={actions} appearance={appearance} />
-      <View
-        style={{ flex: 1, width: "100%", maxWidth: 760, alignSelf: "center", ...(appearance === "home" ? { backgroundColor: colors.bg } : {}) }}
-      >
-        {children}
-      </View>
-    </SafeAreaView>
-  );
-}
 export function PageHeading({
   title,
   subtitle,
@@ -145,12 +117,10 @@ export function Chip({
   label,
   selected,
   onPress,
-  appearance,
 }: {
   label: string;
   selected: boolean;
   onPress: () => void;
-  appearance?: "home";
 }) {
   const { colors } = useTheme();
   const { focusStyle, ...focusEvents } = useControlFocus();
@@ -163,14 +133,13 @@ export function Chip({
       style={({ pressed }) => [
         styles.chip,
         focusStyle,
-        appearance === "home" && { outlineColor: colors.homeHeaderFocus },
         {
-          borderColor: appearance === "home" ? colors.homeHeaderBorder : colors.border,
+          borderColor: colors.border,
           backgroundColor: selected
-            ? appearance === "home" ? colors.homeHeaderFg : colors.accent
+            ? colors.accent
             : pressed
-              ? appearance === "home" ? colors.homeHeaderPressed : colors.bgInset
-              : appearance === "home" ? colors.homeHeaderBg : colors.bgPanel,
+              ? colors.bgInset
+              : colors.bgPanel,
         },
       ]}
     >
@@ -178,7 +147,7 @@ export function Chip({
         maxFontSizeMultiplier={1.3}
         style={[
           textStyle("meta"),
-          { color: appearance === "home" ? selected ? colors.homeHeaderBg : colors.homeHeaderFg : selected ? colors.accentFg : colors.fgSecondary },
+          { color: selected ? colors.accentFg : colors.fgSecondary },
         ]}
       >
         {label}

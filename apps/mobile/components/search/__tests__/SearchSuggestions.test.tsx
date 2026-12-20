@@ -1,7 +1,7 @@
 import React from "react";
 import { fireEvent, render } from "@testing-library/react-native";
 import {
-  SearchFilterChips,
+  SearchFilterBar,
   SearchSuggestions,
   activeFilterChips,
 } from "../SearchSuggestions";
@@ -94,6 +94,10 @@ it("offers real collection shortcuts only when facets provide them", () => {
   });
 });
 
+const bar = (onFilters = jest.fn()) => (
+  <SearchFilterBar filtersRef={React.createRef()} onFilters={onFilters} />
+);
+
 it("renders active chips with facet labels and removes only one dimension", () => {
   mockState.scope = {
     collectionId: "topic",
@@ -102,7 +106,8 @@ it("renders active chips with facet labels and removes only one dimension", () =
     dateRange: "month",
     archive: "active",
   };
-  const view = render(<SearchFilterChips />);
+  const view = render(bar());
+  expect(view.getByLabelText("Filters, 5 applied")).toBeTruthy();
   expect(view.getByText("Parent / Research")).toBeTruthy();
   expect(view.getByText("Past month")).toBeTruthy();
   fireEvent.press(view.getByLabelText("Remove filter: Past month"));
@@ -123,9 +128,12 @@ it("renders active chips with facet labels and removes only one dimension", () =
   );
 });
 
-it("renders no chips for a default scope", () => {
-  const view = render(<SearchFilterChips />);
+it("offers Filters without chips for a default scope", () => {
+  const onFilters = jest.fn();
+  const view = render(bar(onFilters));
   expect(view.queryByLabelText(/Remove filter:/)).toBeNull();
+  fireEvent.press(view.getByLabelText("Filters"));
+  expect(onFilters).toHaveBeenCalledTimes(1);
 });
 
 it("activeFilterChips returns empty for defaults and preserves other fields", () => {

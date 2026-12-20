@@ -28,11 +28,14 @@ import { useTheme } from "@/hooks/useTheme";
 import { textStyle } from "@/constants/fonts";
 import { radius, space } from "@/constants/theme";
 import { globalSearchScope, normalizeSearchQuery } from "@/lib/search-history";
+import { withoutMarkdown } from "@/lib/search-excerpt";
 import {
   SearchControl as Control,
   SearchCopy as Copy,
   fieldNames,
   evidenceSegments,
+  HighlightedText,
+  hitDetail,
   searchStyles as styles,
   searchErrorMessage,
 } from "./SearchUI";
@@ -529,6 +532,11 @@ export function SearchSheets({
     );
   };
   const citation = preview?.origin === "answer";
+  const passage = evidenceSegments(
+    preview?.evidence?.text ?? "",
+    preview?.evidence?.ranges,
+    state.intent?.query,
+  );
   const footer = preview ? (
     <View style={{ gap: space.s2 }}>
       {canPage ? (
@@ -619,24 +627,20 @@ export function SearchSheets({
                   {state.offline ? " · cached historical excerpt" : ""}
                 </Copy>
                 <Text style={[styles.quote, { color: colors.fg }]}>
-                  {evidenceSegments(
-                    preview.evidence.text,
-                    preview.evidence.ranges,
-                    state.intent?.query,
-                  ).map((part, index) => (
-                    <Text
-                      key={index}
-                      style={
-                        part.highlight
-                          ? { backgroundColor: colors.hlBg }
-                          : undefined
-                      }
-                    >
-                      {part.text}
-                    </Text>
-                  ))}
+                  <HighlightedText
+                    segments={
+                      preview.evidence.field === "generated_summary"
+                        ? withoutMarkdown(passage)
+                        : passage
+                    }
+                  />
                 </Text>
               </>
+            ) : null}
+            {previewIndex >= 0 ? (
+              <Text style={[textStyle("meta"), { color: colors.fgTertiary }]}>
+                {hitDetail(state.hits[previewIndex])}
+              </Text>
             ) : null}
           </>
         ) : (

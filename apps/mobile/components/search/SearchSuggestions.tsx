@@ -1,6 +1,12 @@
 import React from "react";
 import { Keyboard, Pressable, StyleSheet, Text, View } from "react-native";
-import { ChevronRight, Clock, Folder, X } from "lucide-react-native";
+import {
+  ChevronRight,
+  Clock,
+  Folder,
+  SlidersHorizontal,
+  X,
+} from "lucide-react-native";
 import type {
   SearchFacetItemV2,
   SearchScopeV2,
@@ -233,18 +239,54 @@ export function SearchSuggestions() {
   );
 }
 
-export function SearchFilterChips() {
+/** Brings the 36pt chips up to a 44pt touch target. */
+const chipHitSlop = { top: 4, bottom: 4 };
+
+export function SearchFilterBar({
+  filtersRef,
+  onFilters,
+}: {
+  filtersRef: React.RefObject<View>;
+  onFilters: () => void;
+}) {
   const { state, controller } = useNativeSearch();
   const { colors } = useTheme();
   const chips = activeFilterChips(state.scope, state.facets);
-  if (!chips.length) return null;
   return (
-    <View accessibilityRole="list" style={styles.chips}>
+    <View style={styles.chips}>
+      <Pressable
+        ref={filtersRef}
+        accessibilityRole="button"
+        accessibilityLabel={
+          chips.length ? `Filters, ${chips.length} applied` : "Filters"
+        }
+        hitSlop={chipHitSlop}
+        onPress={onFilters}
+        style={({ pressed }) => [
+          styles.chip,
+          {
+            backgroundColor: colors.bg,
+            borderColor: colors.border,
+            opacity: pressed ? 0.7 : 1,
+          },
+        ]}
+      >
+        <SlidersHorizontal color={colors.fg} size={space.s4} />
+        <Text
+          style={[
+            textStyle("bodySm"),
+            { color: colors.fg, fontFamily: "InterSemibold" },
+          ]}
+        >
+          Filters
+        </Text>
+      </Pressable>
       {chips.map((chip) => (
         <Pressable
           key={chip.key}
           accessibilityRole="button"
           accessibilityLabel={`Remove filter: ${chip.label}`}
+          hitSlop={chipHitSlop}
           onPress={(event) => {
             rememberControlNode(controller, event);
             controller.apply(chip.next);
@@ -337,12 +379,12 @@ const styles = StyleSheet.create({
   },
   chip: {
     maxWidth: "100%",
-    minHeight: 44,
+    minHeight: 36,
     flexDirection: "row",
     alignItems: "center",
     gap: space.s2,
     paddingHorizontal: space.s3,
-    paddingVertical: space.s2,
+    paddingVertical: space.s1,
     borderWidth: 1,
     borderRadius: radius.pill,
   },

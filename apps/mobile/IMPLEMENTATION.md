@@ -17,9 +17,13 @@ owns the migrated reader. Inspect current renderers rather than reconstructing t
 
 ## Search and reader return
 
-The [Home toolbar](components/web-home/Chrome.tsx) opens [Search](app/search.tsx)
-with `from=home` to expand the field and focus it. The transition starts after layout
-and respects Reduce Motion. This parameter controls presentation only. A fresh search starts across all saves, including Archive. Opening a result
+Every page sits in the [shared shell](components/AppShell.tsx), which owns the
+[header](components/AppHeader.tsx). Home and Library show the mark; other pages show
+Back in the same slot. Pages never render their own header. Its search field opens
+[Search](app/search.tsx) with `from=home`, `library` or `page`. Search types into the
+same header frame, so the field stays in place while the content below changes. The
+transition starts after layout and respects Reduce Motion. This parameter controls
+presentation only. A fresh search starts across all saves, including Archive. Opening a result
 pushes the reader and preserves the search, filters, loaded rows and scroll position.
 The [reader frame](components/web-bookmark/Frame.tsx) shows Back to search when
 Search is the previous screen in the navigation stack.

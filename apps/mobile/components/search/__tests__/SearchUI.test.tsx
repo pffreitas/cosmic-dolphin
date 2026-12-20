@@ -134,7 +134,7 @@ it("taps the row to open and keeps Preview match separate", () => {
   expect(preview).toHaveBeenCalledTimes(1);
 });
 
-it("highlights evidence ranges and shows metadata, field and related state", () => {
+it("highlights evidence, labels related matches and shows only states that differ from the default", () => {
   const view = render(
     <SearchRow
       hit={hit({
@@ -150,13 +150,54 @@ it("highlights evidence ranges and shows metadata, field and related state", () 
   );
   expect(view.getByText("Related")).toBeTruthy();
   expect(view.getByText("typography")).toBeTruthy();
-  expect(view.getByText("Original article")).toBeTruthy();
   expect(
     view.getByText(
-      "Design · Read · Archived · Private link · processing · 6 min",
+      /typejournal\.design · .+ · Read · Archived · Private link · Processing/,
     ),
   ).toBeTruthy();
-  expect(view.getByText("type · mobile")).toBeTruthy();
+  expect(view.queryByText(/type · mobile/)).toBeNull();
+});
+
+it("keeps generated passages labelled and free of Markdown", () => {
+  const view = render(
+    <SearchRow
+      hit={hit({
+        evidence: {
+          field: "generated_summary",
+          origin: "generated",
+          text: "## Key Points\n\n- Good typography helps.",
+          ranges: [{ start: 22, end: 32 }],
+          evidenceToken: "token-4",
+        },
+      })}
+      open={jest.fn()}
+      preview={jest.fn()}
+    />,
+  );
+  expect(view.getByText("Brief")).toBeTruthy();
+  expect(view.getByText("typography")).toBeTruthy();
+  expect(view.queryByText(/Key Points|#|- Good/)).toBeNull();
+});
+
+it("marks a title match in the title instead of repeating it below", () => {
+  const view = render(
+    <SearchRow
+      hit={hit({
+        title: "Typography is a service",
+        evidence: {
+          field: "title",
+          origin: "metadata",
+          text: "Typography is a service",
+          ranges: [{ start: 0, end: 10 }],
+          evidenceToken: "token-5",
+        },
+      })}
+      open={jest.fn()}
+      preview={jest.fn()}
+    />,
+  );
+  expect(view.getAllByText("Typography")).toHaveLength(1);
+  expect(view.queryByText("Title")).toBeNull();
 });
 
 it("falls back to the committed query when ranges are empty", () => {

@@ -1,6 +1,5 @@
 import React from "react";
 import { fireEvent, render } from "@testing-library/react-native";
-import { View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { useSharedValue } from "react-native-reanimated";
 import { SearchHeader } from "../SearchHeader";
@@ -31,14 +30,12 @@ function resetState(overrides: Record<string, unknown> = {}) {
 
 function Harness({
   initial,
-  filterCount = 0,
+  from = "home",
   onBack = jest.fn(),
-  onFilters = jest.fn(),
 }: {
   initial: number;
-  filterCount?: number;
+  from?: string;
   onBack?: () => void;
-  onFilters?: () => void;
 }) {
   const progress = useSharedValue(initial);
   return (
@@ -50,10 +47,8 @@ function Harness({
     >
       <SearchHeader
         inputRef={React.createRef()}
-        filtersRef={React.createRef<View>()}
         onBack={onBack}
-        onFilters={onFilters}
-        filterCount={filterCount}
+        from={from}
         progress={progress}
       />
     </SafeAreaProvider>
@@ -98,36 +93,32 @@ it("shows Find only when the draft differs from the submitted query", () => {
   expect(view.queryByLabelText("Find")).toBeNull();
 });
 
-it("wires Back and Filters and reports the filter count", () => {
+it("returns through Back and leaves scope and Filters to the results", () => {
   const onBack = jest.fn();
-  const onFilters = jest.fn();
-  const view = render(
-    <Harness
-      initial={1}
-      filterCount={2}
-      onBack={onBack}
-      onFilters={onFilters}
-    />,
-  );
-  expect(view.getByText("2 filters applied")).toBeTruthy();
+  const view = render(<Harness initial={1} onBack={onBack} />);
   fireEvent.press(view.getByLabelText("Back to Home"));
   expect(onBack).toHaveBeenCalledTimes(1);
-  fireEvent.press(view.getByLabelText("Filters, 2 applied"));
-  expect(onFilters).toHaveBeenCalledTimes(1);
+  expect(view.queryByText("All your saves")).toBeNull();
+  expect(view.queryByLabelText("Filters")).toBeNull();
 });
 
-it("names the unfiltered scope when no filters are applied", () => {
-  const view = render(<Harness initial={1} />);
-  expect(view.getByText("All your saves")).toBeTruthy();
-  expect(view.getByText("Including Archive")).toBeTruthy();
-  expect(view.getByLabelText("Filters")).toBeTruthy();
+it.each([0, 0.5, 1])("reveals Back at progress %s", (initial) => {
+  const view = render(<Harness initial={initial} />);
+  expect(view.getByTestId("search-back")).toHaveStyle({ opacity: initial });
+  expect(view.getByTestId("search-mark")).toHaveStyle({ opacity: 1 - initial });
 });
 
-it.each([0, 0.5, 1])(
-  "reveals the scope and Back together at progress %s",
-  (initial) => {
-    const view = render(<Harness initial={initial} />);
-    expect(view.getByTestId("search-scope")).toHaveStyle({ opacity: initial });
-    expect(view.getByTestId("search-back")).toHaveStyle({ opacity: initial });
-  },
-);
+it.each([
+  ["library", "Back to Library"],
+  ["page", "Go back"],
+  ["", "Go back"],
+])("names where Back leads from %j", (from, label) => {
+  const view = render(<Harness initial={1} from={from} />);
+  expect(view.getByLabelText(label)).toBeTruthy();
+});
+
+it("keeps Back in view when the previous page already showed it", () => {
+  const view = render(<Harness initial={0} from="page" />);
+  expect(view.getByTestId("search-back")).toHaveStyle({ opacity: 1 });
+  expect(view.queryByTestId("search-mark")).toBeNull();
+});

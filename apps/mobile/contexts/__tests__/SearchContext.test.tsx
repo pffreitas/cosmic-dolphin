@@ -163,10 +163,7 @@ it("submits URL as Find, separates preview/open, preserves unsent draft during A
     view.getByLabelText("Search all your saves"),
     "https://example.test/unsent",
   );
-  expect(
-    view.getByLabelText("Submit search first").props.accessibilityState
-      .disabled,
-  ).toBe(true);
+  expect(view.queryByLabelText("Ask your saves")).toBeNull();
   fireEvent.press(view.getByLabelText("Filters"));
   await waitFor(() =>
     expect(
@@ -327,9 +324,7 @@ it("keeps old numbered source identity while removing its rejected passage and c
   );
   fireEvent.press(view.getByLabelText("Find"));
   await waitFor(() =>
-    expect(
-      view.getByLabelText("Ask your saves").props.accessibilityState.disabled,
-    ).toBe(false),
+    expect(view.getByLabelText("Ask your saves")).toBeTruthy(),
   );
   fireEvent.press(view.getByLabelText("Ask your saves"));
   await waitFor(() =>
@@ -463,9 +458,7 @@ it("aborts Ask on background and gives Back keyboard then sheet before route", a
   fireEvent.changeText(view.getByLabelText("Search all your saves"), "article");
   fireEvent.press(view.getByLabelText("Find"));
   await waitFor(() =>
-    expect(
-      view.getByLabelText("Ask your saves").props.accessibilityState.disabled,
-    ).toBe(false),
+    expect(view.getByLabelText("Ask your saves")).toBeTruthy(),
   );
   let signal!: AbortSignal;
   (streamAsk as jest.Mock).mockImplementation((_client, _request, s) => {
@@ -554,7 +547,42 @@ it("returns to Home immediately with Reduce Motion enabled", () => {
       <SearchScreen />
     </SearchProvider>,
   );
-  expect(view.getByTestId("search-scope")).toHaveStyle({ opacity: 1 });
+  expect(view.queryByLabelText("Filters")).toBeNull();
+  expect(view.getByTestId("search-back")).toHaveStyle({ opacity: 1 });
   fireEvent.press(view.getByLabelText("Back to Home"));
   expect(mockBack).toHaveBeenCalledTimes(1);
+});
+
+it("says in plain words when results are incomplete, and lets the person try again", async () => {
+  const query = jest.fn().mockResolvedValue({
+    ...page,
+    coverage: {
+      ...page.coverage,
+      status: "limited",
+      literal: "failed",
+      unembeddedSaves: 8,
+    },
+  });
+  (searchClient as jest.Mock).mockResolvedValue({
+    searchV2Capabilities: async () => ({ find: "ready", ask: "ready" }),
+    searchV2Query: query,
+  });
+  const view = render(
+    <SearchProvider>
+      <SearchScreen />
+    </SearchProvider>,
+  );
+  fireEvent.changeText(
+    view.getByLabelText("Search all your saves"),
+    intent.query,
+  );
+  fireEvent.press(view.getByLabelText("Find"));
+  await waitFor(() =>
+    expect(view.getByText(/could not be searched in full/)).toBeTruthy(),
+  );
+  expect(
+    view.getByText(/1 match loaded Related matches are still/),
+  ).toBeTruthy();
+  fireEvent.press(view.getByLabelText("Try again"));
+  await waitFor(() => expect(query).toHaveBeenCalledTimes(2));
 });

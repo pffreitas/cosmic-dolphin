@@ -13,6 +13,7 @@ import {
   KeyboardAvoidingView,
   Platform,
   StyleSheet,
+  Text,
   TextInput,
   View,
   findNodeHandle,
@@ -42,18 +43,25 @@ import { useNativeSearch } from "@/contexts/SearchContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { globalSearchScope, normalizeSearchQuery } from "@/lib/search-history";
 import { useTheme } from "@/hooks/useTheme";
+import { textStyle } from "@/constants/fonts";
 import { motion, radius, space } from "@/constants/theme";
-import { TopBar } from "@/components/TopBar";
+import { AppShell } from "@/components/AppShell";
 import { SearchHeader } from "@/components/search/SearchHeader";
 import {
   activeFilterChips,
   SearchSuggestions,
-  SearchFilterChips,
+  SearchFilterBar,
 } from "@/components/search/SearchSuggestions";
+import {
+  findingSavesMessage,
+  loadingMoreMatchesMessage,
+  SearchLoading,
+} from "@/components/search/SearchLoading";
 import { SearchSheets } from "@/components/search/SearchSheets";
 import {
   SearchAnswer,
-  SearchMatchHeader,
+  ASK_DOCK_SPACE,
+  SearchAskDock,
 } from "@/components/search/SearchAnswer";
 import {
   SearchControl as Control,
@@ -74,7 +82,7 @@ export default function SearchScreen() {
   return (
     <SearchRoute
       key={`${controller.owner}:${controller.generation}`}
-      fromHome={params.from === "home"}
+      from={params.from}
       prefill={
         entry.current.owner === controller.owner &&
         entry.current.generation === controller.generation
@@ -84,13 +92,7 @@ export default function SearchScreen() {
     />
   );
 }
-function SearchRoute({
-  prefill,
-  fromHome,
-}: {
-  prefill?: string;
-  fromHome: boolean;
-}) {
+function SearchRoute({ prefill, from }: { prefill?: string; from?: string }) {
   const { controller, state } = useNativeSearch();
   const { user, isLoading, requireSignIn } = useAuth();
   const { colors } = useTheme();
@@ -106,7 +108,8 @@ function SearchRoute({
   const answerVisible = showAnswer && !!state.ask;
   const modalVisible = !!(filters || state.preview || answerVisible);
   const reducedMotion = useReducedMotion();
-  const animateHeader = fromHome && !reducedMotion;
+  const inPlace = !!from;
+  const animateHeader = inPlace && !reducedMotion;
   const progress = useSharedValue(animateHeader ? 0 : 1);
   const contentStyle = useAnimatedStyle(() => ({
     opacity: progress.value,
@@ -143,7 +146,7 @@ function SearchRoute({
     if (!leaving.current && !returning.current) input.current?.focus();
   }, []);
   useEffect(() => {
-    if (!fromHome || !headerReady || !user?.id || isLoading) return;
+    if (!inPlace || !headerReady || !user?.id || isLoading) return;
     if (reducedMotion) {
       focusSearch();
       return;
@@ -161,8 +164,8 @@ function SearchRoute({
     );
   }, [
     focusSearch,
-    fromHome,
     headerReady,
+    inPlace,
     isLoading,
     progress,
     reducedMotion,
@@ -186,14 +189,24 @@ function SearchRoute({
     if (state.phase === "loading")
       list.current?.scrollToOffset({ offset: 0, animated: false });
   }, [state.phase, state.intent]);
-  const announcement = state.ask
-    ? `Answer ${state.ask.phase}`
-    : state.phase === "ready"
-      ? `${state.hits.length} ${state.hits.length === 1 ? "match" : "matches"} loaded${state.offline ? " on this phone" : ""}`
-      : `Search ${state.phase}`;
+  const pendingMessage =
+    state.phase === "loading"
+      ? findingSavesMessage
+      : state.pageLoading
+        ? loadingMoreMatchesMessage
+        : undefined;
+  const announcement =
+    pendingMessage ??
+    (state.ask
+      ? `Answer ${state.ask.phase}`
+      : state.phase === "ready"
+        ? `${state.hits.length} ${state.hits.length === 1 ? "match" : "matches"} loaded${state.offline ? " on this phone" : ""}`
+        : `Search ${state.phase}`);
   useEffect(() => {
-    AccessibilityInfo.announceForAccessibility(announcement);
-  }, [announcement]);
+    if (Platform.OS !== "android" || !pendingMessage) {
+      AccessibilityInfo.announceForAccessibility(announcement);
+    }
+  }, [announcement, pendingMessage]);
   useFocusEffect(
     useCallback(() => {
       if (returning.current) {
@@ -305,14 +318,17 @@ function SearchRoute({
   const hasMore =
     state.page?.hasMore ||
     (state.offline && state.hits.length < state.offline.hits.length);
+  const relatedIncomplete =
+    state.page?.coverage.status === "limited" &&
+    (state.page.coverage.semantic !== "ok" ||
+      state.page.coverage.unembeddedSaves > 0);
   const refresh = () => {
     controller.closePreview();
     controller.retry();
   };
   if (isLoading || !user || state.phase === "auth")
     return (
-      <SafeAreaView style={[styles.fill, { backgroundColor: colors.bg }]}>
-        <TopBar title="Search" onBack={back} />
+      <AppShell title="Search">
         <View style={styles.body}>
           <Copy heading>
             {isLoading
@@ -329,7 +345,7 @@ function SearchRoute({
             />
           ) : null}
         </View>
-      </SafeAreaView>
+      </AppShell>
     );
   return (
     <SafeAreaView
@@ -350,15 +366,8 @@ function SearchRoute({
         <SearchHeader
           onReady={() => setHeaderReady(true)}
           inputRef={input}
-          filtersRef={filtersButton}
           onBack={back}
-          backLabel={fromHome ? "Back to Home" : "Go back"}
-          onFilters={() => {
-            Keyboard.dismiss();
-            setFilters({ ...state.scope });
-            void controller.loadFacets();
-          }}
-          filterCount={filterCount}
+          from={from}
           progress={progress}
         />
         <Animated.View style={[styles.fill, contentStyle]}>
@@ -388,7 +397,16 @@ function SearchRoute({
             contentContainerStyle={styles.body}
             ListHeaderComponent={
               <View style={{ gap: space.s2 }}>
-                {filterCount ? <SearchFilterChips /> : null}
+                {state.phase !== "idle" || filterCount ? (
+                  <SearchFilterBar
+                    filtersRef={filtersButton}
+                    onFilters={() => {
+                      Keyboard.dismiss();
+                      setFilters({ ...state.scope });
+                      void controller.loadFacets();
+                    }}
+                  />
+                ) : null}
                 {changedDraft ? (
                   <Copy>
                     Showing matches for “{state.intent!.query}”. Submit your new
@@ -433,7 +451,7 @@ function SearchRoute({
                   </View>
                 ) : null}
                 {state.phase === "loading" ? (
-                  <Copy>Finding your saves…</Copy>
+                  <SearchLoading reducedMotion={reducedMotion} />
                 ) : null}
                 {state.error ? (
                   <View style={styles.notice}>
@@ -467,29 +485,18 @@ function SearchRoute({
                     ) : null}
                   </View>
                 ) : null}
-                {state.page?.coverage.status === "limited" ? (
-                  <View style={styles.notice}>
-                    <Copy heading>Search is limited</Copy>
-                    <Copy>
-                      Literal: {state.page.coverage.literal}. Related:{" "}
-                      {state.page.coverage.semantic}.{" "}
-                      {state.page.coverage.unembeddedSaves} saves lack current
-                      semantic coverage.
-                    </Copy>
-                    <Control title="Retry Find" onPress={refresh} />
+                {state.page && state.page.coverage.literal !== "ok" ? (
+                  <View style={local.incomplete}>
+                    <View style={styles.fill}>
+                      <Copy>
+                        Some saves could not be searched in full, so matches may
+                        be missing.
+                      </Copy>
+                    </View>
+                    <Control title="Try again" onPress={refresh} />
                   </View>
                 ) : null}
                 {state.phase === "idle" ? <SearchSuggestions /> : null}
-                {state.phase === "ready" && state.hits.length > 0 ? (
-                  <SearchMatchHeader
-                    partial={
-                      !!hasMore || state.page?.coverage.status === "limited"
-                    }
-                    changedDraft={changedDraft}
-                    canAsk={canAsk}
-                    onShowAnswer={() => setShowAnswer(true)}
-                  />
-                ) : null}
                 {activeAsk && !answerVisible ? (
                   <Control
                     title="Stop answer"
@@ -538,14 +545,36 @@ function SearchRoute({
               </View>
             }
             ListFooterComponent={
-              <View style={{ gap: space.s3, paddingVertical: space.s5 }}>
-                {hasMore ? (
+              <View
+                style={{
+                  gap: space.s3,
+                  paddingTop: space.s5,
+                  paddingBottom: state.hits.length ? ASK_DOCK_SPACE : space.s5,
+                }}
+              >
+                {state.phase === "ready" && state.hits.length ? (
+                  <Text
+                    style={[
+                      textStyle("meta"),
+                      { color: colors.fgTertiary, textAlign: "center" },
+                    ]}
+                  >
+                    {state.hits.length}{" "}
+                    {state.hits.length === 1 ? "match" : "matches"}
+                    {hasMore || state.page?.coverage.status === "limited"
+                      ? " loaded"
+                      : ""}
+                    {relatedIncomplete
+                      ? "\nRelated matches are still being prepared."
+                      : ""}
+                  </Text>
+                ) : null}
+                {state.pageLoading ? (
+                  <SearchLoading more reducedMotion={reducedMotion} />
+                ) : hasMore ? (
                   <Control
-                    title={
-                      state.pageLoading ? "Loading more…" : "Load more matches"
-                    }
+                    title="Load more matches"
                     disabled={
-                      state.pageLoading ||
                       state.error === "RESULTS_CHANGED" ||
                       state.error === "CURSOR_EXPIRED"
                     }
@@ -563,6 +592,10 @@ function SearchRoute({
               </View>
             }
           />
+          <SearchAskDock
+            canAsk={canAsk}
+            onShowAnswer={() => setShowAnswer(true)}
+          />
         </Animated.View>
       </KeyboardAvoidingView>
       <SearchSheets
@@ -579,5 +612,11 @@ function SearchRoute({
 }
 const local = StyleSheet.create({
   empty: { alignItems: "center", paddingVertical: space.s7, gap: space.s3 },
+  incomplete: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: space.s3,
+    paddingVertical: space.s3,
+  },
   symbol: { padding: space.s3, borderRadius: radius.md },
 });

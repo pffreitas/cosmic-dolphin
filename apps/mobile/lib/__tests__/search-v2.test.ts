@@ -2,6 +2,7 @@ import {
   AskDecoder,
   SearchFailure,
   searchClient,
+  searchFailure,
   streamAsk,
 } from "../search-v2";
 import { supabase } from "../supabase";
@@ -305,4 +306,216 @@ it("passes a real AbortSignal to the generated streaming endpoint and cancels th
   expect(client.searchV2AskV2Raw.mock.calls[0][1]).toEqual({ signal });
   expect(cancel).toHaveBeenCalled();
   expect(releaseLock).toHaveBeenCalled();
+});
+
+describe("Expo search transport", () => {
+  const ask = {
+    runId,
+    intent: start.intent,
+    dateAnchor: new Date(start.dateAnchor),
+    ownerRevision: "1",
+  };
+
+  beforeEach(() => {
+    (expoFetch as jest.Mock).mockReset();
+    (supabase.auth.getSession as jest.Mock).mockResolvedValue({
+      data: { session: { user: { id: "owner-a" }, access_token: "secret" } },
+    });
+  });
+
+  function nativeResponse(status: number, json: () => unknown, headers = {}) {
+    return {
+      status,
+      json: jest.fn(json),
+      headers: new Headers(headers),
+      clone: jest.fn(() => {
+        throw new Error("Not implemented");
+      }),
+    };
+  }
+
+  it("maps a generated Find rejection and permits explicit retry", async () => {
+    const response = nativeResponse(
+      429,
+      async () => ({ code: "RATE_LIMITED", retryAfterSeconds: 8 }),
+      { "retry-after": "12" },
+    );
+    const fetch = expoFetch as jest.Mock;
+    fetch.mockResolvedValueOnce(response).mockResolvedValueOnce(
+      nativeResponse(200, async () => ({
+        intent: start.intent,
+        hits: [],
+      })),
+    );
+    const { signal } = new AbortController();
+    const client = await searchClient("owner-a", signal, () => true);
+    const query = () =>
+      client.searchV2Query(
+        {
+          searchQueryRequestV2: {
+            intent: start.intent,
+            mode: "hybrid",
+            limit: 20,
+          },
+        },
+        { signal },
+      );
+
+    await expect(query().catch(searchFailure)).resolves.toMatchObject({
+      code: "RATE_LIMITED",
+      retryAfter: 12,
+    });
+    expect(response.clone).not.toHaveBeenCalled();
+    expect(response.json).toHaveBeenCalledTimes(1);
+    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(fetch).toHaveBeenLastCalledWith(
+      expect.stringMatching(/\/api\/v1\/search\/v2\/query$/),
+      expect.objectContaining({
+        method: "POST",
+        signal,
+        headers: expect.objectContaining({
+          Authorization: "Bearer secret",
+          "Content-Type": "application/json",
+        }),
+        body: expect.any(String),
+      }),
+    );
+    await expect(query()).resolves.toMatchObject({ hits: [] });
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
+
+  it.each([
+    {
+      status: 401,
+      json: () => {
+        throw new Error("sync read failed");
+      },
+      code: "AUTH_REQUIRED",
+    },
+    {
+      status: 429,
+      json: async () => {
+        throw new SyntaxError("invalid JSON");
+      },
+      code: "RATE_LIMITED",
+    },
+    { status: 503, json: async () => null, code: "SEARCH_UNAVAILABLE" },
+    {
+      status: 503,
+      json: async () => ({ code: 123 }),
+      code: "SEARCH_UNAVAILABLE",
+    },
+    { status: 504, json: async () => ({}), code: "SEARCH_TIMEOUT" },
+  ])(
+    "maps HTTP $status to $code when the body provides no code",
+    async ({ status, json, code }) => {
+      await expect(
+        searchFailure({ response: nativeResponse(status, json) }),
+      ).resolves.toMatchObject({ code });
+    },
+  );
+
+  it("uses valid retry seconds from the body if the header is invalid", async () => {
+    const response = nativeResponse(
+      429,
+      async () => ({
+        code: "RATE_LIMITED",
+        retryAfterSeconds: 8,
+      }),
+      { "retry-after": "-1" },
+    );
+    await expect(searchFailure({ response })).resolves.toMatchObject({
+      code: "RATE_LIMITED",
+      retryAfter: 8,
+    });
+  });
+
+  it("maps a non-2xx Ask without reading it as SSE", async () => {
+    const response = nativeResponse(409, async () => ({
+      code: "RESULTS_CHANGED",
+    }));
+    (expoFetch as jest.Mock).mockResolvedValueOnce(response);
+    const { signal } = new AbortController();
+    const client = await searchClient("owner-a", signal, () => true);
+    const onEvent = jest.fn();
+
+    await expect(
+      streamAsk(client, ask, signal, onEvent).catch(searchFailure),
+    ).resolves.toMatchObject({ code: "RESULTS_CHANGED" });
+    expect(onEvent).not.toHaveBeenCalled();
+  });
+
+  it("reads successful Ask responses directly as SSE through the generated client", async () => {
+    const response = nativeResponse(
+      200,
+      () => {
+        throw new Error("SSE was read as JSON");
+      },
+      { "content-type": "text/event-stream" },
+    );
+    const reader = {
+      read: jest
+        .fn()
+        .mockResolvedValueOnce({
+          done: false,
+          value: bytes(
+            frame(start) + frame(sources) + frame(delta) + frame(done),
+          ),
+        })
+        .mockResolvedValueOnce({ done: true }),
+      cancel: jest.fn(async () => {}),
+      releaseLock: jest.fn(),
+    };
+    (expoFetch as jest.Mock).mockResolvedValueOnce({
+      ...response,
+      body: { getReader: () => reader },
+    });
+    const { signal } = new AbortController();
+    const client = await searchClient("owner-a", signal, () => true);
+    const onEvent = jest.fn();
+
+    await streamAsk(client, ask, signal, onEvent);
+    expect(onEvent.mock.calls.map(([event]) => event.event)).toEqual([
+      "start",
+      "sources",
+      "delta",
+      "done",
+    ]);
+    expect(response.json).not.toHaveBeenCalled();
+    expect(response.clone).not.toHaveBeenCalled();
+    expect(reader.releaseLock).toHaveBeenCalled();
+  });
+
+  it.each(["late chunk", "native rejection"])(
+    "classifies an abort while reading with %s",
+    async (readResult) => {
+      const abort = new AbortController();
+      const response = nativeResponse(200, async () => ({}), {
+        "content-type": "text/event-stream",
+      });
+      const reader = {
+        read: jest.fn(async () => {
+          abort.abort();
+          if (readResult === "native rejection")
+            throw new Error("Request cancelled");
+          return { done: false, value: bytes(frame(start)) };
+        }),
+        cancel: jest.fn(async () => {}),
+        releaseLock: jest.fn(),
+      };
+      (expoFetch as jest.Mock).mockResolvedValueOnce({
+        ...response,
+        body: { getReader: () => reader },
+      });
+      const client = await searchClient("owner-a", abort.signal, () => true);
+      const onEvent = jest.fn();
+
+      await expect(
+        streamAsk(client, ask, abort.signal, onEvent),
+      ).rejects.toMatchObject({ code: "CANCELLED" });
+      expect(onEvent).not.toHaveBeenCalled();
+      expect(reader.cancel).toHaveBeenCalled();
+      expect(reader.releaseLock).toHaveBeenCalled();
+    },
+  );
 });

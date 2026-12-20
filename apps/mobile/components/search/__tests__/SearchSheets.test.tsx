@@ -23,7 +23,17 @@ type SheetState = Pick<
   SearchState,
   "draft" | "intent" | "facets" | "filterCount" | "offline"
 > & {
-  hits: Pick<SearchHitV2, "bookmarkId" | "title" | "domain" | "evidence">[];
+  hits: Pick<
+    SearchHitV2,
+    | "bookmarkId"
+    | "title"
+    | "domain"
+    | "evidence"
+    | "collectionPath"
+    | "tags"
+    | "isRead"
+    | "readingTimeMinutes"
+  >[];
   preview?: PreviewState;
 };
 const defaultState: SheetState = {
@@ -87,6 +97,10 @@ function makeHit(n: number): SheetState["hits"][number] {
     bookmarkId: `b${n}`,
     title: `Save ${n}`,
     domain: `example${n}.com`,
+    collectionPath: [{ id: "c", name: "Design" }],
+    tags: ["type"],
+    isRead: false,
+    readingTimeMinutes: n,
     evidence: {
       field: "article",
       origin: "extracted_article",
@@ -199,6 +213,7 @@ it("pages result previews with exact evidence, matching bookmark and token", () 
   };
   const view = render(<Harness />);
   expect(view.getByText("Match 2 of 3")).toBeTruthy();
+  expect(view.getByText("Design · Unread · 2 min · type")).toBeTruthy();
   fireEvent.press(view.getByLabelText("Next match"));
   expect(mockController.preview).toHaveBeenCalledWith(
     "b3",

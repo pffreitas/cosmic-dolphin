@@ -6,6 +6,11 @@ import { useTheme } from "@/hooks/useTheme";
 import { textStyle } from "@/constants/fonts";
 import { radius, space } from "@/constants/theme";
 import { useNativeSearch } from "@/contexts/SearchContext";
+import {
+  excerptSegments,
+  withoutMarkdown,
+  type EvidenceSegment,
+} from "@/lib/search-excerpt";
 export const fieldNames: Record<string, string> = {
   title: "Title",
   url: "URL",
@@ -18,7 +23,6 @@ export const fieldNames: Record<string, string> = {
   content: "Stored content",
 };
 
-export type EvidenceSegment = { text: string; highlight: boolean };
 export function evidenceSegments(
   text: string,
   ranges?: readonly SearchRangeV2[],
@@ -196,6 +200,53 @@ export function SearchCopy({
     </Text>
   );
 }
+/** Where a passage came from. Article text needs no label; generated text always does. */
+const passageLabels: Record<string, string> = {
+  ...fieldNames,
+  generated_summary: "Brief",
+  article: "",
+  content: "",
+  description: "",
+};
+
+const processingLabels: Record<SearchHitV2["processingStatus"], string> = {
+  idle: "Not processed yet",
+  processing: "Processing",
+  failed: "Processing failed",
+  completed: "",
+};
+
+export function hitDetail(hit: SearchHitV2): string {
+  return [
+    hit.collectionPath.map((c) => c.name).join(" / "),
+    hit.isRead ? "Read" : "Unread",
+    hit.readingTimeMinutes ? `${hit.readingTimeMinutes} min` : undefined,
+    ...hit.tags,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
+
+export function HighlightedText({
+  segments,
+}: {
+  segments: readonly EvidenceSegment[];
+}) {
+  const { colors } = useTheme();
+  return segments.map((segment, index) => (
+    <Text
+      key={index}
+      style={
+        segment.highlight
+          ? { backgroundColor: colors.hlBg, color: colors.fg }
+          : undefined
+      }
+    >
+      {segment.text}
+    </Text>
+  ));
+}
+
 export function SearchRow({
   hit,
   open,
@@ -208,24 +259,39 @@ export function SearchRow({
   const { colors } = useTheme();
   const { state, controller } = useNativeSearch();
   const [focused, setFocused] = useState(false);
-  const rejected = state.rejectedEvidenceTokens.has(hit.evidence.evidenceToken);
-  const segments = evidenceSegments(
-    hit.evidence.text,
-    hit.evidence.ranges,
-    hit.match === "literal" ? state.intent?.query : undefined,
+  const { evidence } = hit;
+  const rejected = state.rejectedEvidenceTokens.has(evidence.evidenceToken);
+  const query = hit.match === "literal" ? state.intent?.query : undefined;
+  const inTitle = evidence.field === "title";
+  const passage = evidenceSegments(evidence.text, evidence.ranges, query);
+  const excerpt = excerptSegments(
+    evidence.field === "generated_summary"
+      ? withoutMarkdown(passage, { inline: true })
+      : passage,
   );
-  const detail = [
-    hit.collectionPath.map((c) => c.name).join(" / "),
-    hit.isRead ? "Read" : "Unread",
+  const label = [
+    hit.match === "related" ? "Related" : "",
+    passageLabels[evidence.field] ?? evidence.field,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  const thisYear = hit.savedAt.getFullYear() === new Date().getFullYear();
+  const source = [
+    hit.domain,
+    hit.savedAt.toLocaleDateString(undefined, {
+      month: "short",
+      day: "numeric",
+      year: thisYear ? undefined : "numeric",
+    }),
+    hit.isRead ? "Read" : undefined,
     hit.isArchived ? "Archived" : undefined,
     hit.isPrivateLink ? "Private link" : undefined,
-    hit.processingStatus !== "completed" ? hit.processingStatus : undefined,
-    hit.readingTimeMinutes ? `${hit.readingTimeMinutes} min` : undefined,
+    processingLabels[hit.processingStatus],
   ]
     .filter(Boolean)
     .join(" · ");
   return (
-    <View style={[searchStyles.result, { borderColor: colors.border }]}>
+    <View style={[searchStyles.result, { borderColor: colors.borderStrong }]}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`Open save, ${hit.title}`}
@@ -245,102 +311,62 @@ export function SearchRow({
           },
         ]}
       >
-        <View style={searchStyles.wrap}>
-          {hit.match === "related" ? (
-            <Text style={[textStyle("meta"), { color: colors.accent }]}>
-              Related
-            </Text>
-          ) : null}
+        <View style={searchStyles.source}>
           <Text style={[textStyle("meta"), { color: colors.fgTertiary }]}>
-            {hit.domain} ·{" "}
-            {hit.savedAt.toLocaleDateString(undefined, {
-              month: "short",
-              day: "numeric",
-              year: "numeric",
-            })}
+            {source}
           </Text>
         </View>
         <Text
           accessibilityRole="header"
+          numberOfLines={4}
           style={[searchStyles.title, { color: colors.fg }]}
         >
-          {hit.title}
+          {inTitle && !rejected ? (
+            <HighlightedText
+              segments={evidenceSegments(
+                hit.title,
+                evidence.text === hit.title ? evidence.ranges : undefined,
+                query,
+              )}
+            />
+          ) : (
+            hit.title
+          )}
         </Text>
         {rejected ? (
           <SearchCopy>
             This passage has changed. Refresh results to inspect current
             evidence.
           </SearchCopy>
-        ) : hit.evidence.text ? (
-          <View style={searchStyles.excerpt}>
-            <Text style={[textStyle("label"), { color: colors.accent }]}>
-              {fieldNames[hit.evidence.field] ?? hit.evidence.field}
-            </Text>
-            <Text style={[textStyle("body"), { color: colors.fgSecondary }]}>
-              {segments.map((segment, index) => (
-                <Text
-                  key={index}
-                  style={
-                    segment.highlight
-                      ? {
-                          backgroundColor: colors.hlBg,
-                          borderBottomWidth: 1,
-                          borderBottomColor: colors.hlLine,
-                          color: colors.fg,
-                          fontFamily: "InterSemibold",
-                        }
-                      : undefined
-                  }
-                >
-                  {segment.text}
-                </Text>
-              ))}
-            </Text>
-          </View>
-        ) : (
-          <Text style={[textStyle("label"), { color: colors.accent }]}>
-            {fieldNames[hit.evidence.field] ?? hit.evidence.field}
+        ) : inTitle && !label.startsWith("Related") ? null : (
+          <Text
+            numberOfLines={4}
+            style={[searchStyles.passage, { color: colors.fgSecondary }]}
+          >
+            {label ? (
+              <Text style={[searchStyles.passageLabel, { color: colors.fg }]}>
+                {label}
+              </Text>
+            ) : null}
+            {label && excerpt.length ? "  " : null}
+            <HighlightedText segments={excerpt} />
           </Text>
         )}
       </Pressable>
-      <View style={searchStyles.meta}>
-        <View style={{ flex: 1 }}>
-          {detail ? (
-            <Text style={[textStyle("meta"), { color: colors.fgTertiary }]}>
-              {detail}
-            </Text>
-          ) : null}
-          {hit.tags.length ? (
-            <Text style={[textStyle("meta"), { color: colors.fgTertiary }]}>
-              {hit.tags.join(" · ")}
-            </Text>
-          ) : null}
-        </View>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={`Preview match, ${hit.title}`}
-          onPress={(event) => {
-            rememberControlNode(controller, event);
-            preview();
-          }}
-          style={({ pressed }) => [
-            searchStyles.preview,
-            {
-              opacity: pressed ? 0.7 : 1,
-            },
-          ]}
-        >
-          <Eye color={colors.accent} size={space.s4} />
-          <Text
-            style={[
-              textStyle("bodySm"),
-              { color: colors.accent, fontFamily: "InterSemibold" },
-            ]}
-          >
-            Preview
-          </Text>
-        </Pressable>
-      </View>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`Preview match, ${hit.title}`}
+        onPress={(event) => {
+          rememberControlNode(controller, event);
+          preview();
+        }}
+        style={({ pressed }) => [
+          searchStyles.preview,
+          { opacity: pressed ? 0.6 : 1 },
+        ]}
+      >
+        <Eye color={colors.fgTertiary} size={20} />
+      </Pressable>
       {rejected ? (
         <SearchControl
           title="Refresh results"
@@ -369,24 +395,34 @@ export const searchStyles = StyleSheet.create({
     gap: space.s2,
     alignItems: "center",
   },
-  meta: { flexDirection: "row", alignItems: "center", gap: space.s2 },
   result: {
-    paddingTop: space.s3,
-    paddingBottom: space.s2,
-    gap: space.s1,
-    borderBottomWidth: StyleSheet.hairlineWidth,
+    paddingTop: space.s5,
+    paddingBottom: space.s6,
+    gap: space.s3,
+    borderBottomWidth: 1,
   },
-  title: { fontFamily: "SourceSerifSemibold", fontSize: 21, lineHeight: 27 },
-  rowOpen: { gap: space.s2, paddingVertical: space.s1 },
-  excerpt: { gap: space.s1 },
+  rowOpen: { gap: space.s2 },
+  source: { minHeight: 28, paddingRight: 44, justifyContent: "center" },
+  title: {
+    fontFamily: "SourceSerifSemibold",
+    fontSize: 22,
+    lineHeight: 26,
+    letterSpacing: -0.4,
+  },
+  passage: {
+    fontFamily: "SourceSerif",
+    fontSize: 16.5,
+    lineHeight: 24,
+    marginTop: space.s1,
+  },
+  passageLabel: { fontFamily: "InterSemibold", fontSize: 13 },
   preview: {
-    minHeight: 44,
-    minWidth: 44,
-    paddingVertical: space.s2,
-    flexDirection: "row",
+    position: "absolute",
+    top: space.s4,
+    right: -space.s3,
+    width: 44,
+    height: 44,
     alignItems: "center",
-    gap: space.s2,
-    borderRadius: radius.pill,
     justifyContent: "center",
   },
   notice: { gap: space.s3, padding: space.s4, borderRadius: radius.md },
