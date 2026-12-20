@@ -129,6 +129,40 @@ describe("authenticated Search V2 walking path", () => {
     );
     expect(denied.status).toBe(400);
   });
+  it("counts a save without vectors once and one without readable text never", async () => {
+    const repository = new BookmarkRepositoryImpl(db);
+    const save = async (contents: string[]) => {
+      const row = await repository.create({
+        user_id: foreign,
+        source_url: `https://example.com/${randomUUID()}`,
+        title: "Coverage",
+      } as Parameters<typeof repository.create>[0]);
+      for (const content of contents)
+        await repository.insertScrapedUrlContents(row.id, {
+          title: "Coverage",
+          content,
+          metadata: {},
+        } as Parameters<typeof repository.insertScrapedUrlContents>[1]);
+    };
+    const unembedded = async () => {
+      const response = await post(
+        "/search/v2/query",
+        {
+          intent: parseSearchIntent({ query: "coverage", scope: {} }),
+          mode: "literal",
+          limit: 20,
+        },
+        "walking-foreign",
+      );
+      return SearchPageV2FromJSON(await response.json()).coverage
+        .unembeddedSaves;
+    };
+    await save(["<p> </p>"]);
+    await save([]);
+    expect(await unembedded()).toBe(0);
+    await save(["<p>First fetch.</p>", "<p>Second fetch.</p>"]);
+    expect(await unembedded()).toBe(1);
+  });
   it("rejects lost auth, invalid bounds, and unavailable Ask with typed errors", async () => {
     const missing = await fetch(address + "/search/v2/capabilities");
     expect(missing.status).toBe(401);

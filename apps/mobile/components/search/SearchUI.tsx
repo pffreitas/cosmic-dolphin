@@ -1,7 +1,11 @@
 import React, { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Eye } from "lucide-react-native";
-import type { SearchHitV2, SearchRangeV2 } from "@cosmic-dolphin/api-client";
+import type {
+  SearchCoverageV2,
+  SearchHitV2,
+  SearchRangeV2,
+} from "@cosmic-dolphin/api-client";
 import { useTheme } from "@/hooks/useTheme";
 import { textStyle } from "@/constants/fonts";
 import { radius, space } from "@/constants/theme";
@@ -94,6 +98,19 @@ export function rememberControlNode(
 ) {
   const node = Number(event?.nativeEvent?.target);
   controller.rememberControl(Number.isFinite(node) ? node : undefined);
+}
+
+/** What these results leave out, or nothing when they are complete. */
+export function relatedCoverageNote(
+  coverage?: SearchCoverageV2,
+): string | undefined {
+  if (coverage?.status !== "limited") return undefined;
+  if (coverage.semantic !== "ok")
+    return "Related matches didn't load this time. Search again to include them.";
+  const saves = coverage.unembeddedSaves;
+  if (saves > 0)
+    return `${saves} ${saves === 1 ? "save" : "saves"} can only be found by exact words for now.`;
+  return undefined;
 }
 
 export function searchErrorMessage(error?: string) {

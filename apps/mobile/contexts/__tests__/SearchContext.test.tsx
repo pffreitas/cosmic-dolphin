@@ -581,7 +581,7 @@ it("says in plain words when results are incomplete, and lets the person try aga
     expect(view.getByText(/could not be searched in full/)).toBeTruthy(),
   );
   expect(
-    view.getByText(/1 match loaded Related matches are still/),
+    view.getByText(/1 match loaded 8 saves can only be found by exact words/),
   ).toBeTruthy();
   fireEvent.press(view.getByLabelText("Try again"));
   await waitFor(() => expect(query).toHaveBeenCalledTimes(2));

@@ -546,12 +546,13 @@ export class SearchV2Service {
     if (!ids.length) return 0;
     const result = await sql<{
       count: string;
-    }>`select count(*) from bookmarks b join scraped_url_contents s on s.bookmark_id=b.id
+    }>`select count(*) from (select b.id from bookmarks b join scraped_url_contents s on s.bookmark_id=b.id
       left join lateral(select 1 present from content_chunks c join text_chunks t on t.chunk_id=c.id
         where c.scraped_content_id=s.id and c.source_version=s.search_source_version and c.generation=s.active_chunk_generation
         and t.embedding_model=${this.controls.policy.embeddingModel} and t.embedding is not null
         limit 1) current_generation on true
-      where b.id=any(${ids}::uuid[]) and current_generation.present is null`.execute(
+      where b.id=any(${ids}::uuid[]) and s.search_text is distinct from ''
+      group by b.id having count(current_generation.present)=0) saves`.execute(
       trx,
     );
     return Number(result.rows[0].count);

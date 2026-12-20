@@ -68,7 +68,9 @@ export class ContentChunkRepositoryImpl
   async stageTextGeneration(sourceId: string, text: string, chunks: ChunkResult[], expectedSourceVersion: string, ownerId: string) {
     return this.db.transaction().execute(async trx => {
       const source=await this.lockSource(trx,sourceId,ownerId);
-      if(!source || source.search_source_version!==expectedSourceVersion || source.search_text!==text) throw new SearchWriterSourceConflict();
+      if(!source) throw new SearchWriterSourceConflict("stored text is gone");
+      if(source.search_source_version!==expectedSourceVersion) throw new SearchWriterSourceConflict("stored text has a newer version");
+      if(source.search_text!==text) throw new SearchWriterSourceConflict("readable text is out of date");
       const points=Array.from(text),generation=randomUUID(),chunkIds:string[]=[];
       for(const chunk of chunks) {
         if(chunk.startPosition<0 || chunk.endPosition>points.length || chunk.endPosition<=chunk.startPosition || points.slice(chunk.startPosition,chunk.endPosition).join("")!==chunk.content) throw new Error("Invalid source chunk offsets");

@@ -63,4 +63,25 @@ describe("chunkHtml keeps embedding bounds", () => {
     for (const chunk of chunks) expect(chunk.size).toBeLessThanOrEqual(800);
     expect(chunks.map((chunk) => chunk.content).join(" ")).toContain("word899");
   });
+
+  it.each([
+    ["non-breaking spaces", "\u00a0".repeat(1500)],
+    ["carriage returns", "\r".repeat(1200)],
+    ["a blank run just past the overlap", "\u00a0".repeat(760)],
+  ])("never repeats a piece around %s", (_, blank) => {
+    const words = (from: number) => Array.from({ length: 150 }, (_, n) => `word${from + n}`).join(" ");
+    const text = words(0) + blank + words(150);
+    const points = Array.from(text);
+    const chunks = chunking.chunkHtml(text);
+
+    let covered = 0;
+    for (const [index, chunk] of chunks.entries()) {
+      expect(chunk.index).toBe(index);
+      expect(chunk.endPosition).toBeGreaterThan(covered);
+      expect(points.slice(chunk.startPosition, chunk.endPosition).join("")).toBe(chunk.content);
+      expect(points.slice(covered, chunk.startPosition).join("").trim()).toBe("");
+      covered = chunk.endPosition;
+    }
+    expect(covered).toBe(points.length);
+  });
 });

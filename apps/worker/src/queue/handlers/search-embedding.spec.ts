@@ -151,6 +151,26 @@ test("text that changes while vectors are bought is never published", async () =
   expect(await chunksOf(id)).toHaveLength(0);
 });
 
+test("embeds every stored text of a save that was reprocessed into two", async () => {
+  const owner = randomUUID(),
+    id = await oldSave(owner, null);
+  // Rows this size cannot be updated in place, so cleaning the first text moves
+  // it behind the second, which is what made these saves fail in production.
+  for (const name of ["First", "Second"])
+    await sql`insert into scraped_url_contents(bookmark_id,title,content,metadata)
+      select ${id},${name},'<p>' || ${name}::text || ' ' || string_agg(md5(random()::text),'') || '</p>','{}'
+      from generate_series(1,55)`.execute(db);
+  const result = await service.embedMissing(id, owner);
+  expect(result).toMatchObject({ outcome: "embedded", storedTexts: 2 });
+  const chunks = await chunksOf(id);
+  expect(chunks).toHaveLength(result.chunks);
+  expect(new Set(chunks.map((chunk) => chunk.generation)).size).toBe(2);
+  for (const chunk of chunks) expect(chunk.generation).toBe(chunk.active);
+  expect((await read(id)).updated_at).toEqual(OLD);
+  expect((await service.embedMissing(id, owner)).outcome).toBe("current");
+  expect(bought).toHaveLength(2);
+});
+
 test("only a change to the save itself moves updated_at", async () => {
   const id = await oldSave(randomUUID());
   await sql`update bookmarks set search_document='x',search_document_version=0 where id=${id}`.execute(
@@ -198,6 +218,39 @@ test("the one-time backfill queues only the approved account, hidden until after
   }
   expect(bought).toHaveLength(6);
   await sql`delete from pgmq.q_bookmarks`.execute(db);
+});
+
+test("the retry queues each save the backfill gave up on once", async () => {
+  await sql`delete from pgmq.q_bookmarks`.execute(db);
+  await sql`delete from pgmq.a_bookmarks`.execute(db);
+  const data = { bookmarkId: randomUUID(), userId: randomUUID() };
+  for (const message of [
+    { type: "search_embed_missing", data },
+    { type: "search_embed_missing", data },
+    { type: "search_index_repair", data },
+  ])
+    await sql`select pgmq.archive('bookmarks',(select * from pgmq.send('bookmarks',${JSON.stringify(message)}::jsonb)))`.execute(
+      db,
+    );
+  await sql
+    .raw(
+      readFileSync(
+        join(
+          __dirname,
+          "../../../../../supabase/migrations/20261221000000_search_embedding_retry.sql",
+        ),
+        "utf8",
+      ),
+    )
+    .execute(db);
+  const { rows } = await sql<{ message: any; delay: number }>`
+    select message,round(extract(epoch from vt-enqueued_at))::int as delay
+    from pgmq.q_bookmarks`.execute(db);
+  expect(rows).toEqual([
+    { message: { type: "search_embed_missing", data }, delay: 1800 },
+  ]);
+  await sql`delete from pgmq.q_bookmarks`.execute(db);
+  await sql`delete from pgmq.a_bookmarks`.execute(db);
 });
 
 test("a malformed message is refused without a retry", async () => {

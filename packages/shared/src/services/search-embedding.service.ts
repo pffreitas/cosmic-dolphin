@@ -2,7 +2,8 @@ import { Kysely, sql } from "kysely";
 import type { Database } from "../database/schema";
 import type { ContentChunkRepository } from "../repositories/content-chunk.repository";
 import {
-  captureSearchWriterFence,
+  markCurrentSearchWriter,
+  rebuildSearchProjection,
   SearchWriterSourceConflict,
 } from "../repositories/search-projection";
 import { ChunkingService, ChunkingServiceImpl } from "./chunking.service";
@@ -17,6 +18,8 @@ export interface SearchEmbeddingResult {
   outcome: "embedded" | "current" | "no_text" | "processing" | "missing";
   chunks: number;
   tokens?: number;
+  /** Set when reprocessing left the save with more than one stored text. */
+  storedTexts?: number;
 }
 
 /**
@@ -38,14 +41,12 @@ export class SearchEmbeddingService {
     signal?: AbortSignal,
   ): Promise<SearchEmbeddingResult> {
     const model = this.embeddingService.getModelId();
-    const source = await this.db
+    const rows = await this.db
       .selectFrom("bookmarks as b")
       .leftJoin("scraped_url_contents as s", "s.bookmark_id", "b.id")
       .select([
-        "b.source_url",
         "b.processing_status",
         "s.id",
-        "s.content",
         sql<boolean>`exists(select 1 from content_chunks c join text_chunks t on t.chunk_id=c.id
           where c.scraped_content_id=s.id and c.source_version=s.search_source_version
           and c.generation=s.active_chunk_generation and t.embedding_model=${model}
@@ -53,28 +54,41 @@ export class SearchEmbeddingService {
       ])
       .where("b.id", "=", bookmarkId)
       .where("b.user_id", "=", ownerId)
-      .executeTakeFirst();
-    if (!source) return { outcome: "missing", chunks: 0 };
-    if (source.current) return { outcome: "current", chunks: 0 };
-    if (source.processing_status === "processing")
+      .orderBy("s.id")
+      .execute();
+    if (!rows.length) return { outcome: "missing", chunks: 0 };
+    if (rows.every((row) => row.current)) return { outcome: "current", chunks: 0 };
+    if (rows[0].processing_status === "processing")
       return { outcome: "processing", chunks: 0 };
 
-    const pieces = this.chunkingService.chunkHtml(source.content ?? "");
-    if (!source.id || pieces.length === 0)
-      return { outcome: "no_text", chunks: 0 };
+    const result: SearchEmbeddingResult = { outcome: "no_text", chunks: 0 };
+    if (rows.length > 1) result.storedTexts = rows.length;
+    for (const { id, current } of rows) {
+      if (!id || current) continue;
+      const bought = await this.embedText(id, bookmarkId, ownerId, model, signal);
+      if (!bought) continue;
+      result.outcome = "embedded";
+      result.chunks += bought.chunks;
+      result.tokens = (result.tokens ?? 0) + bought.tokens;
+    }
+    return result;
+  }
 
-    const fence = await captureSearchWriterFence(
-      this.db,
-      bookmarkId,
-      ownerId,
-      source.source_url,
-    );
-    if (!fence.sourceVersion) throw new SearchWriterSourceConflict();
+  private async embedText(
+    sourceId: string,
+    bookmarkId: string,
+    ownerId: string,
+    model: string,
+    signal?: AbortSignal,
+  ): Promise<{ chunks: number; tokens: number } | null> {
+    const source = await this.prepare(sourceId, bookmarkId, ownerId);
+    const pieces = this.chunkingService.chunkHtml(source.content);
+    if (!pieces.length) return null;
     const staged = await this.chunkRepository.stageTextGeneration(
-      source.id,
-      this.chunkingService.stripHtml(source.content ?? ""),
+      sourceId,
+      source.text,
       pieces,
-      fence.sourceVersion,
+      source.version,
       ownerId,
     );
     try {
@@ -89,23 +103,67 @@ export class SearchEmbeddingService {
           model,
         );
       const published = await this.chunkRepository.publishTextGeneration(
-        source.id,
+        sourceId,
         staged.sourceVersion,
         staged.generation,
         model,
         pieces.length,
         ownerId,
       );
-      if (!published) throw new SearchWriterSourceConflict();
+      if (!published)
+        throw new SearchWriterSourceConflict("the vectors were refused");
       return {
-        outcome: "embedded",
         chunks: pieces.length,
-        tokens: embeddings.usage?.totalTokens,
+        tokens: embeddings.usage?.totalTokens ?? 0,
       };
     } catch (error) {
-      await this.discard(source.id, staged.generation).catch(() => {});
+      await this.discard(sourceId, staged.generation).catch(() => {});
       throw error;
     }
+  }
+
+  /**
+   * Stores the readable text the vectors must match. The search projection
+   * cleans one stored text per save, but reprocessing used to add a second.
+   */
+  private async prepare(
+    sourceId: string,
+    bookmarkId: string,
+    ownerId: string,
+  ): Promise<{ content: string; text: string; version: string }> {
+    return this.db.transaction().execute(async (trx) => {
+      await markCurrentSearchWriter(trx);
+      const owned = await trx
+        .selectFrom("bookmarks")
+        .select("search_document_version")
+        .where("id", "=", bookmarkId)
+        .where("user_id", "=", ownerId)
+        .forUpdate()
+        .executeTakeFirst();
+      const source = await trx
+        .selectFrom("scraped_url_contents")
+        .select(["content", "search_text", "search_source_version"])
+        .where("id", "=", sourceId)
+        .where("bookmark_id", "=", bookmarkId)
+        .forUpdate()
+        .executeTakeFirst();
+      if (!owned || !source)
+        throw new SearchWriterSourceConflict("stored text is gone");
+      const text = this.chunkingService.stripHtml(source.content);
+      let version = source.search_source_version;
+      if (source.search_text !== text)
+        version = (
+          await trx
+            .updateTable("scraped_url_contents")
+            .set({ search_text: text })
+            .where("id", "=", sourceId)
+            .returning("search_source_version")
+            .executeTakeFirstOrThrow()
+        ).search_source_version;
+      if (source.search_text !== text || owned.search_document_version === 0)
+        await rebuildSearchProjection(trx, bookmarkId);
+      return { content: source.content, text, version };
+    });
   }
 
   /** A retry stages its own generation, so a failed one must not linger. */
