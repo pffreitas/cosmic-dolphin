@@ -76,6 +76,7 @@ describe.skipIf(!enabled)("monitor SQL against migrated schema", () => {
   test("Search repair deliveries stay outside capture backlog and malformed-message counts", async () => {
     const id = await bookmark({ status: "completed", completedAgo: 30 });
     await message({ body: { type: "search_index_repair", data: { bookmarkId: id, userId: USER } }, enqueuedAgo: 600, visibleForSeconds: 600, readCt: 2 });
+    await message({ body: { type: "search_embed_missing", data: { bookmarkId: id, userId: USER } }, enqueuedAgo: 600, visibleForSeconds: 600, readCt: 2 });
     const before = await admin.unsafe("select msg_id,message from pgmq.q_bookmarks order by msg_id");
     const facts = await observe();
     expect(facts.queue.visible).toBe(0);

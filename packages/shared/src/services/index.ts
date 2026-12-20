@@ -17,6 +17,7 @@ export * from "./processing-budget.service";
 export * from "./bookmark.model-ids";
 export * from "./chunking.service";
 export * from "./embedding.service";
+export * from "./search-embedding.service";
 export * from "./search.service";
 export * from "./reading.service";
 export * from "./social.service";
