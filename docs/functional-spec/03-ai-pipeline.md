@@ -31,7 +31,8 @@ Search never buys vectors by itself. When an approved one-time backfill is neede
 stored text only, skips saves that already have current vectors, and changes neither the save's status
 nor its feed dates. Migrations run before the new worker is deployed, so hide messages of a type the live
 worker does not know until after the deploy; `20261220000000_search_embedding_backfill.sql` is the example.
-Reprocessing used to add a second stored text to a save; the job embeds each one. Search counts a save
+The job refreshes the readable text before embedding it, and embeds each stored text, because nothing in
+the schema limits a save to one. Search counts a save
 as missing vectors only when it has readable text and none of its stored texts has current vectors.
 
 Phases are sequential and each is independently retryable. A failure in `summarise` does not prevent

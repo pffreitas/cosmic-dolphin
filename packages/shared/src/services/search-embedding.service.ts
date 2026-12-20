@@ -18,7 +18,7 @@ export interface SearchEmbeddingResult {
   outcome: "embedded" | "current" | "no_text" | "processing" | "missing";
   chunks: number;
   tokens?: number;
-  /** Set when reprocessing left the save with more than one stored text. */
+  /** Set when the save has more than one stored text. */
   storedTexts?: number;
 }
 
@@ -124,7 +124,7 @@ export class SearchEmbeddingService {
 
   /**
    * Stores the readable text the vectors must match. The search projection
-   * cleans one stored text per save, but reprocessing used to add a second.
+   * cleans one stored text per save, but the schema allows more.
    */
   private async prepare(
     sourceId: string,

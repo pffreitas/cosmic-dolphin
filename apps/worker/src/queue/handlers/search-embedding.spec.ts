@@ -151,11 +151,11 @@ test("text that changes while vectors are bought is never published", async () =
   expect(await chunksOf(id)).toHaveLength(0);
 });
 
-test("embeds every stored text of a save that was reprocessed into two", async () => {
+test("embeds every stored text of a save that has two", async () => {
   const owner = randomUUID(),
     id = await oldSave(owner, null);
   // Rows this size cannot be updated in place, so cleaning the first text moves
-  // it behind the second, which is what made these saves fail in production.
+  // it behind the second, and the job then kept picking the uncleaned one.
   for (const name of ["First", "Second"])
     await sql`insert into scraped_url_contents(bookmark_id,title,content,metadata)
       select ${id},${name},'<p>' || ${name}::text || ' ' || string_agg(md5(random()::text),'') || '</p>','{}'
