@@ -4,15 +4,13 @@ import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import type { Collection } from "@cosmic-dolphin/api-client";
 import { BookmarkCard } from "@/components/BookmarkCard";
 import { CaptureStatus } from "@/components/CaptureStatus";
-import { TopBarAction } from "@/components/TopBar";
-import { useNativeSearch } from "@/contexts/SearchContext";
+import { AppShell } from "@/components/AppShell";
 import {
   Button,
   EmptyState,
   layout,
   Notice,
   PageHeading,
-  Screen,
   Segments,
   Sheet,
   SkeletonRows,
@@ -26,7 +24,6 @@ import { textStyle } from "@/constants/fonts";
 import { space } from "@/constants/theme";
 export default function LibraryScreen() {
   const router = useRouter();
-  const { controller: search } = useNativeSearch();
   const { colors } = useTheme();
   const params = useLocalSearchParams<{
     collectionId?: string;
@@ -90,18 +87,7 @@ export default function LibraryScreen() {
     }
   };
   return (
-    <Screen
-      title="Library"
-      appearance="starfield"
-      actions={
-        <TopBarAction
-          appearance="starfield"
-          icon="search-outline"
-          label="Search all your saves"
-          onPress={() => { search.fresh(); router.push("/search"); }}
-        />
-      }
-    >
+    <AppShell place="library" contained>
       <FlatList
         data={data.bookmarks}
         keyExtractor={(bookmark) => bookmark.id}
@@ -318,6 +304,6 @@ export default function LibraryScreen() {
           </>
         )}
       </Sheet>
-    </Screen>
+    </AppShell>
   );
 }

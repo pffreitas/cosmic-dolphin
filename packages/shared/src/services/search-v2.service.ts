@@ -91,6 +91,11 @@ type Snapshot = {
   revision: string;
   collections: { id: string; name: string; parent_id: string | null }[];
 };
+// Saves without a current projection are matched in process, sharing the API's
+// event loop. Their article bodies are parsed only within this allowance.
+const UNINDEXED_SCAN_MS = 800;
+const UNINDEXED_SCAN_BATCH = 16;
+type LiteralMatches = { rows: ScopeRow[]; complete: boolean };
 const strip = new ChunkingServiceImpl();
 const cancellationPools = new Map<string, Pool>();
 
@@ -351,6 +356,7 @@ export class SearchV2Service {
     trx: Transaction<Database>,
     owner: string,
     ids: string[],
+    withBody = true,
   ): Promise<ScopeRow[]> {
     if (!ids.length) return [];
     return trx
@@ -358,12 +364,14 @@ export class SearchV2Service {
       .leftJoin("scraped_url_contents as s", "s.bookmark_id", "b.id")
       .selectAll("b")
       .select([
-        "s.content as body",
-        "s.search_text as canonical_text",
+        (withBody ? sql<string | null>`s.content` : sql<null>`null`).as("body"),
+        (withBody ? sql<string | null>`s.search_text` : sql<null>`null`).as(
+          "canonical_text",
+        ),
         "s.search_source_version as source_version",
         "s.search_origin as origin",
         "s.active_chunk_generation as active_generation",
-        sql<boolean>`coalesce(s.content,'')<>''`.as("has_body"),
+        sql<boolean>`coalesce(octet_length(s.content),0)>0`.as("has_body"),
       ])
       .where("b.user_id", "=", owner)
       .where("b.id", "in", ids)
@@ -375,11 +383,13 @@ export class SearchV2Service {
     snapshot: Snapshot,
     intent: SearchIntentV2,
     signal: AbortSignal,
-  ): Promise<ScopeRow[]> {
-    if (!snapshot.rows.length) return [];
+    scanBodiesUntil: number,
+  ): Promise<LiteralMatches> {
+    if (!snapshot.rows.length) return { rows: [], complete: true };
     const terms = normalizeSearchText(intent.query).split(/\s+/u),
       ids = snapshot.rows.map((row) => row.id);
-    if (terms.some((term) => term.includes("\0"))) return [];
+    if (terms.some((term) => term.includes("\0")))
+      return { rows: [], complete: true };
     const exact = sql.join(
       terms.map((term) => sql`position(${term} in b.search_document)>0`),
       sql` and `,
@@ -411,24 +421,63 @@ export class SearchV2Service {
       await sql`release savepoint literal_acceleration`.execute(trx);
     }
     const matches = new Set(rows.rows.map((row) => row.id));
-    const dirty = snapshot.rows
+    const unindexed = snapshot.rows
       .filter((row) => row.search_document_version !== 1)
+      .sort(tie)
       .map((row) => row.id);
-    for (let offset = 0; offset < dirty.length; offset += 128) {
-      check(signal);
-      for (const row of await this.hydrate(
-        trx,
-        owner,
-        dirty.slice(offset, offset + 128),
-      )) {
-        const fields = searchFields(row).map((field) =>
-          normalizeSearchText(field.text),
-        );
-        if (terms.every((term) => fields.some((field) => field.includes(term))))
-          matches.add(row.id);
+    const complete = await this.unindexedMatches(
+      trx,
+      owner,
+      unindexed,
+      terms,
+      matches,
+      signal,
+      scanBodiesUntil,
+    );
+    return {
+      rows: snapshot.rows.filter((row) => matches.has(row.id)).sort(tie),
+      complete,
+    };
+  }
+  /**
+   * Adds matching saves that have no current projection. Returns false when the
+   * allowance ended before every article body was read; body-only matches are
+   * then withheld, so each page of a continued search ranks the same saves.
+   */
+  private async unindexedMatches(
+    trx: Transaction<Database>,
+    owner: string,
+    ids: string[],
+    terms: string[],
+    matches: Set<string>,
+    signal: AbortSignal,
+    scanBodiesUntil: number,
+  ): Promise<boolean> {
+    const matchesTerms = (row: ScopeRow) => {
+      const fields = searchFields(row).map((field) =>
+        normalizeSearchText(field.text),
+      );
+      return terms.every((term) => fields.some((field) => field.includes(term)));
+    };
+    const bodies: string[] = [];
+    for (const row of await this.hydrate(trx, owner, ids, false)) {
+      if (matchesTerms(row)) matches.add(row.id);
+      else if (row.has_body) bodies.push(row.id);
+    }
+    const found: string[] = [];
+    for (let at = 0; at < bodies.length; at += UNINDEXED_SCAN_BATCH) {
+      if (Date.now() >= scanBodiesUntil) return false;
+      const batch = bodies.slice(at, at + UNINDEXED_SCAN_BATCH);
+      for (const row of await this.hydrate(trx, owner, batch)) {
+        // Parsing is synchronous: yield so deadlines and other requests run.
+        await new Promise((resolve) => setImmediate(resolve));
+        check(signal);
+        if (Date.now() >= scanBodiesUntil) return false;
+        if (matchesTerms(row)) found.push(row.id);
       }
     }
-    return snapshot.rows.filter((row) => matches.has(row.id)).sort(tie);
+    for (const id of found) matches.add(id);
+    return true;
   }
   private async semantic(
     trx: Transaction<Database>,
@@ -722,23 +771,39 @@ export class SearchV2Service {
       if (cursor && cursor.revision !== snapshot.revision)
         throw new SearchV2Error("RESULTS_CHANGED", 409, true);
       let literal: ScopeRow[] = [];
-      let literalStatus: SearchCoverageV2["literal"] = "ok";
-      if (cursor && Array.isArray(cursor.arms) && cursor.arms[0] === "failed")
-        literalStatus = "failed";
+      const priorLiteral = Array.isArray(cursor?.arms)
+        ? cursor.arms[0]
+        : undefined;
+      let literalArm: "ok" | "partial" | "failed" = "ok";
+      if (priorLiteral === "failed") literalArm = "failed";
       else {
         await sql`savepoint literal_arm`.execute(trx);
         try {
-          literal = await this.literal(trx, owner, snapshot, intent, signal);
+          const found = await this.literal(
+            trx,
+            owner,
+            snapshot,
+            intent,
+            signal,
+            // A continuation must repeat the first page's coverage.
+            priorLiteral === "partial"
+              ? 0
+              : priorLiteral === "ok"
+                ? findDeadline
+                : Math.min(Date.now() + UNINDEXED_SCAN_MS, findDeadline),
+          );
+          literal = found.rows;
+          if (!found.complete) literalArm = "partial";
           await sql`release savepoint literal_arm`.execute(trx);
         } catch (error) {
           await sql`rollback to savepoint literal_arm`.execute(trx);
           await sql`release savepoint literal_arm`.execute(trx);
           check(signal);
-          literalStatus = "failed";
+          literalArm = "failed";
         }
       }
       const coverage: SearchCoverageV2 = {
-        literal: literalStatus,
+        literal: literalArm === "ok" ? "ok" : "failed",
         semantic: options.mode === "literal" ? "not_requested" : "unavailable",
         unembeddedSaves: await this.unembedded(trx, snapshot.rows),
         status: "complete",
@@ -807,7 +872,7 @@ export class SearchV2Service {
           );
         }
       }
-      if (coverage.literal === "failed" && coverage.semantic !== "ok")
+      if (literalArm === "failed" && coverage.semantic !== "ok")
         throw new SearchV2Error("SEARCH_UNAVAILABLE", 503, true);
       coverage.status =
         coverage.literal === "failed" ||
@@ -816,7 +881,7 @@ export class SearchV2Service {
         (options.mode === "hybrid" && coverage.unembeddedSaves > 0)
           ? "limited"
           : "complete";
-      if (cursor && !same(cursor.arms, [coverage.literal, coverage.semantic]))
+      if (cursor && !same(cursor.arms, [literalArm, coverage.semantic]))
         throw new SearchV2Error("RESULTS_CHANGED", 409, true);
       const ranked = new Map<string, Ranked>();
       literal.forEach((row, index) =>
@@ -922,7 +987,7 @@ export class SearchV2Service {
           stamp: this.policyStamp(),
           model: this.controls.policy.embeddingModel,
           index: 1,
-          arms: [coverage.literal, coverage.semantic],
+          arms: [literalArm, coverage.semantic],
           position: offset + page.returnedCount,
           limit,
           ...(bytes ? { vector: bytes } : {}),

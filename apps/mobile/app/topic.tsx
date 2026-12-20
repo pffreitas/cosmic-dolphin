@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { ScrollView, Text } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
+import { AppShell } from "@/components/AppShell";
 import {
-  Screen,
   PageHeading,
   layout,
   EmptyState,
@@ -71,7 +71,7 @@ export default function TopicScreen() {
     };
   }, [id, userId, attempt]);
   return (
-    <Screen title="For you" onBack={() => router.back()}>
+    <AppShell contained>
       <ScrollView contentContainerStyle={layout.content}>
         {loading ? (
           <SkeletonRows />
@@ -131,6 +131,6 @@ export default function TopicScreen() {
           </>
         )}
       </ScrollView>
-    </Screen>
+    </AppShell>
   );
 }

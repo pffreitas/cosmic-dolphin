@@ -9,6 +9,8 @@ import {
   AccessibilityInfo,
   FlatList,
   Keyboard,
+  Pressable,
+  StyleSheet,
   Text,
   TextInput,
   View,
@@ -19,16 +21,21 @@ import type {
   SearchFacetItemV2,
   SearchScopeV2,
 } from "@cosmic-dolphin/api-client";
+import { ChevronRight } from "lucide-react-native";
 import { Sheet } from "@/components/ui/Signal";
 import { useNativeSearch } from "@/contexts/SearchContext";
 import { useTheme } from "@/hooks/useTheme";
 import { textStyle } from "@/constants/fonts";
 import { radius, space } from "@/constants/theme";
-import { globalSearchScope } from "@/lib/search-history";
+import { globalSearchScope, normalizeSearchQuery } from "@/lib/search-history";
+import { withoutMarkdown } from "@/lib/search-excerpt";
 import {
   SearchControl as Control,
   SearchCopy as Copy,
   fieldNames,
+  evidenceSegments,
+  HighlightedText,
+  hitDetail,
   searchStyles as styles,
   searchErrorMessage,
 } from "./SearchUI";
@@ -46,14 +53,23 @@ const fields: Record<FilterField, string> = {
   dateRange: "Saved date",
   archive: "Archive",
 };
+const rowFields: FilterField[] = [
+  "collectionId",
+  "tag",
+  "dateRange",
+  "archive",
+];
+const readOptions: {
+  label: string;
+  value: NonNullable<SearchScopeV2["readStatus"]>;
+}[] = [
+  { label: "Any", value: "all" },
+  { label: "Unread", value: "unread" },
+  { label: "Read", value: "read" },
+];
 const fixedChoices: Partial<
   Record<FilterField, { label: string; patch: Partial<SearchScopeV2> }[]>
 > = {
-  readStatus: [
-    { label: "Any read state", patch: { readStatus: "all" } },
-    { label: "Unread", patch: { readStatus: "unread" } },
-    { label: "Read", patch: { readStatus: "read" } },
-  ],
   dateRange: [
     { label: "Any time", patch: { dateRange: "any" } },
     { label: "Past week", patch: { dateRange: "week" } },
@@ -68,7 +84,7 @@ const fixedChoices: Partial<
 };
 const choiceLabel = (item: SearchFacetItemV2) =>
   item.path?.join(" / ") || item.label;
-const emptyChoices:readonly SearchFacetItemV2[]=[];
+const emptyChoices: readonly SearchFacetItemV2[] = [];
 function FiltersSheet({
   filters,
   setFilters,
@@ -83,9 +99,15 @@ function FiltersSheet({
     dimensions = useWindowDimensions();
   const [selector, setSelector] = useState<FilterField>(),
     [query, setQuery] = useState("");
+  const [focusedRead, setFocusedRead] =
+    useState<(typeof readOptions)[number]["value"]>();
   const deferred = useDeferredValue(query.normalize("NFC").toLowerCase());
   const fieldNodes = useRef<Partial<Record<FilterField, View | null>>>({});
-  const visible=Boolean(filters);
+  const visible = Boolean(filters);
+  useEffect(() => {
+    controller.previewFilterCount(filters);
+    return () => controller.previewFilterCount();
+  }, [controller, filters]);
   useEffect(() => {
     if (!visible) {
       setSelector(undefined);
@@ -147,27 +169,38 @@ function FiltersSheet({
   };
   const large = selector === "collectionId" || selector === "tag";
   const footer = filters ? (
-    <View style={{ flexDirection: "row", gap: space.s2 }}>
-      <View style={{ flex: 1 }}>
-        <Control
-          title="Apply filters"
-          primary
+    <View style={{ gap: space.s3 }}>
+      {state.filterCount !== undefined ? (
+        <Text
+          accessibilityLiveRegion="polite"
+          style={[textStyle("bodySm"), { color: colors.fgSecondary }]}
+        >
+          {state.filterCount} {state.filterCount === 1 ? "match" : "matches"}{" "}
+          for these filters
+        </Text>
+      ) : null}
+      <View style={{ flexDirection: "row", gap: space.s2 }}>
+        <View style={{ flex: 1 }}>
+          <Control
+            title="Apply filters"
+            primary
             disabled={false}
-          onPress={() => {
-            Keyboard.dismiss();
-            controller.apply(filters);
-            closeFilters();
-          }}
-        />
-      </View>
-      <View style={{ flex: 1 }}>
-        <Control
-          title="Cancel"
-          onPress={() => {
-            Keyboard.dismiss();
-            closeFilters();
-          }}
-        />
+            onPress={() => {
+              Keyboard.dismiss();
+              controller.apply(filters);
+              closeFilters();
+            }}
+          />
+        </View>
+        <View style={{ flex: 1 }}>
+          <Control
+            title="Cancel"
+            onPress={() => {
+              Keyboard.dismiss();
+              closeFilters();
+            }}
+          />
+        </View>
       </View>
     </View>
   ) : undefined;
@@ -203,7 +236,7 @@ function FiltersSheet({
                     ? "Find a tag"
                     : "Find a collection or topic"
                 }
-              placeholderTextColor={colors.fgSecondary}
+                placeholderTextColor={colors.fgSecondary}
                 style={[
                   textStyle("body"),
                   {
@@ -286,23 +319,132 @@ function FiltersSheet({
         ) : (
           <>
             <Copy>
-              Apply filters to{" "}
-              {state.intent ? `“${state.intent.query}”` : "your next search"}.
-              Your unsent words stay in the field.
+              {state.intent
+                ? `For “${state.intent.query}”`
+                : "Choose where to search."}
+              {state.intent &&
+              normalizeSearchQuery(state.draft) !== state.intent.query
+                ? " Your new words stay in the field."
+                : ""}
             </Copy>
-            {(Object.keys(fields) as FilterField[]).map((field) => (
-              <Control
-                key={field}
-                title={`${fields[field]}: ${value(field)}`}
-                buttonRef={(node) => {
-                  fieldNodes.current[field] = node;
-                }}
-                onPress={() => {
-                  setSelector(field);
-                  setQuery("");
-                }}
-              />
-            ))}
+            <Text
+              accessibilityRole="header"
+              style={[textStyle("label"), { color: colors.fgSecondary }]}
+            >
+              Read state
+            </Text>
+            <View
+              accessibilityRole="radiogroup"
+              accessibilityLabel="Read state"
+              style={{
+                flexDirection: "row",
+                gap: space.s1,
+                padding: space.s1,
+                borderRadius: radius.pill,
+                backgroundColor: colors.bgInset,
+              }}
+            >
+              {readOptions.map((option) => {
+                const selected = filters.readStatus === option.value;
+                return (
+                  <Pressable
+                    key={option.value}
+                    accessibilityRole="radio"
+                    accessibilityLabel={`Read state: ${option.label}`}
+                    accessibilityState={{ selected }}
+                    onPress={() =>
+                      setFilters({ ...filters, readStatus: option.value })
+                    }
+                    onFocus={() => setFocusedRead(option.value)}
+                    onBlur={() => setFocusedRead(undefined)}
+                    style={({ pressed }) => [
+                      {
+                        flex: 1,
+                        minHeight: 48,
+                        alignItems: "center",
+                        justifyContent: "center",
+                        paddingHorizontal: space.s2,
+                        paddingVertical: space.s2,
+                        borderRadius: radius.pill,
+                        borderWidth: selected ? 1 : 0,
+                        borderColor: colors.borderStrong,
+                        backgroundColor: selected
+                          ? colors.bgPanel
+                          : "transparent",
+                        opacity: pressed ? 0.7 : 1,
+                        outlineWidth: focusedRead === option.value ? 2 : 0,
+                        outlineColor: colors.focus,
+                        outlineOffset: 2,
+                      },
+                    ]}
+                  >
+                    <Text
+                      style={[
+                        textStyle("bodySm"),
+                        {
+                          fontFamily: "InterSemibold",
+                          color: selected ? colors.fg : colors.fgSecondary,
+                        },
+                      ]}
+                    >
+                      {option.label}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+            <View>
+              {rowFields.map((field) => {
+                const selection = value(field);
+                return (
+                  <Pressable
+                    key={field}
+                    accessibilityRole="button"
+                    accessibilityLabel={`${fields[field]}: ${selection}`}
+                    ref={(node) => {
+                      fieldNodes.current[field] = node;
+                    }}
+                    onPress={() => {
+                      setSelector(field);
+                      setQuery("");
+                    }}
+                    style={({ pressed }) => [
+                      local.choice,
+                      {
+                        borderColor: colors.border,
+                        opacity: pressed ? 0.6 : 1,
+                      },
+                    ]}
+                  >
+                    <Text
+                      style={[
+                        textStyle("bodySm"),
+                        {
+                          color: colors.fg,
+                          fontFamily: "InterSemibold",
+                          flexShrink: 1,
+                        },
+                      ]}
+                    >
+                      {field === "collectionId" ? "Collection" : fields[field]}
+                    </Text>
+                    <Text
+                      style={[
+                        textStyle("bodySm"),
+                        {
+                          color: colors.fgSecondary,
+                          flex: 1,
+                          textAlign: "right",
+                        },
+                      ]}
+                    >
+                      {selection}
+                    </Text>
+                    <ChevronRight color={colors.fgTertiary} size={space.s4} />
+                  </Pressable>
+                );
+              })}
+            </View>
             {state.facets.phase === "loading" ? (
               <Copy>Loading all your choices…</Copy>
             ) : null}
@@ -318,10 +460,26 @@ function FiltersSheet({
                 />
               </>
             ) : null}
-            <Control
-              title="Reset filters"
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Reset filters"
               onPress={() => setFilters(globalSearchScope())}
-            />
+              style={({ pressed }) => ({
+                minHeight: 44,
+                justifyContent: "center",
+                alignSelf: "flex-start",
+                opacity: pressed ? 0.6 : 1,
+              })}
+            >
+              <Text
+                style={[
+                  textStyle("bodySm"),
+                  { color: colors.accent, fontFamily: "InterSemibold" },
+                ]}
+              >
+                Reset filters
+              </Text>
+            </Pressable>
           </>
         )
       ) : null}
@@ -330,12 +488,16 @@ function FiltersSheet({
 }
 
 export function SearchSheets({
+  answer,
+  closeAnswer,
   filters,
   setFilters,
   closeFilters,
   closePreview,
   open,
 }: {
+  answer?: React.ReactNode;
+  closeAnswer?: () => void;
   filters?: SearchScopeV2;
   setFilters: (value?: SearchScopeV2) => void;
   closeFilters: () => void;
@@ -349,6 +511,64 @@ export function SearchSheets({
     controller.closePreview();
     controller.retry();
   };
+  const previewIndex =
+    preview && preview.origin !== "answer"
+      ? state.hits.findIndex(
+          (hit) =>
+            hit.bookmarkId === preview.bookmarkId &&
+            hit.evidence.evidenceToken === preview.token,
+        )
+      : -1;
+  const canPage = previewIndex >= 0 && state.hits.length > 1;
+  const showHit = (index: number) => {
+    const hit = state.hits[index];
+    if (!hit) return;
+    void controller.preview(
+      hit.bookmarkId,
+      hit.title,
+      hit.domain,
+      hit.evidence,
+      "result",
+    );
+  };
+  const citation = preview?.origin === "answer";
+  const passage = evidenceSegments(
+    preview?.evidence?.text ?? "",
+    preview?.evidence?.ranges,
+    state.intent?.query,
+  );
+  const footer = preview ? (
+    <View style={{ gap: space.s2 }}>
+      {canPage ? (
+        <View style={{ flexDirection: "row", gap: space.s2 }}>
+          <View style={{ flex: 1 }}>
+            <Control
+              title="Previous match"
+              disabled={previewIndex === 0}
+              onPress={() => showHit(previewIndex - 1)}
+            />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Control
+              title="Next match"
+              disabled={previewIndex === state.hits.length - 1}
+              onPress={() => showHit(previewIndex + 1)}
+            />
+          </View>
+        </View>
+      ) : null}
+      {preview.phase !== "error" ||
+      ["EVIDENCE_CHANGED", "EVIDENCE_EXPIRED"].includes(preview.error || "") ? (
+        <Control
+          primary
+          title="Open save"
+          onPress={() => open(preview.bookmarkId)}
+        />
+      ) : null}
+    </View>
+  ) : answer && closeAnswer ? (
+    <Control primary title="Back to matches" onPress={closeAnswer} />
+  ) : undefined;
   return (
     <>
       <FiltersSheet
@@ -356,7 +576,22 @@ export function SearchSheets({
         setFilters={setFilters}
         closeFilters={closeFilters}
       />
-      <Sheet title="Preview match" visible={!!preview} onClose={closePreview}>
+      <Sheet
+        title={
+          preview
+            ? citation
+              ? "Original source"
+              : canPage
+                ? `Match ${previewIndex + 1} of ${state.hits.length}`
+                : "Preview match"
+            : "Ask your saves"
+        }
+        visible={!!preview || !!answer}
+        closeLabel={preview ? "Close preview" : "Close answer"}
+        back={citation}
+        onClose={preview ? closePreview : (closeAnswer ?? closePreview)}
+        footer={footer}
+      >
         {preview ? (
           <>
             <Text style={[styles.title, { color: colors.fg }]}>
@@ -385,29 +620,44 @@ export function SearchSheets({
                   />
                 )}
               </>
-            ) : (
+            ) : preview.evidence ? (
               <>
                 <Copy>
-                  {fieldNames[preview.evidence!.field]}
+                  {fieldNames[preview.evidence.field]}
                   {state.offline ? " · cached historical excerpt" : ""}
                 </Copy>
                 <Text style={[styles.quote, { color: colors.fg }]}>
-                  {preview.evidence!.text}
+                  <HighlightedText
+                    segments={
+                      preview.evidence.field === "generated_summary"
+                        ? withoutMarkdown(passage)
+                        : passage
+                    }
+                  />
                 </Text>
-                <Copy>Open save enters the reader normally.</Copy>
               </>
-            )}
-            {preview.phase !== "error" ||
-            ["EVIDENCE_CHANGED", "EVIDENCE_EXPIRED"].includes(preview.error || "") ? (
-              <Control
-                title="Open save"
-                onPress={() => open(preview.bookmarkId)}
-              />
             ) : null}
-            <Control title="Close preview" onPress={closePreview} />
+            {previewIndex >= 0 ? (
+              <Text style={[textStyle("meta"), { color: colors.fgTertiary }]}>
+                {hitDetail(state.hits[previewIndex])}
+              </Text>
+            ) : null}
           </>
-        ) : null}
+        ) : (
+          answer
+        )}
       </Sheet>
     </>
   );
 }
+
+const local = StyleSheet.create({
+  choice: {
+    flexDirection: "row",
+    gap: space.s2,
+    alignItems: "center",
+    paddingVertical: space.s3,
+    minHeight: 52,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+  },
+});

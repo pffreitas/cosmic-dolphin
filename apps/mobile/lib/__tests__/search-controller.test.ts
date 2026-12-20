@@ -553,3 +553,134 @@ it("allows transient evidence retry and fences a late rejected token after inten
   await controller.preview("save", "Article", "example.com", evidence);
   expect(controller.getSnapshot().preview?.phase).toBe("ready");
 });
+
+describe("filter count preview", () => {
+  beforeEach(() => {
+    jest.useFakeTimers();
+  });
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  it("resets on authentication loss while checking a pending scope", async () => {
+    const { controller, client } = setup();
+    await controller.find(intent, false);
+    client.searchV2Query.mockRejectedValueOnce(
+      new SearchFailure("AUTH_REQUIRED"),
+    );
+    controller.previewFilterCount({ ...intent.scope, tag: "private" });
+    await jest.advanceTimersByTimeAsync(350);
+    expect(controller.getSnapshot()).toMatchObject({
+      phase: "auth",
+      hits: [],
+      draft: "",
+      recents: [],
+    });
+    expect(controller.getSnapshot().intent).toBeUndefined();
+  });
+
+  it("debounces pending scopes and leaves the draft, results and history alone", async () => {
+    const { controller, client } = setup();
+    controller.previewFilterCount(intent.scope);
+    await controller.find(intent, false);
+    controller.draft("an unsent change");
+    const before = controller.getSnapshot();
+    controller.previewFilterCount(intent.scope);
+    expect(controller.getSnapshot().filterCount).toBe(1);
+    const scope = { ...intent.scope, readStatus: "read" as const };
+    controller.previewFilterCount({ ...scope, tag: "one" });
+    controller.previewFilterCount(scope);
+    expect(client.searchV2Query).toHaveBeenCalledTimes(1);
+    client.searchV2Query.mockResolvedValueOnce({
+      ...page(),
+      intent: { ...intent, scope },
+      hits: [],
+      returnedCount: 0,
+    });
+    await jest.advanceTimersByTimeAsync(350);
+    expect(client.searchV2Query).toHaveBeenCalledTimes(2);
+    expect(
+      client.searchV2Query.mock.calls[1][0].searchQueryRequestV2.intent,
+    ).toEqual({ ...intent, scope });
+    expect(controller.getSnapshot()).toEqual({ ...before, filterCount: 0 });
+    controller.previewFilterCount();
+    expect(controller.getSnapshot().filterCount).toBeUndefined();
+  });
+
+  it("rejects late responses after cancellation and omits partial counts", async () => {
+    const { controller, client } = setup();
+    await controller.find(intent, false);
+    const scope = { ...intent.scope, tag: "one" };
+    const result = { ...page(), intent: { ...intent, scope } };
+    let release!: (value: SearchPageV2) => void;
+    client.searchV2Query.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          release = resolve;
+        }),
+    );
+    controller.previewFilterCount(scope);
+    await jest.advanceTimersByTimeAsync(350);
+    controller.previewFilterCount();
+    expect(client.searchV2Query.mock.calls[1][1].signal.aborted).toBe(true);
+    release(result);
+    await settle();
+    expect(controller.getSnapshot().filterCount).toBeUndefined();
+    client.searchV2Query.mockResolvedValueOnce({ ...result, hasMore: true });
+    controller.previewFilterCount(scope);
+    await jest.advanceTimersByTimeAsync(350);
+    expect(controller.getSnapshot().filterCount).toBeUndefined();
+    controller.previewFilterCount(scope);
+    controller.dispose();
+    await jest.advanceTimersByTimeAsync(350);
+    expect(client.searchV2Query).toHaveBeenCalledTimes(3);
+  });
+});
+
+it("keeps an answer citation separate from result previews across retries", async () => {
+  const { controller, client } = setup();
+  const row = page().hits[0];
+  client.searchV2Evidence
+    .mockRejectedValueOnce(new SearchFailure("SEARCH_UNAVAILABLE"))
+    .mockResolvedValueOnce(row);
+  await controller.preview(
+    row.bookmarkId,
+    row.title,
+    row.domain,
+    row.evidence,
+    "answer",
+  );
+  expect(controller.getSnapshot().preview).toMatchObject({
+    origin: "answer",
+    phase: "error",
+  });
+  controller.retryPreview();
+  await settle();
+  expect(controller.getSnapshot().preview).toMatchObject({
+    origin: "answer",
+    phase: "ready",
+  });
+});
+
+it("fetches only a small collection sample on entry and loads the full vocabulary on demand", async () => {
+  const { controller, client } = setup();
+  const collection = { id: "id", label: "Design" };
+  client.searchV2Facets.mockResolvedValueOnce({
+    items: [collection],
+    hasMore: true,
+    nextCursor: "more",
+    ownerRevision: "1",
+  });
+  await controller.loadFacets("suggestions");
+  expect(client.searchV2Facets).toHaveBeenCalledTimes(1);
+  expect(client.searchV2Facets.mock.calls[0][0]).toMatchObject({
+    kind: "collections",
+    limit: 3,
+  });
+  expect(controller.getSnapshot().facets.collections).toEqual([collection]);
+  await controller.loadFacets();
+  expect(
+    client.searchV2Facets.mock.calls.map(([request]) => request.kind),
+  ).toEqual(["collections", "collections", "tags"]);
+  expect(client.searchV2Query).not.toHaveBeenCalled();
+});

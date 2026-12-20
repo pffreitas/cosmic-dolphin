@@ -8,6 +8,8 @@ import { ShareKeyManager, type SharedShareKey } from "@/lib/share-key";
 import { supabase } from "@/lib/supabase";
 jest.mock("expo-router", () => ({ useRouter: () => ({ push() {} }), useFocusEffect: (callback: () => void) => require("react").useEffect(callback, [callback]) }));
 jest.mock("@/lib/supabase", () => ({ supabase: { auth: { getSession: jest.fn(), onAuthStateChange: jest.fn(), signOut: jest.fn() } } }));
+jest.mock("react-native-safe-area-context", () => jest.requireActual("react-native-safe-area-context/jest/mock").default);
+jest.mock("@/contexts/SearchContext", () => ({ useNativeSearch: () => ({ controller: { fresh() {} } }) }));
 jest.mock("expo-auth-session", () => ({ makeRedirectUri: () => "cosmicdolphin://auth/callback" }));
 jest.mock("expo-auth-session/build/QueryParams", () => ({ getQueryParams: () => ({ params: {} }) }));
 jest.mock("expo-web-browser", () => ({ maybeCompleteAuthSession: jest.fn() }));

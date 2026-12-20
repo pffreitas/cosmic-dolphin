@@ -144,6 +144,78 @@ describe("Search V2 current corpus", () => {
     expect(await repairSearchProjections(db, { owner })).toBe(0);
     expect((await find("acknowledgment")).hits[0].bookmarkId).toBe(article.id);
   });
+  describe("with saves that have no search document", () => {
+    const paragraph = `<div><p>${"ordinary article words ".repeat(12)}<a href="https://example.com"><b>link</b></a></p></div>`;
+    async function unindexed(count: number, paragraphs: number) {
+      const body = paragraph.repeat(paragraphs) + "<p>buried phrase</p>";
+      for (let i = 0; i < count; i++) {
+        const row = await save(i < 3 ? `Coding agents ${i}` : `Essay ${i}`);
+        await repository.insertScrapedUrlContents(row.id, {
+          title: "Source",
+          content: body,
+          metadata: {},
+        } as any);
+      }
+      await sql`update scraped_url_contents set search_text=null where bookmark_id in (select id from bookmarks where user_id=${owner})`.execute(
+        db,
+      );
+      await db
+        .updateTable("bookmarks")
+        .set({ search_document_version: 0, search_document: null })
+        .where("user_id", "=", owner)
+        .execute();
+    }
+
+    it("returns and pages metadata matches within the deadline when bodies cannot all be read", async () => {
+      await unindexed(150, 900);
+      const abort = new AbortController();
+      const timer = setTimeout(() => abort.abort(new Error("deadline")), 3000);
+      const started = Date.now();
+      let lastTick = Date.now(),
+        longestStall = 0;
+      const ticks = setInterval(() => {
+        longestStall = Math.max(longestStall, Date.now() - lastTick);
+        lastTick = Date.now();
+      }, 5);
+      try {
+        const page = await service.query(
+          owner,
+          intent("coding agents"),
+          { limit: 2, mode: "literal" },
+          abort.signal,
+        );
+        expect(Date.now() - started).toBeLessThan(2600);
+        expect(longestStall).toBeLessThan(500);
+        expect(page.coverage).toMatchObject({
+          literal: "failed",
+          status: "limited",
+        });
+        expect(page.hits).toHaveLength(2);
+        const next = await find("coding agents", {
+          limit: 2,
+          cursor: page.nextCursor,
+        });
+        expect(next.coverage.literal).toBe("failed");
+        expect(next.hasMore).toBe(false);
+        expect(
+          [...page.hits, ...next.hits].map((hit) => hit.title).sort(),
+        ).toEqual(["Coding agents 0", "Coding agents 1", "Coding agents 2"]);
+      } finally {
+        clearTimeout(timer);
+        clearInterval(ticks);
+      }
+    }, 60000);
+
+    it("reads every body when they fit in the allowance", async () => {
+      await unindexed(4, 1);
+      const page = await find("buried phrase");
+      expect(page.hits).toHaveLength(4);
+      expect(page.coverage).toMatchObject({
+        literal: "ok",
+        status: "complete",
+      });
+    });
+  });
   it("includes descendants and filters the whole eligible set before ranking or paging", async () => {
     const parent = await db
       .insertInto("collections")

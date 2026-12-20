@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { AccessibilityInfo, BackHandler, Platform, ScrollView, Text, View } from "react-native";
 import { useLocalSearchParams } from "expo-router";
-import { Button, layout, Screen } from "@/components/ui/Signal";
+import { AppShell } from "@/components/AppShell";
+import { Button, layout } from "@/components/ui/Signal";
 import { useCaptures } from "@/contexts/CaptureContext";
 import { useTheme } from "@/hooks/useTheme";
 import { textStyle } from "@/constants/fonts";
@@ -41,7 +42,7 @@ export default function ShareScreen() {
   useEffect(() => {
     if (screenReader) AccessibilityInfo.announceForAccessibility(message);
   }, [message, screenReader]);
-  return <Screen title="Cosmic Dolphin">
+  return <AppShell place="home" title="Cosmic Dolphin" contained>
     <ScrollView contentContainerStyle={layout.content}>
       <View accessibilityLiveRegion="polite">
         <Text style={[textStyle("body"), { color: colors.fg }]}>{message}</Text>
@@ -52,5 +53,5 @@ export default function ShareScreen() {
       {(rejected || capture?.status === "failed") && captureId ? <Button title="Remove" onPress={() => remove(captureId)} /> : null}
       <Button title="Close" onPress={close} />
     </ScrollView>
-  </Screen>;
+  </AppShell>;
 }

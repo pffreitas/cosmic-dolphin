@@ -22,20 +22,49 @@ export async function searchFailure(error: unknown): Promise<SearchFailure> {
   if (error instanceof SearchFailure) return error;
   const response = (error as { response?: Response })?.response;
   if (response) {
-    const body = await response
-      .clone()
-      .json()
-      .catch(() => ({}));
+    let body: { code?: unknown; retryAfterSeconds?: unknown } | null = null;
+    try {
+      // Expo's native response supports json() but clone() throws.
+      body = await response.json();
+    } catch {
+      // A proxy or a failed body read can leave only the HTTP status.
+    }
+    let retryAfter: number | undefined;
+    try {
+      retryAfter = positiveSeconds(Number(response.headers.get("retry-after")));
+    } catch {
+      // Native headers may be unreadable even when the status is available.
+    }
     return new SearchFailure(
-      body.code ||
-        (response.status === 401 ? "AUTH_REQUIRED" : "SEARCH_UNAVAILABLE"),
-      Number(response.headers.get("retry-after")) || undefined,
+      typeof body?.code === "string" && body.code.trim()
+        ? body.code
+        : searchStatusFallback(response.status),
+      retryAfter ?? positiveSeconds(body?.retryAfterSeconds),
     );
   }
   return new SearchFailure(
     error instanceof FetchError ? "NETWORK_UNAVAILABLE" : "SEARCH_UNAVAILABLE",
   );
 }
+
+function positiveSeconds(value: unknown): number | undefined {
+  if (typeof value === "number" && Number.isSafeInteger(value) && value > 0)
+    return value;
+}
+
+function searchStatusFallback(status: number): string {
+  switch (status) {
+    case 401:
+      return "AUTH_REQUIRED";
+    case 429:
+      return "RATE_LIMITED";
+    case 504:
+      return "SEARCH_TIMEOUT";
+    default:
+      return "SEARCH_UNAVAILABLE";
+  }
+}
+
 export async function searchClient(
   owner: string,
   signal: AbortSignal,
@@ -57,7 +86,7 @@ export async function searchClient(
     new Configuration({
       basePath: `${(process.env.EXPO_PUBLIC_API_URL || "").replace(/\/$/, "")}/api/v1`,
       accessToken: session.access_token,
-      headers:{ "X-Search-Platform":Platform.OS },
+      headers: { "X-Search-Platform": Platform.OS },
       fetchApi: expoFetch as unknown as typeof fetch,
     }),
   );
@@ -229,28 +258,42 @@ export async function streamAsk(
   signal: AbortSignal,
   onEvent: (event: SearchAskEventV2) => void,
 ) {
-  const response = (
-    await client.searchV2AskV2Raw({ searchAskRequestV2: request }, { signal })
-  ).raw;
-  if (
-    !response.headers.get("content-type")?.includes("text/event-stream") ||
-    !response.body
-  )
-    throw new SearchFailure("STREAM_INVALID");
-  const reader = response.body.getReader();
-  const decoder = new AskDecoder(request.runId, onEvent);
+  let reader: ReadableStreamDefaultReader<Uint8Array> | undefined;
   try {
+    if (signal.aborted) throw new SearchFailure("CANCELLED");
+    const response = (
+      await client.searchV2AskV2Raw({ searchAskRequestV2: request }, { signal })
+    ).raw;
+    if (signal.aborted) throw new SearchFailure("CANCELLED");
+    if (
+      !response.headers.get("content-type")?.includes("text/event-stream") ||
+      !response.body
+    )
+      throw new SearchFailure("STREAM_INVALID");
+    reader = response.body.getReader();
+    const decoder = new AskDecoder(request.runId, onEvent);
     for (;;) {
       if (signal.aborted) throw new SearchFailure("CANCELLED");
       const chunk = await reader.read();
+      if (signal.aborted) throw new SearchFailure("CANCELLED");
       if (chunk.done) {
         decoder.end();
         break;
       }
       decoder.push(chunk.value);
     }
+  } catch (error) {
+    if (signal.aborted) throw new SearchFailure("CANCELLED");
+    throw error;
   } finally {
-    await reader.cancel().catch(() => {});
-    reader.releaseLock();
+    if (reader) {
+      try {
+        await reader.cancel();
+      } catch {
+        // The native stream may already be closed or errored.
+      } finally {
+        reader.releaseLock();
+      }
+    }
   }
 }

@@ -42,6 +42,7 @@ export type AskRun = {
   error?: string;
 };
 export type PreviewState = {
+  origin?: "answer" | "result";
   phase: "loading" | "ready" | "error";
   token: string;
   title: string;
@@ -64,6 +65,7 @@ export interface SearchState {
   offlineCount: number;
   ask?: AskRun;
   preview?: PreviewState;
+  filterCount?: number;
   recents: SearchRecent[];
   historyError?: string;
   capabilities?: SearchCapabilitiesV2;
@@ -108,7 +110,10 @@ export class SearchController {
   private askAbort?: AbortController;
   private previewAbort?: AbortController;
   private facetAbort?: AbortController;
+  private countAbort?: AbortController;
+  private countTimer?: ReturnType<typeof setTimeout>;
   private previewInput?: {
+    origin: PreviewState["origin"];
     bookmarkId: string;
     title: string;
     domain: string;
@@ -146,6 +151,7 @@ export class SearchController {
     this.state = initial();
   }
   private cancel() {
+    this.cancelFilterCount();
     this.focusNode = undefined;
     this.previewInput = undefined;
     ++this.attempt;
@@ -155,6 +161,8 @@ export class SearchController {
     this.askAbort?.abort();
     this.previewAbort?.abort();
     this.facetAbort?.abort();
+    if (this.state.facets.phase === "loading")
+      this.state = { ...this.state, facets: initial().facets };
   }
   fresh(query = "") {
     this.cancel();
@@ -185,6 +193,7 @@ export class SearchController {
       offline: undefined,
       ask: undefined,
       preview: undefined,
+      filterCount: undefined,
       error: undefined,
       pageLoading: false,
       scrollOffset: 0,
@@ -274,6 +283,7 @@ export class SearchController {
       offlineCount: 0,
       ask: undefined,
       preview: undefined,
+      filterCount: undefined,
       pageLoading: false,
       scrollOffset: 0,
     });
@@ -403,7 +413,52 @@ export class SearchController {
       else this.update({ pageLoading: false, error: failure.code });
     }
   }
-  async loadFacets() {
+  private cancelFilterCount() {
+    clearTimeout(this.countTimer);
+    this.countAbort?.abort();
+  }
+  previewFilterCount(scope?: SearchScopeV2) {
+    this.cancelFilterCount();
+    const { intent, page, hits, filterCount } = this.state;
+    if (filterCount !== undefined) this.update({ filterCount: undefined });
+    if (!scope || !intent || !page || !this.current()) return;
+    const pending = { query: intent.query, scope };
+    if (intentKey(pending) === intentKey(intent)) {
+      if (!page.hasMore && page.coverage.status === "complete")
+        this.update({ filterCount: hits.length });
+      return;
+    }
+    const { signal } = (this.countAbort = new AbortController());
+    const current = () => this.current() && !signal.aborted;
+    this.countTimer = setTimeout(async () => {
+      try {
+        const client = await this.deps.client(this.owner!, signal, current);
+        if (!current()) return;
+        const result = await client.searchV2Query(
+          {
+            searchQueryRequestV2: {
+              intent: pending,
+              mode: "hybrid",
+              limit: 20,
+            },
+          },
+          { signal },
+        );
+        if (
+          current() &&
+          intentKey(result.intent) === intentKey(pending) &&
+          !result.hasMore &&
+          result.coverage.status === "complete"
+        )
+          this.update({ filterCount: result.hits.length });
+      } catch (error) {
+        if (!current()) return;
+        const failure = await searchFailure(error);
+        if (current() && failure.code === "AUTH_REQUIRED") this.authLost();
+      }
+    }, 300);
+  }
+  async loadFacets(mode: "suggestions" | "all" = "all") {
     if (this.state.offline) {
       this.update({
         facets: {
@@ -427,7 +482,7 @@ export class SearchController {
         let revision: string | undefined;
         do {
           const page = await client.searchV2Facets(
-            { kind, limit: 50, cursor },
+            { kind, limit: mode === "suggestions" ? 3 : 50, cursor },
             { signal: abort.signal },
           );
           if (!current()) throw new SearchFailure("CANCELLED");
@@ -435,6 +490,7 @@ export class SearchController {
             throw new SearchFailure("RESULTS_CHANGED");
           revision = page.ownerRevision;
           items.push(...page.items);
+          if (mode === "suggestions") break;
           if (page.hasMore && (!page.nextCursor || page.nextCursor === cursor))
             throw new SearchFailure("INVALID_CURSOR");
           cursor = page.hasMore ? page.nextCursor : undefined;
@@ -442,7 +498,7 @@ export class SearchController {
         return items;
       };
       const collections = await load("collections");
-      const tags = await load("tags");
+      const tags = mode === "suggestions" ? [] : await load("tags");
       if (current())
         this.update({ facets: { phase: "ready", collections, tags } });
     } catch (error) {
@@ -474,20 +530,27 @@ export class SearchController {
         this.state.preview?.error || "",
       )
     )
-      void this.preview(p.bookmarkId, p.title, p.domain, p.evidence);
+      void this.preview(p.bookmarkId, p.title, p.domain, p.evidence, p.origin);
   }
   async preview(
     bookmarkId: string,
     title: string,
     domain: string,
     evidence: SearchEvidenceV2,
+    origin: PreviewState["origin"] = "result",
   ) {
-    this.previewInput = { bookmarkId, title, domain, evidence };
+    this.previewInput = { bookmarkId, title, domain, evidence, origin };
     this.previewAbort?.abort();
     const abort = (this.previewAbort = new AbortController());
     const attempt = ++this.previewAttempt;
     const current = () => this.current() && attempt === this.previewAttempt;
-    const base = { bookmarkId, title, domain, token: evidence.evidenceToken };
+    const base = {
+      bookmarkId,
+      title,
+      domain,
+      origin,
+      token: evidence.evidenceToken,
+    };
     if (this.state.rejectedEvidenceTokens.has(evidence.evidenceToken)) {
       this.previewInput = undefined;
       this.update({

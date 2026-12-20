@@ -1,13 +1,12 @@
 import React from "react";
 import { ScrollView, Text, View } from "react-native";
-import { useRouter } from "expo-router";
+import { AppShell } from "@/components/AppShell";
 import {
   Button,
   Chip,
   layout,
   Notice,
   PageHeading,
-  Screen,
 } from "@/components/ui/Signal";
 import { usePreferences } from "@/contexts/PreferencesContext";
 import { SignOutControl } from "@/components/SignOutControl";
@@ -15,15 +14,14 @@ import { useTheme } from "@/hooks/useTheme";
 import { textStyle } from "@/constants/fonts";
 import { space } from "@/constants/theme";
 export default function SettingsScreen() {
-  const router = useRouter();
   const preferences = usePreferences();
   const { colors } = useTheme();
   return (
-    <Screen title="Settings" onBack={() => router.back()}>
+    <AppShell contained>
       <ScrollView contentContainerStyle={layout.content}>
         <PageHeading
-          title="Make yourself comfortable."
-          subtitle="Your reading preferences, kept on this device."
+          title="Settings"
+          subtitle="Make yourself comfortable. Your reading preferences are kept on this device."
         />
         <Text style={[textStyle("body"), { color: colors.fg }]}>
           Appearance
@@ -84,6 +82,6 @@ export default function SettingsScreen() {
         />
         <SignOutControl />
       </ScrollView>
-    </Screen>
+    </AppShell>
   );
 }

@@ -6,12 +6,12 @@ import type {
   Collection,
   BookmarkLibraryCounts,
 } from "@cosmic-dolphin/api-client";
+import { AppShell } from "@/components/AppShell";
 import {
   Button,
   layout,
   Notice,
   PageHeading,
-  Screen,
   Sheet,
   SkeletonRows,
 } from "@/components/ui/Signal";
@@ -95,7 +95,7 @@ export default function CollectionsScreen() {
     </Pressable>
   );
   return (
-    <Screen title="Library" onBack={() => router.back()}>
+    <AppShell contained>
       <ScrollView contentContainerStyle={layout.content}>
         <PageHeading
           title="Topics"
@@ -182,6 +182,6 @@ export default function CollectionsScreen() {
           }}
         />
       </Sheet>
-    </Screen>
+    </AppShell>
   );
 }
