@@ -26,6 +26,12 @@ and adds the filing phase.
 Phases 1–5 are surfaced in the UI. `embed` runs silently — it has no user-legible output and showing
 it would pad the progress list with noise.
 
+Search never buys vectors by itself. When an approved one-time backfill is needed, queue one
+`search_embed_missing` message per save (`{ bookmarkId, userId }`) on `bookmarks`. The worker embeds the
+stored text only, skips saves that already have current vectors, and changes neither the save's status
+nor its feed dates. Migrations run before the new worker is deployed, so hide messages of a type the live
+worker does not know until after the deploy; `20261220000000_search_embedding_backfill.sql` is the example.
+
 Phases are sequential and each is independently retryable. A failure in `summarise` does not prevent
 `tag`, `file`, or `embed` from running on the extracted content.
 
