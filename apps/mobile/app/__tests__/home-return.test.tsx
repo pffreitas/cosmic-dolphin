@@ -288,6 +288,17 @@ describe("the return position", () => {
     expect(focus).toHaveBeenLastCalledWith("Article c, c.example, just now");
   });
 
+  it("moves focus on when a slow removal finishes after Back", async () => {
+    let finish!: () => void;
+    jest.mocked(MobileAPI.update).mockReturnValueOnce(new Promise<void>(resolve => { finish = resolve; }) as never);
+    serve(["one", "two"]); await home("Article one");
+    await read("one"); await press("Reader not for me"); await back(); await act(async () => { jest.advanceTimersByTime(500); });
+    expect(focus).toHaveBeenLastCalledWith("Open Article one");
+    await act(async () => { finish(); }); await act(async () => { jest.advanceTimersByTime(500); });
+    expect(blocks()).toEqual(["bookmark:two"]);
+    expect(focus).toHaveBeenLastCalledWith("Open Article two");
+  });
+
   it("falls back to the previous story after the last one", async () => {
     serve(["one", "two"]); await home("Article one");
     measure(["feed-card-one", "feed-card-two"]); scrollTo(200);
