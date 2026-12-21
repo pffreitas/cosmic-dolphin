@@ -11,7 +11,7 @@ import { FeedItemFromJSON, FeedScope, HomeSectionFromJSON, type FeedItem } from 
 
 import { DevShell } from "@/app/dev/dev-shell";
 import { HomeFallback, HomeView } from "@/components/feed/home-view";
-import { toHomeEntries, toHomeShelves, type HomeEntry } from "@/components/feed/home-data";
+import { toHomeEntries, toHomeSections, type HomeEntry } from "@/components/feed/home-data";
 import type { HomeRailProps } from "@/components/feed/home-rail";
 
 /* ---------------------------------------------------------------------------
@@ -43,7 +43,7 @@ const ROW_CASES = entries(
 );
 
 /** "Your last saves" as the API sends it: the row cases' own saves, newest first. */
-const SECTIONS = toHomeShelves(
+const SECTIONS = toHomeSections(
   [
     HomeSectionFromJSON({
       kind: "recent_saves",

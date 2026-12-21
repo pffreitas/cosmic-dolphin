@@ -66,7 +66,7 @@ import {
   toHomeEntries,
   type HomeBookmarkEntry,
   type HomeEntry,
-  type HomeShelfSection,
+  type HomeSectionEntry,
 } from "./home-data";
 import { HomeBookmarkRow, HomeDigestRow, HomeRowSkeleton } from "./home-row";
 import { HomeRail, HomeRailProps, HomeRailSkeleton, PickUp } from "./home-rail";
@@ -120,7 +120,7 @@ export interface HomeViewProps {
    * Server-ordered shelves above the ranked list, For you only. A ranked row
    * already on a shelf is not repeated below it.
    */
-  sections?: HomeShelfSection[];
+  sections?: HomeSectionEntry[];
   /** The reader's display name, for the greeting. */
   readerName?: string;
   /** Suppresses every network call — the states gallery and the tests. */
@@ -156,7 +156,7 @@ const HOME_GRID = cn(
   "min-[900px]:grid-cols-[minmax(0,720px)_260px] min-[900px]:justify-between",
 );
 
-const FEED_COLUMN = "flex min-w-0 flex-col";
+const FEED_COLUMN = "flex min-w-0 flex-col [container-type:inline-size]";
 
 /* ---------------------------------------------------------------------------
    The edition header
@@ -865,6 +865,7 @@ function HomeEdition({
         onToggle={() => dispatch(expansionToggled({ ownerId: viewerId, scope, key: entry.key }))}
         onLike={() => like(entry)}
         onComment={() => setCommentsFor(entry)}
+        onSaved={() => undefined}
         menu={
           <FeedbackMenu
             entry={entry}
@@ -917,7 +918,7 @@ function HomeEdition({
         <PickUp entries={rail.continueReading} />
 
         {sections.map((section) => (
-          <HomeShelf key={section.kind} section={section} />
+          <HomeShelf key={section.key} section={section} cards={section.entries} />
         ))}
 
         <div className={HOME_GRID}>

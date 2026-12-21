@@ -34,10 +34,15 @@ export interface HomeBookmarkEntry {
   identity: string;
   subject: HomeSubject;
   bookmarkId: string;
+  /** The generated headline when the API sent a pair, else the stored title. */
   title: string;
+  /** The pair's second half. Absent: the row shows `text`'s preview. */
+  opener?: string;
+  /** The API's hero image. The client never picks another one. */
+  image?: string;
   /** Owner detail, or the encoded public slug. Absent: nothing public to open. */
   href?: string;
-  /** The original page. `href` is set only for an http(s) `sourceUrl`. */
+  /** The publisher's name, else its domain. `href` is set only for an http(s) `sourceUrl`. */
   source: { label: string; href?: string };
   savedAt: string;
   text: HomeText;
@@ -129,13 +134,15 @@ export function toHomeBookmarkEntry(
     identity: bookmark.sourceUrl || bookmark.id,
     subject: { type: "bookmark", id: bookmark.id },
     bookmarkId: bookmark.id,
-    title: bookmark.title?.trim() || domain || "Untitled",
+    title: item.lead?.headline || bookmark.title?.trim() || domain || "Untitled",
+    opener: item.lead?.opener,
+    image: item.image,
     href: own
       ? `/bookmarks/${bookmark.id}`
       : bookmark.shareSlug
         ? `/s/${encodeURIComponent(bookmark.shareSlug)}`
         : undefined,
-    source: { label: domain || bookmark.sourceUrl || "", href: originalSourceHref(bookmark.sourceUrl) },
+    source: { label: bookmark.metadata?.openGraph?.siteName?.trim() || domain || bookmark.sourceUrl || "", href: originalSourceHref(bookmark.sourceUrl) },
     savedAt: formatSavedAt(bookmark.createdAt, now),
     text: homeText(bookmark),
     actor: actor && !own
@@ -228,24 +235,6 @@ export function toHomeSections(sections: HomeSection[], now: Date = new Date(), 
       matchingCount: section.matchingCount ?? entries.length,
       entries,
     }];
-  });
-}
-
-/** One shelf above the ranked list. Clients render every kind the same way. */
-export interface HomeShelfSection {
-  kind: string;
-  title: string;
-  /** Never empty, and every entry has somewhere to open. */
-  entries: HomeBookmarkEntry[];
-}
-
-/** Server sections into shelves, through the same adapter as the ranked rows. */
-export function toHomeShelves(sections: HomeSection[], now: Date = new Date()): HomeShelfSection[] {
-  return sections.flatMap((section) => {
-    const entries = toHomeEntries(section.items, now).filter(
-      (entry): entry is HomeBookmarkEntry => entry.kind === "bookmark" && entry.href !== undefined,
-    );
-    return entries.length > 0 ? [{ kind: section.kind, title: section.title, entries }] : [];
   });
 }
 

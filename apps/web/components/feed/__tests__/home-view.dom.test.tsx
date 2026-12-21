@@ -12,7 +12,7 @@ import cases from "../../../../mobile/dev/home-row-cases.json";
 import { makeStore, type AppStore } from "@/lib/store";
 import { ToastProvider } from "@/components/ui/toast";
 import { HomeView, type HomeViewProps } from "../home-view";
-import { toHomeEntries, toHomeShelves, type HomeEntry } from "../home-data";
+import { toHomeEntries, toHomeSections, type HomeEntry } from "../home-data";
 import { FeedClientAPI } from "@/lib/api/feed-client";
 import { AccountObserver } from "@/components/providers/account-observer";
 import { nextHomeSequence } from "@/lib/store/slices/homeSlice";
@@ -174,7 +174,7 @@ function rowFor(key: string): HTMLElement {
 }
 
 const CONTROL = {
-  expand: (el: HTMLElement) => /^(Expand|Collapse) (brief|page description): /.test(el.getAttribute("aria-label") ?? ""),
+  expand: (el: HTMLElement) => /^(Brief|Description|Less): /.test(el.getAttribute("aria-label") ?? ""),
   like: (el: HTMLElement) => /^Like on |^Likes unavailable$/.test(el.getAttribute("aria-label") ?? ""),
   comment: (el: HTMLElement) => (el.getAttribute("aria-label") ?? "").startsWith("Comments on "),
   save: (el: HTMLElement) => /^(Save|Saved)$/.test(el.textContent ?? ""),
@@ -274,31 +274,9 @@ describe("every Home row case", () => {
 describe("Home sections", () => {
   const caseItem = (id: string) => cases.rows.find((row) => row.item.bookmark!.id === id)!.item;
   const shelves = (...sections: { kind: string; title: string; ids: string[] }[]) =>
-    toHomeShelves(sections.map(({ kind, title, ids }) => HomeSectionFromJSON({ kind, title, items: ids.map(caseItem) })), NOW);
+    toHomeSections(sections.map(({ kind, title, ids }) => HomeSectionFromJSON({ kind, title, items: ids.map(caseItem) })), NOW);
   const listed = () => [...document.querySelectorAll("[data-home-row]")].map((el) => el.getAttribute("data-home-row"));
   const CAUGHT_UP = "You're caught up for now.";
-
-  it("renders every server shelf in order, titled by the server, above the ranked list", () => {
-    mount(makeStore(), view({
-      sections: shelves(
-        { kind: "recent_saves", title: "Your last saves", ids: ["own-public", "own-multi"] },
-        { kind: "a_future_kind", title: "Back in rotation", ids: ["no-text"] },
-      ),
-    }));
-
-    const titles = screen.getAllByRole("heading", { level: 2 }).map((heading) => heading.textContent);
-    expect(titles.slice(0, 2)).toEqual(["Your last saves", "Back in rotation"]);
-    const recent = screen.getByRole("region", { name: "Your last saves" });
-    const cards = within(recent).getAllByRole("link");
-    expect(cards.map((card) => card.getAttribute("href"))).toEqual(["/bookmarks/own-public", "/bookmarks/own-multi"]);
-    expect(cards.map(spoken)).toEqual([
-      "Why protected bike lanes are cheaper than they look own-public.example 2d ago",
-      "Main streets that banished cars didn’t lose shoppers. Most gained them. own-multi.example 3w ago",
-    ]);
-    expect(within(screen.getByRole("region", { name: "Back in rotation" })).getAllByRole("link").map((card) => card.getAttribute("href"))).toEqual(["/bookmarks/no-text"]);
-    const feed = screen.getByRole("region", { name: "Feed" });
-    expect(recent.compareDocumentPosition(feed) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-  });
 
   it("does not repeat a shelved bookmark in the ranked list", () => {
     mount(makeStore(), view({ sections: shelves({ kind: "recent_saves", title: "Your last saves", ids: ["own-multi", "own-public"] }) }));
@@ -331,7 +309,7 @@ describe("Home sections", () => {
   });
 });
 
-describe("Expand", () => {
+describe("Brief", () => {
   const KEY = "bookmark:own-multi";
   const FULL = cases.rows[0].expect.text.full!;
   const FIRST = cases.rows[0].expect.text.shown;
@@ -343,7 +321,7 @@ describe("Expand", () => {
   it("reveals the rest of the brief in place, with no request, storage write or navigation", () => {
     const setItem = vi.spyOn(Storage.prototype, "setItem");
     mount(makeStore(), view());
-    const button = within(rowFor(KEY)).getByRole("button", { name: /^Expand brief: / });
+    const button = within(rowFor(KEY)).getByRole("button", { name: /^Brief: / });
     expect(button.getAttribute("aria-expanded")).toBe("false");
     expect(button.getAttribute("aria-controls")).toBe(brief().id);
     expect(brief().textContent).toBe(FIRST);
@@ -352,7 +330,7 @@ describe("Expand", () => {
     fireEvent.click(button);
 
     expect(brief().textContent).toBe(FULL);
-    const collapse = within(rowFor(KEY)).getByRole("button", { name: /^Collapse brief: / });
+    const collapse = within(rowFor(KEY)).getByRole("button", { name: /^Less: / });
     expect(collapse.getAttribute("aria-expanded")).toBe("true");
     expect(document.activeElement).toBe(collapse);
     expect(rowFor(KEY).textContent).not.toContain("Publisher text that must not show.");
@@ -367,13 +345,13 @@ describe("Expand", () => {
 
   it("labels a publisher description's control as such", () => {
     mount(makeStore(), view());
-    expect(within(rowFor("bookmark:publisher")).getByRole("button", { name: /^Expand page description: / })).toBeTruthy();
+    expect(within(rowFor("bookmark:publisher")).getByRole("button", { name: /^Description: / })).toBeTruthy();
   });
 
   it("survives leaving Home and coming back, and a fresh read of the same entry", () => {
     const store = makeStore();
     const first = mount(store, view());
-    fireEvent.click(within(rowFor(KEY)).getByRole("button", { name: /^Expand brief: / }));
+    fireEvent.click(within(rowFor(KEY)).getByRole("button", { name: /^Brief: / }));
     first.unmount();
 
     const back = mount(store, view({ entries: entriesFor([...cases.rows.map((row) => row.item)], nextHomeSequence()) }));
@@ -389,7 +367,7 @@ describe("Expand", () => {
   it("clears on a scope change, and does not come back with the first scope", () => {
     const store = makeStore();
     const forYou = mount(store, view());
-    fireEvent.click(within(rowFor(KEY)).getByRole("button", { name: /^Expand brief: / }));
+    fireEvent.click(within(rowFor(KEY)).getByRole("button", { name: /^Brief: / }));
     forYou.unmount();
 
     const following = mount(store, view({ scope: FeedScope.Following }));
@@ -403,7 +381,7 @@ describe("Expand", () => {
   it("clears for another account in the same render, and stays cleared on A → B → A", () => {
     const store = makeStore();
     const a = mount(store, view());
-    fireEvent.click(within(rowFor(KEY)).getByRole("button", { name: /^Expand brief: / }));
+    fireEvent.click(within(rowFor(KEY)).getByRole("button", { name: /^Brief: / }));
     expect(brief().textContent).toBe(FULL);
 
     const rerender = (viewerId: string) =>
@@ -421,17 +399,17 @@ describe("Expand", () => {
   it("updates refreshed entries without losing expansion", () => {
     const store = makeStore();
     const mounted = mount(store, view());
-    fireEvent.click(within(rowFor("bookmark:own-multi")).getByRole("button", { name: /^Expand brief:/ }));
+    fireEvent.click(within(rowFor("bookmark:own-multi")).getByRole("button", { name: /^Brief:/ }));
     const changed = entriesFor(cases.rows.map(row => row.item)).map(entry => entry.key === "bookmark:own-multi" ? { ...entry, title: "Refreshed complete headline" } : entry);
     mounted.rerender(<Provider store={store}><ToastProvider>{view({ entries: changed })}</ToastProvider></Provider>);
     expect(within(rowFor("bookmark:own-multi")).getByText("Refreshed complete headline")).toBeTruthy();
-    expect(within(rowFor("bookmark:own-multi")).getByRole("button", { name: /^Collapse brief:/ })).toBeTruthy();
+    expect(within(rowFor("bookmark:own-multi")).getByRole("button", { name: /^Less:/ })).toBeTruthy();
   });
 
   it("hydrates collapsed from the server render, then restores browser memory", async () => {
     const store = makeStore();
     const client = mount(store, view());
-    fireEvent.click(within(rowFor(KEY)).getByRole("button", { name: /^Expand brief: / }));
+    fireEvent.click(within(rowFor(KEY)).getByRole("button", { name: /^Brief: / }));
     client.unmount();
 
     const tree = (s: AppStore) => (
@@ -550,12 +528,12 @@ describe("root account observation", () => {
     const root = (showHome: boolean) => <Provider store={store}><ToastProvider><AccountObserver ownerId="reader-a" />{showHome ? view() : <p>Library destination</p>}</ToastProvider></Provider>;
     const mounted = render(root(true));
     await act(async () => undefined);
-    fireEvent.click(within(rowFor("bookmark:own-multi")).getByRole("button", { name: /^Expand brief:/ }));
+    fireEvent.click(within(rowFor("bookmark:own-multi")).getByRole("button", { name: /^Brief:/ }));
     mounted.rerender(root(false));
     await act(async () => { session = { user: { id: "reader-b" }, access_token: "token-b" }; authListener?.("SIGNED_IN", session); });
     await act(async () => { session = { user: { id: "reader-a" }, access_token: "token-a" }; authListener?.("SIGNED_IN", session); });
     mounted.rerender(root(true));
-    expect(within(rowFor("bookmark:own-multi")).getByRole("button", { name: /^Expand brief:/ })).toBeTruthy();
+    expect(within(rowFor("bookmark:own-multi")).getByRole("button", { name: /^Brief:/ })).toBeTruthy();
   });
 
   it("rereads the session when server owner props change without an auth event", async () => {
@@ -563,12 +541,12 @@ describe("root account observation", () => {
     const root = (ownerId: string | null, showHome: boolean) => <Provider store={store}><ToastProvider><AccountObserver ownerId={ownerId} />{showHome ? view() : <p>Signed out destination</p>}</ToastProvider></Provider>;
     const mounted = render(root("reader-a", true));
     await act(async () => undefined);
-    fireEvent.click(within(rowFor("bookmark:own-multi")).getByRole("button", { name: /^Expand brief:/ }));
+    fireEvent.click(within(rowFor("bookmark:own-multi")).getByRole("button", { name: /^Brief:/ }));
     session = null;
     await act(async () => mounted.rerender(root(null, false)));
     session = { user: { id: "reader-a" }, access_token: "token-a" };
     await act(async () => mounted.rerender(root("reader-a", true)));
-    expect(within(rowFor("bookmark:own-multi")).getByRole("button", { name: /^Expand brief:/ })).toBeTruthy();
+    expect(within(rowFor("bookmark:own-multi")).getByRole("button", { name: /^Brief:/ })).toBeTruthy();
   });
 
   it("binds feedback to the captured owner before its auth lookup finishes", async () => {

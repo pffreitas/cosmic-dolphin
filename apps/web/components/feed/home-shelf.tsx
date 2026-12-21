@@ -1,60 +1,196 @@
+"use client";
+
+import * as React from "react";
 import Link from "next/link";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { identityClass } from "@/lib/identity";
+import { Button } from "@/components/ui/button";
 import { focusRing } from "@/components/ui/focus-ring";
-import type { HomeShelfSection } from "./home-data";
+import { HomeHero, useHomeHero } from "./home-hero";
+import type { HomeBookmarkEntry, HomeSectionEntry } from "./home-data";
 
 /**
- * One Home section as a shelf - docs/design-system/pages.md § Home.
+ * A shelf inside the Stream: docs/specs/2026-12-20-home-feed.md FR-4, FR-5.
  *
- * Every section renders this way whatever its kind: the server writes the
- * title and picks the order. The cards are `PickUp`'s, but the strip scrolls
- * at every width because a shelf holds up to fifteen of them. The strip keeps
- * 4px of padding so the focus ring, drawn outside each card, is not clipped by
- * the scroll container.
+ * Widths follow the feed column, not the window, and are in rem, so a larger
+ * text size gives each tile more room. The strip keeps 4px of padding so the
+ * focus ring, drawn outside each tile, is not clipped by the scroll container.
  */
-export function HomeShelf({ section }: { section: HomeShelfSection }) {
-  const headingId = `home-shelf-${section.kind}`;
+
+const STRIP = cn(
+  "-m-1 overflow-x-auto overscroll-x-contain p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+  "snap-x snap-mandatory scroll-px-1 rounded-lg",
+  "max-[640px]:-mx-4 max-[640px]:scroll-px-4 max-[640px]:px-4",
+);
+const RECENT_WIDTHS = "auto-cols-[68%] [@container_(min-width:36rem)_and_(max-width:42.49rem)]:auto-cols-[38%] [@container_(min-width:42.5rem)]:auto-cols-[calc((100%-24px)/3)]";
+const TOPIC_WIDTHS = "auto-cols-[80%] [@container_(min-width:36rem)]:auto-cols-[45%]";
+
+/** The source's first letter on its identity colour, seeded like every favicon chip. */
+export function SourceInitial({ entry, className }: { entry: HomeBookmarkEntry; className?: string }) {
+  if (!entry.source.label) return null;
   return (
-    <section aria-labelledby={headingId} className="min-w-0">
-      <h2
-        id={headingId}
-        className="m-0 pb-2 font-sans text-[13px] font-semibold leading-none tracking-[-.005em] text-fg"
+    <span
+      aria-hidden="true"
+      data-source-initial=""
+      className={cn(
+        "inline-grid size-5 shrink-0 place-items-center rounded-pill font-serif text-[13px] font-semibold leading-none",
+        identityClass(entry.domain ?? entry.source.label),
+        className,
+      )}
+    >
+      {[...entry.source.label][0].toUpperCase()}
+    </span>
+  );
+}
+
+export function SourceDot() {
+  return <span aria-hidden="true" className="size-[3px] shrink-0 rounded-pill bg-fg-tertiary" />;
+}
+
+function Byline({ entry, initial }: { entry: HomeBookmarkEntry; initial: boolean }) {
+  return (
+    <span className="flex min-w-0 max-w-full items-center gap-1.5 font-sans text-[12.5px] leading-[1.4] text-fg-tertiary">
+      {initial ? <SourceInitial entry={entry} /> : null}
+      <span className="min-w-0 truncate font-medium text-fg-secondary">{entry.source.label}</span>{" "}
+      {entry.savedAt ? (
+        <>
+          <SourceDot />
+          <span className="shrink-0 whitespace-nowrap">{entry.savedAt}</span>
+        </>
+      ) : null}{" "}
+    </span>
+  );
+}
+
+const TILE = cn(
+  "group h-full rounded-lg border border-line px-4 py-3.5",
+  "transition-colors duration-cd-fast ease-cd motion-reduce:transition-none hover:border-line-strong",
+  focusRing,
+);
+const TILE_TITLE = "font-serif font-semibold text-fg [overflow-wrap:anywhere] [text-wrap:pretty] group-hover:underline group-hover:decoration-line-strong group-hover:underline-offset-[3px]";
+
+function RecentTile({ entry }: { entry: HomeBookmarkEntry }) {
+  const hero = useHomeHero(entry.image);
+  return (
+    <Link
+      href={entry.href!}
+      className={cn(TILE, "bg-bg-subtle", hero.src ? "grid grid-cols-[minmax(0,1fr)_32%] items-center gap-2.5" : "flex flex-col gap-2.5")}
+    >
+      <span className="flex min-w-0 flex-col gap-2.5">
+        <Byline entry={entry} initial={!hero.src} />
+        <span className={cn(TILE_TITLE, "line-clamp-3 text-[1.0625rem] leading-[1.3]")}>{entry.title}</span>
+      </span>
+      {hero.src ? <HomeHero src={hero.src} onFail={hero.fail} className="aspect-square" /> : null}
+    </Link>
+  );
+}
+
+function TopicTile({ entry }: { entry: HomeBookmarkEntry }) {
+  const hero = useHomeHero(entry.image);
+  const { text } = entry;
+  const preview = text.kind === "cosmic" || text.kind === "publisher" ? text.preview.first : undefined;
+  return (
+    <Link href={entry.href!} className={cn(TILE, "block bg-bg")}>
+      {hero.src ? <HomeHero src={hero.src} onFail={hero.fail} className="float-right mb-2 ml-3 aspect-square w-[30%]" /> : null}
+      <Byline entry={entry} initial={!hero.src} />
+      <span className={cn(TILE_TITLE, "mt-2.5 block text-xl leading-[1.2] tracking-[-.01em]")}>{entry.title}</span>{" "}
+      {entry.opener ?? preview ? (
+        <span className="mt-2 block font-sans text-[0.90625rem] leading-[1.5] text-fg-secondary [overflow-wrap:anywhere] [text-wrap:pretty]">
+          {!entry.opener && text.kind === "publisher" ? <span className="text-fg-tertiary">Page description · </span> : null}
+          {entry.opener ?? preview}
+        </span>
+      ) : null}
+    </Link>
+  );
+}
+
+export function HomeShelf({ section, cards }: { section: HomeSectionEntry; cards: HomeBookmarkEntry[] }) {
+  const headingId = React.useId();
+  const strip = React.useRef<HTMLDivElement>(null);
+  const [ends, setEnds] = React.useState({ fits: true, start: true, end: false });
+
+  const measure = React.useCallback(() => {
+    const node = strip.current;
+    if (!node) return;
+    const limit = node.scrollWidth - node.clientWidth;
+    setEnds({ fits: limit < 2, start: node.scrollLeft < 2, end: node.scrollLeft > limit - 2 });
+  }, []);
+
+  React.useEffect(() => {
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [measure, cards]);
+
+  const step = (direction: 1 | -1) => {
+    const node = strip.current;
+    const [first, second] = node?.querySelectorAll<HTMLElement>("li") ?? [];
+    if (!node || !second) return;
+    const distance = second.offsetLeft - first.offsetLeft;
+    const index = direction > 0 ? Math.floor((node.scrollLeft + 2) / distance) + 1 : Math.ceil((node.scrollLeft - 2) / distance) - 1;
+    const calm = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    node.scrollTo({ left: Math.max(0, index * distance), behavior: calm ? "instant" : "smooth" });
+  };
+
+  const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+    event.preventDefault();
+    const direction = event.key === "ArrowRight" ? 1 : -1;
+    const tiles = [...event.currentTarget.querySelectorAll<HTMLElement>("a")];
+    const current = tiles.indexOf(document.activeElement as HTMLElement);
+    if (current < 0) step(direction);
+    else tiles[current + direction]?.focus();
+  };
+
+  const topic = section.kind === "topic";
+  const Tile = topic ? TopicTile : RecentTile;
+  const arrow = (direction: 1 | -1) => (
+    <Button
+      type="button"
+      variant="ghost"
+      size="icon"
+      aria-label={`${direction > 0 ? "Next" : "Previous"} in ${section.title}`}
+      disabled={direction > 0 ? ends.end : ends.start}
+      onClick={() => step(direction)}
+      className="size-9 rounded-pill bg-bg-subtle [@media(pointer:coarse)]:size-11"
+    >
+      {direction > 0 ? <ChevronRight aria-hidden="true" /> : <ChevronLeft aria-hidden="true" />}
+    </Button>
+  );
+
+  return (
+    <section aria-labelledby={headingId} data-home-block={section.key} className="min-w-0 border-b border-line pb-6 pt-5 first:pt-0">
+      <div className="flex min-h-9 items-center gap-2 pb-3">
+        <div className="min-w-0 flex-1">
+          <h2 id={headingId} className="m-0 font-sans text-[1.0625rem] font-semibold leading-[1.3] tracking-[-.015em] text-fg">
+            {section.title}
+          </h2>
+          {topic ? (
+            <p className="m-0 pt-0.5 font-sans text-[12.5px] leading-[1.4] text-fg-tertiary">Based on {section.matchingCount} saves</p>
+          ) : null}
+        </div>
+        {ends.fits ? null : <div className="flex gap-2 max-[640px]:hidden">{arrow(-1)}{arrow(1)}</div>}
+      </div>
+      <div
+        ref={strip}
+        role="group"
+        aria-label={`Browse ${section.title}`}
+        tabIndex={0}
+        data-home-strip={section.key}
+        onScroll={measure}
+        onKeyDown={onKeyDown}
+        className={cn(STRIP, focusRing)}
       >
-        {section.title}
-      </h2>
-      <ul
-        className={cn(
-          "-m-1 grid list-none auto-cols-[240px] grid-flow-col gap-3 p-1",
-          "snap-x snap-mandatory scroll-px-1 overflow-x-auto overscroll-x-contain [scrollbar-width:thin]",
-          "max-[640px]:-mx-4 max-[640px]:auto-cols-[68%] max-[640px]:scroll-px-4 max-[640px]:px-4",
-          "max-[640px]:[scrollbar-width:none] max-[640px]:[&::-webkit-scrollbar]:hidden",
-        )}
-      >
-        {section.entries.map((entry) => (
-          <li key={entry.key} className="min-w-0 snap-start">
-            <Link
-              href={entry.href!}
-              className={cn(
-                "group flex h-full flex-col gap-3.5 rounded-md border border-line bg-bg-panel px-4 py-3.5",
-                "transition-colors duration-cd-fast ease-cd hover:border-line-strong",
-                focusRing,
-              )}
-            >
-              <span className="line-clamp-2 font-serif text-[17px] font-semibold leading-[1.35] text-fg [overflow-wrap:anywhere] group-hover:underline group-hover:decoration-line-strong group-hover:underline-offset-[3px]">
-                {entry.title}
-              </span>{" "}
-              <span className="mt-auto flex min-w-0 items-center gap-2 font-sans text-[12.5px] leading-none text-fg-tertiary">
-                {entry.domain ? <span className="min-w-0 truncate">{entry.domain}</span> : null}{" "}
-                {entry.domain && entry.savedAt ? (
-                  <span aria-hidden="true" className="size-[3px] shrink-0 rounded-pill bg-fg-tertiary" />
-                ) : null}{" "}
-                {entry.savedAt ? <span className="shrink-0 whitespace-nowrap">{entry.savedAt}</span> : null}
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
+        <ul className={cn("m-0 grid list-none grid-flow-col gap-3 p-0", topic ? TOPIC_WIDTHS : RECENT_WIDTHS)}>
+          {cards.map((entry) => (
+            <li key={entry.key} className="min-w-0 snap-start">
+              <Tile entry={entry} />
+            </li>
+          ))}
+        </ul>
+      </div>
     </section>
   );
 }

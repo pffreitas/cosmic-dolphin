@@ -5,7 +5,7 @@ import { BookmarksAPI } from "@/lib/api/bookmarks";
 import { FeedAPI } from "@/lib/api/feed";
 import { HomeFallback, HomeView } from "@/components/feed/home-view";
 import { parseFeedScope } from "@/components/feed/feed-data";
-import { toHomeEntries, toHomeShelves } from "@/components/feed/home-data";
+import { toHomeEntries, toHomeSections } from "@/components/feed/home-data";
 import type { HomeRailProps } from "@/components/feed/home-rail";
 import { createClient } from "@/utils/supabase/server";
 
@@ -140,7 +140,7 @@ async function HomeData({
           : undefined)
       }
       rail={railProps}
-      sections={toHomeShelves(sections, now)}
+      sections={toHomeSections(sections, now)}
       readerName={readerName}
     />
   );
