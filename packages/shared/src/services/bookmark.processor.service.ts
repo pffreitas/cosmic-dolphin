@@ -1,5 +1,5 @@
-import { Bookmark, BookmarkImage, ScrapedUrlContents } from "../types";
-import { BookmarkService } from "./bookmark.service";
+import { Bookmark, BookmarkImage, HomeLead, ScrapedUrlContents } from "../types";
+import { BookmarkService, type BookmarkWrite } from "./bookmark.service";
 import { ContentExtractionError } from "./content-extraction";
 import { AI } from "../ai";
 import { NoObjectGeneratedError } from "ai";
@@ -21,6 +21,7 @@ import {
   normaliseKeyPoints,
   renderSummaryMarkdown,
 } from "./bookmark.summary";
+import { parseHomeLead } from "./home-item";
 import { ContentChunkRepository } from "../repositories/content-chunk.repository";
 import {
   BookmarkFilingService,
@@ -134,11 +135,12 @@ Return:
 /** The columns a processing run may write, and nothing else. */
 type ProducedFields = Partial<
   Pick<
-    Bookmark,
+    BookmarkWrite,
     | "cosmicImages"
     | "cosmicSummary"
     | "cosmicBriefSummary"
     | "cosmicKeyPoints"
+    | "homeLead"
     | "cosmicTags"
     | "title"
     | "quickAccess"
@@ -171,6 +173,8 @@ interface SummariseResult {
   briefOnly?: boolean;
   briefSummary?: string;
   keyPoints: string[];
+  /** Home's pair, or null when the model's was not valid. */
+  homeLead: HomeLead | null;
   /** The model's title; only X posts use it (§8.4). */
   title?: string;
 }
@@ -496,13 +500,14 @@ export class BookmarkProcessorServiceImpl implements BookmarkProcessorService {
             }
             bookmark.cosmicKeyPoints = summarised.keyPoints;
             patch.cosmicKeyPoints = summarised.keyPoints;
+            patch.homeLead = summarised.homeLead;
           }
         }
 
         const unusable = failures.find(failure => failure.unusableCode);
         if (unusable?.unusableCode) {
           for (const key of Object.keys(patch) as (keyof ProducedFields)[]) delete patch[key];
-          Object.assign(patch,{ cosmicBriefSummary:"",cosmicSummary:"",cosmicKeyPoints:[],processingFailureCode:unusable.unusableCode });
+          Object.assign(patch,{ cosmicBriefSummary:"",cosmicSummary:"",cosmicKeyPoints:[],homeLead:null,processingFailureCode:unusable.unusableCode });
           await this.settle(reporter, id, options, {
             status: "failed",
             message: "Unusable source",
@@ -994,6 +999,7 @@ export class BookmarkProcessorServiceImpl implements BookmarkProcessorService {
         : undefined,
       briefSummary: clampText(record.brief, SUMMARY_LIMITS.brief.cap),
       keyPoints,
+      homeLead: parseHomeLead(record),
       title: clampText(record.title ?? "", SUMMARY_LIMITS.title.cap) || undefined,
     };
   }

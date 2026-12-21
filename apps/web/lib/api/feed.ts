@@ -55,10 +55,10 @@ export namespace FeedAPI {
     }
   }
 
-  /** Home's shelves, For you only. A failure is no shelves, never an error. */
+  /** Your last saves and the reader's topics. A failure is no shelves, never an error. */
   export async function sections(): Promise<HomeSection[]> {
     try {
-      return (await new FeedApi(await configuration()).feedSections()).sections;
+      return (await new FeedApi(await configuration()).feedSections({ include: "topics" })).sections;
     } catch (error) {
       console.error("Error fetching home sections", error);
       return [];

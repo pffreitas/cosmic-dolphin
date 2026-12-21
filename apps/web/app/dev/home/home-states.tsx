@@ -2,61 +2,30 @@
 
 import * as React from "react";
 import { useSearchParams } from "next/navigation";
-import { AppShell } from "@/components/shell/app-shell";
 import { Provider } from "react-redux";
-import { makeStore } from "@/lib/store";
-import comparison from "../../../../mobile/dev/home-fixture.json";
-import rowCases from "../../../../mobile/dev/home-row-cases.json";
-import { FeedItemFromJSON, FeedScope, HomeSectionFromJSON, type FeedItem } from "@cosmic-dolphin/api-client";
+import { FeedItemFromJSON } from "@cosmic-dolphin/api-client";
 
 import { DevShell } from "@/app/dev/dev-shell";
-import { HomeFallback, HomeView } from "@/components/feed/home-view";
-import { toHomeEntries, toHomeShelves, type HomeEntry } from "@/components/feed/home-data";
+import { HomeFallback, HomeView, type HomeViewProps } from "@/components/feed/home-view";
+import { toHomeEntries } from "@/components/feed/home-data";
 import type { HomeRailProps } from "@/components/feed/home-rail";
+import { AppShell } from "@/components/shell/app-shell";
+import { makeStore, type AppStore } from "@/lib/store";
+import { captureStarted, saveCapture } from "@/lib/store/slices/bookmarksSlice";
+import { accountRendered, nextHomeSequence, saveFinished, sendHomeFeedback } from "@/lib/store/slices/homeSlice";
+import comparison from "../../../../mobile/dev/home-fixture.json";
+import rowCases from "../../../../mobile/dev/home-row-cases.json";
+import { recentShelf, shelves, streamEntries, topicShelf } from "./stream-fixture";
 
 /* ---------------------------------------------------------------------------
    Fixtures.
 
-   The API's own payloads, through the real adapter: the matched Home fixture
-   and the shared row cases that native renders too
-   (apps/mobile/dev/home-row-cases.json). The rows are the real `HomeView`, so
-   what this page shows is what `/my/dashboard` shows — including the overflow
-   menu, which posts nothing here because `offline` is set on every state.
+   API payloads through the real adapter and the real `HomeView`, so what this
+   page shows is what `/my/dashboard` shows. State names match the prototype's
+   scenarios. `offline` keeps every state but the page error off the network.
    --------------------------------------------------------------------------- */
 
 const VIEWER = "fixture-reader";
-
-function entries(items: unknown[], now: string): HomeEntry[] {
-  return toHomeEntries(items.map((item) => FeedItemFromJSON(item) as FeedItem), new Date(now));
-}
-
-const POPULATED = entries(comparison.items, comparison.now);
-
-const ROW_CASES = entries(
-  [
-    { type: "pending", bookmark: { ...rowCases.rows[0].item.bookmark, id: "pending-row", title: "A practical notebook for checking retrieval quality", processingStatus: "processing", cosmicBriefSummary: "" } },
-    ...rowCases.rows.slice(0, 3).map((row) => row.item),
-    rowCases.digest.item,
-    ...rowCases.rows.slice(3).map((row) => row.item),
-  ],
-  rowCases.now
-);
-
-/** "Your last saves" as the API sends it: the row cases' own saves, newest first. */
-const SECTIONS = toHomeShelves(
-  [
-    HomeSectionFromJSON({
-      kind: "recent_saves",
-      title: "Your last saves",
-      items: rowCases.rows
-        .map((row) => row.item)
-        .filter((item) => item.type === "own_save")
-        .sort((a, b) => Date.parse(b.bookmark!.createdAt) - Date.parse(a.bookmark!.createdAt))
-        .slice(0, 15),
-    }),
-  ],
-  new Date(rowCases.now)
-);
 
 const RAIL: HomeRailProps = {
   continueReading: comparison.resume.map((item) => ({
@@ -79,79 +48,144 @@ const RAIL: HomeRailProps = {
 
 const EMPTY_RAIL: HomeRailProps = { continueReading: [], topics: [], people: [] };
 
-const COMPUTED_AT = new Date(Date.now() - 4 * 60 * 1000);
+const LIBRARY = ["earthrise", "m0", "m1", "m2", "m3", "m4", "blocks", "m5", "m6", "m7", "m8", "m9", "m10", "m11", "m12", "m13", "m14"];
+const RANKED = ["grid", "bk_8f2a", "digest", "own-multi", "video", "bk_3e77", "reshared", "publisher", "followed-single", "own-public", "legacy", "uncertain", ...LIBRARY];
+const NO_PAIR = { plain: ["m0", "own-multi", "bk_8f2a", "reshared", "legacy", "uncertain"] };
+const MEMORY = ["blocks", "m5", "m6", "m7", "m8", "m9"];
+const ENGINEERING = ["m4", "m10", "m11", "m12", "m13", "m14"];
 
-type StateKey = "populated" | "row-cases" | "sections" | "paging" | "loading" | "new-user" | "empty-scope" | "error" | "offline";
+const STREAM = {
+  entries: streamEntries(RANKED),
+  sections: shelves(recentShelf(LIBRARY.slice(0, 5)), topicShelf("AI Memory", 8, MEMORY), topicShelf("Software Engineering", 7, ENGINEERING)),
+};
 
-const STATES: { value: StateKey; label: string }[] = [
-  { value: "populated", label: "Populated" },
-  { value: "row-cases", label: "Row cases" },
-  { value: "sections", label: "Sections" },
-  { value: "paging", label: "Paging" },
-  { value: "loading", label: "Loading" },
-  { value: "new-user", label: "New user" },
-  { value: "empty-scope", label: "Empty scope" },
-  { value: "error", label: "Error" },
-  { value: "offline", label: "Offline" },
-];
+const ROW_CASES = toHomeEntries(
+  [
+    { type: "pending", bookmark: { ...rowCases.rows[0].item.bookmark, id: "pending-row", title: "A practical notebook for checking retrieval quality", processingStatus: "processing", cosmicBriefSummary: "" } },
+    ...rowCases.rows.slice(0, 3).map((row) => row.item),
+    rowCases.digest.item,
+    ...rowCases.rows.slice(3).map((row) => row.item),
+  ].map((item) => FeedItemFromJSON(item)),
+  new Date(rowCases.now),
+);
+
+function capture(store: AppStore, id: string, title: string, status: "saving" | "failed" | "saved") {
+  const url = `https://every.to/p/${id}`;
+  store.dispatch(captureStarted({ id, ownerId: VIEWER, url, domain: "every.to", title, status: status === "failed" ? "failed" : "saving", error: status === "failed" ? "The server didn't answer." : undefined }));
+  if (status !== "saved") return;
+  store.dispatch(saveCapture.fulfilled({ captureId: id, ownerId: VIEWER, bookmarkId: id, alreadySaved: false, title, processingStatus: "processing" }, id, { url }));
+  store.dispatch(saveFinished({ ownerEpoch: store.getState().home.ownerEpoch, id, sequence: nextHomeSequence() }));
+}
+
+interface State {
+  label: string;
+  props?: Partial<HomeViewProps>;
+  setUp?: (store: AppStore) => void;
+}
+
+const STATES = {
+  populated: { label: "Populated" },
+  progress: { label: "Progress", props: { rail: RAIL } },
+  saving: {
+    label: "Saving",
+    setUp: (store) => {
+      capture(store, "finished", "How to pick a memory store", "saved");
+      capture(store, "the-memory-budget", "The memory budget", "saving");
+    },
+  },
+  "capture-failed": { label: "Capture failed", setUp: (store) => capture(store, "the-memory-budget", "every.to/p/the-memory-budget", "failed") },
+  fallback: {
+    label: "Fallback",
+    props: {
+      entries: streamEntries(["grid", "no-text", "bk_3e77", "publisher", "bk_8f2a", "own-multi", "legacy", "uncertain", "reshared", "video", ...LIBRARY], NO_PAIR),
+      sections: shelves(recentShelf(LIBRARY.slice(0, 5), NO_PAIR), topicShelf("AI Memory", 8, MEMORY, NO_PAIR), topicShelf("Software Engineering", 7, ENGINEERING)),
+    },
+  },
+  failures: {
+    label: "Failures",
+    props: {
+      entries: streamEntries(["failed", "grid", "private", "no-slug", "bk_8f2a", "own-multi", "video", "reshared"], { brokenImage: ["grid"] }),
+      sections: shelves(recentShelf(["failed-recent", "private-recent", "earthrise", "m0", "m1"], { brokenImage: ["earthrise"] }), topicShelf("AI Memory", 8, MEMORY)),
+    },
+  },
+  few: { label: "No topics", props: { entries: streamEntries(["grid", "bk_8f2a", "own-multi", "video"]), sections: shelves(recentShelf(LIBRARY.slice(0, 5))) } },
+  muted: {
+    label: "Muted",
+    setUp: (store) => void store.dispatch(sendHomeFeedback({ ownerId: VIEWER, request: { kind: "mute_topic", topic: "ai memory" }, send: async () => undefined })),
+  },
+  sections: { label: "Shelves unavailable", props: { sections: [] } },
+  "caught-up": { label: "Caught up", props: { entries: [], sections: shelves(recentShelf(LIBRARY.slice(0, 5))) } },
+  first: { label: "First save", props: { entries: [], sections: [], rail: EMPTY_RAIL, newUser: true } },
+  loading: { label: "Loading" },
+  error: { label: "Page error", props: { nextCursor: "unreachable", offline: false } },
+  "first-error": { label: "Load error", props: { entries: [], sections: [], error: "We couldn't reach your feed." } },
+  offline: { label: "Offline", props: { forceOffline: true } },
+  paging: { label: "Paging", props: { nextCursor: "cursor-fixture" } },
+  account: { label: "Second account", props: { viewerId: "second-reader", entries: streamEntries(["short-source", "followed-single", "long-title", "no-text"]), sections: shelves(recentShelf(["short-source", "long-title", "no-text"])) } },
+  "row-cases": { label: "Row cases", props: { entries: ROW_CASES, sections: [] } },
+} satisfies Record<string, State>;
+
+type StateKey = keyof typeof STATES;
+const OPTIONS = (Object.keys(STATES) as StateKey[]).map((value) => ({ value, label: STATES[value].label }));
+
+/** Module state, like the app's store, so leaving and coming back finds the held edition. */
+const stores = new Map<StateKey, AppStore>();
+function storeFor(state: StateKey): AppStore {
+  if (typeof window === "undefined") return makeStore();
+  let store = stores.get(state);
+  if (!store) {
+    store = makeStore();
+    const definition: State = STATES[state];
+    store.dispatch(accountRendered(definition.props?.viewerId ?? VIEWER));
+    stores.set(state, store);
+  }
+  return store;
+}
+
+function Gallery({ state }: { state: StateKey }) {
+  const [store] = React.useState(() => storeFor(state));
+  const definition: State = STATES[state];
+  React.useEffect(() => {
+    if (store.getState().bookmarks.captures.length === 0 && store.getState().home.feedback.length === 0) definition.setUp?.(store);
+  }, [definition, store]);
+  return (
+    <Provider store={store}>
+      {state === "loading" ? (
+        <HomeFallback viewerId={VIEWER} />
+      ) : (
+        <HomeView viewerId={VIEWER} newUser={false} rail={{ ...RAIL, continueReading: [] }} offline {...STREAM} {...definition.props} />
+      )}
+    </Provider>
+  );
+}
 
 /**
- * `/dev/home` — Home's state gallery.
- *
+ * `/dev/home`: Home's state gallery. `?state=` opens one, and `?parity=1`
+ * drops the gallery's own strip for screenshots.
  */
 export function HomeStates() {
-  const [fixtureStore] = React.useState(makeStore);
   const params = useSearchParams();
-  const initial = (STATES.find((option) => option.value === params.get("state"))?.value ?? "populated") as StateKey;
-  const [state, setState] = React.useState<StateKey>(initial);
+  const requested = params.get("state") as StateKey;
+  const [state, setState] = React.useState<StateKey>(requested in STATES ? requested : "populated");
+  const gallery = <Gallery key={state} state={state} />;
 
   if (params.get("parity") === "1") {
-    const empty = params.get("state") === "empty";
-    const newUser = params.get("state") === "new-user";
-    const scope = params.get("scope") === "following" ? FeedScope.Following : params.get("scope") === "unread" ? FeedScope.Unread : FeedScope.ForYou;
-    const items = params.get("state") === "full" ? entries(comparison.fullItems, comparison.now) : params.get("state") === "row-cases" ? ROW_CASES : POPULATED;
+    const populated = params.get("nav") === "populated";
     return (
-      <Provider store={fixtureStore}><AppShell
+      <AppShell
         currentPath="/my/dashboard"
-        collections={params.get("nav") === "populated" ? comparison.navigation.collections : []}
-        counts={params.get("nav") === "populated" ? comparison.navigation.counts : comparison.counts}
+        collections={populated ? comparison.navigation.collections : []}
+        counts={populated ? comparison.navigation.counts : comparison.counts}
         user={{ name: comparison.readerName, email: comparison.navigation.email, href: "/my/profile" }}
       >
-        <HomeView
-          scope={scope}
-          viewerId={VIEWER}
-          entries={empty || newUser ? [] : items}
-          rail={empty || newUser ? EMPTY_RAIL : { ...EMPTY_RAIL, continueReading: RAIL.continueReading }}
-          readerName={comparison.readerName}
-          computedAt={new Date(comparison.computedAt)}
-          newUser={newUser}
-          offline
-        />
-      </AppShell></Provider>
+        {gallery}
+      </AppShell>
     );
   }
 
   return (
-    <Provider store={fixtureStore}><DevShell title="Home states" currentPath="/my/dashboard" states={STATES} state={state} onStateChange={setState}>
-      {state === "loading" ? (
-        <HomeFallback scope={FeedScope.ForYou} readerName="Paulo Freitas" />
-      ) : (
-        <HomeView
-          key={state}
-          offline
-          viewerId={VIEWER}
-          forceOffline={state === "offline"}
-          scope={state === "empty-scope" ? FeedScope.Following : FeedScope.ForYou}
-          entries={state === "new-user" || state === "empty-scope" ? [] : state === "row-cases" || state === "sections" ? ROW_CASES : POPULATED}
-          sections={state === "sections" ? SECTIONS : undefined}
-          nextCursor={state === "paging" ? "cursor-fixture" : undefined}
-          computedAt={COMPUTED_AT}
-          newUser={state === "new-user"}
-          error={state === "error" ? "We couldn't reach your feed." : undefined}
-          rail={state === "empty-scope" ? EMPTY_RAIL : RAIL}
-          readerName="Paulo Freitas"
-        />
-      )}
-    </DevShell></Provider>
+    <DevShell title="Home states" currentPath="/my/dashboard" states={OPTIONS} state={state} onStateChange={setState}>
+      {gallery}
+    </DevShell>
   );
 }

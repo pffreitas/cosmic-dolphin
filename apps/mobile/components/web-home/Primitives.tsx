@@ -1,7 +1,7 @@
-import React, { useState } from "react";
+import React from "react";
 import { Pressable, Text, View, type TextStyle, type ViewStyle } from "react-native";
 import type { LucideIcon } from "lucide-react-native";
-import { radius, webEffects } from "@/constants/theme";
+import { radius } from "@/constants/theme";
 import { useControlFocus } from "@/hooks/useControlFocus";
 import { useWebTheme, webText } from "./theme";
 
@@ -25,20 +25,6 @@ export function Action({ label, icon: Icon, children, onPress, selected, disable
     {Icon ? <Icon size={iconSize} strokeWidth={1.7} color={foreground} fill={selected && tone === "like" ? foreground : "none"} /> : null}
     {typeof children === "string" || typeof children === "number" ? <Text maxFontSizeMultiplier={1.3} style={{ fontFamily: "InterMedium", fontSize: 12.5, lineHeight: 12.5, fontVariant: ["tabular-nums"], color: foreground }}>{children}</Text> : children}
   </Pressable>;
-}
-export function Segmented<T extends string>({ value, options, onChange }: { value: T; options: { value: T; label: string }[]; onChange: (value: T) => void }) {
-  const { colors, scheme } = useWebTheme();
-  const [focused, setFocused] = useState<T>();
-  return <View accessibilityRole="radiogroup" accessibilityLabel="Feed scope" style={{ flexDirection: "row", alignSelf: "flex-start", padding: 3, gap: 2, borderRadius: radius.pill, backgroundColor: colors.bgInset }}>
-    {options.map(option => <Pressable key={option.value} accessibilityRole="radio" accessibilityLabel={option.label}
-      accessible accessibilityState={{ checked: value === option.value }} onFocus={() => setFocused(option.value)} onBlur={() => setFocused(undefined)} onPress={() => onChange(option.value)} hitSlop={{ top: 6, bottom: 6 }}
-      style={{ minHeight: 32, minWidth: 64, paddingHorizontal: 12, justifyContent: "center", alignItems: "center", borderRadius: radius.pill,
-        backgroundColor: value === option.value ? colors.bgPanel : "transparent",
-        outlineWidth: focused === option.value ? 2 : 0, outlineOffset: 2, outlineColor: colors.focus,
-        ...(value === option.value ? { boxShadow: webEffects[scheme].shadowSegment } : {}) }}>
-      <Text maxFontSizeMultiplier={1.3} style={{ fontFamily: "InterMedium", fontSize: 12.5, lineHeight: 12.5, color: value === option.value ? colors.fg : colors.fgSecondary }}>{option.label}</Text>
-    </Pressable>)}
-  </View>;
 }
 export function Tag({ children }: { children: string }) {
   const { colors } = useWebTheme();

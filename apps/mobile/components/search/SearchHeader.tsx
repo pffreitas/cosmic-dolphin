@@ -52,7 +52,7 @@ export function SearchHeader({
       leading={
         <SearchLeading
           label={backLabels[from] ?? "Go back"}
-          replacesMark={from in backLabels}
+          replacesMark={from === "home"}
           onBack={onBack}
           progress={progress}
         />

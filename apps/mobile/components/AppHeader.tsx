@@ -19,7 +19,7 @@ const HEADER_HEIGHT = 72;
 const MARK_SIZE = 44;
 export const FIELD_HEIGHT = 46;
 
-/** The pages that own the mark. Every other page shows Back in its place. */
+/** Where Search says it was opened from. Only Home owns the mark. */
 export type HeaderPlace = "home" | "library";
 
 /**
@@ -119,7 +119,7 @@ export function AppHeader({
   return (
     <HeaderFrame
       leading={
-        place ? (
+        place === "home" ? (
           <HeaderMark />
         ) : (
           <HeaderBack label={backLabel} onPress={onBack} />

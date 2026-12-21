@@ -914,6 +914,8 @@ export class BookmarkRepositoryImpl
               metadata: sql<any>`coalesce(metadata, '{}'::jsonb) || ${JSON.stringify({ wordCount: postOnly.wordCount, readingTime: postOnly.readingTime })}::jsonb`,
               cosmic_summary: "",
               cosmic_brief_summary: "",
+              home_headline: null,
+              home_opener: null,
               cosmic_key_points: JSON.stringify([]) as any,
               search_document: null,
               updated_at: new Date(),

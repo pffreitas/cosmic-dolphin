@@ -182,7 +182,7 @@ export function HomeRail({ topics, people }: Omit<HomeRailProps, "continueReadin
         uses, not a Tailwind screen, because 900 is where the 680px feed column
         plus a 268px rail plus a 32px gap stops fitting.
       */
-      className="flex min-w-0 flex-col gap-7 max-[900px]:hidden"
+      className="hidden min-w-0 flex-col gap-7 min-[900px]:flex"
     >
       <Section label="Your topics this week">
         {topics.length === 0 ? (
@@ -283,7 +283,7 @@ export function HomeRailSkeleton() {
     <aside
       aria-label="Reading context"
       aria-busy="true"
-      className="flex min-w-0 flex-col gap-7 max-[900px]:hidden"
+      className="hidden min-w-0 flex-col gap-7 min-[900px]:flex"
     >
       <Section label="Your topics this week">
         <div className="flex flex-col gap-3 py-1">

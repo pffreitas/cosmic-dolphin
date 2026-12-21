@@ -23,8 +23,10 @@ function CaptureRow({ capture, onCompleted, failedActions, appearance }: { appea
   const router = useRouter();
   const [filingPath, setFilingPath] = useState<string>();
   const [events, setEvents] = useState<BookmarkProcessingEvent[]>([]);
+  /** The held row stays as Home was built, so the strip itself remembers that its save finished. */
+  const [finished, setFinished] = useState<Bookmark>();
   const id = capture.bookmark?.id;
-  const processing = capture.bookmark?.processingStatus === "processing";
+  const processing = !finished && capture.bookmark?.processingStatus === "processing";
   useEffect(() => {
     if (!id || !processing) return;
     const controller = new AbortController();
@@ -36,7 +38,7 @@ function CaptureRow({ capture, onCompleted, failedActions, appearance }: { appea
         setEvents(timeline.events);
         setFilingPath(timeline.bookmark.collectionPath?.map(part => part.name).join(" › "));
         if (onCompleted) {
-          if (timeline.bookmark.processingStatus !== "processing") onCompleted();
+          if (timeline.bookmark.processingStatus !== "processing") { setFinished(timeline.bookmark); onCompleted(); }
         } else updateBookmark(capture.id, timeline.bookmark);
         if (timeline.bookmark.processingStatus === "processing") timer = setTimeout(load, Math.max(250, timeline.pollAfterMs));
       } catch { if (!controller.signal.aborted) timer = setTimeout(load, 5000); }
@@ -45,7 +47,7 @@ function CaptureRow({ capture, onCompleted, failedActions, appearance }: { appea
     return () => { controller.abort(); clearTimeout(timer); };
   }, [id, processing, capture.id, capture.entry.userId, updateBookmark, onCompleted]);
   if (appearance === "web") {
-    const title = capture.bookmark?.title || capture.entry.title || capture.entry.url;
+    const title = finished?.title || capture.bookmark?.title || capture.entry.title || capture.entry.url;
     const active = [...events].reverse().find(event => event.kind === "phase" && (event.status === "running" || event.status === "failed"));
     const label = active?.phase === "summarise" ? "Summarising…" : active?.phase === "extract" ? "Extracting content…" : active?.phase === "tag" ? "Tagging…" : active?.phase === "file" ? "Filing into a collection…" : "Saving…";
     return <View accessibilityLiveRegion="polite" style={{ borderWidth: 1, borderRadius: radius.md, borderColor: webColors.border, backgroundColor: webColors.bgSubtle, paddingHorizontal: 16, paddingVertical: 12, gap: 10 }}>

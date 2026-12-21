@@ -8,7 +8,7 @@ import type { Bookmark } from "@cosmic-dolphin/api-client";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { FeedItem } from "@/components/feed/feed-item";
-import { SavingRow } from "@/components/feed/saving-now";
+import { SAVED_STEPS, SavingRow, useFinishedSave } from "@/components/feed/saving-now";
 import type {
   ProcessingPhase,
   ProcessingStep,
@@ -178,15 +178,20 @@ function CaptureRow({
 function SavedCaptureRow({
   capture,
   compact,
+  offline = false,
 }: {
   capture: PendingCapture;
   compact?: boolean;
+  offline?: boolean;
 }) {
   const seed = React.useMemo(() => seedBookmark(capture), [capture]);
+  const known = useAppSelector((state) => capture.bookmarkId! in state.home.finished);
   const { bookmark, steps } = useBookmarkProcessingTimeline(
     capture.bookmarkId!,
-    seed
+    seed,
+    { enabled: !offline && !known }
   );
+  const finished = useFinishedSave(capture.bookmarkId!, bookmark.processingStatus === "completed");
 
   const [requested, setRequested] = React.useState(false);
 
@@ -209,7 +214,7 @@ function SavedCaptureRow({
     <CaptureRow
       capture={capture}
       compact={compact}
-      steps={idle && !requested ? UNPROCESSED_STEPS : steps}
+      steps={finished ? SAVED_STEPS : idle && !requested ? UNPROCESSED_STEPS : steps}
       onRetry={(phase) => void reprocess(phase)}
       action={
         idle && !requested ? (
@@ -230,15 +235,18 @@ function SavedCaptureRow({
 export function PendingCaptureRow({
   capture,
   compact,
+  offline,
 }: {
   capture: PendingCapture;
   /** A row in Home's *Saving now* strip rather than a full pending item. */
   compact?: boolean;
+  /** Suppresses the timeline read, for the state gallery. */
+  offline?: boolean;
 }) {
   const dispatch = useAppDispatch();
 
   if (capture.status === "saved" && capture.bookmarkId) {
-    return <SavedCaptureRow capture={capture} compact={compact} />;
+    return <SavedCaptureRow capture={capture} compact={compact} offline={offline} />;
   }
 
   const failed = capture.status === "failed";

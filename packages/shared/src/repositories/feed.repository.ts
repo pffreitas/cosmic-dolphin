@@ -154,8 +154,17 @@ export interface FeedRepository {
     now?: Date
   ): Promise<BookmarkRow[]>;
 
-  /** Live owner state for cached entries; deleted rows are absent. */
-  findOwnState?(userId: string, ids: string[]): Promise<BookmarkRow[]>;
+  /**
+   * The viewer's own saves that a Home topic may count or show, newest first.
+   * Every one of them, because a topic's count and rank need the whole library.
+   */
+  findTopicCandidates(userId: string): Promise<{ id: string; tags: string[] | null }[]>;
+
+  /** Current rows for cached entries. Deleted rows, and others' saves that are no longer public, are absent. */
+  findLiveState(userId: string, ids: string[]): Promise<BookmarkRow[]>;
+
+  /** The images stored with each save's page. A save without any is absent. */
+  findPageImages(bookmarkIds: string[]): Promise<Map<string, { url: string }[]>>;
 
   /**
    * Home's "Your last saves": the viewer's own saves, newest first, capped.
@@ -334,17 +343,21 @@ export class FeedRepositoryImpl
     super(db);
   }
 
+  /**
+   * True when nothing the viewer said excludes `b`. One condition per kind of
+   * feedback: joined by OR in a single subquery, they made Postgres compare
+   * every save with every feedback row.
+   */
   private feedbackGuard(userId: string) {
-    return sql`NOT EXISTS (
-      SELECT 1 FROM feed_feedback f
-      WHERE f.user_id = ${userId} AND (
-        (f.kind = 'not_interested' AND (f.bookmark_id = b.id OR
-          (b.user_id <> ${userId} AND EXISTS (
-            SELECT 1 FROM bookmarks target WHERE target.id = f.bookmark_id
-              AND target.user_id <> ${userId} AND target.source_url = b.source_url))))
-        OR (f.kind = 'mute_topic' AND EXISTS (
-          SELECT 1 FROM unnest(b.cosmic_tags) tag WHERE lower(tag) = lower(f.topic)))
-      ))`;
+    return sql`(NOT EXISTS (
+        SELECT 1 FROM feed_feedback f
+        WHERE f.user_id = ${userId} AND f.kind = 'not_interested' AND f.bookmark_id = b.id)
+      AND (b.user_id = ${userId} OR NOT EXISTS (
+        SELECT 1 FROM feed_feedback f JOIN bookmarks target ON target.id = f.bookmark_id
+        WHERE f.user_id = ${userId} AND f.kind = 'not_interested'
+          AND target.user_id <> ${userId} AND target.source_url = b.source_url))
+      AND NOT ARRAY(SELECT lower(tag) FROM unnest(b.cosmic_tags) tag)
+        && ARRAY(SELECT lower(f.topic) FROM feed_feedback f WHERE f.user_id = ${userId} AND f.kind = 'mute_topic'))`;
   }
 
   private ownGuard(userId: string, now: Date) {
@@ -453,9 +466,32 @@ export class FeedRepositoryImpl
       .execute(), "findRecentSaves");
   }
 
-  async findOwnState(userId: string, ids: string[]): Promise<BookmarkRow[]> {
+  async findTopicCandidates(userId: string): Promise<{ id: string; tags: string[] | null }[]> {
+    return this.executeQuery(async () => (await sql<{ id: string; tags: string[] | null }>`
+      SELECT b.id, b.cosmic_tags AS tags FROM bookmarks b
+      WHERE b.user_id = ${userId} AND NOT b.is_archived AND b.processing_status = 'completed'
+        AND b.processing_failure_code IS NULL AND NOT b.is_private_link AND ${this.feedbackGuard(userId)}
+      ORDER BY b.created_at DESC, b.id DESC`.execute(this.db)).rows, "findTopicCandidates");
+  }
+
+  async findLiveState(userId: string, ids: string[]): Promise<BookmarkRow[]> {
     if (!ids.length) return [];
-    return this.db.selectFrom("bookmarks").selectAll().where("user_id", "=", userId).where("id", "in", ids).execute();
+    return this.db.selectFrom("bookmarks").selectAll().where("id", "in", ids)
+      .where((eb) => eb.or([eb("user_id", "=", userId), eb("is_public", "=", true)])).execute();
+  }
+
+  async findPageImages(bookmarkIds: string[]): Promise<Map<string, { url: string }[]>> {
+    const images = new Map<string, { url: string }[]>();
+    if (!bookmarkIds.length) return images;
+    const pages = await this.executeQuery(() => this.db
+      .selectFrom("scraped_url_contents")
+      .select(["bookmark_id", "images"])
+      .where("bookmark_id", "in", bookmarkIds)
+      .where("images", "is not", null)
+      .execute(), "findPageImages");
+    // The schema allows a save more than one stored page.
+    for (const page of pages) images.set(page.bookmark_id, [...(images.get(page.bookmark_id) ?? []), ...page.images]);
+    return images;
   }
 
   async findPageLikeState(

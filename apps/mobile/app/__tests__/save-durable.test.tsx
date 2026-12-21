@@ -56,7 +56,8 @@ jest.mock("expo-router", () => {
     return <Screen />;
   }
   Stack.Screen = function StackScreen() { return null; };
-  return { Stack, useLocalSearchParams: () => mockSaveParams, useNavigation: () => ({ navigate: (path: string) => mockNavigate("/" + path) }), useRouter: () => router, usePathname: () => mockPath,
+  const navigation = { navigate: (path: string) => mockNavigate("/" + path), getParent: () => undefined, addListener: () => () => {} };
+  return { Stack, useLocalSearchParams: () => mockSaveParams, useNavigation: () => navigation, useRouter: () => router, usePathname: () => mockPath,
     useSegments: () => [mockPath.startsWith("/(auth)") ? "(auth)" : "(tabs)"], useFocusEffect: (effect: any) => React.useEffect(effect, [effect]) };
 });
 

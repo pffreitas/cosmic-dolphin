@@ -180,13 +180,13 @@ Never a serif button. Never a sans bookmark title.
 | Role | Family | Size | Line | Weight | Notes |
 | --- | --- | --- | --- | --- | --- |
 | `display` | serif | 44px (34px ≤ 640px) | 1.06 | 600 | Home first-save hero, -.028em. Landing has separate sans marketing typography; do not apply this role to it. |
-| `lead` | serif | 36px (28px ≤ 640px) | 1.12 | 600 | Home lead title, -.022em, clamp 3. |
-| `edition` | serif | 34px (28px ≤ 640px) | 1.12 | 600 | Home greeting, -.022em. |
+| `lead` | serif | 36px (28px ≤ 640px) | 1.12 | 600 | Home story headline, -.022em, whole. The compact size applies while the Stream column is at most 36rem wide. |
+| `edition` | serif | 34px (28px ≤ 640px) | 1.12 | 600 | No screen uses it since Home became one Stream. |
 | `title-1` | serif | 44px (32px < 640px) | 1.1 | 600 | Bookmark detail title. One per page. -0.022em. |
 | `page` | serif | 28px (24px < 640px) | 1.15 | 600 | Page header title (`components/ui/page-header.tsx`). -0.018em. |
 | `title-2` | serif | 20px | 1.3 | 600 | Feed post title, digest titles, -.01em. |
 | `title-3` | serif | 17px | 1.35 | 600 | Library row, -.006em inherited. |
-| `feed-row` | serif | 19px | 1.3 | 600 | Home feed row, -.008em. |
+| `feed-row` | serif | 19px | 1.3 | 600 | Explore feed row, -.008em. |
 | `reader` | serif | 18px (17px < 640px) | 1.72 | 400 | Extracted article body on the detail page; h2 26px, h3 20px. |
 | `body` | sans | 15px | 1.65 | 400 | AI summaries, descriptions. |
 | `body-sm` | sans | 13.5px | 1.55 | 400 | Comments, secondary copy, help text, sidebar rows. |
@@ -207,7 +207,8 @@ takes the `.nums` utility (`tabular-nums`).
 
 The canonical JSON now records these web roles, including numeric native exports `webType` and
 `webTypeCompact`. `type` remains the shipped native compatibility scale. `title-1`, `page` and
-`reader` switch strictly below 640px; Home display/lead/edition use inclusive `max-[640px]`.
+`reader` switch strictly below 640px; Home display uses inclusive `max-[640px]`, and Home `lead` follows
+its column (at most 36rem) instead of the window.
 `webTypeCompact` is the compact value set, not a runtime breakpoint engine: callers must apply
 those boundaries per role. Browser zoom and native Dynamic Type are not equivalent to viewport width.
 
@@ -352,8 +353,8 @@ Thumbnails are recognition aids, not decoration.
 | Rail item | none | — |
 
 Source is `metadata.openGraph.image`. The shared Thumbnail **retains its box** when absent or
-failed, with the token-based radial fallback specified in components.md. Home's lead omits the
-whole box when no URL is provided; row thumbnails hide at ≤640px; article panels shrink from
+failed, with the token-based radial fallback specified in components.md. Home shows a hero only when the API
+sends `image`, and omits the whole box without one or when it fails to load; row thumbnails hide at ≤640px; article panels shrink from
 132×88 to 96×70 at ≤900px. Never replace the fallback with a favicon/letter tile. See patterns.md
 for each caller's exact responsive rules.
 

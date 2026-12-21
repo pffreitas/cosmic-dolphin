@@ -20,7 +20,9 @@ a link that is opened and abandoned is a ranking failure, not a success.
 
 ## Scopes
 
-A segmented control, always with a default selected:
+Signed-in Home shows one Stream, the **For you** scope, with no scope control. `/my/dashboard?scope=`
+loads the same Stream. Unread saves live in Library. The API still serves all three scopes for
+installed clients:
 
 | Scope | Contents |
 | --- | --- |
@@ -30,14 +32,45 @@ A segmented control, always with a default selected:
 
 ## Sections
 
-For you shows a horizontal **Your last saves** shelf above the ranked feed. It contains up to
-15 of the viewer's non-archived saves, newest first by save date. Read saves and saves set
-aside for Later are included. Saves still processing appear in Saving now.
+`GET /feed/sections` provides Home's shelves. The server decides which sections exist, their order,
+titles, items and counts. Clients decide only where a shelf goes. Empty or failed sections are
+omitted, and one failure does not remove the others.
 
-`GET /feed/sections` provides the ordered sections, their titles and their items. Both clients
-use the same shelf layout for each section and show an item in the shelf only once when it also
-appears in the ranked feed. Empty or failed sections are omitted. Following and Unread display
-their existing lists.
+| Request | Response |
+| --- | --- |
+| No `include` | `recent_saves` with up to 15 saves. Installed clients send this and stack every section above the feed, so this response does not change. |
+| `include=topics` | `recent_saves` with up to 5 saves, then up to three `topic` sections. Saves can carry `lead` and `image`. |
+| Any other `include` | 400 |
+
+**Your last saves** (`recent_saves`) opens the Stream. It holds the viewer's non-archived saves,
+newest first by save date. Read, Later, failed and private saves are included. Saves still processing
+appear in Saving now.
+
+**Topic shelves** (`topic`) hold the viewer's own completed, unarchived, public-page saves that share
+a tag, except saves that Not interested or Mute topic excludes. Tags are trimmed and lower-cased. Topics
+rank by number of matching saves, and a topic needs at least 4. `matchingCount` counts every match,
+including recent and read saves. A save appears on one shelf only, so `items` holds up to 9 saves that
+neither Your last saves nor a larger topic already took, and a topic with fewer than 2 is left out.
+
+Clients try the topics in order after the first and third ranked bookmark stories. They show the first
+6 items not yet on screen, skip a topic with fewer than 2 left, and show at most two shelves. A save
+appears once on Home: a ranked story that a shelf already shows is skipped. If Your last saves fails
+to load, topics still arrive and can include the newest saves. The exact cases are in
+`packages/apispec/fixtures/home-placement.json`.
+
+## Leads and hero images
+
+`GET /bookmarks/feed` and `GET /feed/sections?include=topics` add two optional fields to a save. No
+other route sends them, and `Bookmark` never carries them.
+
+- `lead` is the generated headline and opener ([AI pipeline](03-ai-pipeline.md#outputs)). A title the
+  owner set replaces the headline. Without a lead, clients show the stored title and the brief or
+  description.
+- `image` is a YouTube poster, or the page's `og:image` when the readable page also contains that exact
+  image and it is not the favicon. Without one, the card is text only.
+
+Both are left out for saves that are not completed, that failed, or that are private links. Each page
+reads them from the current row, so a cached ranking never serves an old lead.
 
 ## Item types
 

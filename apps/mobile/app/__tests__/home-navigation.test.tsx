@@ -12,7 +12,6 @@ import { Pressable, Text } from "react-native";
 import ProfileRedirect from "../(tabs)/profile";
 import TabLayout from "../(tabs)/_layout";
 import HomeScreen from "../(tabs)/index";
-import { useHomeFeed } from "@/hooks/useHomeFeed";
 import { FloatingNavigation } from "@/components/web-home/FloatingNavigation";
 
 jest.mock('@/contexts/SearchContext', () => ({ useNativeSearch: () => ({ controller: { fresh: jest.fn() } }) }));
@@ -30,32 +29,15 @@ jest.mock("@/contexts/PreferencesContext", () => ({
 jest.mock("@/components/CopiedLink", () => ({ CopiedLink: () => null }));
 jest.mock("@/contexts/CaptureContext", () => ({ useCaptures: () => ({ captures: [], acknowledge: jest.fn(), drain: jest.fn(async () => {}), save: jest.fn(async () => "capture"), confirm: jest.fn(async () => {}), revision: 0 }) }));
 jest.mock("@/hooks/useReducedMotion", () => ({ useReducedMotion: () => true }));
-jest.mock("@/hooks/useHomeFeed", () => ({ useHomeFeed: jest.fn() }));
+jest.mock("@/hooks/useHomeFeed", () => ({ useHomeFeed: () => ({ loading: false, refreshing: false, resume: [], refresh: jest.fn(), loadMore: jest.fn(), more: false, hasMore: false, readSeq: {},
+  edition: { sections: [], retained: new Set(), pages: [["AI", "Design"].map(topic => ({ type: "own_save", bookmark: { id: topic, title: `${topic} article`, sourceUrl: `https://example.com/${topic}`, userId: "reader",
+    createdAt: "2026-10-01T00:00:00Z", updatedAt: "2026-10-01T00:00:00Z", cosmicTags: [topic] } }))] } }) }));
 jest.mock("@/hooks/useBookmarks", () => ({ useBookmarks: jest.fn(() => ({ bookmarks: [], isLoading: false, refresh: jest.fn(), loadMore: jest.fn() })) }));
 jest.mock("@/lib/api", () => ({ BookmarksAPI: {} }));
 jest.mock("@/lib/mobile-api", () => ({
   nativeBookmark: (value: unknown) => value,
   MobileAPI: { collections: jest.fn(async () => [{ id: "topic", name: "Design" }]), counts: jest.fn(async () => ({ all: 3, inbox: 1, archived: 1, collections: [] })), profile: jest.fn(async () => ({ name: "Reader", handle: "reader" })), publicSaves: jest.fn(async () => ({ bookmarks: [] })), updateProfile: jest.fn(async () => ({ name: "New Reader", handle: "reader" })) },
 }));
-const bookmark = (id: string, topic: string) => ({
-  id,
-  title: `${topic} article`,
-  sourceUrl: "https://example.com/" + id,
-  userId: "reader",
-  createdAt: "2026-10-01T00:00:00Z",
-  updatedAt: "2026-10-01T00:00:00Z",
-  cosmicTags: [topic],
-});
-it("changes the server feed scope through the web Home control", async () => {
-  (useHomeFeed as jest.Mock).mockImplementation(() => ({ loading: false, refreshing: false, resume: [], sections: [], refresh: jest.fn(), loadMore: jest.fn(), more: false, hasMore: false, readSeq: {},
-    items: [bookmark("ai", "AI"), bookmark("design", "Design")].map(bookmark => ({ type: "own_save", bookmark })) }));
-  renderRouter({ index: HomeScreen });
-  fireEvent.press(screen.getByRole("radio", { name: "Following" }));
-  expect(useHomeFeed).toHaveBeenLastCalledWith("following", { edition: true });
-  fireEvent.press(screen.getByRole("radio", { name: "For you" }));
-  expect(useHomeFeed).toHaveBeenLastCalledWith("for_you", { edition: true });
-});
-
 // Router and tab primitives are real; auth/preferences/data are test boundaries.
 it("uses the floating drawer to navigate and opens Save over the current Library", async () => {
   const route = renderRouter({

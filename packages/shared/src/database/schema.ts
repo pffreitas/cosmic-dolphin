@@ -80,6 +80,9 @@ export interface BookmarksTable extends BaseTable {
   cosmic_summary: string | null;
   cosmic_brief_summary: string | null;
   cosmic_key_points: any | null; // JSONB — string[]
+  /** Home's generated pair. A CHECK keeps both columns set or both NULL. */
+  home_headline: string | null;
+  home_opener: string | null;
   cosmic_tags: string[] | null;
   cosmic_images: any | null; // JSONB
   cosmic_links: any | null; // JSONB

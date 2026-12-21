@@ -114,7 +114,7 @@ describe("BookmarkProcessorService", () => {
       const fields = input.schema.shape
         ? Object.keys(input.schema.shape).sort().join(",")
         : Object.keys(input.schema.jsonSchema.properties).sort().join(",");
-      if (fields === "brief,contentStatus,keyPoints,overview,sections,title,unusableReason") {
+      if (fields === "brief,contentStatus,headline,keyPoints,opener,overview,sections,title,unusableReason") {
         return {
           contentStatus: "ok",
           unusableReason: null,
@@ -124,7 +124,7 @@ describe("BookmarkProcessorService", () => {
           sections: [],
         };
       }
-      if (fields === "brief,contentStatus,keyPoints,title,unusableReason") {
+      if (fields === "brief,contentStatus,headline,keyPoints,opener,title,unusableReason") {
         return {
           contentStatus: "ok",
           unusableReason: null,
@@ -517,7 +517,7 @@ describe("BookmarkProcessorService", () => {
       testScrapedContent.images = [];
       (mockAI.generateObjectWithUsage as jest.Mock<any>).mockResolvedValue({ value: { contentStatus: "unusable", unusableReason: reason, brief: "GUESS", overview: "GUESS", keyPoints: ["GUESS"], sections: [] } });
       await service.process(existing.id, existing.userId);
-      expect(mockBookmarkService.update).toHaveBeenCalledWith(existing.id, { cosmicBriefSummary: "", cosmicSummary: "", cosmicKeyPoints: [], processingFailureCode: code });
+      expect(mockBookmarkService.finalizeSearchWriter).toHaveBeenLastCalledWith(existing.id, expect.anything(), { cosmicBriefSummary: "", cosmicSummary: "", cosmicKeyPoints: [], homeLead: null, processingFailureCode: code }, { status: "failed", message: "Unusable source" });
       expect(mockBookmarkService.updateProcessingStatus).toHaveBeenLastCalledWith(existing.id, "failed", "Unusable source");
       expect(mockAI.generateObjectWithUsage).toHaveBeenCalledTimes(1);
       expect(mockContentChunkRepository.deleteByScrapedContentId).not.toHaveBeenCalled();
@@ -1788,6 +1788,7 @@ describe("BookmarkProcessorService", () => {
           "cosmicKeyPoints",
           "cosmicSummary",
           "cosmicTags",
+          "homeLead",
         ]);
       });
 
@@ -1809,6 +1810,7 @@ describe("BookmarkProcessorService", () => {
           "cosmicImages",
           "cosmicKeyPoints",
           "cosmicSummary",
+          "homeLead",
         ]);
       });
 
@@ -1869,6 +1871,7 @@ describe("BookmarkProcessorService", () => {
           "cosmicBriefSummary",
           "cosmicKeyPoints",
           "cosmicSummary",
+          "homeLead",
           "processingFailureCode",
         ]);
       });
@@ -2003,7 +2006,7 @@ describe("BookmarkProcessorService", () => {
 
   it("T9 restricts both summary schemas to the five unusable reasons", () => {
     for (const schema of [SUMMARY_SCHEMA, BRIEF_ONLY_SCHEMA]) {
-      const base = { contentStatus: "unusable", unusableReason: "cookie wall", title: "", brief: "", overview: "", keyPoints: [], sections: [] };
+      const base = { contentStatus: "unusable", unusableReason: "cookie wall", title: "", headline: "", opener: "", brief: "", overview: "", keyPoints: [], sections: [] };
       expect(schema.safeParse(base).success).toBe(false);
       for (const reason of ["paywall", "consent", "error_page", "empty", "other"]) expect(schema.safeParse({ ...base, unusableReason: reason }).success).toBe(true);
       expect(schema.safeParse({ ...base, contentStatus: "ok", unusableReason: null }).success).toBe(true);
@@ -2632,6 +2635,8 @@ describe("BookmarkProcessorService", () => {
         contentStatus: "ok",
         unusableReason: null,
         title: "",
+        headline: "",
+        opener: "",
         brief: "Brief",
         overview: "",
         keyPoints: [],
@@ -2645,6 +2650,8 @@ describe("BookmarkProcessorService", () => {
         contentStatus: "ok",
         unusableReason: null,
         title: "",
+        headline: "",
+        opener: "",
         brief: "Short brief",
         overview: "Overview.",
         keyPoints: ["First finding"],

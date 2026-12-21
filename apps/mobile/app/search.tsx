@@ -46,6 +46,7 @@ import { useTheme } from "@/hooks/useTheme";
 import { textStyle } from "@/constants/fonts";
 import { motion, radius, space } from "@/constants/theme";
 import { AppShell } from "@/components/AppShell";
+import { FloatingNavigation } from "@/components/web-home/FloatingNavigation";
 import { SearchHeader } from "@/components/search/SearchHeader";
 import {
   activeFilterChips,
@@ -61,6 +62,7 @@ import { SearchSheets } from "@/components/search/SearchSheets";
 import {
   SearchAnswer,
   ASK_DOCK_SPACE,
+  askDockShown,
   SearchAskDock,
 } from "@/components/search/SearchAnswer";
 import {
@@ -286,6 +288,8 @@ function SearchRoute({ prefill, from }: { prefill?: string; from?: string }) {
       },
     );
     const unsubscribe = navigation.addListener("beforeRemove", (event) => {
+      // The floating menu closes every screen at once. Only a step back stops here.
+      if (event.data.action.type === "POP_TO_TOP") return;
       if (keyboard.current || modalVisible) {
         event.preventDefault();
         consumeBack();
@@ -315,6 +319,8 @@ function SearchRoute({ prefill, from }: { prefill?: string; from?: string }) {
     !changedDraft &&
     state.capabilities?.ask === "ready" &&
     !activeAsk;
+  const menuBottom =
+    space.s4 + (askDockShown(state, canAsk) ? ASK_DOCK_SPACE : 0);
   const filterCount = activeFilterChips(state.scope, state.facets).length;
   const hasMore =
     state.page?.hasMore ||
@@ -359,7 +365,7 @@ function SearchRoute({ prefill, from }: { prefill?: string; from?: string }) {
           modalVisible ? "no-hide-descendants" : "auto"
         }
         style={styles.fill}
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
+        behavior="padding"
       >
         <SearchHeader
           onReady={() => setHeaderReady(true)}
@@ -368,231 +374,235 @@ function SearchRoute({ prefill, from }: { prefill?: string; from?: string }) {
           from={from}
           progress={progress}
         />
-        <Animated.View style={[styles.fill, contentStyle]}>
-          <FlatList
-            ref={list}
-            style={styles.fill}
-            data={state.hits}
-            renderItem={({ item }) => (
-              <SearchRow
-                hit={item}
-                open={() => open(item.bookmarkId)}
-                preview={() => {
-                  Keyboard.dismiss();
-                  void controller.preview(
-                    item.bookmarkId,
-                    item.title,
-                    item.domain,
-                    item.evidence,
-                  );
-                }}
-              />
-            )}
-            keyExtractor={(item) => item.bookmarkId}
-            keyboardShouldPersistTaps="handled"
-            onScroll={(e) => controller.place(e.nativeEvent.contentOffset.y)}
-            scrollEventThrottle={100}
-            contentContainerStyle={styles.body}
-            ListHeaderComponent={
-              <View style={{ gap: space.s2 }}>
-                {state.phase !== "idle" || filterCount ? (
-                  <SearchFilterBar
-                    filtersRef={filtersButton}
-                    onFilters={() => {
-                      Keyboard.dismiss();
-                      setFilters({ ...state.scope });
-                      void controller.loadFacets();
-                    }}
-                  />
-                ) : null}
-                {changedDraft ? (
-                  <Copy>
-                    Showing matches for “{state.intent!.query}”. Submit your new
-                    search to Ask.
-                  </Copy>
-                ) : null}
-                {state.historyError ? (
-                  <View style={styles.notice}>
-                    <Copy>{state.historyError}</Copy>
-                    <Control
-                      title="Retry erasing recent searches"
-                      onPress={() => void controller.purgeHistory()}
-                    />
-                  </View>
-                ) : null}
-                {state.offline ? (
-                  <View
-                    style={[
-                      styles.notice,
-                      {
-                        backgroundColor: colors.bgSubtle,
-                        borderColor: colors.border,
-                      },
-                    ]}
-                  >
-                    <Copy heading>On this phone</Copy>
-                    <Copy>
-                      Only cached saves are searched. Results may be incomplete
-                      or out of date.
-                    </Copy>
-                    <Copy>
-                      Cached {new Date(state.offline.cachedAt).toLocaleString()}
-                      . Notes and article text are searched online.
-                    </Copy>
-                    {state.offline.missingMetadata ? (
-                      <Copy>
-                        {state.offline.missingMetadata} cached saves excluded
-                        because filter metadata is missing.
-                      </Copy>
-                    ) : null}
-                    <Control title="Retry online Find" onPress={refresh} />
-                  </View>
-                ) : null}
-                {state.phase === "loading" ? (
-                  <SearchLoading reducedMotion={reducedMotion} />
-                ) : null}
-                {state.error ? (
-                  <View style={styles.notice}>
-                    <Copy heading>
-                      {["RESULTS_CHANGED", "CURSOR_EXPIRED"].includes(
-                        state.error,
-                      )
-                        ? "These matches may have changed"
-                        : "Search is unavailable"}
-                    </Copy>
-                    <Copy>{searchErrorMessage(state.error)}</Copy>
-                    <Control
-                      title={
-                        ["RESULTS_CHANGED", "CURSOR_EXPIRED"].includes(
-                          state.error,
-                        )
-                          ? "Refresh results"
-                          : "Retry Find"
-                      }
-                      onPress={
-                        state.hits.length &&
-                        !["RESULTS_CHANGED", "CURSOR_EXPIRED"].includes(
-                          state.error,
-                        )
-                          ? () => void controller.more()
-                          : refresh
-                      }
-                    />
-                    {state.hits.length ? (
-                      <Copy>Earlier matches remain visible.</Copy>
-                    ) : null}
-                  </View>
-                ) : null}
-                {state.page && state.page.coverage.literal !== "ok" ? (
-                  <View style={local.incomplete}>
-                    <View style={styles.fill}>
-                      <Copy>
-                        Some saves could not be searched in full, so matches may
-                        be missing.
-                      </Copy>
-                    </View>
-                    <Control title="Try again" onPress={refresh} />
-                  </View>
-                ) : null}
-                {state.phase === "idle" ? <SearchSuggestions /> : null}
-                {activeAsk && !answerVisible ? (
-                  <Control
-                    title="Stop answer"
-                    onPress={() => controller.stop()}
-                  />
-                ) : null}
-                {state.phase === "ready" && !state.hits.length ? (
-                  <View style={local.empty}>
-                    <View
-                      style={[
-                        local.symbol,
-                        { backgroundColor: colors.accentSoft },
-                      ]}
-                    >
-                      <SearchX color={colors.accent} size={space.s5} />
-                    </View>
-                    <Copy heading>
-                      {state.offline
-                        ? "No cached matches on this phone"
-                        : state.page?.coverage.status === "limited"
-                          ? "No matches in the available search coverage"
-                          : "No matches in this scope"}
-                    </Copy>
-                    <Copy>
-                      {state.offline
-                        ? "This does not mean your Library has no matches. Retry when connected."
-                        : filterCount
-                          ? "Try different words or remove your filters."
-                          : "Try a different title, phrase, note or URL."}
-                    </Copy>
-                    <Control
-                      primary
-                      title={
-                        filterCount ? "Reset filters" : "Try another search"
-                      }
-                      onPress={() => {
-                        if (filterCount) controller.apply(globalSearchScope());
-                        else {
-                          controller.clear();
-                          input.current?.focus();
-                        }
+        {/* The menu is placed in this box, which ends above the keyboard. */}
+        <View style={styles.fill}>
+          <Animated.View style={[styles.fill, contentStyle]}>
+            <FlatList
+              ref={list}
+              style={styles.fill}
+              data={state.hits}
+              renderItem={({ item }) => (
+                <SearchRow
+                  hit={item}
+                  open={() => open(item.bookmarkId)}
+                  preview={() => {
+                    Keyboard.dismiss();
+                    void controller.preview(
+                      item.bookmarkId,
+                      item.title,
+                      item.domain,
+                      item.evidence,
+                    );
+                  }}
+                />
+              )}
+              keyExtractor={(item) => item.bookmarkId}
+              keyboardShouldPersistTaps="handled"
+              onScroll={(e) => controller.place(e.nativeEvent.contentOffset.y)}
+              scrollEventThrottle={100}
+              contentContainerStyle={styles.body}
+              ListHeaderComponent={
+                <View style={{ gap: space.s2 }}>
+                  {state.phase !== "idle" || filterCount ? (
+                    <SearchFilterBar
+                      filtersRef={filtersButton}
+                      onFilters={() => {
+                        Keyboard.dismiss();
+                        setFilters({ ...state.scope });
+                        void controller.loadFacets();
                       }}
                     />
-                  </View>
-                ) : null}
-              </View>
-            }
-            ListFooterComponent={
-              <View
-                style={{
-                  gap: space.s3,
-                  paddingTop: space.s5,
-                  paddingBottom: state.hits.length ? ASK_DOCK_SPACE : space.s5,
-                }}
-              >
-                {state.phase === "ready" && state.hits.length ? (
-                  <Text
-                    style={[
-                      textStyle("meta"),
-                      { color: colors.fgTertiary, textAlign: "center" },
-                    ]}
-                  >
-                    {state.hits.length}{" "}
-                    {state.hits.length === 1 ? "match" : "matches"}
-                    {hasMore || state.page?.coverage.status === "limited"
-                      ? " loaded"
-                      : ""}
-                    {coverageNote ? `\n${coverageNote}` : ""}
-                  </Text>
-                ) : null}
-                {state.pageLoading ? (
-                  <SearchLoading more reducedMotion={reducedMotion} />
-                ) : hasMore ? (
-                  <Control
-                    title="Load more matches"
-                    disabled={
-                      state.error === "RESULTS_CHANGED" ||
-                      state.error === "CURSOR_EXPIRED"
-                    }
-                    onPress={() => void controller.more()}
-                  />
-                ) : null}
-                {state.error &&
-                state.hits.length &&
-                !["RESULTS_CHANGED", "CURSOR_EXPIRED"].includes(state.error) ? (
-                  <Control
-                    title="Retry this page"
-                    onPress={() => void controller.more()}
-                  />
-                ) : null}
-              </View>
-            }
-          />
-          <SearchAskDock
-            canAsk={canAsk}
-            onShowAnswer={() => setShowAnswer(true)}
-          />
-        </Animated.View>
+                  ) : null}
+                  {changedDraft ? (
+                    <Copy>
+                      Showing matches for “{state.intent!.query}”. Submit your new
+                      search to Ask.
+                    </Copy>
+                  ) : null}
+                  {state.historyError ? (
+                    <View style={styles.notice}>
+                      <Copy>{state.historyError}</Copy>
+                      <Control
+                        title="Retry erasing recent searches"
+                        onPress={() => void controller.purgeHistory()}
+                      />
+                    </View>
+                  ) : null}
+                  {state.offline ? (
+                    <View
+                      style={[
+                        styles.notice,
+                        {
+                          backgroundColor: colors.bgSubtle,
+                          borderColor: colors.border,
+                        },
+                      ]}
+                    >
+                      <Copy heading>On this phone</Copy>
+                      <Copy>
+                        Only cached saves are searched. Results may be incomplete
+                        or out of date.
+                      </Copy>
+                      <Copy>
+                        Cached {new Date(state.offline.cachedAt).toLocaleString()}
+                        . Notes and article text are searched online.
+                      </Copy>
+                      {state.offline.missingMetadata ? (
+                        <Copy>
+                          {state.offline.missingMetadata} cached saves excluded
+                          because filter metadata is missing.
+                        </Copy>
+                      ) : null}
+                      <Control title="Retry online Find" onPress={refresh} />
+                    </View>
+                  ) : null}
+                  {state.phase === "loading" ? (
+                    <SearchLoading reducedMotion={reducedMotion} />
+                  ) : null}
+                  {state.error ? (
+                    <View style={styles.notice}>
+                      <Copy heading>
+                        {["RESULTS_CHANGED", "CURSOR_EXPIRED"].includes(
+                          state.error,
+                        )
+                          ? "These matches may have changed"
+                          : "Search is unavailable"}
+                      </Copy>
+                      <Copy>{searchErrorMessage(state.error)}</Copy>
+                      <Control
+                        title={
+                          ["RESULTS_CHANGED", "CURSOR_EXPIRED"].includes(
+                            state.error,
+                          )
+                            ? "Refresh results"
+                            : "Retry Find"
+                        }
+                        onPress={
+                          state.hits.length &&
+                          !["RESULTS_CHANGED", "CURSOR_EXPIRED"].includes(
+                            state.error,
+                          )
+                            ? () => void controller.more()
+                            : refresh
+                        }
+                      />
+                      {state.hits.length ? (
+                        <Copy>Earlier matches remain visible.</Copy>
+                      ) : null}
+                    </View>
+                  ) : null}
+                  {state.page && state.page.coverage.literal !== "ok" ? (
+                    <View style={local.incomplete}>
+                      <View style={styles.fill}>
+                        <Copy>
+                          Some saves could not be searched in full, so matches may
+                          be missing.
+                        </Copy>
+                      </View>
+                      <Control title="Try again" onPress={refresh} />
+                    </View>
+                  ) : null}
+                  {state.phase === "idle" ? <SearchSuggestions /> : null}
+                  {activeAsk && !answerVisible ? (
+                    <Control
+                      title="Stop answer"
+                      onPress={() => controller.stop()}
+                    />
+                  ) : null}
+                  {state.phase === "ready" && !state.hits.length ? (
+                    <View style={local.empty}>
+                      <View
+                        style={[
+                          local.symbol,
+                          { backgroundColor: colors.accentSoft },
+                        ]}
+                      >
+                        <SearchX color={colors.accent} size={space.s5} />
+                      </View>
+                      <Copy heading>
+                        {state.offline
+                          ? "No cached matches on this phone"
+                          : state.page?.coverage.status === "limited"
+                            ? "No matches in the available search coverage"
+                            : "No matches in this scope"}
+                      </Copy>
+                      <Copy>
+                        {state.offline
+                          ? "This does not mean your Library has no matches. Retry when connected."
+                          : filterCount
+                            ? "Try different words or remove your filters."
+                            : "Try a different title, phrase, note or URL."}
+                      </Copy>
+                      <Control
+                        primary
+                        title={
+                          filterCount ? "Reset filters" : "Try another search"
+                        }
+                        onPress={() => {
+                          if (filterCount) controller.apply(globalSearchScope());
+                          else {
+                            controller.clear();
+                            input.current?.focus();
+                          }
+                        }}
+                      />
+                    </View>
+                  ) : null}
+                </View>
+              }
+              ListFooterComponent={
+                <View
+                  style={{
+                    gap: space.s3,
+                    paddingTop: space.s5,
+                    paddingBottom: menuBottom + space.s7 + space.s4,
+                  }}
+                >
+                  {state.phase === "ready" && state.hits.length ? (
+                    <Text
+                      style={[
+                        textStyle("meta"),
+                        { color: colors.fgTertiary, textAlign: "center" },
+                      ]}
+                    >
+                      {state.hits.length}{" "}
+                      {state.hits.length === 1 ? "match" : "matches"}
+                      {hasMore || state.page?.coverage.status === "limited"
+                        ? " loaded"
+                        : ""}
+                      {coverageNote ? `\n${coverageNote}` : ""}
+                    </Text>
+                  ) : null}
+                  {state.pageLoading ? (
+                    <SearchLoading more reducedMotion={reducedMotion} />
+                  ) : hasMore ? (
+                    <Control
+                      title="Load more matches"
+                      disabled={
+                        state.error === "RESULTS_CHANGED" ||
+                        state.error === "CURSOR_EXPIRED"
+                      }
+                      onPress={() => void controller.more()}
+                    />
+                  ) : null}
+                  {state.error &&
+                  state.hits.length &&
+                  !["RESULTS_CHANGED", "CURSOR_EXPIRED"].includes(state.error) ? (
+                    <Control
+                      title="Retry this page"
+                      onPress={() => void controller.more()}
+                    />
+                  ) : null}
+                </View>
+              }
+            />
+            <SearchAskDock
+              canAsk={canAsk}
+              onShowAnswer={() => setShowAnswer(true)}
+            />
+          </Animated.View>
+          <FloatingNavigation homeActive={false} bottom={menuBottom} />
+        </View>
       </KeyboardAvoidingView>
       <SearchSheets
         answer={answerVisible ? <SearchAnswer canAsk={canAsk} /> : undefined}

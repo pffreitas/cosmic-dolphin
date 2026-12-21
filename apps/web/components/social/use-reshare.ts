@@ -39,6 +39,8 @@ export interface UseReshareOptions {
   offlineOutcome?: "saved" | "alreadySaved";
   /** Send as this account only; a reply after the row is gone says nothing. */
   ownerId?: string;
+  /** The server has the save, whether or not this row is still on screen. */
+  onSaved?: () => void;
 }
 
 export interface UseReshareResult {
@@ -54,6 +56,7 @@ export function useReshare({
   offline = false,
   offlineOutcome = "saved",
   ownerId,
+  onSaved,
 }: UseReshareOptions): UseReshareResult {
   const toaster = useOptionalToast();
   const captureToast = useCaptureToast();
@@ -88,6 +91,7 @@ export function useReshare({
       };
 
       if (offline) {
+        onSaved?.();
         setPending(false);
         finish({
           bookmarkId,
@@ -98,6 +102,7 @@ export function useReshare({
 
       BookmarksClientAPI.reshare(bookmarkId, ownerId)
         .then((response) => {
+          onSaved?.();
           if (!alive.current) return;
           finish({
             bookmarkId: response.bookmark.id,
@@ -132,6 +137,7 @@ export function useReshare({
       captureToast,
       offline,
       offlineOutcome,
+      onSaved,
       ownerId,
       pending,
       saved,

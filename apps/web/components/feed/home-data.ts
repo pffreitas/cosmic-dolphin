@@ -30,12 +30,19 @@ export interface HomeBookmarkEntry {
   kind: "bookmark";
   /** `bookmark:${id}` — also the expansion and like key. */
   key: string;
+  /** The exact persisted source URL, else the bookmark id. Two copies of one page share it. */
+  identity: string;
   subject: HomeSubject;
   bookmarkId: string;
+  /** The generated headline when the API sent a pair, else the stored title. */
   title: string;
+  /** The pair's second half. Absent: the row shows `text`'s preview. */
+  opener?: string;
+  /** The API's hero image. The client never picks another one. */
+  image?: string;
   /** Owner detail, or the encoded public slug. Absent: nothing public to open. */
   href?: string;
-  /** The original page. `href` is set only for an http(s) `sourceUrl`. */
+  /** The publisher's name, else its domain. `href` is set only for an http(s) `sourceUrl`. */
   source: { label: string; href?: string };
   savedAt: string;
   text: HomeText;
@@ -69,6 +76,7 @@ export interface HomeDigestSource {
 export interface HomeDigestEntry {
   kind: "digest";
   key: string;
+  identity: string;
   subject: HomeSubject;
   digestId: string;
   title: string;
@@ -123,15 +131,18 @@ export function toHomeBookmarkEntry(
   return {
     kind: "bookmark",
     key: `bookmark:${bookmark.id}`,
+    identity: bookmark.sourceUrl || bookmark.id,
     subject: { type: "bookmark", id: bookmark.id },
     bookmarkId: bookmark.id,
-    title: bookmark.title?.trim() || domain || "Untitled",
+    title: item.lead?.headline || bookmark.title?.trim() || domain || "Untitled",
+    opener: item.lead?.opener,
+    image: item.image,
     href: own
       ? `/bookmarks/${bookmark.id}`
       : bookmark.shareSlug
         ? `/s/${encodeURIComponent(bookmark.shareSlug)}`
         : undefined,
-    source: { label: domain || bookmark.sourceUrl || "", href: originalSourceHref(bookmark.sourceUrl) },
+    source: { label: bookmark.metadata?.openGraph?.siteName?.trim() || domain || bookmark.sourceUrl || "", href: originalSourceHref(bookmark.sourceUrl) },
     savedAt: formatSavedAt(bookmark.createdAt, now),
     text: homeText(bookmark),
     actor: actor && !own
@@ -162,6 +173,7 @@ export function toHomeDigestEntry(item: ApiFeedItem & { digest: Digest }): HomeD
   return {
     kind: "digest",
     key: `digest:${digest.id}`,
+    identity: `digest:${digest.id}`,
     subject: { type: "digest", id: digest.id },
     digestId: digest.id,
     title: digest.title,
@@ -194,48 +206,34 @@ export function toHomeEntries(
   return entries;
 }
 
-/** One shelf above the ranked list. Clients render every kind the same way. */
-export interface HomeShelfSection {
-  kind: string;
+interface HomeSectionBase {
+  /** Also the React key and the key of the shelf's scroll offset. */
+  key: string;
   title: string;
   /** Never empty, and every entry has somewhere to open. */
   entries: HomeBookmarkEntry[];
 }
 
-/** Server sections into shelves, through the same adapter as the ranked rows. */
-export function toHomeShelves(sections: HomeSection[], now: Date = new Date()): HomeShelfSection[] {
-  return sections.flatMap((section) => {
-    const entries = toHomeEntries(section.items, now).filter(
+export type HomeSectionEntry =
+  | (HomeSectionBase & { kind: "recent_saves" })
+  | (HomeSectionBase & { kind: "topic"; topic: string; matchingCount: number });
+
+/** Server sections through the same adapter as the ranked rows. Unknown kinds are skipped. */
+export function toHomeSections(sections: HomeSection[], now: Date = new Date(), readSeq?: number): HomeSectionEntry[] {
+  return sections.flatMap((section): HomeSectionEntry[] => {
+    const entries = toHomeEntries(section.items, now, readSeq).filter(
       (entry): entry is HomeBookmarkEntry => entry.kind === "bookmark" && entry.href !== undefined,
     );
-    return entries.length > 0 ? [{ kind: section.kind, title: section.title, entries }] : [];
+    if (entries.length === 0) return [];
+    if (section.kind === "recent_saves") return [{ kind: section.kind, key: section.kind, title: section.title, entries }];
+    if (section.kind !== "topic" || !section.topic) return [];
+    return [{
+      kind: section.kind,
+      key: `topic:${section.topic}`,
+      title: section.title,
+      topic: section.topic,
+      matchingCount: section.matchingCount ?? entries.length,
+      entries,
+    }];
   });
-}
-
-export function dedupeHomeEntries(entries: HomeEntry[]): HomeEntry[] {
-  const seen = new Set<string>();
-  return entries.filter((entry) => {
-    if (seen.has(entry.key)) return false;
-    seen.add(entry.key);
-    return true;
-  });
-}
-
-/**
- * Saving now, then one list in displayed order.
- *
- * The first finished bookmark still moves ahead of anything ranked above it,
- * exactly as the old lead did, so server order D, B, C displays B, D, C. Only
- * the lead's separate rendering is gone.
- */
-export function homeRows(entries: HomeEntry[]): { saving: HomeBookmarkEntry[]; rows: HomeEntry[] } {
-  const saving: HomeBookmarkEntry[] = [];
-  const rest: HomeEntry[] = [];
-  let first: HomeBookmarkEntry | undefined;
-  for (const entry of entries) {
-    if (entry.kind === "bookmark" && entry.processing) saving.push(entry);
-    else if (!first && entry.kind === "bookmark") first = entry;
-    else rest.push(entry);
-  }
-  return { saving, rows: first ? [first, ...rest] : rest };
 }

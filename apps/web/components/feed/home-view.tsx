@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   Ban,
@@ -13,7 +12,7 @@ import {
   VolumeX,
   WifiOff,
 } from "lucide-react";
-import { FeedScope } from "@cosmic-dolphin/api-client";
+import { FeedScope, type Bookmark, type FeedFeedbackRequest } from "@cosmic-dolphin/api-client";
 import { useStore } from "react-redux";
 
 import { cn } from "@/lib/utils";
@@ -26,103 +25,77 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
-import { Segmented, SegmentedItem } from "@/components/ui/segmented";
 import { focusRing } from "@/components/ui/focus-ring";
 import { useToast } from "@/components/ui/toast";
 import { useCaptureToast } from "@/components/bookmark/capture-toast";
 import { CommentDrawer } from "@/components/social/comment-drawer";
 import { isCaptureUrl } from "@/lib/capture";
 import { FeedClientAPI } from "@/lib/api/feed-client";
+import { useBookmarkProcessingTimeline } from "@/lib/hooks/useBookmarkProcessingTimeline";
 import { useAppDispatch, useAppSelector } from "@/lib/store/hooks";
 import type { RootState } from "@/lib/store";
 import { saveCapture } from "@/lib/store/slices/bookmarksSlice";
 import {
   accountRendered,
+  editionBuilt,
+  editionOpened,
+  entrySaved,
   expansionToggled,
-  homeScopeEntered,
   nextHomeSequence,
+  pageAppended,
   resolveHomeHeart,
-  selectExpandedKeys,
   selectLikeRecord,
+  sendHomeFeedback,
   setHomeLike,
   type HomeHeart,
 } from "@/lib/store/slices/homeSlice";
 
-import { SavingNow, SavingRow } from "./saving-now";
+import { SAVED_STEPS, SavingNow, SavingRow, useFinishedSave } from "./saving-now";
 import { PendingCaptureRow } from "@/components/bookmark/pending-captures";
-import {
-  FEED_SCOPES,
-  feedEmptyCopy,
-  feedHref,
-  formatEditionDate,
-  formatUpdatedAt,
-  greetingFor,
-  greetingName,
-  scopeOrderCopy,
-} from "./feed-data";
-import {
-  dedupeHomeEntries,
-  homeRows,
-  toHomeEntries,
-  type HomeBookmarkEntry,
-  type HomeEntry,
-  type HomeShelfSection,
-} from "./home-data";
+import { toHomeEntries, toHomeSections, type HomeBookmarkEntry, type HomeEntry, type HomeSectionEntry } from "./home-data";
+import { isStory, placeHome, visibleBlocks, type HomeBlock } from "./home-placement";
+import { useHomeReturn, useIsomorphicLayoutEffect } from "./home-return";
 import { HomeBookmarkRow, HomeDigestRow, HomeRowSkeleton } from "./home-row";
 import { HomeRail, HomeRailProps, HomeRailSkeleton, PickUp } from "./home-rail";
 import { HomeShelf } from "./home-shelf";
 
 /**
- * Home — `/my/dashboard`, docs/design-system/pages.md § Home.
+ * Home, `/my/dashboard`: docs/specs/2026-12-20-home-feed.md and
+ * docs/design-system/pages.md § Home.
  *
- * **The morning edition.** One 1100px column that reads top-down: the edition
- * header (date, greeting, how this scope is ordered, the scope control), what
- * is *Saving now*, what to *Pick up where you left off*, and then the feed —
- * one list of text rows (docs/specs/2026-11-27-headline-brief-home.md), with
- * digests as AI callouts — beside a 260px rail that is **gone entirely below 900px**.
- * That last one is a promise as well as a breakpoint: nothing in the rail is
- * unique, so a narrow window costs the reader a shortcut and never a
- * destination.
+ * One Stream: what is *Saving now*, what to *Pick up where you left off*, then
+ * *Your last saves*, stories, digests and topic shelves in one column, beside
+ * a 260px rail that is **gone entirely below 900px**. Nothing in the rail is
+ * unique, so a narrow window costs the reader a shortcut, never a destination.
  *
- * Three things in here exist because of the hydration trap, and all three
- * would be invisible if they were wrong: the page would screenshot perfectly
- * and every control on it would be dead.
+ * What the Stream shows is the held edition in `homeSlice`. Server props start
+ * one and never replace it, so Home holds still until the reader reloads.
  *
- *  - **"Updated n min ago", the date and the greeting** are the reader's
- *    clock, which does not exist during the server pass. They render only
- *    after mount, into lines that already hold their height.
+ * Two things would break hydration if they rendered on the server pass, and a
+ * page whose hydration was abandoned screenshots perfectly with every control
+ * dead:
+ *
+ *  - **The held edition** exists only in the browser. The server pass and
+ *    hydration use the props.
  *  - **The offline strip** reads `navigator.onLine`, which the server cannot
- *    know. Same guard.
- *  - **Relative times on the rows** are formatted on the server, once, in
- *    `feed-data.ts`, and carried through as strings.
+ *    know.
  */
 
 const PAGE_SIZE = 20;
 
 export interface HomeViewProps {
-  scope: FeedScope;
   /** The signed-in account this page was rendered for. */
   viewerId: string;
   entries: HomeEntry[];
   nextCursor?: string;
-  /** When the ranking was computed. Drives the meta line. */
-  computedAt: Date;
-  /** The feed request failed. An inline panel — never instead of the page. */
+  /** The first load failed. An inline panel, never instead of the page. */
   error?: string;
-  /**
-   * The reader has no saves at all. Distinct from an empty scope: one is a
-   * person who has not started, the other is a filter with nothing behind it,
-   * and the same "nothing here" would be wrong for both.
-   */
+  /** The reader has no saves at all, which is not the same as nothing ranked. */
   newUser: boolean;
-  rail: HomeRailProps;
-  /**
-   * Server-ordered shelves above the ranked list, For you only. A ranked row
-   * already on a shelf is not repeated below it.
-   */
-  sections?: HomeShelfSection[];
-  /** The reader's display name, for the greeting. */
-  readerName?: string;
+  /** Absent while the server is still reading it. */
+  rail?: HomeRailProps;
+  /** Your last saves, then the reader's topics in the server's order. */
+  sections?: HomeSectionEntry[];
   /** Suppresses every network call — the states gallery and the tests. */
   offline?: boolean;
   /**
@@ -149,81 +122,15 @@ export interface HomeViewProps {
  * stops fitting with page padding, which is a fact about this page and not
  * about the breakpoint scale.
  */
-const EDITION = "mx-auto flex w-full max-w-[1100px] flex-col gap-7 pb-10 pt-4";
+const PAGE = "mx-auto flex w-full max-w-[1100px] flex-col gap-7 pb-10";
 
 const HOME_GRID = cn(
-  "grid grid-cols-1 gap-10 border-t border-line pt-7",
+  "grid grid-cols-1 gap-10",
   "min-[900px]:grid-cols-[minmax(0,720px)_260px] min-[900px]:justify-between",
 );
 
-const FEED_COLUMN = "flex min-w-0 flex-col";
-
-/* ---------------------------------------------------------------------------
-   The edition header
-   --------------------------------------------------------------------------- */
-
-/**
- * Date, greeting, how this scope is ordered, and the scope control.
- *
- * Everything clock-shaped arrives one paint after hydration (see the note at
- * the top of this file), so every line here reserves its height up front: a
- * header that grows into existence would push the whole edition down under
- * the reader's cursor. Before mount the greeting is a plain "Hello" — true at
- * any hour — rather than an empty heading a screen reader would skip.
- */
-function EditionHeader({
-  scope,
-  onScopeChange,
-  readerName,
-  now,
-  updated,
-}: {
-  scope: FeedScope;
-  onScopeChange?: (scope: FeedScope) => void;
-  readerName?: string;
-  /** The reader's clock. Absent during the server pass. */
-  now?: Date;
-  updated?: string;
-}) {
-  const name = greetingName(readerName);
-  const greeting = now ? greetingFor(now) : "Hello";
-
-  return (
-    <div className="flex flex-wrap items-end justify-between gap-4">
-      <div className="flex min-w-0 flex-col gap-1.5">
-        <p className="m-0 min-h-[14px] nums font-sans text-[13px] font-medium leading-none text-fg-tertiary">
-          {now ? formatEditionDate(now) : null}
-        </p>
-        <h1 className="m-0 font-serif text-[34px] font-semibold leading-[1.12] tracking-[-.022em] text-fg max-[640px]:text-[28px]">
-          {name ? `${greeting}, ${name}` : greeting}
-        </h1>
-        <p
-          className="m-0 min-h-5 font-sans text-[13.5px] leading-[1.5] text-fg-secondary"
-          aria-live="off"
-        >
-          {scopeOrderCopy(scope)}
-          {/* Kept whole, so a narrow screen never strands "min ago" alone. */}
-          {updated ? (
-            <span className="whitespace-nowrap">
-              {` · ${updated.charAt(0).toLowerCase()}${updated.slice(1)}`}
-            </span>
-          ) : null}
-        </p>
-      </div>
-      <Segmented
-        aria-label="Feed scope"
-        value={scope}
-        onValueChange={(value) => onScopeChange?.(value as FeedScope)}
-      >
-        {FEED_SCOPES.map((option) => (
-          <SegmentedItem key={option.value} value={option.value}>
-            {option.label}
-          </SegmentedItem>
-        ))}
-      </Segmented>
-    </div>
-  );
-}
+/** Stories and shelves size themselves from this column, not from the window. */
+const FEED_COLUMN = "flex min-w-0 flex-col [container-type:inline-size]";
 
 /* ---------------------------------------------------------------------------
    The overflow menu — the feedback surface
@@ -279,42 +186,53 @@ function FeedbackMenu({
    Saving now
    --------------------------------------------------------------------------- */
 
+/** A pending item from the feed, followed to its end like a capture. */
+function PendingEntryRow({ entry, offline }: { entry: HomeBookmarkEntry; offline: boolean }) {
+  const seed = React.useMemo(() => ({ id: entry.bookmarkId, processingStatus: "processing" }) as Bookmark, [entry.bookmarkId]);
+  const known = useAppSelector((state) => entry.bookmarkId in state.home.finished);
+  const { bookmark, timeline, steps } = useBookmarkProcessingTimeline(entry.bookmarkId, seed, { enabled: !offline && !known });
+  const finished = useFinishedSave(entry.bookmarkId, bookmark.processingStatus === "completed");
+  return (
+    <SavingRow
+      href={entry.href ?? `/bookmarks/${entry.bookmarkId}`}
+      title={entry.title}
+      domain={entry.domain ?? ""}
+      faviconUrl={entry.faviconUrl}
+      timestamp={entry.savedAt}
+      steps={finished ? SAVED_STEPS : timeline ? steps : entry.steps}
+    />
+  );
+}
+
 /**
  * Every save in flight: the reader's optimistic captures (the omnibox's
  * pastes, newest first) and the feed's own `pending` items.
  *
- * A capture the server has accepted is also, one refresh later, a pending
- * item in the feed — the same save twice. The capture wins: it is the row the
- * reader watched appear, and it carries the Retry and Dismiss the feed row
- * does not.
+ * A capture the server has accepted can also be a pending item in the feed,
+ * the same save twice. The capture wins: it is the row the reader watched
+ * appear, and it carries the Retry and Dismiss the feed row does not.
  */
-function SavingNowStrip({ pending, ownerId }: { pending: HomeBookmarkEntry[]; ownerId: string }) {
+function useSaving(viewerId: string, held: HomeEntry[]) {
   const allCaptures = useAppSelector((state) => state.bookmarks.captures);
-  const captures = allCaptures.filter(capture => capture.ownerId === ownerId);
-  const captured = new Set(
-    captures.map((capture) => capture.bookmarkId).filter(Boolean),
-  );
+  const finished = useAppSelector((state) => state.home.finished);
+  const removals = useAppSelector((state) => state.home.removals);
+  const saves = held.filter((entry): entry is HomeBookmarkEntry => entry.kind === "bookmark");
+  const joined = new Set(saves.filter((entry) => !entry.processing).map((entry) => entry.bookmarkId));
+  const removed = (id: string) => removals[id]?.reach === "everywhere";
 
-  return (
-    <SavingNow>
-      {captures.map((capture) => (
-        <PendingCaptureRow key={capture.id} capture={capture} compact />
-      ))}
-      {pending
-        .filter((entry) => !captured.has(entry.bookmarkId))
-        .map((entry) => (
-          <SavingRow
-            key={entry.key}
-            href={entry.href ?? `/bookmarks/${entry.bookmarkId}`}
-            title={entry.title}
-            domain={entry.domain ?? ""}
-            faviconUrl={entry.faviconUrl}
-            timestamp={entry.savedAt}
-            steps={entry.steps}
-          />
-        ))}
-    </SavingNow>
-  );
+  const own = allCaptures.filter((capture) => capture.ownerId === viewerId);
+  const captures = own.filter(({ bookmarkId: id }) => !id || !(removed(id) || (id in finished && joined.has(id))));
+  const captured = new Set(captures.map((capture) => capture.bookmarkId));
+  const pending = saves.filter((entry) => entry.processing && !captured.has(entry.bookmarkId) && !joined.has(entry.bookmarkId) && !removed(entry.bookmarkId));
+  const ids = [...captures.map((capture) => capture.bookmarkId), ...pending.map((entry) => entry.bookmarkId)];
+  return {
+    captures,
+    pending: pending.filter((entry, index) => pending.findIndex((other) => other.key === entry.key) === index),
+    /** Still being prepared: a save that finished is only waiting for the next edition. */
+    active: ids.some((id) => !id || !(id in finished)),
+    /** The newest save that finished here and is not in the edition yet. */
+    waiting: Math.max(0, ...ids.map((id) => (id && finished[id]) || 0)),
+  };
 }
 
 /* ---------------------------------------------------------------------------
@@ -510,336 +428,204 @@ function useHydrated(): boolean {
   return React.useSyncExternalStore(noSubscription, () => true, () => false);
 }
 
-const useIsomorphicLayoutEffect = typeof window === "undefined" ? React.useEffect : React.useLayoutEffect;
-
-export function HomeView(props: HomeViewProps) {
-  const epoch = useAppSelector(state => state.home.ownerEpoch);
-  return <HomeEdition key={`${props.viewerId}:${props.scope}:${epoch}`} {...props} />;
+function watchConnection(notify: () => void) {
+  window.addEventListener("online", notify);
+  window.addEventListener("offline", notify);
+  return () => {
+    window.removeEventListener("online", notify);
+    window.removeEventListener("offline", notify);
+  };
 }
 
-type HomeReadLease = { inputsVersion: number; ownerEpoch: number; scopeGeneration: number };
-type HomeReadError = { kind: "server" | "page"; message: string };
+function useBrowserOffline(): boolean {
+  return React.useSyncExternalStore(watchConnection, () => !navigator.onLine, () => false);
+}
 
-function HomeEdition({
-  scope,
+const FAILURES = {
+  page: "The next page didn't arrive.",
+  rebuild: "The feed couldn't be refreshed.",
+} as const;
+
+const NO_SECTIONS: HomeSectionEntry[] = [];
+
+export function HomeView(props: HomeViewProps) {
+  const { viewerId, entries } = props;
+  const epoch = useAppSelector((state) => state.home.ownerEpoch);
+  const present = useAppSelector((state) => state.home.ownerId === viewerId);
+  const [arrived, setArrived] = React.useState<{ entries: HomeEntry[]; epoch: number }>();
+  if (present && arrived?.entries !== entries) setArrived({ entries, epoch });
+  // Rows from before the account left and came back do not know what was removed since.
+  const outdated = present && arrived?.entries === entries && arrived.epoch !== epoch;
+  return <HomeStream key={`${viewerId}:${epoch}`} outdated={outdated} {...props} />;
+}
+
+function HomeStream({
   viewerId,
   entries: initialEntries,
   nextCursor: initialCursor,
-  computedAt,
   error,
   newUser,
   rail,
-  sections = [],
-  readerName,
+  sections: initialSections = NO_SECTIONS,
   offline = false,
   forceOffline = false,
-}: HomeViewProps) {
+  outdated,
+}: HomeViewProps & { outdated: boolean }) {
   const router = useRouter();
-  const alive = React.useRef(true);
-  React.useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
   const { toast } = useToast();
   const dispatch = useAppDispatch();
   const store = useStore<RootState>();
   const hydrated = useHydrated();
+  const home = useAppSelector((state) => state.home);
+  const browserOffline = useBrowserOffline();
+  const isOffline = forceOffline || browserOffline;
+  const writesOff = offline || isOffline;
 
+  const waitingForServer = rail === undefined;
   useIsomorphicLayoutEffect(() => {
     dispatch(accountRendered(viewerId));
-    dispatch(homeScopeEntered({ ownerId: viewerId, scope }));
-  }, [dispatch, viewerId, scope]);
-  const expandedKeys = useAppSelector((state) => selectExpandedKeys(state, viewerId, scope));
-  const homeState = useAppSelector((state) => state.home);
-  const expanded = React.useMemo(() => new Set(hydrated ? expandedKeys : []), [hydrated, expandedKeys]);
-  const heartFor = (entry: HomeEntry): HomeHeart =>
-    resolveHomeHeart(entry.like, entry.readSeq, hydrated ? selectLikeRecord({ home: homeState }, viewerId, entry.key) : undefined, homeState.scopeGeneration);
+    if (error || waitingForServer || outdated) return;
+    dispatch(editionOpened({ ownerId: viewerId, id: nextHomeSequence(), pages: [initialEntries], sections: initialSections, cursor: initialCursor }));
+  }, [dispatch, outdated, viewerId, error, waitingForServer, initialEntries, initialSections, initialCursor]);
 
-  const [acceptedEntries, setAcceptedEntries] = React.useState(initialEntries);
-  const [storedEntries, setEntries] = React.useState<HomeEntry[]>(initialEntries);
-  const removals = React.useRef(new Map<number, { matches: (entry: HomeEntry) => boolean; pending: boolean }>());
-  const [removalFilters, setRemovalFilters] = React.useState<((entry: HomeEntry) => boolean)[]>([]);
-  const withoutRemoved = React.useCallback((items: HomeEntry[]) => items.filter(entry => !Array.from(removals.current.values()).some(removal => removal.matches(entry))), []);
-  const entries = storedEntries.filter(entry => !removalFilters.some(matches => matches(entry)));
-  const latestEntries = React.useRef(storedEntries);
-  useIsomorphicLayoutEffect(() => { latestEntries.current = storedEntries; }, [storedEntries]);
-  const captures = useAppSelector(state => state.bookmarks.captures);
-  const hasActiveCaptures = captures.some(capture => capture.ownerId === viewerId);
-  const [cursor, setCursor] = React.useState<string | undefined>(initialCursor);
+  const held = hydrated && home.ownerId === viewerId ? home.edition : null;
+  const pages = React.useMemo(() => held?.pages ?? (outdated ? [] : [initialEntries]), [held?.pages, outdated, initialEntries]);
+  const sections = held?.sections ?? (outdated ? NO_SECTIONS : initialSections);
+  const cursor = held ? held.cursor : error || outdated ? undefined : initialCursor;
+  const placed = React.useMemo(() => placeHome({ pages, sections }), [pages, sections]);
+  const blocks = React.useMemo(
+    () => (hydrated ? visibleBlocks(placed, home.removals, home.feedback.map((entry) => entry.request)) : placed),
+    [hydrated, placed, home.removals, home.feedback],
+  );
+  const { root, onClickCapture, willRemove } = useHomeReturn({ placed, visible: blocks, carryOpened: waitingForServer });
+
+  const heldEntries = React.useMemo(() => [...pages.flat(), ...sections.flatMap((section) => section.entries)], [pages, sections]);
+  const saving = useSaving(viewerId, heldEntries);
+
+  const [commentsFor, setCommentsFor] = React.useState<HomeBookmarkEntry | null>(null);
   const [loadingMore, setLoadingMore] = React.useState(false);
-  const [pageError, setPageError] = React.useState<HomeReadError | undefined>(error ? { kind: "server", message: error } : undefined);
-  const [commentsFor, setCommentsFor] =
-    React.useState<HomeBookmarkEntry | null>(null);
-  const inputsVersion = React.useRef(0);
-  const actionVersion = React.useRef(0);
-  const [recovering, setRecovering] = React.useState(false);
-  const [serverRead, setServerRead] = React.useState<HomeReadLease | null>(null);
-  useIsomorphicLayoutEffect(() => { inputsVersion.current += 1; }, [initialEntries]);
-  const acceptsRead = React.useCallback((lease: HomeReadLease) => {
-    const current = store.getState().home;
-    return alive.current && inputsVersion.current === lease.inputsVersion && current.ownerId === viewerId &&
-      current.ownerEpoch === lease.ownerEpoch && current.scopeGeneration === lease.scopeGeneration;
-  }, [store, viewerId]);
-  if (acceptedEntries !== initialEntries) {
-    setAcceptedEntries(initialEntries);
-    if (!error) {
-      setEntries(initialEntries);
-      setCursor(initialCursor);
-    }
-    setPageError(error ? { kind: "server", message: error } : undefined);
-    setLoadingMore(false);
-    setServerRead(null);
-  }
-
-
-  /**
-   * The one flag that gates everything the server cannot know.
-   *
-   * `next-themes`' resolved theme, `navigator.onLine`, and any difference of
-   * two clocks all belong behind it. Branching on them during render is what
-   * makes React abandon hydration — and a page whose hydration was abandoned
-   * looks completely correct and does nothing at all.
-   */
-  const [mounted, setMounted] = React.useState(false);
-  React.useEffect(() => setMounted(true), []);
-
-  const [browserOffline, setBrowserOffline] = React.useState(false);
-  React.useEffect(() => {
-    const sync = () => setBrowserOffline(!navigator.onLine);
-    sync();
-    window.addEventListener("online", sync);
-    window.addEventListener("offline", sync);
-    return () => {
-      window.removeEventListener("online", sync);
-      window.removeEventListener("offline", sync);
-    };
-  }, []);
-
-  const isOffline = forceOffline || (mounted && browserOffline);
-
-  React.useEffect(() => {
-    const current = store.getState().home;
-    const needsRead = initialEntries.some(entry => entry.readSeq === undefined && current.likes[entry.key]?.ownerEpoch === current.ownerEpoch);
-    if (!hydrated || offline || isOffline || !navigator.onLine || current.ownerId !== viewerId || !needsRead) return;
-    const lease = { inputsVersion: inputsVersion.current, ownerEpoch: current.ownerEpoch, scopeGeneration: current.scopeGeneration };
-    const readSeq = nextHomeSequence();
-    let active = true;
-    setServerRead(lease);
-    void FeedClientAPI.page({ scope, limit: PAGE_SIZE }, viewerId).then(page => {
-      if (!active || !acceptsRead(lease)) return;
-      setEntries(toHomeEntries(page.items ?? [], new Date(), readSeq));
-      setCursor(page.nextCursor);
-      setPageError(undefined);
-    }, () => {
-      if (active && acceptsRead(lease)) setPageError({ kind: "server", message: "The feed couldn't be refreshed." });
-    }).finally(() => {
-      if (active && acceptsRead(lease)) setServerRead(null);
-    });
-    return () => { active = false; };
-  }, [initialEntries, hydrated, offline, isOffline, scope, viewerId, store, acceptsRead]);
-
-  // Recomputed on a timer as well as on a render, so a tab left open does not
-  // keep claiming the ranking is one minute old an hour later.
-  const [tick, setTick] = React.useState(0);
-  React.useEffect(() => {
-    const id = window.setInterval(() => setTick((value) => value + 1), 30_000);
-    return () => window.clearInterval(id);
-  }, []);
-
-  // The reader's clock, for the date and the greeting. Same mounted gate, same
-  // tick: an edition left open past noon should stop saying "Good morning".
-  const readerNow = React.useMemo(
-    () => (mounted ? new Date() : undefined),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [mounted, tick],
-  );
-
-  const updatedLabel = React.useMemo(
-    () => (mounted ? formatUpdatedAt(computedAt, new Date()) : ""),
-    // `tick` is the dependency that matters; `computedAt` changes on a refresh.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [mounted, computedAt, tick],
-  );
-
-  const sentinelRef = React.useRef<HTMLDivElement | null>(null);
+  const [failure, setFailure] = React.useState<keyof typeof FAILURES>();
+  const [retrying, startRetry] = React.useTransition();
 
   const loadMore = React.useCallback(async () => {
-    if (!cursor || loadingMore || serverRead || offline || isOffline) return;
-    const current = store.getState().home;
-    if (current.ownerId !== viewerId) return;
-    const lease = { inputsVersion: inputsVersion.current, ownerEpoch: current.ownerEpoch, scopeGeneration: current.scopeGeneration };
+    const { ownerId, ownerEpoch, edition } = store.getState().home;
+    if (ownerId !== viewerId || !edition?.cursor || loadingMore || writesOff) return;
     setLoadingMore(true);
+    setFailure(undefined);
+    const read = nextHomeSequence();
     try {
-      const readSeq = nextHomeSequence();
-      const page = await FeedClientAPI.page({
-        scope,
-        cursor,
-        limit: PAGE_SIZE,
-      }, viewerId);
-      if (!acceptsRead(lease)) return;
-      const next = toHomeEntries(page.items ?? [], new Date(), readSeq);
-      setEntries((current) => dedupeHomeEntries([...current, ...next]));
-      setCursor(page.nextCursor);
-      setPageError(undefined);
+      const page = await FeedClientAPI.page({ scope: FeedScope.ForYou, cursor: edition.cursor, limit: PAGE_SIZE }, viewerId);
+      dispatch(pageAppended({
+        ownerEpoch,
+        editionId: edition.id,
+        after: edition.cursor,
+        entries: toHomeEntries(page.items ?? [], new Date(), read),
+        cursor: page.nextCursor,
+      }));
     } catch {
-      // Inline, under the items that are already on screen. The page the
-      // reader has does not go away because the page after it did not arrive.
-      if (acceptsRead(lease)) setPageError({ kind: "page", message: "The next page didn't arrive." });
+      if (store.getState().home.edition?.id === edition.id) setFailure("page");
     } finally {
-      if (acceptsRead(lease)) setLoadingMore(false);
+      setLoadingMore(false);
     }
-  }, [cursor, loadingMore, serverRead, offline, isOffline, scope, viewerId, store, acceptsRead]);
+  }, [dispatch, loadingMore, store, viewerId, writesOff]);
+
+  const rebuild = React.useCallback(async () => {
+    const { ownerId, ownerEpoch } = store.getState().home;
+    if (ownerId !== viewerId) return;
+    setFailure(undefined);
+    const read = nextHomeSequence();
+    try {
+      const [page, shelves] = await Promise.all([
+        FeedClientAPI.page({ scope: FeedScope.ForYou, limit: PAGE_SIZE }, viewerId),
+        FeedClientAPI.sections(viewerId).catch(() => []),
+      ]);
+      const now = new Date();
+      dispatch(editionBuilt({
+        ownerEpoch,
+        read,
+        pages: [toHomeEntries(page.items ?? [], now, read)],
+        sections: toHomeSections(shelves, now, read),
+        cursor: page.nextCursor,
+      }));
+    } catch {
+      setFailure("rebuild");
+    }
+  }, [dispatch, store, viewerId]);
+
+  const reopened = React.useRef(false);
+  React.useEffect(() => {
+    if (!outdated || reopened.current) return;
+    reopened.current = true;
+    void rebuild();
+  }, [outdated, rebuild]);
+
+  // Home refills itself only when its last story is gone, and once for each
+  // thing that happened since the edition was read.
+  const hasStory = blocks.some(isStory);
+  const settling = home.feedback.some((entry) => entry.sequence === undefined);
+  const happened = Math.max(
+    saving.waiting,
+    ...Object.values(home.removals).map((removal) => removal.sequence),
+    ...home.feedback.map((entry) => entry.sequence ?? 0),
+  );
+  const refilling = held !== null && !hasStory && !writesOff && happened > held.id;
+  const refilled = React.useRef(0);
+  React.useEffect(() => {
+    if (!refilling || settling || refilled.current >= happened) return;
+    refilled.current = happened;
+    void rebuild();
+  }, [refilling, settling, happened, rebuild]);
+  const recovering = !hasStory && !writesOff && (settling || (refilling && failure !== "rebuild"));
 
   /**
-   * Infinite scroll — a skeleton item as the sentinel, and no pagination
-   * controls anywhere (docs/functional-spec/05-feed.md § Delivery).
-   *
-   * The observer watches the skeleton itself rather than a zero-height
-   * tripwire, so the thing that triggers the next page is the same thing that
-   * tells the reader a page is coming.
+   * Infinite scroll. The skeleton itself is the sentinel, so the thing that
+   * triggers the next page is the thing that says a page is coming. A page
+   * that adds no visible row changes the cursor, which observes again.
    */
+  const sentinelRef = React.useRef<HTMLDivElement | null>(null);
   React.useEffect(() => {
     const node = sentinelRef.current;
-    if (!node || !cursor) return;
-
+    if (!node || !cursor || recovering) return;
     const observer = new IntersectionObserver(
       (records) => {
         if (records.some((record) => record.isIntersecting)) void loadMore();
       },
-      // A screenful of warning, so the skeleton is usually replaced before it
-      // is read rather than after.
       { rootMargin: "600px 0px" },
     );
-
     observer.observe(node);
     return () => observer.disconnect();
-  }, [cursor, loadMore]);
+  }, [cursor, loadMore, recovering]);
 
-  /**
-   * Feedback, applied to the list on screen before it is sent.
-   *
-   * The deliverable's word is *visibly*: the row goes now, and the ranker
-   * agrees with the screen on the next request. A failure puts the rows back
-   * and says so — a menu that quietly did nothing would be worse than no menu.
-   */
-  const sendFeedback = React.useCallback(
-    async (options: {
-      matches: (entry: HomeEntry) => boolean;
-      send: () => Promise<unknown>;
-      title: string;
-    }) => {
-      const currentOwner = store.getState().home;
-      const lease = { inputsVersion: inputsVersion.current, ownerEpoch: currentOwner.ownerEpoch, scopeGeneration: currentOwner.scopeGeneration };
-      const acceptsAction = () => {
-        const current = store.getState().home;
-        return alive.current && current.ownerId === viewerId && current.ownerEpoch === lease.ownerEpoch && current.scopeGeneration === lease.scopeGeneration;
-      };
-      const removed = entries.filter(options.matches);
-      if (removed.length === 0) return;
-      const sourceOrder = latestEntries.current;
-      const version = ++actionVersion.current;
-      removals.current.set(version, { matches: options.matches, pending: true });
-      setRemovalFilters(Array.from(removals.current.values(), removal => removal.matches));
-      setRecovering(true);
-      let succeeded = false;
-      try {
-        if (!offline) await options.send();
-        if (!acceptsAction()) return;
-        succeeded = true;
-        toast({ title: options.title });
-      } catch {
-        if (!acceptsAction()) return;
-        removals.current.delete(version);
-        const restored = [...latestEntries.current];
-        for (const row of removed) {
-          if (!restored.some(entry => entry.key === row.key)) restored.splice(Math.min(sourceOrder.findIndex(entry => entry.key === row.key), restored.length), 0, row);
-        }
-        latestEntries.current = restored;
-        setEntries(restored);
-        setRemovalFilters(Array.from(removals.current.values(), removal => removal.matches));
-        toast({ title: "That didn't reach the ranker", description: "Nothing was changed. Try again.", variant: "danger" });
-      } finally {
-        const removal = removals.current.get(version);
-        if (removal) removal.pending = false;
-        if (acceptsAction() && !Array.from(removals.current.values()).some(item => item.pending)) {
-          const generation = actionVersion.current;
-          const refillInputs = inputsVersion.current;
-          const ownsRecovery = () => acceptsAction() && generation === actionVersion.current;
-          const accepts = () => ownsRecovery() && refillInputs === inputsVersion.current;
-          if (!offline && scope === FeedScope.ForYou && !withoutRemoved(latestEntries.current).some(entry => entry.kind === "bookmark" && !entry.processing)) {
-            try {
-              const page = await FeedClientAPI.page({ scope, limit: PAGE_SIZE }, viewerId);
-              if (!accepts()) return;
-              setEntries(toHomeEntries(page.items ?? [], new Date(), nextHomeSequence()));
-              setCursor(page.nextCursor);
-              setPageError(undefined);
-            } catch {
-              if (accepts()) setPageError({ kind: "server", message: "The feed couldn't be refreshed." });
-            } finally {
-              if (ownsRecovery()) setRecovering(false);
-            }
-          } else {
-            setRecovering(false);
-            if (succeeded && !offline) router.refresh();
-          }
-        }
-      }
-    },
-    [entries, offline, router, toast, scope, viewerId, store, withoutRemoved],
-  );
-
-  const notInterested = (entry: HomeBookmarkEntry) =>
-    void sendFeedback({
-      matches: (candidate) =>
-        candidate.kind === "bookmark" &&
-        candidate.bookmarkId === entry.bookmarkId,
-      send: () => FeedClientAPI.notInterested(entry.bookmarkId, viewerId),
-      title: "You won't see that again",
-    });
-
-  const fewerFromDomain = (entry: HomeBookmarkEntry) => {
-    const domain = entry.domain;
-    if (!domain) return;
-    void sendFeedback({
-      // Every row from that domain, not only the one the menu was opened on.
-      // "Fewer from this domain" that removed one item would be indisputably
-      // true and completely useless.
-      matches: (candidate) =>
-        candidate.kind === "bookmark" && candidate.domain === domain,
-      send: () => FeedClientAPI.fewerFromDomain(domain, viewerId),
-      title: `Fewer from ${domain}`,
+  const giveFeedback = (entry: HomeBookmarkEntry, request: FeedFeedbackRequest, title: string) => {
+    willRemove(entry.key);
+    const send = offline ? async () => undefined : undefined;
+    void dispatch(sendHomeFeedback({ ownerId: viewerId, request, send })).then((outcome) => {
+      if (outcome === "done") toast({ title });
+      if (outcome === "failed") toast({ title: "That didn't reach the ranker", description: "Nothing was changed. Try again.", variant: "danger" });
     });
   };
 
-  const muteTopic = (entry: HomeBookmarkEntry) => {
-    const topic = entry.muteTopic;
-    if (!topic) return;
-    const lowered = topic.toLowerCase();
-    void sendFeedback({
-      matches: (candidate) =>
-        candidate.kind === "bookmark" &&
-        candidate.tags.some((tag) => tag.toLowerCase() === lowered),
-      send: () => FeedClientAPI.muteTopic(topic, viewerId),
-      title: `Muted “${topic}”`,
-    });
-  };
+  if (hydrated && home.ownerId !== viewerId) return <HomeSkeleton />;
+  if (outdated && !held && !failure) return <HomeSkeleton />;
 
-  if (hydrated && homeState.ownerId !== viewerId) return <HomeFallback scope={scope} />;
+  const rows = blocks.filter((block) => block.type === "row");
+  const shelved = new Set(blocks.flatMap((block) => (block.type === "shelf" ? block.cards.map((card) => card.identity) : [])));
+  const rankedOnShelf = pages.flat().some((entry) => shelved.has(entry.identity));
+  const problem = failure ? FAILURES[failure] : held ? undefined : error;
+  const empty = rows.length === 0 && !rankedOnShelf && !cursor && !problem && !recovering && !waitingForServer;
 
-  // A reader with no saves at all gets the hero and no rail. An empty *scope*
-  // is a different thing and keeps both the control and the rail.
-  if (newUser && !hasActiveCaptures && entries.length === 0 && !pageError && !recovering) {
+  if (newUser && empty && blocks.length === 0 && saving.captures.length === 0) {
     return (
       <div className="px-6 py-6 max-[640px]:px-0">
         <div className="mx-auto w-full max-w-[1100px]">
-          <NewUserHero offline={offline || isOffline} ownerId={viewerId} />
+          <NewUserHero offline={writesOff} ownerId={viewerId} />
         </div>
       </div>
     );
   }
 
-  const { saving, rows } = homeRows(entries);
-  // Display only. The empty state still reads `rows`; refill and paging read the stored entries.
-  const shelved = new Set(sections.flatMap((section) => section.entries.map((entry) => entry.key)));
-  const listed = rows.filter((row) => !shelved.has(row.key));
-  const writesOff = offline || isOffline;
+  const heartFor = (entry: HomeEntry): HomeHeart =>
+    resolveHomeHeart(entry.like, entry.readSeq, hydrated ? selectLikeRecord({ home }, viewerId, entry.key) : undefined);
 
   const like = (entry: HomeEntry) => {
     const heart = heartFor(entry);
@@ -851,42 +637,40 @@ function HomeEdition({
     });
   };
 
-  const renderRow = (entry: HomeEntry) =>
-    entry.kind === "digest" ? (
-      <HomeDigestRow key={entry.key} entry={entry} heart={heartFor(entry)} offline={writesOff} onLike={() => like(entry)} />
-    ) : (
+  const renderBlock = (block: HomeBlock) => {
+    if (block.type === "shelf") return <HomeShelf key={block.key} section={block.section} cards={block.cards} />;
+    const { entry } = block;
+    if (entry.kind === "digest") {
+      return <HomeDigestRow key={entry.key} entry={entry} heart={heartFor(entry)} offline={writesOff} onLike={() => like(entry)} />;
+    }
+    return (
       <HomeBookmarkRow
         key={entry.key}
         entry={entry}
         ownerId={viewerId}
         heart={heartFor(entry)}
-        expanded={expanded.has(entry.key)}
+        expanded={held?.expanded.includes(entry.key) ?? false}
         offline={writesOff}
-        onToggle={() => dispatch(expansionToggled({ ownerId: viewerId, scope, key: entry.key }))}
+        onToggle={() => dispatch(expansionToggled({ ownerId: viewerId, key: entry.key }))}
         onLike={() => like(entry)}
         onComment={() => setCommentsFor(entry)}
+        onSaved={() => dispatch(entrySaved({ ownerEpoch: home.ownerEpoch, key: entry.key }))}
         menu={
           <FeedbackMenu
             entry={entry}
-            onNotInterested={() => notInterested(entry)}
-            onFewerFromDomain={() => fewerFromDomain(entry)}
-            onMuteTopic={() => muteTopic(entry)}
+            onNotInterested={() => giveFeedback(entry, { kind: "not_interested", bookmarkId: entry.bookmarkId }, "You won't see that again")}
+            onFewerFromDomain={() => giveFeedback(entry, { kind: "fewer_domain", domain: entry.domain }, `Fewer from ${entry.domain}`)}
+            onMuteTopic={() => giveFeedback(entry, { kind: "mute_topic", topic: entry.muteTopic }, `Muted “${entry.muteTopic}”`)}
           />
         }
       />
     );
-
-  const empty = rows.length === 0 && !pageError && !recovering;
+  };
 
   return (
-    <div className="px-6 max-[640px]:px-0">
-      <div className={EDITION}>
-        {/*
-          The offline strip. Persistent — it is not a toast, because the
-          condition does not pass on its own — and it sits above the edition
-          rather than instead of it: what is on screen was fetched and is
-          still readable.
-        */}
+    <div ref={root} onClickCapture={onClickCapture} className="px-6 max-[640px]:px-0">
+      <h1 className="sr-only">Home</h1>
+      <div className={PAGE}>
         {isOffline ? (
           <div
             role="status"
@@ -904,64 +688,45 @@ function HomeEdition({
           </div>
         ) : null}
 
-        <EditionHeader
-          scope={scope}
-          onScopeChange={(next) => router.push(feedHref(next))}
-          readerName={readerName}
-          now={readerNow}
-          updated={updatedLabel}
-        />
+        <SavingNow>
+          {saving.captures.map((capture) => (
+            <PendingCaptureRow key={capture.id} capture={capture} compact offline={offline} />
+          ))}
+          {saving.pending.map((entry) => (
+            <PendingEntryRow key={entry.key} entry={entry} offline={offline} />
+          ))}
+        </SavingNow>
 
-        <SavingNowStrip pending={saving} ownerId={viewerId} />
-
-        <PickUp entries={rail.continueReading} />
-
-        {sections.map((section) => (
-          <HomeShelf key={section.kind} section={section} />
-        ))}
+        <PickUp entries={rail?.continueReading ?? []} />
 
         <div className={HOME_GRID}>
           <section aria-label="Feed" className={FEED_COLUMN}>
-            {recovering && rows.length === 0 ? <div role="status" aria-label="Loading reading picks"><HomeRowSkeleton /></div> : empty ? (
-              <EmptyState
-                ground
-                icon={Inbox}
-                title={scope === FeedScope.ForYou && (saving.length > 0 || hasActiveCaptures) ? "Your link is being prepared." : feedEmptyCopy(scope).title}
-                description={scope === FeedScope.ForYou && (saving.length > 0 || hasActiveCaptures) ? "Reading picks will appear when available." : feedEmptyCopy(scope).description}
-                action={
-                  // The scope control is still right above, so "back" is
-                  // already one click away. An empty Following is a reader
-                  // with nobody to follow — the copy names Explore, and so
-                  // does the one button.
-                  scope === FeedScope.Following ? (
-                    <Button size="sm" asChild>
-                      <Link href="/explore">Find people on Explore</Link>
-                    </Button>
-                  ) : scope === FeedScope.ForYou && !saving.length && !hasActiveCaptures ? <NewUserHero compact offline={writesOff} ownerId={viewerId} /> : scope === FeedScope.ForYou ? null : (
-                    <Button
-                      size="sm"
-                      onClick={() => router.push(feedHref(FeedScope.ForYou))}
-                    >
-                      Back to For you
-                    </Button>
-                  )
-                }
-              />
-            ) : (
-              <div className="flex flex-col">{listed.map(renderRow)}</div>
-            )}
+            {blocks.map(renderBlock)}
 
-            {/*
-              The error panel. Below whatever is already on screen, never in
-              place of it, and it carries the one thing worth pressing.
-            */}
-            {pageError ? (
-              <div className="mt-4 rounded-md border border-line bg-bg-subtle p-5">
-                <p className="m-0 font-sans text-[13.5px] leading-[1.55] text-fg">
-                  {pageError.message}
-                </p>
-                {/* Only true when there *is* something above. */}
-                {entries.length > 0 ? (
+            {recovering && rows.length === 0 ? (
+              <div role="status" aria-label="Loading reading picks"><HomeRowSkeleton /></div>
+            ) : null}
+
+            {empty ? (
+              <div className="pt-6 first:pt-0">
+                {saving.active ? (
+                  <EmptyState ground icon={Inbox} title="Your link is being prepared." description="Reading picks will appear when available." />
+                ) : (
+                  <EmptyState
+                    ground
+                    icon={Inbox}
+                    title="You're caught up for now."
+                    description="No more reading picks right now. Save a link to bring something new into your library."
+                    action={<NewUserHero compact offline={writesOff} ownerId={viewerId} />}
+                  />
+                )}
+              </div>
+            ) : null}
+
+            {problem ? (
+              <div className="mt-4 rounded-md border border-line bg-bg-subtle p-5 first:mt-0">
+                <p className="m-0 font-sans text-[13.5px] leading-[1.55] text-fg">{problem}</p>
+                {blocks.length > 0 ? (
                   <p className="m-0 pt-1 font-sans text-[12.5px] leading-[1.5] text-fg-secondary">
                     Nothing is lost — everything above is still here.
                   </p>
@@ -969,11 +734,11 @@ function HomeEdition({
                 <div className="pt-3">
                   <Button
                     size="sm"
-                    loading={loadingMore || serverRead !== null}
+                    loading={loadingMore || retrying}
                     onClick={() => {
-                      setPageError(undefined);
-                      if (pageError.kind === "page" && cursor) void loadMore();
-                      else router.refresh();
+                      if (failure === "page") void loadMore();
+                      else if (failure === "rebuild") void rebuild();
+                      else startRetry(() => router.refresh());
                     }}
                   >
                     Retry
@@ -982,28 +747,20 @@ function HomeEdition({
               </div>
             ) : null}
 
-            {/*
-              The sentinel: a skeleton row that is both the trigger and the
-              signal. No "Load more" button — Home has no pagination controls.
-            */}
-            {cursor && !pageError ? (
+            {cursor && !problem && !recovering ? (
               <div ref={sentinelRef} aria-hidden="true">
                 <HomeRowSkeleton />
               </div>
             ) : null}
 
-            {/*
-              The end of the edition. A feed built to be finished says when it
-              is, rather than trailing off into a hairline and blank page.
-            */}
-            {!cursor && !pageError && !empty ? (
+            {!cursor && !problem && !empty && !recovering ? (
               <p className="m-0 pt-6 font-sans text-[12.5px] leading-[1.5] text-fg-tertiary">
                 That&apos;s everything for now.
               </p>
             ) : null}
           </section>
 
-          <HomeRail topics={rail.topics} people={rail.people} />
+          {rail ? <HomeRail topics={rail.topics} people={rail.people} /> : <HomeRailSkeleton />}
         </div>
       </div>
 
@@ -1018,32 +775,17 @@ function HomeEdition({
         commentCount={commentsFor?.commentCount ?? 0}
         open={commentsFor !== null}
         onOpenChange={(open) => !open && setCommentsFor(null)}
-        offline={offline || isOffline}
+        offline={writesOff}
       />
     </div>
   );
 }
 
-/**
- * Loading — the edition header with its scope control live, four text-row
- * skeletons, and a rail whose labels are already readable
- * (docs/design-system/pages.md § Home).
- *
- * The scope control is not a skeleton: it is the one control on the page that
- * works before the data does, and greying it out would make the page look
- * further from ready than it is.
- */
-export function HomeFallback({
-  scope,
-  readerName,
-}: {
-  scope: FeedScope;
-  readerName?: string;
-}) {
+/** Story skeletons and no shelves, beside a rail whose labels are already readable. */
+function HomeSkeleton() {
   return (
     <div className="px-6 max-[640px]:px-0">
-      <div className={EDITION}>
-        <EditionHeader scope={scope} readerName={readerName} />
+      <div className={PAGE}>
         <div className={HOME_GRID}>
           <section className={FEED_COLUMN} aria-busy="true">
             <HomeRowSkeleton className="pt-0" />
@@ -1056,4 +798,13 @@ export function HomeFallback({
       </div>
     </div>
   );
+}
+
+const NO_ENTRIES: HomeEntry[] = [];
+
+/** While the server answers: the held edition when there is one, else skeletons. */
+export function HomeFallback({ viewerId }: { viewerId: string }) {
+  const hydrated = useHydrated();
+  const holds = useAppSelector(({ home }) => home.ownerId === viewerId && home.edition !== null);
+  return hydrated && holds ? <HomeView viewerId={viewerId} entries={NO_ENTRIES} newUser={false} /> : <HomeSkeleton />;
 }

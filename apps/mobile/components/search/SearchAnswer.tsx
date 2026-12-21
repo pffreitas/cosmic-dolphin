@@ -5,6 +5,7 @@ import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 import { scopeSummary } from "./SearchSuggestions";
 import { useNativeSearch } from "@/contexts/SearchContext";
 import { useTheme } from "@/hooks/useTheme";
+import type { SearchState } from "@/lib/search-controller";
 import { textStyle } from "@/constants/fonts";
 import { radius, space, webEffects } from "@/constants/theme";
 import {
@@ -19,6 +20,12 @@ export const ASK_DOCK_SPACE = 88;
 /** Matches fade out over this height before they reach the button. */
 const FADE = space.s6;
 
+export const askDockShown = (state: SearchState, canAsk: boolean) =>
+  state.phase === "ready" &&
+  state.hits.length > 0 &&
+  !state.offline &&
+  (!!state.ask || canAsk);
+
 /** Floats over the matches. Hidden while there is nothing to ask or show. */
 export function SearchAskDock({
   canAsk,
@@ -29,9 +36,7 @@ export function SearchAskDock({
 }) {
   const { state, controller } = useNativeSearch();
   const { colors, scheme } = useTheme();
-  if (state.phase !== "ready" || !state.hits.length || state.offline)
-    return null;
-  if (!state.ask && !canAsk) return null;
+  if (!askDockShown(state, canAsk)) return null;
   const active =
     state.ask?.phase === "starting" || state.ask?.phase === "streaming";
   const label = !state.ask

@@ -18,7 +18,7 @@ and adds the filing phase.
 | --- | --- | --- | --- | --- |
 | 1 | `fetch` | exists | Raw HTML in `scraped_url_contents`, Open Graph into `metadata` | Fetched page |
 | 2 | `extract` | exists | Readable content, `wordCount`, `readingTime`, `cosmic_images`, `cosmic_links` | Extracted content |
-| 3 | `summarise` | exists | `cosmic_brief_summary` (1–2 sentences), `cosmic_summary` (full brief), key points (new) | Summarising… |
+| 3 | `summarise` | exists | `cosmic_brief_summary` (1–2 sentences), `cosmic_summary` (full brief), key points (new), `home_headline` and `home_opener` | Summarising… |
 | 4 | `tag` | exists | `cosmic_tags` | Tagging |
 | 5 | `file` | **new** | `collection_id`, or a new-collection proposal | Filing into a collection |
 | 6 | `embed` | exists | `content_chunks` with pgvector embeddings, `search_document` | *(not surfaced)* |
@@ -50,11 +50,19 @@ the source's own structure. Key points are *findings, not a sequence* — the UI
 dot marker, never numbered — aimed under 110 characters with a 140 hard cap. Articles, videos and
 readable link-posts get 2–5; plain posts get 0–5, and a one- or two-sentence post gets at most two
 and no overview or sections. One structured summarisation turn returns the title, brief, key points,
-overview and any content-specific sections. Store the key points as a JSON array
+overview, any content-specific sections, and Home's headline and opener. Store the key points as a JSON array
 (`cosmic_key_points`) from that turn rather than parsing markdown; render `cosmic_summary` from the
 structured result. For an unusable source (paywall, consent page or error), leave the full brief
 empty rather than inventing content. A failed full structured response retries once with just the
-title, brief and key points; that turn applies the same source rules.
+title, brief, key points, headline and opener; that turn applies the same source rules.
+
+**Headline and opener** (`home_headline`, `home_opener`) — the copy that leads a save on Home. The
+headline states the source's main point in up to 80 characters, aiming for 60. The opener is one
+sentence that adds a detail, up to 160 characters, aiming for 110. Both keep the source's
+qualifications, and name who holds an opinion or a disputed claim. The two are stored together or not
+at all: when either is blank or too long, both columns are NULL, and nothing is cut to fit. An
+unusable source clears them. A failed model call leaves the stored pair alone. They are never part of
+a `Bookmark`, search text or logs, and saves made before this feature are not backfilled.
 
 **Source kinds** — the prompt treats the source as untrusted data and names its kind: `article`,
 `youtube`, `tweet` or `link_post`. An X post whose one eligible link was read is a `link_post`: the

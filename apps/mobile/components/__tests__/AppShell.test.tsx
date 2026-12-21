@@ -46,12 +46,15 @@ beforeEach(() => {
   mockPrevious = "(tabs)";
 });
 
-it.each(["home", "library"] as const)(
-  "shows the mark on %s and opens search from there",
-  (place) => {
+it.each([
+  ["home", 1],
+  ["library", 0],
+] as const)(
+  "shows the mark on Home only, and opens search from %s",
+  (place, marks) => {
     const view = render(<AppShell place={place}>{null}</AppShell>);
-    expect(view.UNSAFE_getByType(BrandMark)).toBeTruthy();
-    expect(view.queryByLabelText("Go back")).toBeNull();
+    expect(view.UNSAFE_queryAllByType(BrandMark)).toHaveLength(marks);
+    expect(view.queryAllByLabelText("Go back")).toHaveLength(1 - marks);
     fireEvent.press(view.getByLabelText("Search all your saves"));
     expect(mockFresh).toHaveBeenCalledTimes(1);
     expect(mockRouter.push).toHaveBeenCalledWith({
