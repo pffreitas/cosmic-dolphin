@@ -765,7 +765,15 @@
     },
     "docs/specs/2026-12-20-home-feed.md": {
       "status": "active",
-      "purpose": "Approved, unbuilt signed-in Home Stream: grounded copy, personal shelves and navigation."
+      "purpose": "Signed-in Home Stream: grounded copy, personal shelves and navigation."
+    },
+    "docs/specs/2026-12-20-home-feed/coverage.md": {
+      "status": "reference",
+      "purpose": "Dated requirements or evidence from current main; inspect its named source revision and later amendments before acting."
+    },
+    "docs/specs/2026-12-20-home-feed/copy-review.md": {
+      "status": "reference",
+      "purpose": "Dated requirements or evidence from current main; inspect its named source revision and later amendments before acting."
     },
     "docs/specs/2026-11-27-headline-brief-home.md": {
       "status": "reference",
