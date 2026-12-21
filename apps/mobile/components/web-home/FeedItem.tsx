@@ -115,7 +115,9 @@ export function HeartAction({ heart, title, offline, onLike }: { heart: HomeHear
 
 export interface HomeRowState { heart: HomeHeart; expanded: boolean; onToggle: () => void; onLike: () => void }
 
-export function NativeFeedItem({ item, actions = {}, offline = false, onError, onComment, heart, expanded = false, onToggle, onLike, onOpen, openRef }: {
+export function NativeFeedItem({ item, actions = {}, offline = false, onError, onComment, heart, expanded = false, onToggle, onLike, onOpen, openRef, saved = false, onSaved }: {
+  /** Kept by the list, so a pressed Save survives scrolling away. */
+  saved?: boolean; onSaved?: () => void;
   /** Called before the story or digest opens, so Home can come back to it. */
   onOpen?: () => void; openRef?: React.Ref<View>;
   onComment?: () => void; item: FeedEntry; actions?: FeedCardActions; offline?: boolean; onError: (message: string) => void;
@@ -125,7 +127,6 @@ export function NativeFeedItem({ item, actions = {}, offline = false, onError, o
   const router = useRouter();
   const fixture = useContext(HomeFeedFixtureContext);
   const bookmark = item.bookmark;
-  const [saved, setSaved] = useState(false);
   const [saving, setSaving] = useState(false);
   const alive = useRef(true);
   useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
@@ -141,12 +142,12 @@ export function NativeFeedItem({ item, actions = {}, offline = false, onError, o
   const save = async () => {
     if (!user || saving || saved) return;
     setSaving(true);
-    try { await MobileAPI.saveRecommendation(bookmark.id, user.id); if (alive.current) setSaved(true); }
+    try { await MobileAPI.saveRecommendation(bookmark.id, user.id); if (alive.current) onSaved?.(); }
     catch { if (alive.current) onError("Couldn't save this link. Try again."); }
     finally { if (alive.current) setSaving(false); }
   };
   const canOpen = row.opens !== "unavailable";
-  const open = () => { if (canOpen) { onOpen?.(); router.push(bookmarkRoute(item)); } };
+  const open = () => { if (canOpen) { onOpen?.(); router.push(fixture?.reader?.(item) ?? bookmarkRoute(item)); } };
   const original = row.text.kind === "cosmic" || row.text.kind === "publisher" ? row.text.preview : undefined;
   const expandable = !!original && (!!row.opener || original.more);
   const opened = expandable && expanded;

@@ -1,140 +1,136 @@
-import { homeKey } from "@/components/web-home/data";
-import { HomeFeedFixtureContext } from "./HomeFeedFixtureContext";
-import { useCallback, useContext, useRef, useState } from "react";
+import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import { useFocusEffect } from "expo-router";
-import type { Bookmark, BookmarkLibraryCounts, ContinueReadingItem, FeedItem, FeedScope, HomeSection, TodayPicksResponse } from "@cosmic-dolphin/api-client";
-import { useCaptures } from "@/contexts/CaptureContext";
+import type { Bookmark, BookmarkLibraryCounts, ContinueReadingItem, FeedItem } from "@cosmic-dolphin/api-client";
+import { homeKey } from "@/components/web-home/data";
+import { isSaving, type HeldRows } from "@/components/web-home/placement";
 import { useAuth } from "@/contexts/AuthContext";
-import { readHomeFeedCache, writeHomeFeedCache, type HomeFeedCache } from "@/lib/home-feed-cache";
+import { readHomeFeedCache, writeHomeFeedCache } from "@/lib/home-feed-cache";
+import { homeRemovals } from "@/lib/home-removals";
 import { MobileAPI } from "@/lib/mobile-api";
 import { nextReadingSequence } from "@/lib/reading-sequence";
-export function useHomeFeed(scope: FeedScope, options?: { edition?: boolean }) {
+import { HomeFeedFixtureContext } from "./HomeFeedFixtureContext";
+
+/** What Home shows until the reader asks for a new one. */
+export interface HomeEdition extends HeldRows { cursor?: string }
+interface Failure { message: string; page?: boolean }
+interface RebuildOptions {
+  /** Keeps the rows the server no longer returns, so Undo can restore them. */
+  retainItems?: boolean;
+  accepts?: () => boolean;
+}
+const NO_ROWS: HomeEdition = { pages: [], sections: [], retained: new Set() };
+const settled = <T,>(result: PromiseSettledResult<T>) => result.status === "fulfilled" ? result.value : undefined;
+const unreachable = (result: PromiseSettledResult<unknown>) => result.status === "rejected" && !result.reason?.response?.status;
+
+/** Mount once per owner: a rebuild replaces the edition whole, and nothing else moves its rows. */
+export function useHomeFeed() {
   const fixtureValue = useContext(HomeFeedFixtureContext);
   const fixture = __DEV__ ? fixtureValue : undefined;
-  const edition = options?.edition ?? false;
-  const { user } = useAuth();
-  const userId = user?.id;
-  const { revision } = useCaptures();
+  const userId = useAuth().user?.id;
   const generation = useRef(0);
-  const busy = useRef<symbol>();
-  const key = `${userId}:${scope}:${edition}`;
-  const activeKey = useRef(key);
-  // Fence the render and old continuations before focus-effect cleanup runs.
-  if (activeKey.current !== key) {
-    activeKey.current = key;
-    generation.current++;
-    busy.current = undefined;
-  }
-  const currentKey = useRef<string>();
-  const cached = useRef<HomeFeedCache>();
+  const summary = useRef(0);
+  const paging = useRef<symbol>();
+  const started = useRef(false);
+  const held = useRef<HomeEdition>();
+  const known = useRef<{ resume: ContinueReadingItem[]; counts?: BookmarkLibraryCounts }>({ resume: [] });
+  const [edition, setEdition] = useState<HomeEdition>();
+  const [{ resume, counts }, setKnown] = useState(known.current);
   const [offline, setOffline] = useState(false);
-  const [items, setItems] = useState<FeedItem[]>([]);
-  const [picks, setPicks] = useState<TodayPicksResponse>();
-  const [counts, setCounts] = useState<BookmarkLibraryCounts>();
-  const [resume, setResume] = useState<ContinueReadingItem[]>([]);
-  const [sections, setSections] = useState<HomeSection[]>([]);
-  const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [more, setMore] = useState(false);
-  const [cursor, setCursor] = useState<string>();
-  const [error, setError] = useState<string>();
-  const [picksError, setPicksError] = useState<string>();
+  const [failure, setFailure] = useState<Failure>();
   const [serverRead, setServerRead] = useState<{ sequence: number; bookmarks: Bookmark[] }>();
-  const [computedAt, setComputedAt] = useState<Date>();
-  /** When the read behind each item was issued; cached or unknown reads are absent. */
+  /** When the read behind each item was issued; cached reads are absent. */
   const [readSeq, setReadSeq] = useState<Record<string, number>>({});
-  const refresh = useCallback(async (options?: { retainItems?: boolean; accepts?: () => boolean }) => {
-    if (fixture) return;
-    if (activeKey.current !== `${userId}:${scope}:${edition}`) return;
+  const hold = (next: HomeEdition) => { held.current = next; setEdition(next); };
+  const know = (next: Partial<typeof known.current>) => { known.current = { ...known.current, ...next }; setKnown(known.current); };
+
+  const refresh = useCallback(async (options?: RebuildOptions) => {
+    if (fixture || !userId) return;
     const token = ++generation.current;
-    busy.current = undefined;
+    const summaryToken = ++summary.current;
+    paging.current = undefined;
     setMore(false);
-    if (!userId) { setItems([]); setPicks(undefined); setLoading(false); return; }
     setRefreshing(true);
-    if (!cached.current) {
-      const stored = scope === "for_you" ? await readHomeFeedCache(userId) : undefined;
-      if (token !== generation.current) return;
-      cached.current = stored;
-    }
-    if (token !== generation.current) return;
-    const readSequence = nextReadingSequence();
-    const results = await Promise.allSettled([
-      MobileAPI.feed(scope),
-      !edition && scope === "for_you" ? MobileAPI.picks() : Promise.resolve(undefined),
-      edition || scope === "for_you" ? MobileAPI.resume() : Promise.resolve({ items: [] }),
-      edition || scope === "for_you" ? MobileAPI.counts() : Promise.resolve(undefined),
-      edition && scope === "for_you" ? MobileAPI.sections(userId) : Promise.resolve([]),
+    const sequence = nextReadingSequence();
+    const [feed, shelves, reading, totals] = await Promise.allSettled([
+      MobileAPI.feed("for_you"), MobileAPI.sections(userId), MobileAPI.resume(), MobileAPI.counts(),
     ]);
     if (token !== generation.current) return;
     if (options?.accepts && !options.accepts()) { setRefreshing(false); return; }
-    const [feed, daily, reading, totals, shelves] = results;
-    setServerRead({ sequence: readSequence, bookmarks: [
-      ...(feed.status === "fulfilled" ? feed.value.items.flatMap(item => item.bookmark ? [item.bookmark] : []) : []),
-      ...(daily.status === "fulfilled" ? daily.value?.items.map(pick => pick.bookmark) ?? [] : []),
-    ] });
-    const previous = cached.current;
-    const next: HomeFeedCache = { userId,
-      items: feed.status === "fulfilled" ? feed.value.items : (previous?.items ?? []),
-      cursor: feed.status === "fulfilled" ? feed.value.nextCursor : previous?.cursor,
-      resume: reading.status === "fulfilled" ? reading.value.items : (previous?.resume ?? []),
-      sections: shelves.status === "fulfilled" ? shelves.value : (previous?.sections ?? []),
-      counts: totals.status === "fulfilled" ? totals.value : previous?.counts,
-    };
-    const connectionFailed = [feed, daily].some(result =>
-      result.status === "rejected" && !result.reason?.response?.status,
-    );
-    setOffline(!!previous && connectionFailed);
-    if (!options?.retainItems) setItems(next.items); setCursor(next.cursor); setResume(next.resume); setSections(next.sections); setCounts(next.counts);
-    if (feed.status === "fulfilled" || daily.status === "fulfilled" && daily.value) {
-      cached.current = next;
-      if (scope === "for_you") void writeHomeFeedCache(next).catch(() => {});
+    const cached = feed.status === "rejected" && !held.current ? await readHomeFeedCache(userId) : undefined;
+    if (token !== generation.current) return;
+    if (summaryToken === summary.current) know({
+      resume: settled(reading)?.items ?? cached?.resume ?? known.current.resume,
+      counts: settled(totals) ?? cached?.counts ?? known.current.counts,
+    });
+    const sections = settled(shelves) ?? [];
+    if (feed.status === "fulfilled") {
+      const { items, nextCursor: cursor } = feed.value;
+      const returned = new Set(items.map(homeKey));
+      const kept = options?.retainItems ? (held.current?.pages.flat() ?? []).filter(item => !isSaving(item) && !returned.has(homeKey(item))) : [];
+      homeRemovals.rebuilt(userId, sequence, new Set(kept.flatMap(item => item.bookmark ? [item.bookmark.id] : [])));
+      hold({ pages: [[...kept, ...items]], sections, retained: new Set(kept.map(item => homeKey(item)!)), cursor });
+      setReadSeq(stamp(items, sequence));
+      setServerRead({ sequence, bookmarks: items.flatMap(item => item.bookmark ? [item.bookmark] : []) });
+      setFailure(undefined);
+      setOffline(false);
+      const removals = homeRemovals.of(userId);
+      const reachOf = (item: FeedItem) => item.bookmark && removals.get(item.bookmark.id)?.reach;
+      void writeHomeFeedCache({ userId, cursor, ...known.current, items: items.filter(item => !reachOf(item)),
+        sections: sections.map(section => ({ ...section, items: section.items.filter(item => reachOf(item) !== "everywhere") })) });
+    } else {
+      setOffline(unreachable(feed) && !!(held.current || cached));
+      if (!held.current) hold(cached ? { ...NO_ROWS, pages: [cached.items], sections: cached.sections, cursor: cached.cursor } : { ...NO_ROWS, sections });
+      setFailure({ message: "Some reading suggestions could not be loaded. Pull to refresh or try again." });
     }
-    if (feed.status === "fulfilled") { setItems(previous => options?.retainItems ? [...previous.filter(item => !feed.value.items.some(next => homeKey(next) === homeKey(item))), ...feed.value.items] : feed.value.items); setCursor(feed.value.nextCursor); setComputedAt(feed.value.computedAt); setError(undefined); setReadSeq(stamp(feed.value.items, readSequence)); }
-    else { setError("Some reading suggestions could not be loaded. Pull to refresh or try again."); setReadSeq({}); }
-    if (daily.status === "fulfilled") { setPicks(daily.value); setPicksError(undefined); }
-    else setPicksError("Today's picks couldn't load.");
-    if (reading.status === "fulfilled") setResume(reading.value.items);
-    if (totals.status === "fulfilled") setCounts(totals.value);
-    setLoading(false); setRefreshing(false);
-  }, [scope, userId, revision, edition, fixture]);
+    setRefreshing(false);
+  }, [userId, fixture]);
+
+  const readSummary = useCallback(async () => {
+    if (fixture || !userId) return;
+    const token = ++summary.current;
+    const [reading, totals] = await Promise.allSettled([MobileAPI.resume(), MobileAPI.counts()]);
+    if (token !== summary.current) return;
+    know({ resume: settled(reading)?.items ?? known.current.resume, counts: settled(totals) ?? known.current.counts });
+    if (reading.status === "fulfilled" || totals.status === "fulfilled") setOffline(false);
+    else if (unreachable(totals)) setOffline(!!held.current);
+  }, [userId, fixture]);
+
   useFocusEffect(useCallback(() => {
-    const key = `${userId}:${scope}:${edition}`;
-    if (currentKey.current !== key) {
-      currentKey.current = key; cached.current = undefined;
-      setLoading(true); setItems([]); setPicks(undefined); setResume([]); setSections([]); setCursor(undefined); setCounts(undefined); setOffline(false); setError(undefined); setPicksError(undefined); setReadSeq({});
-      setServerRead(undefined);
-      setComputedAt(undefined);
-    }
+    if (started.current) { void readSummary(); return; }
+    started.current = true;
+    homeRemovals.clear(fixture ? undefined : userId);
     void refresh();
-    return () => { generation.current++; };
-  }, [refresh, userId, scope, edition]));
+  }, [refresh, readSummary, userId, fixture]));
+  useEffect(() => () => { generation.current++; summary.current++; }, []);
+
   const loadMore = async () => {
-    if (fixture) return;
-    if (busy.current || !cursor || !edition && scope === "for_you") return;
-    const job = Symbol(); busy.current = job; setMore(true);
+    const cursor = held.current?.cursor;
+    if (fixture || paging.current || !cursor) return;
+    const job = paging.current = Symbol();
     const token = generation.current;
-    const issued = nextReadingSequence();
+    const sequence = nextReadingSequence();
+    setMore(true); setFailure(undefined);
     try {
-      const page = await MobileAPI.feed(scope, cursor);
+      const page = await MobileAPI.feed("for_you", cursor);
       if (token !== generation.current) return;
-      setItems(previous => {
-        const seen = new Set(previous.map(homeKey));
-        return [...previous, ...page.items.filter(item => !seen.has(homeKey(item)))];
-      }); setCursor(page.nextCursor); setError(undefined);
-      setReadSeq(previous => ({ ...previous, ...stamp(page.items, issued) }));
-    } catch { if (token === generation.current) setError("The next reading lists could not be loaded. Try again."); }
-    finally { if (busy.current === job) busy.current = undefined; if (token === generation.current) setMore(false); }
+      const { pages, ...rest } = held.current!;
+      hold({ ...rest, pages: [...pages, page.items], cursor: page.nextCursor });
+      setReadSeq(previous => ({ ...previous, ...stamp(page.items, sequence) }));
+    } catch {
+      if (token === generation.current) setFailure({ message: "The next reading lists could not be loaded. Try again.", page: true });
+    } finally {
+      if (paging.current === job) { paging.current = undefined; setMore(false); }
+    }
   };
-  const owned = currentKey.current === key;
-  return { items: owned ? items : [], picks: owned ? picks : undefined,
-    picksError: owned ? picksError : undefined, counts: owned ? counts : undefined,
-    offline: owned && offline, resume: owned ? resume : [], sections: owned ? sections : [], serverRead: owned ? serverRead : undefined,
-    loading: !owned || loading, refreshing: owned && refreshing, refresh, loadMore,
-    computedAt: owned ? computedAt : undefined, readSeq: owned && !fixture ? readSeq : {},
-    more: owned && more, hasMore: owned && Boolean(cursor) && (edition || scope !== "for_you"), error: owned ? error : undefined,
-    readerName: fixture?.readerName,
-    ...(fixture ? { ...fixture, loading: fixture.loading ?? false, refreshing: false, error: undefined, offline: false, more: false, hasMore: false } : {}) };
+  const live = {
+    edition: edition ?? NO_ROWS, loading: !!userId && !edition, refreshing, more, hasMore: !!edition?.cursor,
+    offline, error: failure?.message, retry: failure?.page ? loadMore : () => refresh(),
+    resume, counts, serverRead, readSeq, refresh, loadMore,
+  };
+  return fixture ? { ...live, ...fixture, loading: fixture.loading ?? false, hasMore: fixture.hasMore ?? false, offline: fixture.offline ?? false } : live;
 }
 function stamp(items: FeedItem[], sequence: number): Record<string, number> {
-  return Object.fromEntries(items.flatMap(item => item.bookmark ? [[`bookmark:${item.bookmark.id}`, sequence]] : item.digest ? [[`digest:${item.digest.id}`, sequence]] : []));
+  return Object.fromEntries(items.flatMap(item => { const key = homeKey(item); return key ? [[key, sequence]] : []; }));
 }

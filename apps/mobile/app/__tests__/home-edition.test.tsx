@@ -27,61 +27,102 @@ beforeEach(async () => {
   (MobileAPI.sections as jest.Mock).mockResolvedValue([]);
   (MobileAPI.collections as jest.Mock).mockResolvedValue([]);
 });
-it("renders the web edition and server scopes instead of topic chips and daily picks", async () => {
+const blocks = () => (screen.UNSAFE_getByType(FlatList).props.data as { key: string }[]).map(block => block.key);
+it("opens on the Stream with no greeting, date, scope copy or tabs", async () => {
   home();
   expect(await screen.findByText("Article lead")).toBeTruthy();
-  expect(screen.getByRole("header", { name: /Good .*Paulo/ })).toBeTruthy();
-  expect(screen.getByRole("radio", { name: "For you" }).props.accessibilityState.checked).toBe(true);
-  expect(screen.getByRole("radio", { name: "Following" })).toBeTruthy();
-  expect(screen.getByRole("radio", { name: "Unread" })).toBeTruthy();
-  expect(screen.queryByText("Today's 5")).toBeNull();
-  expect(screen.queryByText("All topics")).toBeNull();
+  expect(screen.queryByRole("header", { name: /Good / })).toBeNull();
+  expect(screen.queryAllByRole("radio")).toHaveLength(0);
+  expect(screen.queryByText(/Ranked for what/)).toBeNull();
+  expect(screen.getByText("That's everything for now.")).toBeTruthy();
+  expect(screen.queryByText(/Back to top/)).toBeNull();
   expect(MobileAPI.picks).not.toHaveBeenCalled();
 });
 it("keeps all ranked items, without the old ten-item cap", async () => {
   (MobileAPI.feed as jest.Mock).mockResolvedValue({ items: Array.from({ length: 15 }, (_, n) => item(String(n))), computedAt: new Date() });
   home();
   expect(await screen.findByText("Article 0")).toBeTruthy();
-  const list = screen.UNSAFE_getByType(FlatList);
-  expect(list.props.data).toHaveLength(15);
-  expect(list.props.data[14].bookmark.id).toBe("14");
+  expect(blocks()).toHaveLength(15);
+  expect(blocks()[14]).toBe("bookmark:14");
   expect(screen.queryByText("More for you")).toBeNull();
 });
-it("shows recent saves only in For you and keeps the ranked feed below them", async () => {
-  (MobileAPI.sections as jest.Mock).mockResolvedValue([{
-    kind: "recent_saves",
-    title: "Your last saves",
-    items: [item("lead"), item("older", { bookmark: bookmark("older", { readAt: new Date() }) })],
-  }]);
+it("leads with five recent saves, whose heading opens Library, and skips them in the stories", async () => {
+  (MobileAPI.sections as jest.Mock).mockResolvedValue([{ kind: "recent_saves", title: "Your last saves",
+    items: ["lead", "b", "c", "d", "e", "f"].map(id => item(id)) }]);
   home();
-  await screen.findByText("Your last saves");
-  expect(screen.getAllByText("Article lead")).toHaveLength(1);
-  expect(screen.getByText("Article older")).toBeTruthy();
-  expect(screen.getByTestId("feed-card-row")).toBeTruthy();
-  fireEvent.press(screen.getByRole("radio", { name: "Unread" }));
-  await screen.findByTestId("feed-card-lead");
-  expect(screen.queryByText("Your last saves")).toBeNull();
-  expect(MobileAPI.sections).toHaveBeenCalledTimes(1);
+  const shelf = within(await screen.findByTestId("home-shelf-recent_saves"));
+  expect(shelf.getByLabelText("Browse Your last saves")).toBeTruthy();
+  expect(shelf.getAllByRole("button").map(button => button.props.accessibilityLabel.split(",")[0])).toEqual(["Your last saves", "Article lead", "Article b", "Article c", "Article d", "Article e"]);
+  expect(shelf.queryByText("Summary lead")).toBeNull();
+  expect(blocks()).toEqual(["shelf:recent_saves", "bookmark:row"]);
+  fireEvent.press(shelf.getByRole("button", { name: "Your last saves" }));
+  expect(await screen.findByText("Library destination")).toBeTruthy();
 });
-it("fetches Following and ignores a held response after switching to Unread", async () => {
-  let finish!: (value: unknown) => void;
-  (MobileAPI.feed as jest.Mock).mockImplementation((scope: string) => scope === "following" ? new Promise(resolve => { finish = resolve; }) : Promise.resolve({ items: [item(scope)], computedAt: new Date() }));
-  home(); await screen.findByText("Article for_you");
-  fireEvent.press(screen.getByRole("radio", { name: "Following" }));
-  await waitFor(() => expect(finish).toBeDefined());
-  fireEvent.press(screen.getByRole("radio", { name: "Unread" }));
-  await screen.findByText("Article unread");
-  await act(async () => finish({ items: [item("stale-following")], computedAt: new Date() }));
-  expect(screen.queryByText("Article stale-following")).toBeNull();
-  expect(screen.getByRole("radio", { name: "Unread" }).props.accessibilityState.checked).toBe(true);
+it("places topic shelves after the first and third stories with their counts and openers", async () => {
+  const topic = (name: string, ids: string[]) => ({ kind: "topic", title: name, topic: name.toLowerCase(), matchingCount: 8, items: ids.map(id => item(id)) });
+  (MobileAPI.sections as jest.Mock).mockResolvedValue([topic("Tides", ["t1", "t2"]), topic("Birds", ["b1", "b2"])]);
+  (MobileAPI.feed as jest.Mock).mockResolvedValue({ items: ["1", "2", "3", "4"].map(id => item(id)) });
+  home();
+  const shelf = within(await screen.findByTestId("home-shelf-tides"));
+  expect(blocks()).toEqual(["bookmark:1", "shelf:tides", "bookmark:2", "bookmark:3", "shelf:birds", "bookmark:4"]);
+  expect(shelf.getByRole("header", { name: "Tides" })).toBeTruthy();
+  expect(shelf.getByText("Based on 8 saves")).toBeTruthy();
+  expect(shelf.getByText("Summary t1")).toBeTruthy();
+  fireEvent.press(shelf.getByRole("button", { name: /^Article t1/ }));
+  expect(await screen.findByText("Bookmark destination")).toBeTruthy();
 });
-it("paginates For you and deduplicates reappearing saves", async () => {
+it("shows failed and private recent saves as plain tiles", async () => {
+  (MobileAPI.sections as jest.Mock).mockResolvedValue([{ kind: "recent_saves", title: "Your last saves", items: [
+    item("bad", { bookmark: bookmark("bad", { processingStatus: "failed" }) }), item("mine", { bookmark: bookmark("mine", { isPrivateLink: true }) }),
+  ] }]);
+  home();
+  const shelf = within(await screen.findByTestId("home-shelf-recent_saves"));
+  expect(shelf.getByRole("button", { name: "Article bad, bad.example, just now" })).toBeTruthy();
+  expect(shelf.getByRole("button", { name: "Article mine, mine.example, just now" })).toBeTruthy();
+  expect(shelf.queryByText(/couldn't read/)).toBeNull();
+});
+it("keeps the Stream when the shelves fail", async () => {
+  (MobileAPI.sections as jest.Mock).mockRejectedValue(new Error("shelves"));
+  home();
+  expect(await screen.findByText("Article lead")).toBeTruthy();
+  expect(blocks()).toEqual(["bookmark:lead", "bookmark:row"]);
+  expect(screen.queryByText(/could not be loaded/)).toBeNull();
+});
+it("paginates and deduplicates reappearing saves", async () => {
   (MobileAPI.feed as jest.Mock).mockImplementation((_scope, cursor) => Promise.resolve(cursor ? { items: [item("lead"), item("next")] } : { items: [item("lead")], nextCursor: "next", computedAt: new Date() }));
   home(); await screen.findByText("Article lead");
   fireEvent(screen.UNSAFE_getByType(FlatList), "endReached");
   await screen.findByText("Article next");
   expect(screen.getAllByText("Article lead")).toHaveLength(1);
   expect(MobileAPI.feed).toHaveBeenCalledWith("for_you", "next");
+});
+it("keeps paging when a page adds no visible story", async () => {
+  (MobileAPI.feed as jest.Mock).mockImplementation((_scope, cursor) => Promise.resolve(!cursor ? { items: [item("lead")], nextCursor: "2" }
+    : cursor === "2" ? { items: [item("lead")], nextCursor: "3" } : { items: [item("fresh")] }));
+  home(); await screen.findByText("Article lead");
+  await act(async () => { fireEvent(screen.UNSAFE_getByType(FlatList), "endReached"); });
+  expect(await screen.findByText("Article fresh")).toBeTruthy();
+  expect(blocks()).toEqual(["bookmark:lead", "bookmark:fresh"]);
+});
+it("retries only a failed later page, and keeps what is shown", async () => {
+  (MobileAPI.feed as jest.Mock).mockResolvedValueOnce({ items: [item("lead")], nextCursor: "2" }).mockRejectedValueOnce(new Error("page")).mockResolvedValue({ items: [item("next")] });
+  home(); await screen.findByText("Article lead");
+  await act(async () => { fireEvent(screen.UNSAFE_getByType(FlatList), "endReached"); });
+  await screen.findByText("The next reading lists could not be loaded. Try again.");
+  expect(screen.getByText("Article lead")).toBeTruthy();
+  fireEvent.press(screen.getByRole("button", { name: "Retry" }));
+  expect(await screen.findByText("Article next")).toBeTruthy();
+  expect(screen.getByText("Article lead")).toBeTruthy();
+  expect(MobileAPI.feed).toHaveBeenLastCalledWith("for_you", "2");
+  expect(screen.queryByText(/could not be loaded/)).toBeNull();
+});
+it("retries a failed first load", async () => {
+  (MobileAPI.feed as jest.Mock).mockRejectedValueOnce(new Error("first")).mockResolvedValue({ items: [item("lead")] });
+  home();
+  await screen.findByText(/could not be loaded/);
+  fireEvent.press(screen.getByRole("button", { name: "Retry" }));
+  expect(await screen.findByText("Article lead")).toBeTruthy();
+  expect(screen.queryByText(/could not be loaded/)).toBeNull();
 });
 it("presents continue-reading before the ranked lead, preserving reading progress", async () => {
   (MobileAPI.resume as jest.Mock).mockResolvedValue({ items: [{ bookmark: bookmark("resume"), progress: { percent: 60 } }] });
@@ -90,11 +131,11 @@ it("presents continue-reading before the ranked lead, preserving reading progres
   expect(screen.getByRole("progressbar").props.accessibilityValue.now).toBe(60);
   expect(screen.getByText("2 min left")).toBeTruthy();
 });
-it("puts server-pending saves into Saving now and acknowledges loaded ids", async () => {
+it("puts server-pending saves into Saving now and acknowledges only finished ones", async () => {
   (MobileAPI.feed as jest.Mock).mockResolvedValue({ items: [item("pending", { type: "pending", bookmark: bookmark("pending", { processingStatus: "processing" }) }), item("lead")] });
   home(); await screen.findByText("Article lead");
   expect(screen.getByText("Article pending")).toBeTruthy();
-  expect(mockAcknowledge).toHaveBeenCalledWith(expect.arrayContaining(["pending", "lead"]));
+  expect(mockAcknowledge).toHaveBeenCalledWith(["lead"]);
   expect(screen.queryByTestId("feed-card-pending")).toBeNull();
 });
 it("keeps the ranking reason server-side: Home shows neither it nor a disclosure", async () => {
@@ -124,13 +165,23 @@ it("validates the first-save field, then submits the URL through the real captur
   fireEvent.press(screen.getByRole("button", { name: "Save link" }));
   await waitFor(() => expect(mockSave).toHaveBeenCalledWith(expect.objectContaining({ sourceUrl: "https://example.com/article" })));
 });
-it("shows a scope-specific empty state and keeps scope controls reachable", async () => {
+it("says Home is caught up under the recent shelf, with the compact save form", async () => {
   (MobileAPI.feed as jest.Mock).mockResolvedValue({ items: [] });
+  (MobileAPI.sections as jest.Mock).mockResolvedValue([{ kind: "recent_saves", title: "Your last saves", items: [item("lead")] }]);
   home(); await screen.findByText("You're caught up for now.");
-  fireEvent.press(screen.getByRole("radio", { name: "Following" }));
-  expect(await screen.findByText("Nobody you follow has shared anything yet.")).toBeTruthy();
-  fireEvent.press(screen.getByRole("button", { name: "Find people on Explore" }));
-  expect(await screen.findByText("Explore destination")).toBeTruthy();
+  expect(screen.getByText("Article lead")).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Save link" })).toBeTruthy();
+  expect(screen.queryByText("That's everything for now.")).toBeNull();
+});
+it("saves a followed story in place", async () => {
+  (MobileAPI.feed as jest.Mock).mockResolvedValue({ items: [item("shared", { type: "followed_save", bookmark: bookmark("shared", { userId: "stranger", shareSlug: "slug" }) })] });
+  (MobileAPI.saveRecommendation as jest.Mock).mockResolvedValue(bookmark("copy"));
+  home(); await screen.findByText("Article shared");
+  fireEvent.press(screen.getByRole("button", { name: "Save" }));
+  const saved = await screen.findByRole("button", { name: "Saved" });
+  expect(saved.props.accessibilityState.selected).toBe(true);
+  expect(blocks()).toEqual(["bookmark:shared"]);
+  expect(MobileAPI.feed).toHaveBeenCalledTimes(1);
 });
 it("retains cached feed on refresh failure and disables network social actions", async () => {
   home(); await screen.findByText("Article lead");

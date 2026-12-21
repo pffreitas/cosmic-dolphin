@@ -6,7 +6,8 @@ import { MobileAPI } from "@/lib/mobile-api";
 import { saveQueue, type SaveEntry } from "@/lib/save-queue";
 import { useAuth } from "./AuthContext";
 export type Capture = { id: string; entry: SaveEntry; status: "saving" | "queued" | "failed" | "saved"; bookmark?: Bookmark; alreadySaved?: boolean };
-const Context = createContext<{
+/** Exported so the development gallery can show capture states. */
+export const CaptureContext = createContext<{
   captures: Capture[]; revision: number; changeError?: string;
   save: (params: CreateBookmarkRequest) => Promise<string>;
   confirm: (id: string, note: string, laterUntil: Date | null) => Promise<void>;
@@ -128,9 +129,9 @@ export function CaptureProvider({ children }: { children: React.ReactNode }) {
   };
   const visibleCaptures = captures.filter(capture => (!capture.entry.userId || capture.entry.userId === user?.id)
     && (!capture.bookmark || capture.bookmark.userId === user?.id));
-  return <Context.Provider value={{ captures: visibleCaptures, revision, changeError, acknowledge, save, confirm, drain, updateBookmark,
+  return <CaptureContext.Provider value={{ captures: visibleCaptures, revision, changeError, acknowledge, save, confirm, drain, updateBookmark,
     invalidate: () => setRevision(value => value + 1),
     retry: () => { void drain().catch(() => {}); }, remove: id => { void remove(id).catch(() => {}); },
-  }}>{children}</Context.Provider>;
+  }}>{children}</CaptureContext.Provider>;
 }
-export const useCaptures = () => useContext(Context);
+export const useCaptures = () => useContext(CaptureContext);

@@ -15,7 +15,7 @@ import { MobileAPI } from "@/lib/mobile-api";
 import { HomeSidebar } from "./Sidebar";
 import { useWebTheme } from "./theme";
 
-type Props = { counts?: BookmarkLibraryCounts | null; homeActive?: boolean };
+type Props = { counts?: BookmarkLibraryCounts | null; homeActive?: boolean; /** On Home, choosing Home again goes to the top. */ onHome?: () => void };
 
 /** One compact navigation door, with a contrasting fill and OS insets. */
 export function FloatingNavigation(props: Props) {
@@ -23,7 +23,7 @@ export function FloatingNavigation(props: Props) {
   return <NavigationControl key={user?.id ?? "signed-out"} {...props} />;
 }
 
-function NavigationControl({ counts, homeActive = true }: Props) {
+function NavigationControl({ counts, homeActive = true, onHome }: Props) {
   const { colors, scheme } = useWebTheme();
   const { user } = useAuth();
   const fixture = useContext(HomeFeedFixtureContext);
@@ -69,7 +69,7 @@ function NavigationControl({ counts, homeActive = true }: Props) {
   };
   const go = (href: "/" | "/search" | "/profile" | "/explore" | "/save") => {
     setMenu(false);
-    if (href === "/") goHome();
+    if (href === "/") { if (homeActive && onHome) onHome(); else goHome(); }
     else if (href === "/profile") rootNavigation.navigate("profile" as never);
     else router.push(href);
   };

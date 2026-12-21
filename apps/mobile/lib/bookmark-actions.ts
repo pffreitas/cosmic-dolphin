@@ -5,10 +5,10 @@ import type { Bookmark, FeedItem } from "@cosmic-dolphin/api-client";
 import { MobileAPI } from "./mobile-api";
 import { readWhen, restoreLater, backTimeCopy } from "./read-when";
 import { homeRemovals, removalReach } from "./home-removals";
+import type { RemovalReach } from "@/components/web-home/placement";
 import { nextReadingSequence } from "./reading-sequence";
 
 interface ActionState {
-  acknowledgedRemoval?: number;
   pendingRemoval?: boolean;
   changes: Record<string, Partial<Bookmark>>;
   hidden: Record<string, boolean>;
@@ -24,7 +24,6 @@ export class BookmarkActions {
   private versions = new Map<string, number>();
   private requestId = 0;
   private removalRequests = new Set<number>();
-  private completedRemoval = 0;
   private confirmedPlacement = new Map<string, Pick<Bookmark, "collectionId" | "collectionPath">>();
   private confirmedArchive = new Map<string, boolean>();
   private confirmedLater = new Map<string, Date | null>();
@@ -33,12 +32,11 @@ export class BookmarkActions {
   private pending = new Map<string, Promise<unknown>>();
   private rejected = new Set<string>();
   private changedSequence = new Map<string, number>();
-  private deferred?: () => void;
+  private deferred?: { id: string; send: () => void };
   private listeners = new Set<() => void>();
   constructor(private userId?: string) {}
   subscribe = (listener: () => void) => { this.listeners.add(listener); return () => { this.listeners.delete(listener); }; };
   getSnapshot = () => this.state;
-  acceptsAcknowledgement = (id: number) => this.active && this.requestId === id && this.removalRequests.size === 0;
   private publish(state: ActionState) { if (!this.active) return; this.state = state; this.listeners.forEach(listener => listener()); }
   /** Tells Home what the server now holds, even after this screen closes. */
   private record(bookmark: Bookmark) {
@@ -56,7 +54,7 @@ export class BookmarkActions {
   private restore(bookmark: Bookmark, desired: Partial<Pick<Bookmark, "isArchived" | "readAt" | "laterUntil">>) {
     if (this.userId && homeRemovals.of(this.userId).has(bookmark.id)) homeRemovals.record(this.userId, bookmark.id, removalReach({ ...this.confirmed(bookmark), ...desired }));
   }
-  private request(operation: () => Promise<unknown>, rollback: () => void, key: string, accepted?: () => void, removed?: Bookmark, notifyRemoval = true) {
+  private request(operation: () => Promise<unknown>, rollback: () => void, key: string, accepted?: () => void, removed?: Bookmark) {
     const version = (this.versions.get(key) ?? 0) + 1; this.versions.set(key, version);
     const id = ++this.requestId;
     const removal = /:(read|later|archive)$/.test(key);
@@ -69,7 +67,6 @@ export class BookmarkActions {
       this.changedSequence.set(bookmarkId, nextReadingSequence());
       accepted?.();
       if (removed && this.versions.get(key) === version) this.record(removed);
-      if (this.versions.get(key) === version && removal && notifyRemoval) this.completedRemoval = Math.max(this.completedRemoval, id);
     }).catch(() => {
       this.changedSequence.set(bookmarkId, nextReadingSequence());
       if (this.versions.get(key) !== version) return;
@@ -80,9 +77,7 @@ export class BookmarkActions {
       if (this.pending.get(bookmarkId) === job) this.pending.delete(bookmarkId);
       if (removal) {
         this.removalRequests.delete(id);
-        const settled = this.removalRequests.size === 0;
-        const acknowledgedRemoval = settled && this.completedRemoval > (this.state.acknowledgedRemoval ?? 0) ? this.requestId : this.state.acknowledgedRemoval;
-        this.publish({ ...this.state, pendingRemoval: !settled, acknowledgedRemoval });
+        this.publish({ ...this.state, pendingRemoval: this.removalRequests.size > 0 });
       }
     });
   }
@@ -105,8 +100,8 @@ export class BookmarkActions {
   setScreenReader = (enabled: boolean) => { this.screenReader = enabled; };
   closeToast = () => {
     clearTimeout(this.timer); ++this.toastId;
-    const flush = this.deferred; this.deferred = undefined;
-    this.publish({ ...this.state, toast: undefined }); flush?.();
+    const deferred = this.deferred; this.deferred = undefined;
+    this.publish({ ...this.state, toast: undefined }); deferred?.send();
   };
   dispose = () => { clearTimeout(this.timer); this.deferred = undefined; ++this.toastId; this.active = false; this.listeners.clear(); };
   background = () => { this.closeToast(); };
@@ -125,6 +120,11 @@ export class BookmarkActions {
       this.confirmedPlacement.set(bookmark.id, { collectionId: bookmark.collectionId, collectionPath: bookmark.collectionPath });
     }
     if (changed) this.publish({ ...this.state, changes, hidden });
+  };
+  /** Where Home hides a save while its write is on the way. Afterwards the removal record decides. */
+  pendingReach = (bookmark: Bookmark): RemovalReach | undefined => {
+    if (!this.pending.has(bookmark.id) && this.deferred?.id !== bookmark.id) return;
+    return this.state.hidden[bookmark.id] ? "everywhere" : this.state.changes[bookmark.id] && removalReach(this.view(bookmark));
   };
   isVisible = (item: FeedItem) => {
     const b = item.bookmark;
@@ -155,13 +155,13 @@ export class BookmarkActions {
       if (own) this.request(() => MobileAPI.update(b.id, { isArchived: prior }, undefined, this.userId), () => { const archived = this.confirmedArchive.get(b.id) ?? false; apply(archived, archived); }, `${b.id}:archive`, () => this.confirmedArchive.set(b.id, prior), b);
       this.restore(b, { isArchived: prior });
     });
-    this.deferred = () => this.request(() => {
+    this.deferred = { id: b.id, send: () => this.request(() => {
       if (own && !archiveAccepted) return Promise.reject(new Error("Archive was not saved"));
       return MobileAPI.notInterested(b.id, this.userId);
     }, () => {
       apply(false, prior);
       if (own && archiveAccepted) this.request(() => MobileAPI.update(b.id, { isArchived: prior }, undefined, this.userId), () => { const archived = this.confirmedArchive.get(b.id) ?? false; apply(archived, archived); }, `${b.id}:archive`, () => this.confirmedArchive.set(b.id, prior), b);
-    }, `${b.id}:archive`, () => { this.rejected.add(b.id); }, b, !own);
+    }, `${b.id}:archive`, () => { this.rejected.add(b.id); }, b) };
   };
   owns = (bookmark: Bookmark) => this.active && !!this.userId && bookmark.userId === this.userId;
   move = (bookmark: Bookmark, collectionId?: string, topic = "Inbox") => {

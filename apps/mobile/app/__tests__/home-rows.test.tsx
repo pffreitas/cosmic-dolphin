@@ -152,22 +152,11 @@ describe("every Home row case", () => {
     }
   });
 
-  it("keeps the complete compact row hierarchy in every scope", async () => {
-    await home([cases.rows[0].item, cases.rows[1].item]);
-    for (const scope of ["For you", "Following", "Unread"]) {
-      if (scope !== "For you") fireEvent.press(screen.getByRole("radio", { name: scope }));
-      await screen.findByTestId("feed-card-own-multi");
-      expect(controlsOf("own-multi")).toEqual(cases.rows[0].expect.controls);
-      expect(controlsOf("followed-single")).toEqual(cases.rows[1].expect.controls);
-      expect(within(card("own-multi")).getByText(cases.rows[0].expect.headline)).toBeTruthy();
-    }
-  });
-
   it("shows one list, the first finished bookmark first and the digest in place", async () => {
     await home(cases.order.items);
     await screen.findByText("Bookmark B");
-    const data = screen.UNSAFE_getByType(FlatList).props.data as { bookmark?: { id: string }; digest?: { id: string } }[];
-    expect(data.map(item => item.bookmark ? `bookmark:${item.bookmark.id}` : `digest:${item.digest!.id}`)).toEqual(cases.order.expect);
+    const data = screen.UNSAFE_getByType(FlatList).props.data as { key: string }[];
+    expect(data.map(block => block.key)).toEqual(cases.order.expect);
     expect(screen.queryByText("More for you")).toBeNull();
   });
 
@@ -284,19 +273,6 @@ describe("Expand on native", () => {
     writes.mockRestore();
   });
 
-  it("clears on a scope change and stays cleared on return", async () => {
-    await home([cases.rows[0].item]);
-    await screen.findByTestId(`feed-card-${ID}`);
-    expand();
-    fireEvent.press(screen.getByRole("radio", { name: "Following" }));
-    await screen.findByTestId(`feed-card-${ID}`);
-    expect(shown()).toBe(FIRST);
-    expand();
-    fireEvent.press(screen.getByRole("radio", { name: "For you" }));
-    await screen.findByTestId(`feed-card-${ID}`);
-    expect(shown()).toBe(FIRST);
-  });
-
   it("retains expansion when the same owner refreshes their token", async () => {
     await home([cases.rows[0].item]);
     await screen.findByTestId(`feed-card-${ID}`);
@@ -402,24 +378,6 @@ describe("hearts on native", () => {
     expect(within(heart()).getByText("14")).toBeTruthy();
   });
 
-
-  it("clears scope-local optimism and rejects a held completion after For you → Following → For you", async () => {
-    holdWrites = true;
-    await home([cases.rows[1].item]);
-    await screen.findByTestId(`feed-card-${ID}`);
-    fireEvent.press(heart());
-    await waitFor(() => expect(likes()).toHaveLength(1));
-    fireEvent.press(screen.getByRole("radio", { name: "Following" }));
-    await screen.findByTestId(`feed-card-${ID}`);
-    expect(heart().props.accessibilityState).toMatchObject({ selected: false, disabled: true });
-    fireEvent.press(heart());
-    expect(likes()).toHaveLength(1);
-    fireEvent.press(screen.getByRole("radio", { name: "For you" }));
-    await screen.findByTestId(`feed-card-${ID}`);
-    await act(async () => likes()[0].resolve(json(500, { error: "late" })));
-    expect(heart().props.accessibilityState).toMatchObject({ selected: false, disabled: false });
-    expect(screen.queryByText("Couldn't update that like.")).toBeNull();
-  });
 
   it.each([200, 500])("drops a held Like completion after batched A → B → A, status=%s", async status => {
     holdWrites = true;
