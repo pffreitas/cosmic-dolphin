@@ -763,6 +763,10 @@
       "status": "historical",
       "purpose": "Dated implementation, review or release evidence; recorded grants and pending states are not new execution instructions."
     },
+    "docs/specs/2026-12-20-home-feed.md": {
+      "status": "active",
+      "purpose": "Approved, unbuilt signed-in Home Stream: grounded copy, personal shelves and navigation."
+    },
     "docs/specs/2026-11-27-headline-brief-home.md": {
       "status": "reference",
       "purpose": "Dated requirements or evidence from current main; inspect its named source revision and later amendments before acting."
