@@ -19,6 +19,7 @@ import { useBookmarks } from "@/hooks/useBookmarks";
 import { useCaptures } from "@/contexts/CaptureContext";
 import { Bookmark } from "@/lib/api";
 import { MobileAPI } from "@/lib/mobile-api";
+import { homeRemovals } from "@/lib/home-removals";
 import { useTheme } from "@/hooks/useTheme";
 import { textStyle } from "@/constants/fonts";
 import { space } from "@/constants/theme";
@@ -77,6 +78,9 @@ export default function LibraryScreen() {
     } finally {
       setBusy(false);
     }
+  };
+  const archive = async (id: string, isArchived: boolean) => {
+    homeRemovals.follow(await MobileAPI.archive(id, isArchived));
   };
   const loadCollections = async () => {
     setCollectionError(false);
@@ -158,9 +162,7 @@ export default function LibraryScreen() {
                 message={undo.isArchived ? "Save restored" : "Save archived"}
                 action="Undo"
                 onAction={() => {
-                  void run(() =>
-                    MobileAPI.archive(undo.id, Boolean(undo.isArchived)),
-                  );
+                  void run(() => archive(undo.id, Boolean(undo.isArchived)));
                   setUndo(undefined);
                 }}
               />
@@ -295,7 +297,7 @@ export default function LibraryScreen() {
                 if (selected) {
                   const bookmark = selected;
                   void run(async () => {
-                    await MobileAPI.archive(bookmark.id, !bookmark.isArchived);
+                    await archive(bookmark.id, !bookmark.isArchived);
                     setUndo(bookmark);
                   });
                 }

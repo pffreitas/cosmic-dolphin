@@ -6,6 +6,7 @@ import {
   cacheLibraryPageInBackground,
   getCachedLibrary,
 } from "@/lib/bookmark-cache";
+import { homeRemovals } from "@/lib/home-removals";
 import { isAuthError } from "@/lib/api-errors";
 
 const PAGE_SIZE = 20;
@@ -248,6 +249,7 @@ export function useBookmarks({
         : await BookmarksAPI.markRead(bookmark.id);
 
       cacheBookmarksInBackground(user?.id, [updated]);
+      homeRemovals.follow(updated);
 
       setBookmarks((prev) => {
         if (mode === "feed" && bookmarkIsRead(updated)) {

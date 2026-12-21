@@ -52,7 +52,7 @@ export function useHomeFeed(scope: FeedScope, options?: { edition?: boolean }) {
     if (!userId) { setItems([]); setPicks(undefined); setLoading(false); return; }
     setRefreshing(true);
     if (!cached.current) {
-      const stored = await readHomeFeedCache(userId, scope);
+      const stored = scope === "for_you" ? await readHomeFeedCache(userId) : undefined;
       if (token !== generation.current) return;
       cached.current = stored;
     }
@@ -73,10 +73,9 @@ export function useHomeFeed(scope: FeedScope, options?: { edition?: boolean }) {
       ...(daily.status === "fulfilled" ? daily.value?.items.map(pick => pick.bookmark) ?? [] : []),
     ] });
     const previous = cached.current;
-    const next: HomeFeedCache = { userId, scope,
+    const next: HomeFeedCache = { userId,
       items: feed.status === "fulfilled" ? feed.value.items : (previous?.items ?? []),
       cursor: feed.status === "fulfilled" ? feed.value.nextCursor : previous?.cursor,
-      picks: daily.status === "fulfilled" ? daily.value : previous?.picks,
       resume: reading.status === "fulfilled" ? reading.value.items : (previous?.resume ?? []),
       sections: shelves.status === "fulfilled" ? shelves.value : (previous?.sections ?? []),
       counts: totals.status === "fulfilled" ? totals.value : previous?.counts,
@@ -85,10 +84,10 @@ export function useHomeFeed(scope: FeedScope, options?: { edition?: boolean }) {
       result.status === "rejected" && !result.reason?.response?.status,
     );
     setOffline(!!previous && connectionFailed);
-    if (!options?.retainItems) setItems(next.items); setCursor(next.cursor); setPicks(next.picks); setResume(next.resume); setSections(next.sections); setCounts(next.counts);
+    if (!options?.retainItems) setItems(next.items); setCursor(next.cursor); setResume(next.resume); setSections(next.sections); setCounts(next.counts);
     if (feed.status === "fulfilled" || daily.status === "fulfilled" && daily.value) {
       cached.current = next;
-      void writeHomeFeedCache(next).catch(() => {});
+      if (scope === "for_you") void writeHomeFeedCache(next).catch(() => {});
     }
     if (feed.status === "fulfilled") { setItems(previous => options?.retainItems ? [...previous.filter(item => !feed.value.items.some(next => homeKey(next) === homeKey(item))), ...feed.value.items] : feed.value.items); setCursor(feed.value.nextCursor); setComputedAt(feed.value.computedAt); setError(undefined); setReadSeq(stamp(feed.value.items, readSequence)); }
     else { setError("Some reading suggestions could not be loaded. Pull to refresh or try again."); setReadSeq({}); }

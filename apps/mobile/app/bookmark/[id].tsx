@@ -35,6 +35,7 @@ import {
   removeCachedBookmark,
 } from "@/lib/bookmark-cache";
 import { useBookmarkActions } from "@/lib/bookmark-actions";
+import { homeRemovals } from "@/lib/home-removals";
 import { nextReadingSequence } from "@/lib/reading-sequence";
 import { ReadingTools } from "@/components/ReadingTools";
 import { useReadingProgress } from "@/hooks/useReadingProgress";
@@ -541,6 +542,7 @@ function BookmarkDetailController() {
     setDeleting(true);
     try {
       await MobileAPI.remove(current.id, user.id, abort.signal);
+      homeRemovals.record(user.id, current.id, "everywhere");
       if (alive.current && !abort.signal.aborted) {
         controller.navigationAway();
         router.replace("/library");
