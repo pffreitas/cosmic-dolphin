@@ -185,6 +185,20 @@ describe("the held edition", () => {
     expect(blocks()).toEqual(["s2"]);
   });
 
+  it("reads Home again when the account returns before the server answered for the other one", async () => {
+    const first = entries("s1", "s2");
+    page.mockRejectedValueOnce(new Error("offline")).mockResolvedValueOnce(reply({ items: items("s2") }));
+    open({ entries: first });
+    removed("s1", "everywhere");
+    act(() => void store.dispatch(accountObserved("b")));
+    await act(async () => void store.dispatch(accountObserved("a")));
+    expect(blocks()).toEqual([]);
+    expect(screen.getByText("The feed couldn't be refreshed.")).toBeTruthy();
+    await act(async () => void fireEvent.click(screen.getByRole("button", { name: "Retry" })));
+    expect(blocks()).toEqual(["s2"]);
+    expect(page).toHaveBeenCalledTimes(2);
+  });
+
   it("asks the server again after a failed first load, and opens on what comes back", () => {
     open({ error: "We couldn't reach your feed." });
     expect(screen.queryByText("You're caught up for now.")).toBeNull();

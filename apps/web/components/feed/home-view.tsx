@@ -449,8 +449,14 @@ const FAILURES = {
 const NO_SECTIONS: HomeSectionEntry[] = [];
 
 export function HomeView(props: HomeViewProps) {
+  const { viewerId, entries } = props;
   const epoch = useAppSelector((state) => state.home.ownerEpoch);
-  return <HomeStream key={`${props.viewerId}:${epoch}`} {...props} />;
+  const present = useAppSelector((state) => state.home.ownerId === viewerId);
+  const [arrived, setArrived] = React.useState<{ entries: HomeEntry[]; epoch: number }>();
+  if (present && arrived?.entries !== entries) setArrived({ entries, epoch });
+  // Rows from before the account left and came back do not know what was removed since.
+  const outdated = present && arrived?.entries === entries && arrived.epoch !== epoch;
+  return <HomeStream key={`${viewerId}:${epoch}`} outdated={outdated} {...props} />;
 }
 
 function HomeStream({
@@ -463,7 +469,8 @@ function HomeStream({
   sections: initialSections = NO_SECTIONS,
   offline = false,
   forceOffline = false,
-}: HomeViewProps) {
+  outdated,
+}: HomeViewProps & { outdated: boolean }) {
   const router = useRouter();
   const { toast } = useToast();
   const dispatch = useAppDispatch();
@@ -477,14 +484,14 @@ function HomeStream({
   const waitingForServer = rail === undefined;
   useIsomorphicLayoutEffect(() => {
     dispatch(accountRendered(viewerId));
-    if (error || waitingForServer) return;
+    if (error || waitingForServer || outdated) return;
     dispatch(editionOpened({ ownerId: viewerId, id: nextHomeSequence(), pages: [initialEntries], sections: initialSections, cursor: initialCursor }));
-  }, [dispatch, viewerId, error, waitingForServer, initialEntries, initialSections, initialCursor]);
+  }, [dispatch, outdated, viewerId, error, waitingForServer, initialEntries, initialSections, initialCursor]);
 
   const held = hydrated && home.ownerId === viewerId ? home.edition : null;
-  const pages = React.useMemo(() => held?.pages ?? [initialEntries], [held?.pages, initialEntries]);
-  const sections = held?.sections ?? initialSections;
-  const cursor = held ? held.cursor : error ? undefined : initialCursor;
+  const pages = React.useMemo(() => held?.pages ?? (outdated ? [] : [initialEntries]), [held?.pages, outdated, initialEntries]);
+  const sections = held?.sections ?? (outdated ? NO_SECTIONS : initialSections);
+  const cursor = held ? held.cursor : error || outdated ? undefined : initialCursor;
   const placed = React.useMemo(() => placeHome({ pages, sections }), [pages, sections]);
   const blocks = React.useMemo(
     () => (hydrated ? visibleBlocks(placed, home.removals, home.feedback.map((entry) => entry.request)) : placed),
@@ -545,6 +552,13 @@ function HomeStream({
     }
   }, [dispatch, store, viewerId]);
 
+  const reopened = React.useRef(false);
+  React.useEffect(() => {
+    if (!outdated || reopened.current) return;
+    reopened.current = true;
+    void rebuild();
+  }, [outdated, rebuild]);
+
   // Home refills itself only when its last story is gone, and once for each
   // thing that happened since the edition was read.
   const hasStory = blocks.some(isStory);
@@ -592,6 +606,7 @@ function HomeStream({
   };
 
   if (hydrated && home.ownerId !== viewerId) return <HomeSkeleton />;
+  if (outdated && !held && !failure) return <HomeSkeleton />;
 
   const rows = blocks.filter((block) => block.type === "row");
   const shelved = new Set(blocks.flatMap((block) => (block.type === "shelf" ? block.cards.map((card) => card.identity) : [])));
