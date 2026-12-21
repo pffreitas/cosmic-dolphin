@@ -343,17 +343,21 @@ export class FeedRepositoryImpl
     super(db);
   }
 
+  /**
+   * True when nothing the viewer said excludes `b`. One condition per kind of
+   * feedback: joined by OR in a single subquery, they made Postgres compare
+   * every save with every feedback row.
+   */
   private feedbackGuard(userId: string) {
-    return sql`NOT EXISTS (
-      SELECT 1 FROM feed_feedback f
-      WHERE f.user_id = ${userId} AND (
-        (f.kind = 'not_interested' AND (f.bookmark_id = b.id OR
-          (b.user_id <> ${userId} AND EXISTS (
-            SELECT 1 FROM bookmarks target WHERE target.id = f.bookmark_id
-              AND target.user_id <> ${userId} AND target.source_url = b.source_url))))
-        OR (f.kind = 'mute_topic' AND EXISTS (
-          SELECT 1 FROM unnest(b.cosmic_tags) tag WHERE lower(tag) = lower(f.topic)))
-      ))`;
+    return sql`(NOT EXISTS (
+        SELECT 1 FROM feed_feedback f
+        WHERE f.user_id = ${userId} AND f.kind = 'not_interested' AND f.bookmark_id = b.id)
+      AND (b.user_id = ${userId} OR NOT EXISTS (
+        SELECT 1 FROM feed_feedback f JOIN bookmarks target ON target.id = f.bookmark_id
+        WHERE f.user_id = ${userId} AND f.kind = 'not_interested'
+          AND target.user_id <> ${userId} AND target.source_url = b.source_url))
+      AND NOT ARRAY(SELECT lower(tag) FROM unnest(b.cosmic_tags) tag)
+        && ARRAY(SELECT lower(f.topic) FROM feed_feedback f WHERE f.user_id = ${userId} AND f.kind = 'mute_topic'))`;
   }
 
   private ownGuard(userId: string, now: Date) {
