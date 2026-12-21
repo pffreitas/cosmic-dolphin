@@ -30,6 +30,8 @@ export interface HomeBookmarkEntry {
   kind: "bookmark";
   /** `bookmark:${id}` — also the expansion and like key. */
   key: string;
+  /** The exact persisted source URL, else the bookmark id. Two copies of one page share it. */
+  identity: string;
   subject: HomeSubject;
   bookmarkId: string;
   title: string;
@@ -69,6 +71,7 @@ export interface HomeDigestSource {
 export interface HomeDigestEntry {
   kind: "digest";
   key: string;
+  identity: string;
   subject: HomeSubject;
   digestId: string;
   title: string;
@@ -123,6 +126,7 @@ export function toHomeBookmarkEntry(
   return {
     kind: "bookmark",
     key: `bookmark:${bookmark.id}`,
+    identity: bookmark.sourceUrl || bookmark.id,
     subject: { type: "bookmark", id: bookmark.id },
     bookmarkId: bookmark.id,
     title: bookmark.title?.trim() || domain || "Untitled",
@@ -162,6 +166,7 @@ export function toHomeDigestEntry(item: ApiFeedItem & { digest: Digest }): HomeD
   return {
     kind: "digest",
     key: `digest:${digest.id}`,
+    identity: `digest:${digest.id}`,
     subject: { type: "digest", id: digest.id },
     digestId: digest.id,
     title: digest.title,
@@ -192,6 +197,38 @@ export function toHomeEntries(
     }
   }
   return entries;
+}
+
+interface HomeSectionBase {
+  /** Also the React key and the key of the shelf's scroll offset. */
+  key: string;
+  title: string;
+  /** Never empty, and every entry has somewhere to open. */
+  entries: HomeBookmarkEntry[];
+}
+
+export type HomeSectionEntry =
+  | (HomeSectionBase & { kind: "recent_saves" })
+  | (HomeSectionBase & { kind: "topic"; topic: string; matchingCount: number });
+
+/** Server sections through the same adapter as the ranked rows. Unknown kinds are skipped. */
+export function toHomeSections(sections: HomeSection[], now: Date = new Date(), readSeq?: number): HomeSectionEntry[] {
+  return sections.flatMap((section): HomeSectionEntry[] => {
+    const entries = toHomeEntries(section.items, now, readSeq).filter(
+      (entry): entry is HomeBookmarkEntry => entry.kind === "bookmark" && entry.href !== undefined,
+    );
+    if (entries.length === 0) return [];
+    if (section.kind === "recent_saves") return [{ kind: section.kind, key: section.kind, title: section.title, entries }];
+    if (section.kind !== "topic" || !section.topic) return [];
+    return [{
+      kind: section.kind,
+      key: `topic:${section.topic}`,
+      title: section.title,
+      topic: section.topic,
+      matchingCount: section.matchingCount ?? entries.length,
+      entries,
+    }];
+  });
 }
 
 /** One shelf above the ranked list. Clients render every kind the same way. */
