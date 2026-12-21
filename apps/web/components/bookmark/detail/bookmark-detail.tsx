@@ -35,6 +35,7 @@ import { ActionRow } from "@/components/social/action-row";
 import { CommentThread } from "@/components/social/comment-thread";
 import { BookmarksClientAPI } from "@/lib/api/bookmarks-client";
 import { useBookmarkProcessingTimeline } from "@/lib/hooks/useBookmarkProcessingTimeline";
+import { useHomeWrites } from "@/lib/store/home-removals";
 import { ReadingProgressTracker } from "@/lib/reading/progress";
 import type { HighlightAnchor } from "@/lib/reading/highlight-anchor";
 
@@ -97,6 +98,7 @@ export function BookmarkDetail({
 }: BookmarkDetailProps) {
   const router = useRouter();
   const { toast } = useToast();
+  const beginHomeWrite = useHomeWrites();
   const owner = model.mode === "owner";
 
   const [isRead, setIsRead] = React.useState(model.isRead);
@@ -194,11 +196,14 @@ export function BookmarkDetail({
       const previous = isRead;
       setIsRead(next);
       setReadBusy(true);
+      const home = beginHomeWrite();
       try {
         const result = next
           ? await services.markRead(model.id)
           : await services.markUnread(model.id);
         setIsRead(result.isRead);
+        if (result.isRead) home.remove(model.id, "story");
+        else home.restore(model.id, "story");
         if (options.announce) {
           toast({
             title: next ? "Marked as read" : "Marked as unread",
@@ -220,7 +225,7 @@ export function BookmarkDetail({
         setReadBusy(false);
       }
     },
-    [isRead, model.id, readBusy, services, toast],
+    [beginHomeWrite, isRead, model.id, readBusy, services, toast],
   );
   React.useEffect(() => {
     setReadRef.current = setRead;
@@ -342,13 +347,15 @@ export function BookmarkDetail({
   }, [model.shareUrl, model.sourceUrl, router, toast]);
 
   const remove = React.useCallback(async () => {
+    const home = beginHomeWrite();
     try {
       await BookmarksClientAPI.remove(model.id);
+      home.remove(model.id, "everywhere");
       router.push("/my/library");
     } catch {
       toast({ title: "Couldn't delete this save", variant: "danger" });
     }
-  }, [model.id, router, toast]);
+  }, [beginHomeWrite, model.id, router, toast]);
 
   const like = React.useCallback(
     async (next: boolean) => {
@@ -357,16 +364,18 @@ export function BookmarkDetail({
         liked: next,
         count: Math.max(0, previous.count + (next ? 1 : -1)),
       });
+      const home = beginHomeWrite();
       try {
         const result = next
           ? await services.like(model.id)
           : await services.unlike(model.id);
         setLikeState({ liked: result.isLiked, count: result.likeCount });
+        home.liked(model.id, result.isLiked, result.likeCount);
       } catch {
         setLikeState(previous);
       }
     },
-    [likeState, model.id, services],
+    [beginHomeWrite, likeState, model.id, services],
   );
 
   const highlightCount = owner ? highlights.length : 0;

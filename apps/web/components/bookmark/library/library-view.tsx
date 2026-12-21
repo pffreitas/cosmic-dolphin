@@ -56,6 +56,7 @@ import {
   LibraryRowSkeleton,
 } from "@/components/bookmark/library-row";
 import { BookmarksClientAPI } from "@/lib/api/bookmarks-client";
+import { useHomeWrites, type HomeWrite } from "@/lib/store/home-removals";
 
 import {
   LIBRARY_PAGE_SIZE,
@@ -123,6 +124,7 @@ export function LibraryView({
 }: LibraryViewProps) {
   const router = useRouter();
   const { toast } = useToast();
+  const beginHomeWrite = useHomeWrites();
 
   const [items, setItems] = React.useState<LibraryItem[]>(initialItems);
   const [cursor, setCursor] = React.useState<string | undefined>(initialCursor);
@@ -236,6 +238,8 @@ export function LibraryView({
     optimistic: (item: LibraryItem) => LibraryItem | null;
     perform: (id: string) => Promise<unknown>;
     revert: (before: LibraryItem) => Promise<unknown>;
+    /** What one accepted write, or its undo, means for the rows Home holds. */
+    home?: (write: HomeWrite, before: LibraryItem, undone: boolean) => void;
     title: string;
     undoTitle: string;
   }) {
@@ -256,7 +260,14 @@ export function LibraryView({
     );
     setSelection(EMPTY_SELECTION);
 
-    const results = await Promise.allSettled(ids.map(options.perform));
+    const report = (results: PromiseSettledResult<unknown>[], write: HomeWrite, undone: boolean) =>
+      results.forEach((result, index) => {
+        if (result.status === "fulfilled") options.home?.(write, affected[index], undone);
+      });
+
+    const write = beginHomeWrite();
+    const results = await Promise.allSettled(affected.map((item) => options.perform(item.id)));
+    report(results, write, false);
     const failed = results.filter((r) => r.status === "rejected").length;
 
     if (failed > 0) {
@@ -275,7 +286,9 @@ export function LibraryView({
       title: options.title,
       undo: {
         onUndo: async () => {
+          const write = beginHomeWrite();
           const undone = await Promise.allSettled(affected.map(options.revert));
+          report(undone, write, true);
           if (undone.some((r) => r.status === "rejected")) {
             toast({ title: "Couldn't undo that", variant: "danger" });
             router.refresh();
@@ -357,6 +370,10 @@ export function LibraryView({
         ? `Marked ${countLabel(ids.length)} read`
         : `Marked ${countLabel(ids.length)} unread`,
       undoTitle: "Read state restored",
+      home: (write, before, undone) => {
+        if (undone ? !before.unread : read) write.remove(before.id, "story");
+        else write.restore(before.id, "story");
+      },
     });
   }
 
@@ -400,6 +417,12 @@ export function LibraryView({
         ? `Archived ${countLabel(ids.length)}`
         : `Restored ${countLabel(ids.length)}`,
       undoTitle: archived ? "Back in your library" : "Back in the archive",
+      home: (write, before, undone) => {
+        if (undone ? before.archived : archived) return write.remove(before.id, "everywhere");
+        write.restore(before.id, "everywhere");
+        // One record per save: archiving a read one covered its story's own.
+        if (!before.unread) write.remove(before.id, "story");
+      },
     });
   }
 
@@ -411,9 +434,13 @@ export function LibraryView({
     setSelection(EMPTY_SELECTION);
     setPendingDelete(null);
 
+    const home = beginHomeWrite();
     const results = await Promise.allSettled(
       ids.map((id) => BookmarksClientAPI.remove(id))
     );
+    results.forEach((result, index) => {
+      if (result.status === "fulfilled") home.remove(ids[index], "everywhere");
+    });
     const failed = results.filter((r) => r.status === "rejected").length;
 
     if (failed > 0) {

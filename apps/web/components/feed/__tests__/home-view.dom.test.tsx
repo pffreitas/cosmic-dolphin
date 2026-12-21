@@ -792,7 +792,7 @@ it.skipIf(!process.env.FOR_YOU_PROOF_FILE)("opens recovered reading from Home in
   const { toDetailModel } = await import("@/components/bookmark/detail/detail-data");
   const { BookmarkDetail } = await import("@/components/bookmark/detail/bookmark-detail");
   cleanup();
-  render(<ToastProvider><BookmarkDetail model={toDetailModel(bookmark, { mode: "owner" })} /></ToastProvider>);
+  mount(store, <BookmarkDetail model={toDetailModel(bookmark, { mode: "owner" })} />);
   fireEvent.click(await screen.findByRole("button", { name: "Mark as read" }));
   await screen.findByRole("button", { name: "Mark as unread" });
   await waitFor(async () => {
