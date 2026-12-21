@@ -355,6 +355,18 @@ model FeedActor {
 }
 
 @doc("""
+    The copy that leads a Home card: a short headline and one opening sentence,
+    generated from the save's source. Both halves are always present.
+    """)
+model HomeLead {
+    @doc("The generated headline, or the owner's own title when they renamed the save.")
+    headline: string;
+
+    @doc("One sentence that adds a detail the headline leaves out.")
+    opener: string;
+}
+
+@doc("""
     One row of the Home feed - docs/functional-spec/05-feed.md.
 
     `rankingReason` is generated **server-side** from the top two contributing
@@ -387,6 +399,22 @@ model FeedItem {
 
     @doc("Per-signal breakdown. Omitted in production responses.")
     signals?: RankingSignal[];
+
+    @doc("""
+        The generated copy for this card. Only `GET /bookmarks/feed` and
+        `GET /feed/sections` send it, never Explore. Absent when the save has
+        no generated pair, is not completed, failed, or is a private link. The
+        client then shows the stored title and the brief or description
+        preview.
+        """)
+    lead?: HomeLead;
+
+    @doc("""
+        The hero image, an absolute `https:` URL. Sent by the same two routes
+        as `lead`, and only when the source has one unambiguous lead image.
+        Absent means a text-only card. The client never picks another image.
+        """)
+    image?: string;
 }
 
 model FeedResponse {

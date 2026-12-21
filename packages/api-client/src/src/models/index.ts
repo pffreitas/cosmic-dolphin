@@ -78,6 +78,7 @@ export * from './GetCollectionsResponse';
 export * from './GetHighlightsResponse';
 export * from './GetReadingProgressResponse';
 export * from './Highlight';
+export * from './HomeLead';
 export * from './HomeSection';
 export * from './HomeSectionKind';
 export * from './HomeSectionsResponse';

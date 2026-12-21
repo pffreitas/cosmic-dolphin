@@ -730,19 +730,34 @@ export interface FeedItem {
   /** "Why this appeared", server-generated. Absent on `pending`, which is pinned. */
   rankingReason?: string;
   signals?: RankingSignal[];
+  /** Home only. Absent means the client shows the stored title and preview. */
+  lead?: HomeLead;
+  /** Home only. An absolute `https:` hero URL. Absent means a text-only card. */
+  image?: string;
+}
+
+/** The copy that leads a Home card. Both halves or neither. */
+export interface HomeLead {
+  /** The generated headline, or the owner's own title when they set one. */
+  headline: string;
+  opener: string;
 }
 
 /**
- * Which shelf a Home section is. Identity only (React keys, analytics):
- * clients render every kind the same way.
+ * Which shelf a Home section is, and so where it goes: `recent_saves` opens
+ * the Stream, and `topic` sections sit between ranked stories.
  */
-export type HomeSectionKind = "recent_saves";
+export type HomeSectionKind = "recent_saves" | "topic";
 
-/** One shelf above the ranked For you feed. Never empty. */
+/** One Home shelf. Never empty. */
 export interface HomeSection {
   kind: HomeSectionKind;
   title: string;
   items: FeedItem[];
+  /** On `topic` sections only: the normalized tag, `lower(trim(tag))`. */
+  topic?: string;
+  /** On `topic` sections only: every eligible save with the topic, not `items.length`. */
+  matchingCount?: number;
 }
 
 export interface FeedResponse {

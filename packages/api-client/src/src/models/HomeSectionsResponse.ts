@@ -22,12 +22,19 @@ import {
 } from './HomeSection';
 
 /**
- * Home's sections - For you only.
+ * Home's sections.
  * 
- * The server owns which sections exist and their order. A section with no
- * items is omitted, and a section that failed to load is omitted rather than
- * failing the others. Clients render every returned section, in order, as
- * one generic shelf, and drop any ranked row already shown in a shelf.
+ * The server owns which sections exist, their order, their titles and their
+ * counts. A section with no items is omitted, and a section that failed to
+ * load is omitted rather than failing the others.
+ * 
+ * The client owns placement. It shows the first 5 `recent_saves` items above
+ * the ranked feed. After the first and third ranked bookmark stories it tries
+ * the `topic` sections in the order returned. It shows the first 6 items not
+ * yet on screen, or skips the topic when fewer than 2 are left. It shows at
+ * most two topics, although the response can hold three, and drops any ranked
+ * row already shown in a shelf. `packages/apispec/fixtures/home-placement.json`
+ * holds the exact cases.
  * @export
  * @interface HomeSectionsResponse
  */

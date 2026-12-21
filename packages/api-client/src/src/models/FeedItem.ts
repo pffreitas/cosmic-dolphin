@@ -13,6 +13,13 @@
  */
 
 import { mapValues } from '../runtime';
+import type { HomeLead } from './HomeLead';
+import {
+    HomeLeadFromJSON,
+    HomeLeadFromJSONTyped,
+    HomeLeadToJSON,
+    HomeLeadToJSONTyped,
+} from './HomeLead';
 import type { RankingSignal } from './RankingSignal';
 import {
     RankingSignalFromJSON,
@@ -102,6 +109,24 @@ export interface FeedItem {
      * @memberof FeedItem
      */
     signals?: Array<RankingSignal>;
+    /**
+     * The generated copy for this card. Only `GET /bookmarks/feed` and
+     * `GET /feed/sections` send it, never Explore. Absent when the save has
+     * no generated pair, is not completed, failed, or is a private link. The
+     * client then shows the stored title and the brief or description
+     * preview.
+     * @type {HomeLead}
+     * @memberof FeedItem
+     */
+    lead?: HomeLead;
+    /**
+     * The hero image, an absolute `https:` URL. Sent by the same two routes
+     * as `lead`, and only when the source has one unambiguous lead image.
+     * Absent means a text-only card. The client never picks another image.
+     * @type {string}
+     * @memberof FeedItem
+     */
+    image?: string;
 }
 
 
@@ -130,6 +155,8 @@ export function FeedItemFromJSONTyped(json: any, ignoreDiscriminator: boolean): 
         'actor': json['actor'] == null ? undefined : FeedActorFromJSON(json['actor']),
         'rankingReason': json['rankingReason'] == null ? undefined : json['rankingReason'],
         'signals': json['signals'] == null ? undefined : ((json['signals'] as Array<any>).map(RankingSignalFromJSON)),
+        'lead': json['lead'] == null ? undefined : HomeLeadFromJSON(json['lead']),
+        'image': json['image'] == null ? undefined : json['image'],
     };
 }
 
@@ -150,6 +177,8 @@ export function FeedItemFromJSONTyped(json: any, ignoreDiscriminator: boolean): 
         'actor': FeedActorToJSON(value['actor']),
         'rankingReason': value['rankingReason'],
         'signals': value['signals'] == null ? undefined : ((value['signals'] as Array<any>).map(RankingSignalToJSON)),
+        'lead': HomeLeadToJSON(value['lead']),
+        'image': value['image'],
     };
 }
 
