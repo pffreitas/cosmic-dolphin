@@ -12,11 +12,11 @@ export type BookmarkItemType = Exclude<FeedItemType, "digest">;
 /** What `scraped_url_contents.images` holds for one save. */
 export type PageImages = { url: string }[] | null | undefined;
 
-/** Both halves within their caps, or null. An over-long half is refused, never cut. */
+/** Both halves whole and within their caps, or null. An over-long half is refused, never cut. */
 export function parseHomeLead(raw: { headline?: string; opener?: string }): HomeLead | null {
   const headline = raw.headline?.trim() ?? "";
   const opener = raw.opener?.trim() ?? "";
-  const fits = (text: string, cap: number) => text !== "" && [...text].length <= cap;
+  const fits = (text: string, cap: number) => text !== "" && !/(…|\.\.\.)$/.test(text) && [...text].length <= cap;
   return fits(headline, SUMMARY_LIMITS.headline.cap) && fits(opener, SUMMARY_LIMITS.opener.cap)
     ? { headline, opener }
     : null;

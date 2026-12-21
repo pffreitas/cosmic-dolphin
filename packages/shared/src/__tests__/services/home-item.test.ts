@@ -47,6 +47,8 @@ describe("parseHomeLead", () => {
     ["a blank headline", { headline: " \n ", opener: "Fine." }],
     ["a blank opener", { headline: "Fine", opener: "   " }],
     ["a missing half", { headline: "Fine" }],
+    ["a headline that trails off", { headline: "An agent found a new…", opener: "Fine." }],
+    ["an opener that trails off", { headline: "Fine", opener: "It took a shortcut through..." }],
   ])("rejects the whole pair for %s", (_name, raw) => {
     expect(parseHomeLead(raw)).toBeNull();
   });
