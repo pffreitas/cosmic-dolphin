@@ -1,9 +1,13 @@
 import type { Bookmark as BookmarkRow } from "../database/schema";
 import type { FeedItem, FeedItemType, HomeLead } from "../types";
+import type { FeedRepository } from "../repositories/feed.repository";
 import { SUMMARY_LIMITS } from "./bookmark.processor.prompt";
 import { mapDatabaseRowToBookmark, stripPrivateCaptureFields } from "./bookmark.service";
 
 /** Home's generated copy and hero image - docs/specs/2026-12-20-home-feed.md §8.4. */
+
+/** Every feed item but a digest is one save. */
+export type BookmarkItemType = Exclude<FeedItemType, "digest">;
 
 /** What `scraped_url_contents.images` holds for one save. */
 export type PageImages = { url: string }[] | null | undefined;
@@ -24,13 +28,23 @@ export function heroImage(row: BookmarkRow, images: PageImages): string | undefi
   return !candidate.needsPage || images?.some((image) => image.url === candidate.url) ? candidate.url : undefined;
 }
 
-/** The saves whose hero depends on the images stored with their page. */
-export function heroLookupIds(rows: BookmarkRow[]): string[] {
-  return rows.filter((row) => heroCandidate(row)?.needsPage).map((row) => row.id);
+/** One lookup for a whole response. A failed one costs the cards their heroes, not the page. */
+export async function findHeroPages(
+  repository: Pick<FeedRepository, "findPageImages">,
+  rows: BookmarkRow[]
+): Promise<Map<string, PageImages>> {
+  const ids = rows.filter((row) => heroCandidate(row)?.needsPage).map((row) => row.id);
+  if (ids.length === 0) return new Map();
+  try {
+    return await repository.findPageImages(ids);
+  } catch (error) {
+    console.error("Home hero lookup failed", { error: error instanceof Error ? error.message : String(error) });
+    return new Map();
+  }
 }
 
 /** A ranked or shelved save as a Home card. No other mapper sends `lead` or `image`. */
-export function toHomeFeedItem(type: Exclude<FeedItemType, "digest">, row: BookmarkRow, images: PageImages): FeedItem {
+export function toHomeFeedItem(type: BookmarkItemType, row: BookmarkRow, images: PageImages): FeedItem {
   const bookmark = mapDatabaseRowToBookmark(row);
   const lead = homeLead(row);
   const image = heroImage(row, images);

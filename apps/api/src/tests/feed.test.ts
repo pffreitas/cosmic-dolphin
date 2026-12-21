@@ -182,6 +182,14 @@ class FakeFeedRepository implements FeedRepository {
       .filter(row => ids.includes(row.id) && !row.is_archived && !row.read_at && (!row.later_until || row.later_until <= now));
   }
 
+  async findLiveState(_userId: string, ids: string[]) {
+    return [...this.ownUnread, ...this.pending, ...this.followed.map(f => f.bookmark)].filter(row => ids.includes(row.id));
+  }
+  pageImages = new Map<string, { url: string }[]>();
+  async findPageImages(ids: string[]) {
+    return new Map([...this.pageImages].filter(([id]) => ids.includes(id)));
+  }
+
   async findOwnUnread(
     _userId: string,
     since: Date,
@@ -1278,9 +1286,8 @@ describe("the scopes", () => {
       "middle",
       "oldest",
     ]);
-    expect(page.items.every((item) => item.rankingReason === undefined)).toBe(
-      true
-    );
+    // Not a ranking claim: the one sentence every unread save gets.
+    expect(new Set(page.items.map((item) => item.rankingReason))).toEqual(new Set(["You saved this and haven't opened it yet."]));
   });
 
   it("gives Following only followed saves", async () => {

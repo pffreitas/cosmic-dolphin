@@ -154,8 +154,11 @@ export interface FeedRepository {
     now?: Date
   ): Promise<BookmarkRow[]>;
 
-  /** Live owner state for cached entries; deleted rows are absent. */
-  findOwnState?(userId: string, ids: string[]): Promise<BookmarkRow[]>;
+  /** Current rows for cached entries. Deleted rows, and others' saves that are no longer public, are absent. */
+  findLiveState(userId: string, ids: string[]): Promise<BookmarkRow[]>;
+
+  /** The images stored with each save's page. A save without any is absent. */
+  findPageImages(bookmarkIds: string[]): Promise<Map<string, { url: string }[]>>;
 
   /**
    * Home's "Your last saves": the viewer's own saves, newest first, capped.
@@ -453,9 +456,24 @@ export class FeedRepositoryImpl
       .execute(), "findRecentSaves");
   }
 
-  async findOwnState(userId: string, ids: string[]): Promise<BookmarkRow[]> {
+  async findLiveState(userId: string, ids: string[]): Promise<BookmarkRow[]> {
     if (!ids.length) return [];
-    return this.db.selectFrom("bookmarks").selectAll().where("user_id", "=", userId).where("id", "in", ids).execute();
+    return this.db.selectFrom("bookmarks").selectAll().where("id", "in", ids)
+      .where((eb) => eb.or([eb("user_id", "=", userId), eb("is_public", "=", true)])).execute();
+  }
+
+  async findPageImages(bookmarkIds: string[]): Promise<Map<string, { url: string }[]>> {
+    const images = new Map<string, { url: string }[]>();
+    if (!bookmarkIds.length) return images;
+    const pages = await this.executeQuery(() => this.db
+      .selectFrom("scraped_url_contents")
+      .select(["bookmark_id", "images"])
+      .where("bookmark_id", "in", bookmarkIds)
+      .where("images", "is not", null)
+      .execute(), "findPageImages");
+    // The schema allows a save more than one stored page.
+    for (const page of pages) images.set(page.bookmark_id, [...(images.get(page.bookmark_id) ?? []), ...page.images]);
+    return images;
   }
 
   async findPageLikeState(

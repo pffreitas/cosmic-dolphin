@@ -161,3 +161,79 @@ it("pending does not prevent public fallback and warm public heads yield to new 
   const tail = await feed.getFeed(user, { now: new Date(now.getTime() + 2000), limit: 15, cursor: first.nextCursor! });
   expect(tail.items.some(item => item.bookmark?.id === own.id)).toBe(false);
 });
+
+describe("leads and hero images on ranked pages", () => {
+  const HERO = "https://cdn.example.com/hero.jpg";
+  const paired = (user: string, name: string, overrides = {}) => ({
+    user_id: user, source_url: `https://lead.example/${name}`, title: `Stored ${name}`, processing_status: "completed" as const,
+    home_headline: `Headline ${name}`, home_opener: `Opener ${name}.`, metadata: { titleOrigin: "pipeline" as const, openGraph: { image: HERO } }, ...overrides,
+  });
+  const withPage = async (ids: string[]) => {
+    await getTestDatabase().insertInto("scraped_url_contents").values(ids.map((id) => ({ bookmark_id: id, title: "Page", content: "Body", metadata: {}, images: JSON.stringify([{ url: HERO, alt: "" }]) as any }))).execute();
+  };
+  const clock = async () => (await sql<{ now: Date }>`SELECT now() AS now`.execute(getTestDatabase())).rows[0].now;
+
+  it("looks up page images once, for the page's eligible saves only", async () => {
+    const db = getTestDatabase(); const user = await reader(); const now = await clock();
+    const rows = await db.insertInto("bookmarks").values([
+      paired(user, "ready"),
+      paired(user, "failed", { processing_status: "failed" as const }),
+      paired(user, "private", { is_private_link: true }),
+      paired(user, "poster", { metadata: { openGraph: { site_name: "YouTube", image: "https://i.ytimg.com/vi/a/0.jpg" } } }),
+      paired(user, "plain", { metadata: {}, home_headline: null, home_opener: null }),
+    ]).returning(["id", "source_url"]).execute();
+    await withPage(rows.map((row) => row.id));
+    const repository = new FeedRepositoryImpl(db);
+    const lookup = jest.spyOn(repository, "findPageImages");
+    const feed = new FeedRankingServiceImpl(repository, new SocialServiceImpl(new SocialRepositoryImpl(db)), "test");
+
+    const { items } = await feed.getFeed(user, { now, limit: 20 });
+
+    expect(lookup.mock.calls).toEqual([[[rows[0].id]]]);
+    const sent = Object.fromEntries(items.map((item) => [new URL(item.bookmark!.sourceUrl).pathname.slice(1), [item.lead?.headline, item.image]]));
+    expect(sent).toEqual({
+      ready: ["Headline ready", HERO], failed: [undefined, undefined], private: [undefined, undefined],
+      poster: ["Headline poster", "https://i.ytimg.com/vi/a/0.jpg"], plain: [undefined, undefined],
+    });
+  });
+
+  it.each(["for_you", "following"] as const)("never serves a cached lead after the save is renamed, fails or turns private (%s)", async (scope) => {
+    const db = getTestDatabase(); const user = await reader(); const author = await reader(); const now = await clock();
+    await db.insertInto("follows").values({ follower_id: user, following_id: author }).execute();
+    const saves = await db.insertInto("bookmarks").values([
+      paired(author, "followed", { is_public: true, share_slug: crypto.randomUUID().slice(0, 12) }),
+      ...(scope === "for_you" ? [paired(user, "own")] : []),
+    ]).returning("id").execute();
+    await withPage(saves.map((row) => row.id));
+    const feed = ranker();
+    const cards = async () => {
+      const page = await feed.getFeed(user, { scope, now, limit: 20 });
+      expect(page.metrics.cacheHit).toBe(warm);
+      warm = true;
+      return page.items.map((item) => [item.bookmark?.title, item.lead?.headline, item.image]);
+    };
+    let warm = false;
+    const change = (values: object) => db.updateTable("bookmarks").set(values).where("id", "in", saves.map((row) => row.id)).execute();
+
+    expect((await cards()).sort()).toEqual([["Stored followed", "Headline followed", HERO], ...(scope === "for_you" ? [["Stored own", "Headline own", HERO]] : [])]);
+    await change({ title: "The owner's words", metadata: { titleOrigin: "owner", openGraph: { image: HERO } } });
+    expect(await cards()).toEqual(saves.map(() => ["The owner's words", "The owner's words", HERO]));
+    await change({ processing_status: "failed" });
+    expect(await cards()).toEqual(saves.map(() => ["The owner's words", undefined, undefined]));
+    await change({ processing_status: "completed", is_private_link: true });
+    for (const [, headline, image] of await cards()) expect([headline, image]).toEqual([undefined, undefined]);
+  });
+
+  it("keeps the page, without heroes, when the image lookup fails", async () => {
+    const db = getTestDatabase(); const user = await reader(); const now = await clock();
+    await db.insertInto("bookmarks").values(paired(user, "ready")).execute();
+    const repository = new FeedRepositoryImpl(db);
+    jest.spyOn(repository, "findPageImages").mockRejectedValue(new Error("statement timeout"));
+    const log = jest.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      const { items } = await new FeedRankingServiceImpl(repository, new SocialServiceImpl(new SocialRepositoryImpl(db)), "test").getFeed(user, { now });
+      expect(items.map((item) => [item.lead?.headline, item.image])).toEqual([["Headline ready", undefined]]);
+      expect(log).toHaveBeenCalledWith("Home hero lookup failed", { error: "statement timeout" });
+    } finally { log.mockRestore(); }
+  });
+});
