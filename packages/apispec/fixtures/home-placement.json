@@ -1,0 +1,723 @@
+{
+  "$comment": [
+    "Home placement cases for web and mobile, docs/specs/2026-12-20-home-feed.md section 8.4 and NFR-6. Both client suites run every case. A web suite may skip cases with input.retained, because only the mobile refill keeps rows.",
+    "Every expected value is derived by hand from the spec. If a client disagrees with a case, check the spec before you change the case.",
+    "items: one entry per id, used by every case. An item without sourceUrl has no usable source, so its bookmark id is its identity. For a digest, the id is the digest id. tags is cosmicTags. An item's domain is the host of sourceUrl without a leading www.",
+    "input.recent: the items of the recent_saves section. input.topics: the topic sections in server order. input.pages: the ranked rows of each held page in server order. input.retained: ids that only the mobile refill kept. They come first in pages[0], before the returned rows.",
+    "expected: the blocks after placement, before anything is hidden. A shelf block has kind and cards, and topic when kind is topic. A row block is one story or digest.",
+    "Placing only the first pages of a case gives a prefix of expected, so a later page never moves an earlier block.",
+    "removals: bookmark id to reach. everywhere (Archive, Not for me, Delete) drops the story and its cards. story (Done, Later) drops the story and keeps its cards.",
+    "feedback: FeedFeedbackRequest bodies sent on this device. not_interested is not listed here, because it is an everywhere removal. mute_topic compares tags without case.",
+    "expectedVisible: the blocks after removals and feedback are filtered out of expected. A case without it has nothing hidden.",
+    "The first finished bookmark moves ahead of digests ranked above it. The choice uses page one only, ignores retained rows and pending rows, and is made before displayed rows are skipped. The bookmark moves ahead of the returned rows, not ahead of retained rows."
+  ],
+  "items": {
+    "r1": {"type": "own_save", "sourceUrl": "https://r.example/1"},
+    "r2": {"type": "own_save", "sourceUrl": "https://r.example/2", "tags": ["ai memory"]},
+    "r3": {"type": "own_save", "sourceUrl": "https://r.example/3"},
+    "r4": {"type": "own_save", "sourceUrl": "https://r.example/4"},
+    "r5": {"type": "own_save", "sourceUrl": "https://r.example/5"},
+    "r6": {"type": "own_save", "sourceUrl": "https://r.example/6"},
+    "r7": {"type": "own_save", "sourceUrl": "https://r.example/7"},
+    "r8": {"type": "own_save", "sourceUrl": "https://r.example/8"},
+    "r9": {"type": "own_save", "sourceUrl": "https://r.example/9"},
+    "r10": {"type": "own_save", "sourceUrl": "https://r.example/10"},
+    "r11": {"type": "own_save", "sourceUrl": "https://r.example/11"},
+    "r12": {"type": "own_save", "sourceUrl": "https://r.example/12"},
+    "r13": {"type": "own_save", "sourceUrl": "https://r.example/13"},
+    "r14": {"type": "own_save", "sourceUrl": "https://r.example/14"},
+    "r15": {"type": "own_save", "sourceUrl": "https://r.example/15"},
+    "a1": {"type": "own_save", "sourceUrl": "https://a.example/1", "tags": ["ai memory"]},
+    "a2": {"type": "own_save", "sourceUrl": "https://a.example/2", "tags": ["AI Memory"]},
+    "a3": {"type": "own_save", "sourceUrl": "https://a.example/3", "tags": ["ai memory"]},
+    "a4": {"type": "own_save", "sourceUrl": "https://a.example/4", "tags": ["ai memory"]},
+    "a5": {"type": "own_save", "sourceUrl": "https://a.example/5", "tags": ["ai memory"]},
+    "a6": {"type": "own_save", "sourceUrl": "https://a.example/6", "tags": ["ai memory"]},
+    "a7": {"type": "own_save", "sourceUrl": "https://a.example/7", "tags": ["ai memory"]},
+    "a8": {"type": "own_save", "sourceUrl": "https://a.example/8", "tags": ["ai memory"]},
+    "a9": {"type": "own_save", "sourceUrl": "https://a.example/9", "tags": ["ai memory"]},
+    "b1": {"type": "own_save", "sourceUrl": "https://b.example/1", "tags": ["biology"]},
+    "b2": {"type": "own_save", "sourceUrl": "https://b.example/2", "tags": ["biology"]},
+    "b3": {"type": "own_save", "sourceUrl": "https://b.example/3", "tags": ["biology", "ai memory"]},
+    "b4": {"type": "own_save", "sourceUrl": "https://b.example/4", "tags": ["biology"]},
+    "b5": {"type": "own_save", "sourceUrl": "https://b.example/5", "tags": ["biology"]},
+    "b6": {"type": "own_save", "sourceUrl": "https://b.example/6", "tags": ["biology"]},
+    "b7": {"type": "own_save", "sourceUrl": "https://b.example/7", "tags": ["biology"]},
+    "b8": {"type": "own_save", "sourceUrl": "https://b.example/8", "tags": ["biology"]},
+    "b9": {"type": "own_save", "sourceUrl": "https://b.example/9", "tags": ["biology"]},
+    "c1": {"type": "own_save", "sourceUrl": "https://c.example/1", "tags": ["cooking"]},
+    "c2": {"type": "own_save", "sourceUrl": "https://c.example/2", "tags": ["cooking"]},
+    "s1": {"type": "followed_save", "sourceUrl": "https://s1.example/post"},
+    "s2": {"type": "followed_save", "sourceUrl": "https://s2.example/post"},
+    "s3": {"type": "followed_save", "sourceUrl": "https://s3.example/post"},
+    "s4": {"type": "followed_save", "sourceUrl": "https://s4.example/post"},
+    "s5": {"type": "followed_save", "sourceUrl": "https://s5.example/post"},
+    "reshare": {"type": "reshare", "sourceUrl": "https://reshare.example/post"},
+    "followed-copy-of-r1": {"type": "followed_save", "sourceUrl": "https://r.example/1"},
+    "followed-copy-of-a1": {"type": "followed_save", "sourceUrl": "https://a.example/1"},
+    "followed-r1-trailing-slash": {"type": "followed_save", "sourceUrl": "https://r.example/1/"},
+    "followed-ai-memory": {"type": "followed_save", "sourceUrl": "https://t.example/post", "tags": ["AI Memory"]},
+    "followed-www-a": {"type": "followed_save", "sourceUrl": "https://www.a.example/essay"},
+    "no-source-1": {"type": "own_save"},
+    "no-source-2": {"type": "own_save"},
+    "pending": {"type": "pending", "sourceUrl": "https://pending.example/post"},
+    "digest-1": {"type": "digest"},
+    "digest-2": {"type": "digest"}
+  },
+  "cases": [
+    {
+      "name": "the recent shelf opens the Stream and stories keep their ranked order",
+      "input": {
+        "recent": ["r1", "r3", "r4"],
+        "topics": [],
+        "pages": [["s1", "s2"]]
+      },
+      "expected": [
+        {"type": "shelf", "kind": "recent_saves", "cards": ["r1", "r3", "r4"]},
+        {"type": "row", "id": "s1"},
+        {"type": "row", "id": "s2"}
+      ]
+    },
+    {
+      "name": "an old API that returns 15 recent saves shows 5, and the sixth can still be a story",
+      "input": {
+        "recent": ["r1", "r2", "r3", "r4", "r5", "r6", "r7", "r8", "r9", "r10", "r11", "r12", "r13", "r14", "r15"],
+        "topics": [],
+        "pages": [["r6", "s1", "r2", "s2"]]
+      },
+      "expected": [
+        {"type": "shelf", "kind": "recent_saves", "cards": ["r1", "r2", "r3", "r4", "r5"]},
+        {"type": "row", "id": "r6"},
+        {"type": "row", "id": "s1"},
+        {"type": "row", "id": "s2"}
+      ]
+    },
+    {
+      "name": "no recent saves draws no recent shelf",
+      "input": {
+        "recent": [],
+        "topics": [
+          {"topic": "ai memory", "cards": ["a1", "a2"]}
+        ],
+        "pages": [["s1", "s2"]]
+      },
+      "expected": [
+        {"type": "row", "id": "s1"},
+        {"type": "shelf", "kind": "topic", "topic": "ai memory", "cards": ["a1", "a2"]},
+        {"type": "row", "id": "s2"}
+      ]
+    },
+    {
+      "name": "nothing ranked shows the recent shelf alone",
+      "input": {
+        "recent": ["r1"],
+        "topics": [
+          {"topic": "ai memory", "cards": ["a1", "a2"]}
+        ],
+        "pages": [[]]
+      },
+      "expected": [
+        {"type": "shelf", "kind": "recent_saves", "cards": ["r1"]}
+      ]
+    },
+    {
+      "name": "a followed copy of a recent save is skipped and is not an anchor",
+      "input": {
+        "recent": ["r1"],
+        "topics": [
+          {"topic": "ai memory", "cards": ["a1", "a2"]}
+        ],
+        "pages": [["followed-copy-of-r1", "s1", "s2"]]
+      },
+      "expected": [
+        {"type": "shelf", "kind": "recent_saves", "cards": ["r1"]},
+        {"type": "row", "id": "s1"},
+        {"type": "shelf", "kind": "topic", "topic": "ai memory", "cards": ["a1", "a2"]},
+        {"type": "row", "id": "s2"}
+      ]
+    },
+    {
+      "name": "sources match exactly, so a trailing slash is another source",
+      "input": {
+        "recent": ["r1"],
+        "topics": [],
+        "pages": [["followed-r1-trailing-slash", "s1"]]
+      },
+      "expected": [
+        {"type": "shelf", "kind": "recent_saves", "cards": ["r1"]},
+        {"type": "row", "id": "followed-r1-trailing-slash"},
+        {"type": "row", "id": "s1"}
+      ]
+    },
+    {
+      "name": "without a source the bookmark id is the identity",
+      "input": {
+        "recent": ["no-source-1"],
+        "topics": [],
+        "pages": [["no-source-1", "no-source-2", "s1"]]
+      },
+      "expected": [
+        {"type": "shelf", "kind": "recent_saves", "cards": ["no-source-1"]},
+        {"type": "row", "id": "no-source-2"},
+        {"type": "row", "id": "s1"}
+      ]
+    },
+    {
+      "name": "the first two topics follow stories one and three with 6 cards each, and the third topic is unused",
+      "input": {
+        "recent": ["r1"],
+        "topics": [
+          {"topic": "ai memory", "cards": ["a1", "a2", "a3", "a4", "a5", "a6", "a7", "a8", "a9"]},
+          {"topic": "biology", "cards": ["b1", "b2", "b3", "b4", "b5", "b6", "b7", "b8", "b9"]},
+          {"topic": "cooking", "cards": ["c1", "c2"]}
+        ],
+        "pages": [["s1", "s2", "s3", "s4", "s5"]]
+      },
+      "expected": [
+        {"type": "shelf", "kind": "recent_saves", "cards": ["r1"]},
+        {"type": "row", "id": "s1"},
+        {"type": "shelf", "kind": "topic", "topic": "ai memory", "cards": ["a1", "a2", "a3", "a4", "a5", "a6"]},
+        {"type": "row", "id": "s2"},
+        {"type": "row", "id": "s3"},
+        {"type": "shelf", "kind": "topic", "topic": "biology", "cards": ["b1", "b2", "b3", "b4", "b5", "b6"]},
+        {"type": "row", "id": "s4"},
+        {"type": "row", "id": "s5"}
+      ]
+    },
+    {
+      "name": "a ranked row already shown as a card is skipped and is not an anchor",
+      "input": {
+        "recent": ["r1"],
+        "topics": [
+          {"topic": "ai memory", "cards": ["a1", "a2", "a3"]},
+          {"topic": "biology", "cards": ["b1", "b2"]}
+        ],
+        "pages": [["s1", "a2", "s2", "s3"]]
+      },
+      "expected": [
+        {"type": "shelf", "kind": "recent_saves", "cards": ["r1"]},
+        {"type": "row", "id": "s1"},
+        {"type": "shelf", "kind": "topic", "topic": "ai memory", "cards": ["a1", "a2", "a3"]},
+        {"type": "row", "id": "s2"},
+        {"type": "row", "id": "s3"},
+        {"type": "shelf", "kind": "topic", "topic": "biology", "cards": ["b1", "b2"]}
+      ]
+    },
+    {
+      "name": "a story already shown leaves its topic shelf, and the next cards fill it",
+      "input": {
+        "recent": ["r1"],
+        "topics": [
+          {"topic": "ai memory", "cards": ["a1", "a2", "a3", "a4", "a5", "a6", "a7", "a8", "a9"]}
+        ],
+        "pages": [["a1", "s1", "s2"]]
+      },
+      "expected": [
+        {"type": "shelf", "kind": "recent_saves", "cards": ["r1"]},
+        {"type": "row", "id": "a1"},
+        {"type": "shelf", "kind": "topic", "topic": "ai memory", "cards": ["a2", "a3", "a4", "a5", "a6", "a7"]},
+        {"type": "row", "id": "s1"},
+        {"type": "row", "id": "s2"}
+      ]
+    },
+    {
+      "name": "a followed copy of a topic card already shown is skipped and is not an anchor",
+      "input": {
+        "recent": ["r1"],
+        "topics": [
+          {"topic": "ai memory", "cards": ["a1", "a2"]},
+          {"topic": "biology", "cards": ["b1", "b2"]}
+        ],
+        "pages": [["s1", "followed-copy-of-a1", "s2", "s3"]]
+      },
+      "expected": [
+        {"type": "shelf", "kind": "recent_saves", "cards": ["r1"]},
+        {"type": "row", "id": "s1"},
+        {"type": "shelf", "kind": "topic", "topic": "ai memory", "cards": ["a1", "a2"]},
+        {"type": "row", "id": "s2"},
+        {"type": "row", "id": "s3"},
+        {"type": "shelf", "kind": "topic", "topic": "biology", "cards": ["b1", "b2"]}
+      ]
+    },
+    {
+      "name": "a followed copy shown first keeps its row, and the own save leaves the shelf",
+      "input": {
+        "recent": ["r1"],
+        "topics": [
+          {"topic": "ai memory", "cards": ["a1", "a2", "a3"]}
+        ],
+        "pages": [["followed-copy-of-a1", "s1"]]
+      },
+      "expected": [
+        {"type": "shelf", "kind": "recent_saves", "cards": ["r1"]},
+        {"type": "row", "id": "followed-copy-of-a1"},
+        {"type": "shelf", "kind": "topic", "topic": "ai memory", "cards": ["a2", "a3"]},
+        {"type": "row", "id": "s1"}
+      ]
+    },
+    {
+      "name": "a topic card already on the recent shelf is not repeated",
+      "input": {
+        "recent": ["r1", "r2"],
+        "topics": [
+          {"topic": "ai memory", "cards": ["r2", "a1", "a2"]}
+        ],
+        "pages": [["s1"]]
+      },
+      "expected": [
+        {"type": "shelf", "kind": "recent_saves", "cards": ["r1", "r2"]},
+        {"type": "row", "id": "s1"},
+        {"type": "shelf", "kind": "topic", "topic": "ai memory", "cards": ["a1", "a2"]}
+      ]
+    },
+    {
+      "name": "a topic with exactly 2 undisplayed cards is shown",
+      "input": {
+        "recent": ["r1"],
+        "topics": [
+          {"topic": "ai memory", "cards": ["a1", "a2", "a3"]}
+        ],
+        "pages": [["a1", "s1"]]
+      },
+      "expected": [
+        {"type": "shelf", "kind": "recent_saves", "cards": ["r1"]},
+        {"type": "row", "id": "a1"},
+        {"type": "shelf", "kind": "topic", "topic": "ai memory", "cards": ["a2", "a3"]},
+        {"type": "row", "id": "s1"}
+      ]
+    },
+    {
+      "name": "a topic with 1 undisplayed card is skipped, the next takes its anchor, the third is used, and the skipped card can be a story",
+      "input": {
+        "recent": ["r1"],
+        "topics": [
+          {"topic": "ai memory", "cards": ["a1", "a2"]},
+          {"topic": "biology", "cards": ["b1", "b2"]},
+          {"topic": "cooking", "cards": ["c1", "c2"]}
+        ],
+        "pages": [["a1", "s1", "a2", "s2"]]
+      },
+      "expected": [
+        {"type": "shelf", "kind": "recent_saves", "cards": ["r1"]},
+        {"type": "row", "id": "a1"},
+        {"type": "shelf", "kind": "topic", "topic": "biology", "cards": ["b1", "b2"]},
+        {"type": "row", "id": "s1"},
+        {"type": "row", "id": "a2"},
+        {"type": "shelf", "kind": "topic", "topic": "cooking", "cards": ["c1", "c2"]},
+        {"type": "row", "id": "s2"}
+      ]
+    },
+    {
+      "name": "an anchor where no topic qualifies shows nothing",
+      "input": {
+        "recent": ["r1"],
+        "topics": [
+          {"topic": "ai memory", "cards": ["a1", "a2"]}
+        ],
+        "pages": [["a1", "s1", "s2", "s3"]]
+      },
+      "expected": [
+        {"type": "shelf", "kind": "recent_saves", "cards": ["r1"]},
+        {"type": "row", "id": "a1"},
+        {"type": "row", "id": "s1"},
+        {"type": "row", "id": "s2"},
+        {"type": "row", "id": "s3"}
+      ]
+    },
+    {
+      "name": "an anchor that is never reached shows nothing and removes no story",
+      "input": {
+        "recent": ["r1"],
+        "topics": [
+          {"topic": "ai memory", "cards": ["a1", "a2"]},
+          {"topic": "biology", "cards": ["b1", "b2", "b4"]}
+        ],
+        "pages": [["s1", "b1"]]
+      },
+      "expected": [
+        {"type": "shelf", "kind": "recent_saves", "cards": ["r1"]},
+        {"type": "row", "id": "s1"},
+        {"type": "shelf", "kind": "topic", "topic": "ai memory", "cards": ["a1", "a2"]},
+        {"type": "row", "id": "b1"}
+      ]
+    },
+    {
+      "name": "digests and pending rows are not anchors, and pending rows are not drawn",
+      "input": {
+        "recent": ["r1"],
+        "topics": [
+          {"topic": "ai memory", "cards": ["a1", "a2"]},
+          {"topic": "biology", "cards": ["b1", "b2"]}
+        ],
+        "pages": [["s1", "digest-1", "reshare", "pending", "digest-2", "s3"]]
+      },
+      "expected": [
+        {"type": "shelf", "kind": "recent_saves", "cards": ["r1"]},
+        {"type": "row", "id": "s1"},
+        {"type": "shelf", "kind": "topic", "topic": "ai memory", "cards": ["a1", "a2"]},
+        {"type": "row", "id": "digest-1"},
+        {"type": "row", "id": "reshare"},
+        {"type": "row", "id": "digest-2"},
+        {"type": "row", "id": "s3"},
+        {"type": "shelf", "kind": "topic", "topic": "biology", "cards": ["b1", "b2"]}
+      ]
+    },
+    {
+      "name": "digests alone reach no anchor",
+      "input": {
+        "recent": ["r1"],
+        "topics": [
+          {"topic": "ai memory", "cards": ["a1", "a2"]}
+        ],
+        "pages": [["digest-1", "digest-2"]]
+      },
+      "expected": [
+        {"type": "shelf", "kind": "recent_saves", "cards": ["r1"]},
+        {"type": "row", "id": "digest-1"},
+        {"type": "row", "id": "digest-2"}
+      ]
+    },
+    {
+      "name": "the first finished bookmark moves ahead of digests ranked above it",
+      "input": {
+        "recent": ["r1"],
+        "topics": [
+          {"topic": "ai memory", "cards": ["a1", "a2"]}
+        ],
+        "pages": [["pending", "digest-1", "digest-2", "s1", "s2"]]
+      },
+      "expected": [
+        {"type": "shelf", "kind": "recent_saves", "cards": ["r1"]},
+        {"type": "row", "id": "s1"},
+        {"type": "shelf", "kind": "topic", "topic": "ai memory", "cards": ["a1", "a2"]},
+        {"type": "row", "id": "digest-1"},
+        {"type": "row", "id": "digest-2"},
+        {"type": "row", "id": "s2"}
+      ]
+    },
+    {
+      "name": "the first finished bookmark is chosen before displayed rows are skipped",
+      "input": {
+        "recent": ["r1"],
+        "topics": [
+          {"topic": "ai memory", "cards": ["a1", "a2"]}
+        ],
+        "pages": [["digest-1", "r1", "s1"]]
+      },
+      "expected": [
+        {"type": "shelf", "kind": "recent_saves", "cards": ["r1"]},
+        {"type": "row", "id": "digest-1"},
+        {"type": "row", "id": "s1"},
+        {"type": "shelf", "kind": "topic", "topic": "ai memory", "cards": ["a1", "a2"]}
+      ]
+    },
+    {
+      "name": "page one of two",
+      "input": {
+        "recent": ["r1"],
+        "topics": [
+          {"topic": "ai memory", "cards": ["a1", "a2", "a3"]},
+          {"topic": "biology", "cards": ["b1", "b2", "b4"]}
+        ],
+        "pages": [["s1", "digest-1", "s2"]]
+      },
+      "expected": [
+        {"type": "shelf", "kind": "recent_saves", "cards": ["r1"]},
+        {"type": "row", "id": "s1"},
+        {"type": "shelf", "kind": "topic", "topic": "ai memory", "cards": ["a1", "a2", "a3"]},
+        {"type": "row", "id": "digest-1"},
+        {"type": "row", "id": "s2"}
+      ]
+    },
+    {
+      "name": "page two adds rows after the blocks of page one and skips rows already shown",
+      "input": {
+        "recent": ["r1"],
+        "topics": [
+          {"topic": "ai memory", "cards": ["a1", "a2", "a3"]},
+          {"topic": "biology", "cards": ["b1", "b2", "b4"]}
+        ],
+        "pages": [["s1", "digest-1", "s2"], ["s1", "digest-1", "a1", "b1", "s3"]]
+      },
+      "expected": [
+        {"type": "shelf", "kind": "recent_saves", "cards": ["r1"]},
+        {"type": "row", "id": "s1"},
+        {"type": "shelf", "kind": "topic", "topic": "ai memory", "cards": ["a1", "a2", "a3"]},
+        {"type": "row", "id": "digest-1"},
+        {"type": "row", "id": "s2"},
+        {"type": "row", "id": "b1"},
+        {"type": "shelf", "kind": "topic", "topic": "biology", "cards": ["b2", "b4"]},
+        {"type": "row", "id": "s3"}
+      ]
+    },
+    {
+      "name": "a bookmark on page two does not move ahead of the digests of page one",
+      "input": {
+        "recent": ["r1"],
+        "topics": [
+          {"topic": "ai memory", "cards": ["a1", "a2"]}
+        ],
+        "pages": [["digest-1", "digest-2"], ["s1", "s2"]]
+      },
+      "expected": [
+        {"type": "shelf", "kind": "recent_saves", "cards": ["r1"]},
+        {"type": "row", "id": "digest-1"},
+        {"type": "row", "id": "digest-2"},
+        {"type": "row", "id": "s1"},
+        {"type": "shelf", "kind": "topic", "topic": "ai memory", "cards": ["a1", "a2"]},
+        {"type": "row", "id": "s2"}
+      ]
+    },
+    {
+      "name": "hidden stories still count as anchors",
+      "input": {
+        "recent": ["r1"],
+        "topics": [
+          {"topic": "ai memory", "cards": ["a1", "a2"]},
+          {"topic": "biology", "cards": ["b1", "b2"]}
+        ],
+        "pages": [["s1", "s2", "s3", "s4"]]
+      },
+      "expected": [
+        {"type": "shelf", "kind": "recent_saves", "cards": ["r1"]},
+        {"type": "row", "id": "s1"},
+        {"type": "shelf", "kind": "topic", "topic": "ai memory", "cards": ["a1", "a2"]},
+        {"type": "row", "id": "s2"},
+        {"type": "row", "id": "s3"},
+        {"type": "shelf", "kind": "topic", "topic": "biology", "cards": ["b1", "b2"]},
+        {"type": "row", "id": "s4"}
+      ],
+      "removals": {"s1": "everywhere", "s3": "story"},
+      "expectedVisible": [
+        {"type": "shelf", "kind": "recent_saves", "cards": ["r1"]},
+        {"type": "shelf", "kind": "topic", "topic": "ai memory", "cards": ["a1", "a2"]},
+        {"type": "row", "id": "s2"},
+        {"type": "shelf", "kind": "topic", "topic": "biology", "cards": ["b1", "b2"]},
+        {"type": "row", "id": "s4"}
+      ]
+    },
+    {
+      "name": "a story removal keeps the save's card",
+      "input": {
+        "recent": ["r1"],
+        "topics": [
+          {"topic": "ai memory", "cards": ["a1", "a2"]},
+          {"topic": "biology", "cards": ["b1", "b2"]}
+        ],
+        "pages": [["s1", "s2", "s3", "s4"]]
+      },
+      "expected": [
+        {"type": "shelf", "kind": "recent_saves", "cards": ["r1"]},
+        {"type": "row", "id": "s1"},
+        {"type": "shelf", "kind": "topic", "topic": "ai memory", "cards": ["a1", "a2"]},
+        {"type": "row", "id": "s2"},
+        {"type": "row", "id": "s3"},
+        {"type": "shelf", "kind": "topic", "topic": "biology", "cards": ["b1", "b2"]},
+        {"type": "row", "id": "s4"}
+      ],
+      "removals": {"r1": "story", "a1": "story"},
+      "expectedVisible": [
+        {"type": "shelf", "kind": "recent_saves", "cards": ["r1"]},
+        {"type": "row", "id": "s1"},
+        {"type": "shelf", "kind": "topic", "topic": "ai memory", "cards": ["a1", "a2"]},
+        {"type": "row", "id": "s2"},
+        {"type": "row", "id": "s3"},
+        {"type": "shelf", "kind": "topic", "topic": "biology", "cards": ["b1", "b2"]},
+        {"type": "row", "id": "s4"}
+      ]
+    },
+    {
+      "name": "a removed topic story stays out of its shelf",
+      "input": {
+        "recent": ["r1"],
+        "topics": [
+          {"topic": "ai memory", "cards": ["a1", "a2", "a3"]}
+        ],
+        "pages": [["a1", "s1"]]
+      },
+      "expected": [
+        {"type": "shelf", "kind": "recent_saves", "cards": ["r1"]},
+        {"type": "row", "id": "a1"},
+        {"type": "shelf", "kind": "topic", "topic": "ai memory", "cards": ["a2", "a3"]},
+        {"type": "row", "id": "s1"}
+      ],
+      "removals": {"a1": "story"},
+      "expectedVisible": [
+        {"type": "shelf", "kind": "recent_saves", "cards": ["r1"]},
+        {"type": "shelf", "kind": "topic", "topic": "ai memory", "cards": ["a2", "a3"]},
+        {"type": "row", "id": "s1"}
+      ]
+    },
+    {
+      "name": "an everywhere removal drops cards, and no held card takes their place",
+      "input": {
+        "recent": ["r1", "r2", "r3", "r4", "r5", "r6"],
+        "topics": [
+          {"topic": "ai memory", "cards": ["a1", "a2", "a3", "a4", "a5", "a6", "a7"]}
+        ],
+        "pages": [["s1", "s2"]]
+      },
+      "expected": [
+        {"type": "shelf", "kind": "recent_saves", "cards": ["r1", "r2", "r3", "r4", "r5"]},
+        {"type": "row", "id": "s1"},
+        {"type": "shelf", "kind": "topic", "topic": "ai memory", "cards": ["a1", "a2", "a3", "a4", "a5", "a6"]},
+        {"type": "row", "id": "s2"}
+      ],
+      "removals": {"r2": "everywhere", "a3": "everywhere"},
+      "expectedVisible": [
+        {"type": "shelf", "kind": "recent_saves", "cards": ["r1", "r3", "r4", "r5"]},
+        {"type": "row", "id": "s1"},
+        {"type": "shelf", "kind": "topic", "topic": "ai memory", "cards": ["a1", "a2", "a4", "a5", "a6"]},
+        {"type": "row", "id": "s2"}
+      ]
+    },
+    {
+      "name": "a shelf with 1 card left is drawn, an emptied shelf is not, and no other topic takes its place",
+      "input": {
+        "recent": ["r1", "r2"],
+        "topics": [
+          {"topic": "ai memory", "cards": ["a1", "a2"]},
+          {"topic": "biology", "cards": ["b1", "b2"]}
+        ],
+        "pages": [["s1", "s2"]]
+      },
+      "expected": [
+        {"type": "shelf", "kind": "recent_saves", "cards": ["r1", "r2"]},
+        {"type": "row", "id": "s1"},
+        {"type": "shelf", "kind": "topic", "topic": "ai memory", "cards": ["a1", "a2"]},
+        {"type": "row", "id": "s2"}
+      ],
+      "removals": {"r1": "everywhere", "a1": "everywhere", "a2": "everywhere"},
+      "expectedVisible": [
+        {"type": "shelf", "kind": "recent_saves", "cards": ["r2"]},
+        {"type": "row", "id": "s1"},
+        {"type": "row", "id": "s2"}
+      ]
+    },
+    {
+      "name": "a removed card stays in the displayed set, so its followed copy does not appear",
+      "input": {
+        "recent": ["r1", "r2"],
+        "topics": [],
+        "pages": [["followed-copy-of-r1", "s1"]]
+      },
+      "expected": [
+        {"type": "shelf", "kind": "recent_saves", "cards": ["r1", "r2"]},
+        {"type": "row", "id": "s1"}
+      ],
+      "removals": {"r1": "everywhere"},
+      "expectedVisible": [
+        {"type": "shelf", "kind": "recent_saves", "cards": ["r2"]},
+        {"type": "row", "id": "s1"}
+      ]
+    },
+    {
+      "name": "a mute drops matching stories, topic cards and the topic's shelf, and keeps recent saves and digests",
+      "input": {
+        "recent": ["r1", "r2"],
+        "topics": [
+          {"topic": "ai memory", "cards": ["a1", "a2"]},
+          {"topic": "biology", "cards": ["b1", "b2", "b3"]}
+        ],
+        "pages": [["followed-ai-memory", "digest-1", "s1", "s2"]]
+      },
+      "expected": [
+        {"type": "shelf", "kind": "recent_saves", "cards": ["r1", "r2"]},
+        {"type": "row", "id": "followed-ai-memory"},
+        {"type": "shelf", "kind": "topic", "topic": "ai memory", "cards": ["a1", "a2"]},
+        {"type": "row", "id": "digest-1"},
+        {"type": "row", "id": "s1"},
+        {"type": "row", "id": "s2"},
+        {"type": "shelf", "kind": "topic", "topic": "biology", "cards": ["b1", "b2", "b3"]}
+      ],
+      "feedback": [{"kind": "mute_topic", "topic": "AI Memory"}],
+      "expectedVisible": [
+        {"type": "shelf", "kind": "recent_saves", "cards": ["r1", "r2"]},
+        {"type": "row", "id": "digest-1"},
+        {"type": "row", "id": "s1"},
+        {"type": "row", "id": "s2"},
+        {"type": "shelf", "kind": "topic", "topic": "biology", "cards": ["b1", "b2"]}
+      ]
+    },
+    {
+      "name": "fewer from a domain drops its stories only",
+      "input": {
+        "recent": ["a9"],
+        "topics": [
+          {"topic": "ai memory", "cards": ["a1", "a2"]}
+        ],
+        "pages": [["followed-www-a", "s1"]]
+      },
+      "expected": [
+        {"type": "shelf", "kind": "recent_saves", "cards": ["a9"]},
+        {"type": "row", "id": "followed-www-a"},
+        {"type": "shelf", "kind": "topic", "topic": "ai memory", "cards": ["a1", "a2"]},
+        {"type": "row", "id": "s1"}
+      ],
+      "feedback": [{"kind": "fewer_domain", "domain": "a.example"}],
+      "expectedVisible": [
+        {"type": "shelf", "kind": "recent_saves", "cards": ["a9"]},
+        {"type": "shelf", "kind": "topic", "topic": "ai memory", "cards": ["a1", "a2"]},
+        {"type": "row", "id": "s1"}
+      ]
+    },
+    {
+      "name": "after a refill, shelves follow the first and third returned stories",
+      "input": {
+        "recent": ["r1"],
+        "topics": [
+          {"topic": "ai memory", "cards": ["a1", "a2"]},
+          {"topic": "biology", "cards": ["b1", "b2"]}
+        ],
+        "pages": [["s1", "s2", "digest-1", "s3", "s4", "s5"]],
+        "retained": ["s1", "s2"]
+      },
+      "expected": [
+        {"type": "shelf", "kind": "recent_saves", "cards": ["r1"]},
+        {"type": "row", "id": "s1"},
+        {"type": "row", "id": "s2"},
+        {"type": "row", "id": "s3"},
+        {"type": "shelf", "kind": "topic", "topic": "ai memory", "cards": ["a1", "a2"]},
+        {"type": "row", "id": "digest-1"},
+        {"type": "row", "id": "s4"},
+        {"type": "row", "id": "s5"},
+        {"type": "shelf", "kind": "topic", "topic": "biology", "cards": ["b1", "b2"]}
+      ],
+      "removals": {"s1": "story", "s2": "story"},
+      "expectedVisible": [
+        {"type": "shelf", "kind": "recent_saves", "cards": ["r1"]},
+        {"type": "row", "id": "s3"},
+        {"type": "shelf", "kind": "topic", "topic": "ai memory", "cards": ["a1", "a2"]},
+        {"type": "row", "id": "digest-1"},
+        {"type": "row", "id": "s4"},
+        {"type": "row", "id": "s5"},
+        {"type": "shelf", "kind": "topic", "topic": "biology", "cards": ["b1", "b2"]}
+      ]
+    },
+    {
+      "name": "a retained row stays in the displayed set, so its card is not shown",
+      "input": {
+        "recent": ["r1"],
+        "topics": [
+          {"topic": "ai memory", "cards": ["a1", "a2", "a3"]}
+        ],
+        "pages": [["a1", "s1", "s2"]],
+        "retained": ["a1"]
+      },
+      "expected": [
+        {"type": "shelf", "kind": "recent_saves", "cards": ["r1"]},
+        {"type": "row", "id": "a1"},
+        {"type": "row", "id": "s1"},
+        {"type": "shelf", "kind": "topic", "topic": "ai memory", "cards": ["a2", "a3"]},
+        {"type": "row", "id": "s2"}
+      ],
+      "removals": {"a1": "story"},
+      "expectedVisible": [
+        {"type": "shelf", "kind": "recent_saves", "cards": ["r1"]},
+        {"type": "row", "id": "s1"},
+        {"type": "shelf", "kind": "topic", "topic": "ai memory", "cards": ["a2", "a3"]},
+        {"type": "row", "id": "s2"}
+      ]
+    }
+  ]
+}
