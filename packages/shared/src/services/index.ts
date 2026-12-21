@@ -28,6 +28,7 @@ export * from "./digest.prompt";
 export * from "./digest.service";
 export * from "./feed-ranking.config";
 export * from "./feed-ranking.service";
+export * from "./home-item";
 export * from "./home-sections.service";
 export * from "./picks.service";
 export * from "./http-client";
