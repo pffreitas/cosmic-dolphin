@@ -12,11 +12,21 @@ export type BookmarkItemType = Exclude<FeedItemType, "digest">;
 /** What `scraped_url_contents.images` holds for one save. */
 export type PageImages = { url: string }[] | null | undefined;
 
-/** Both halves whole and within their caps, or null. An over-long half is refused, never cut. */
+/**
+ * The model sometimes closes its last field with stray code, as in "to its goal.](#)" or "to its goal.|".
+ * It always follows a finished sentence, so a bracket the sentence itself opened is left alone.
+ */
+function withoutStrayCode(text: string): string {
+  return text.replace(/(?<=[.!?]["'”’]?)(?:["'],|[^\s\p{L}\p{N}\p{Pd}"'“”‘’.!?…/(])\S*$/u, (tail, at: number) =>
+    text.slice(0, at).includes("(") ? tail : ""
+  );
+}
+
+/** Both halves whole, plain and within their caps, or null. An over-long half is refused, never cut. */
 export function parseHomeLead(raw: { headline?: string; opener?: string }): HomeLead | null {
   const headline = raw.headline?.trim() ?? "";
-  const opener = raw.opener?.trim() ?? "";
-  const fits = (text: string, cap: number) => text !== "" && !/(…|\.\.\.)$/.test(text) && [...text].length <= cap;
+  const opener = withoutStrayCode(raw.opener?.trim() ?? "");
+  const fits = (text: string, cap: number) => text !== "" && !/(…|\.\.\.)$|[[\]{}]|<\/?[a-z]/i.test(text) && [...text].length <= cap;
   return fits(headline, SUMMARY_LIMITS.headline.cap) && fits(opener, SUMMARY_LIMITS.opener.cap)
     ? { headline, opener }
     : null;

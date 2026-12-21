@@ -58,7 +58,7 @@ title, brief, key points, headline and opener; that turn applies the same source
 
 **Headline and opener** (`home_headline`, `home_opener`) — the copy that leads a save on Home. The
 headline states the source's main point in up to 80 characters, aiming for 60. The opener is one
-sentence that adds a detail, up to 160 characters, aiming for 140. Both keep the source's
+sentence that adds a detail, up to 160 characters, aiming for 110. Both keep the source's
 qualifications, and name who holds an opinion or a disputed claim. The two are stored together or not
 at all: when either is blank or too long, both columns are NULL, and nothing is cut to fit. An
 unusable source clears them. A failed model call leaves the stored pair alone. They are never part of

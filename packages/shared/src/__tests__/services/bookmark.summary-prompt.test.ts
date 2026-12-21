@@ -82,11 +82,12 @@ describe("summary prompt v2", () => {
     for (const kind of ["article", "youtube", "tweet", "link_post"] as const) {
       const prompt = buildSummarisePrompt({ ...base, kind, briefOnly });
       expect(prompt).toContain("Aim for 60 characters or fewer; never more than 80");
-      expect(prompt).toContain("Aim for 140 characters or fewer; never more than 160");
+      expect(prompt).toContain("Aim for 110 characters or fewer; never more than 160");
       expect(prompt).toContain("a question only when the opener answers it");
-      expect(prompt).toContain("a detail the headline leaves out");
+      expect(prompt).toContain("one detail the headline leaves out");
       expect(prompt).toMatch(/opinion, a disputed claim or .* name /);
       expect(prompt).toContain("Keep every qualification");
+      expect(prompt).toContain("say that it resembles it");
     }
   });
 

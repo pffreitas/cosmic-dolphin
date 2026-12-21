@@ -32,6 +32,18 @@ const ineligible: [string, Partial<BookmarkRow>][] = [
 ];
 
 describe("parseHomeLead", () => {
+  it.each(["](#)", "](cut)", "](...)", "})", "}}", ")", "</br>", "|", "**", "','headline':'x'}`</br>"])("drops %s after a finished opener", (tail) => {
+    expect(parseHomeLead({ headline: "Fine", opener: `It took a shortcut.${tail}` })).toEqual({ headline: "Fine", opener: "It took a shortcut." });
+  });
+
+  it.each([
+    "It took a shortcut (the first one it had seen.)",
+    "The agent finished it “in one try.”",
+    "It followed talks in the U.S.-led",
+  ])("keeps the end of %s", (opener) => {
+    expect(parseHomeLead({ headline: "Fine", opener })).toEqual({ headline: "Fine", opener });
+  });
+
   it("trims both halves", () => {
     expect(parseHomeLead({ headline: "  A finding \n", opener: "\tA detail. " })).toEqual({ headline: "A finding", opener: "A detail." });
   });
@@ -49,6 +61,8 @@ describe("parseHomeLead", () => {
     ["a missing half", { headline: "Fine" }],
     ["a headline that trails off", { headline: "An agent found a new…", opener: "Fine." }],
     ["an opener that trails off", { headline: "Fine", opener: "It took a shortcut through..." }],
+    ["an opener with code inside it", { headline: "Fine", opener: "It took a [direct route](#) to its goal." }],
+    ["a headline with a tag", { headline: "Fine</br>", opener: "It took a shortcut." }],
   ])("rejects the whole pair for %s", (_name, raw) => {
     expect(parseHomeLead(raw)).toBeNull();
   });
