@@ -292,7 +292,7 @@ export function HomeBookmarkRow({ entry, ownerId, heart, expanded, offline, onTo
           <OriginalText id={briefId} label={original.kind === "publisher" ? "Page description" : "Cosmic Brief"} full={original.preview.full} />
         ) : null}
       </div>
-      <div className="-mx-2 flex min-w-0 flex-wrap items-start gap-x-2 gap-y-1">
+      <div className="-mx-2 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
         {expandable ? (
           <Button
             type="button"

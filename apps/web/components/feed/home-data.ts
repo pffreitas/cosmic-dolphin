@@ -237,31 +237,3 @@ export function toHomeSections(sections: HomeSection[], now: Date = new Date(), 
     }];
   });
 }
-
-export function dedupeHomeEntries(entries: HomeEntry[]): HomeEntry[] {
-  const seen = new Set<string>();
-  return entries.filter((entry) => {
-    if (seen.has(entry.key)) return false;
-    seen.add(entry.key);
-    return true;
-  });
-}
-
-/**
- * Saving now, then one list in displayed order.
- *
- * The first finished bookmark still moves ahead of anything ranked above it,
- * exactly as the old lead did, so server order D, B, C displays B, D, C. Only
- * the lead's separate rendering is gone.
- */
-export function homeRows(entries: HomeEntry[]): { saving: HomeBookmarkEntry[]; rows: HomeEntry[] } {
-  const saving: HomeBookmarkEntry[] = [];
-  const rest: HomeEntry[] = [];
-  let first: HomeBookmarkEntry | undefined;
-  for (const entry of entries) {
-    if (entry.kind === "bookmark" && entry.processing) saving.push(entry);
-    else if (!first && entry.kind === "bookmark") first = entry;
-    else rest.push(entry);
-  }
-  return { saving, rows: first ? [first, ...rest] : rest };
-}

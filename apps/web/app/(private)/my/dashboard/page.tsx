@@ -4,91 +4,51 @@ import { FeedScope } from "@cosmic-dolphin/api-client";
 import { BookmarksAPI } from "@/lib/api/bookmarks";
 import { FeedAPI } from "@/lib/api/feed";
 import { HomeFallback, HomeView } from "@/components/feed/home-view";
-import { parseFeedScope } from "@/components/feed/feed-data";
 import { toHomeEntries, toHomeSections } from "@/components/feed/home-data";
 import type { HomeRailProps } from "@/components/feed/home-rail";
 import { createClient } from "@/utils/supabase/server";
 
 /**
- * Home — `/my/dashboard`, the ranked feed.
+ * Home, `/my/dashboard`: docs/specs/2026-12-20-home-feed.md and
+ * docs/functional-spec/05-feed.md.
  *
- * docs/design-system/pages.md § Home and docs/functional-spec/05-feed.md.
- * This replaces the plain library list that stood here through D14: the
- * response was already a `FeedResponse` of ranked `FeedItem`s carrying a
- * server-written `rankingReason`, and the page was throwing all of it away to
- * render a list of bookmarks.
- *
- * The scope lives in the query string, like the Library's view does, so a
- * filtered feed survives a refresh and can be sent to someone.
+ * Always the unfiltered Stream. A `?scope=` from an old link is ignored.
  *
  * Everything time-shaped is formatted **here**, on the server, in one clock.
- * The one thing that cannot be — "Updated n min ago", which is a difference
- * between the server's clock and the reader's — is rendered after mount inside
- * `HomeView`, because a text mismatch during hydration does not look like an
- * error: React silently stops attaching handlers and every control on the page
- * dies while the page still screenshots perfectly.
+ * A difference between the server's clock and the reader's would be a text
+ * mismatch during hydration, and that does not look like an error: React
+ * silently stops attaching handlers and every control on the page dies while
+ * the page still screenshots perfectly.
  */
 export const dynamic = "force-dynamic";
 
-type SearchParams = { scope?: string };
-
-export default async function HomePage({
-  searchParams,
-}: {
-  searchParams: Promise<SearchParams>;
-}) {
-  const scope = parseFeedScope((await searchParams).scope);
-
-  // For the edition's greeting. The session is already in hand on the server,
-  // so the greeting renders with the name on the first paint rather than
-  // waiting for a profile request — the same derivation the header uses.
+export default async function HomePage() {
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  const readerName: string | undefined =
-    user?.user_metadata?.full_name ??
-    user?.user_metadata?.name ??
-    user?.email?.split("@")[0];
+  const viewerId = user?.id ?? "";
 
   return (
     <div className="mx-auto w-full max-w-screen-xl">
-      {/*
-        Keyed on the scope so a switch tears the list down rather than
-        animating one ranking's items into another's. The fallback holds the
-        real geometry: the scope control, three skeleton items, and a rail
-        whose labels are already readable.
-      */}
-      <Suspense
-        key={scope}
-        fallback={<HomeFallback scope={scope} readerName={readerName} />}
-      >
-        <HomeData scope={scope} readerName={readerName} viewerId={user?.id ?? ""} />
+      <Suspense fallback={<HomeFallback viewerId={viewerId} />}>
+        <HomeData viewerId={viewerId} />
       </Suspense>
     </div>
   );
 }
 
-async function HomeData({
-  scope,
-  readerName,
-  viewerId,
-}: {
-  scope: FeedScope;
-  readerName?: string;
-  viewerId: string;
-}) {
+async function HomeData({ viewerId }: { viewerId: string }) {
   // Independent reads, one round trip's worth of waiting. The rail cannot
   // render without its own data and the column cannot render without the feed,
   // so serialising them would only make the page slower.
   const [feed, counts, rail, continueReading, sections] = await Promise.all([
-    BookmarksAPI.feed({ scope }).then(page => ({ ...page, error: undefined as string | undefined }), () => ({ items: [], computedAt: new Date(), nextCursor: undefined, error: "We couldn't reach your feed." })),
-    // How the hero is told apart from an empty scope: one is a person who has
-    // not started, the other is a filter with nothing behind it.
+    BookmarksAPI.feed({ scope: FeedScope.ForYou }).then(page => ({ ...page, error: undefined as string | undefined }), () => ({ items: [], nextCursor: undefined, error: "We couldn't reach your feed." })),
+    // Tells a person who has not started from one with nothing ranked.
     BookmarksAPI.counts(),
     FeedAPI.rail(),
     FeedAPI.continueReading(3),
-    scope === FeedScope.ForYou ? FeedAPI.sections() : Promise.resolve([]),
+    FeedAPI.sections(),
   ]);
 
   const now = new Date();
@@ -128,11 +88,9 @@ async function HomeData({
 
   return (
     <HomeView
-      scope={scope}
       viewerId={viewerId}
       entries={entries}
       nextCursor={feed.nextCursor}
-      computedAt={feed.computedAt ?? now}
       newUser={counts !== null && counts.all === 0 && counts.archived === 0 && !feed.error}
       error={
         feed.error ?? (noCounts && entries.length === 0
@@ -141,7 +99,6 @@ async function HomeData({
       }
       rail={railProps}
       sections={toHomeSections(sections, now)}
-      readerName={readerName}
     />
   );
 }

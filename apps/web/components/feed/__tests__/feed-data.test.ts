@@ -1,20 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { Bookmark, Digest, FeedItem, FeedScope } from "@cosmic-dolphin/api-client";
+import { Bookmark, Digest, FeedItem } from "@cosmic-dolphin/api-client";
 
-import {
-  DEFAULT_FEED_SCOPE,
-  dedupeEntries,
-  feedEmptyCopy,
-  feedHref,
-  formatEditionDate,
-  formatUpdatedAt,
-  greetingFor,
-  greetingName,
-  parseFeedScope,
-  pipelineSteps,
-  scopeOrderCopy,
-  toFeedEntries,
-} from "../feed-data";
+import { dedupeEntries, pipelineSteps, toFeedEntries } from "../feed-data";
 
 /**
  * The pure half of Home.
@@ -241,73 +228,6 @@ describe("pipelineSteps", () => {
     expect(steps).toHaveLength(1);
     expect(steps[0].state).toBe("failed");
     expect(steps[0].error).toBe("The page refused the fetch.");
-  });
-});
-
-describe("the scope control", () => {
-  it("falls back to For you rather than erroring on a hand-edited URL", () => {
-    expect(parseFeedScope(undefined)).toBe(DEFAULT_FEED_SCOPE);
-    expect(parseFeedScope("nonsense")).toBe(DEFAULT_FEED_SCOPE);
-    expect(parseFeedScope("unread")).toBe(FeedScope.Unread);
-  });
-
-  it("keeps the default scope out of the URL", () => {
-    expect(feedHref(FeedScope.ForYou)).toBe("/my/dashboard");
-    expect(feedHref(FeedScope.Unread)).toBe("/my/dashboard?scope=unread");
-  });
-
-  it("names the specific emptiness of each scope", () => {
-    const copies = [
-      feedEmptyCopy(FeedScope.ForYou),
-      feedEmptyCopy(FeedScope.Following),
-      feedEmptyCopy(FeedScope.Unread),
-    ];
-
-    expect(new Set(copies.map((copy) => copy.title)).size).toBe(3);
-    for (const copy of copies) {
-      expect(copy.title.toLowerCase()).not.toContain("nothing here");
-    }
-  });
-});
-
-describe("formatUpdatedAt", () => {
-  it("counts from computedAt, in minutes then hours then days", () => {
-    const at = new Date("2026-08-28T12:00:00.000Z");
-    const after = (ms: number) => new Date(at.getTime() + ms);
-
-    expect(formatUpdatedAt(at, after(0))).toBe("Updated just now");
-    expect(formatUpdatedAt(at, after(60_000))).toBe("Updated 1 min ago");
-    expect(formatUpdatedAt(at, after(4 * 60_000))).toBe("Updated 4 min ago");
-    expect(formatUpdatedAt(at, after(90 * 60_000))).toBe("Updated 1 hour ago");
-    expect(formatUpdatedAt(at, after(50 * 60 * 60_000))).toBe(
-      "Updated 2 days ago"
-    );
-    // A clock that ran backwards is not a negative age.
-    expect(formatUpdatedAt(at, after(-60_000))).toBe("Updated just now");
-  });
-});
-
-describe("the edition header", () => {
-  it("greets by the reader's hour", () => {
-    expect(greetingFor(new Date(2026, 9, 2, 8))).toBe("Good morning");
-    expect(greetingFor(new Date(2026, 9, 2, 14))).toBe("Good afternoon");
-    expect(greetingFor(new Date(2026, 9, 2, 22))).toBe("Good evening");
-    expect(greetingFor(new Date(2026, 9, 2, 3))).toBe("Good evening");
-  });
-
-  it("dates the edition as weekday, day, month", () => {
-    expect(formatEditionDate(new Date(2026, 9, 2), "en-GB")).toBe("Friday 2 October");
-  });
-
-  it("uses the first word of a name and leaves a handle whole", () => {
-    expect(greetingName("Paulo Freitas")).toBe("Paulo");
-    expect(greetingName("@maya.okafor")).toBe("maya.okafor");
-    expect(greetingName("  ")).toBeUndefined();
-  });
-
-  it("says how each scope is ordered", () => {
-    expect(scopeOrderCopy(FeedScope.Unread)).toBe("Your unread saves, newest first");
-    expect(scopeOrderCopy(FeedScope.ForYou)).toMatch(/ranked/i);
   });
 });
 

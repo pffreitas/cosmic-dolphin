@@ -11,6 +11,8 @@ import {
   type ProcessingPhase,
   type ProcessingStep,
 } from "@/components/ai/processing-steps";
+import { useAppDispatch, useAppSelector } from "@/lib/store/hooks";
+import { nextHomeSequence, saveFinished } from "@/lib/store/slices/homeSlice";
 
 /**
  * *Saving now* — docs/design-system/pages.md § Home, block 2.
@@ -25,6 +27,19 @@ import {
  * The strip is where the header's omnibox lands a paste. It is absent when
  * nothing is in flight; it never reserves space or apologises for being empty.
  */
+
+export const SAVED_STEPS: ProcessingStep[] = [{ phase: "file", state: "done", label: "Saved" }];
+
+/** Tells Home a save finished, and remembers it after the row is gone. */
+export function useFinishedSave(bookmarkId: string, completed: boolean): boolean {
+  const dispatch = useAppDispatch();
+  const ownerEpoch = useAppSelector((state) => state.home.ownerEpoch);
+  const known = useAppSelector((state) => bookmarkId in state.home.finished);
+  React.useEffect(() => {
+    if (completed && !known) dispatch(saveFinished({ ownerEpoch, id: bookmarkId, sequence: nextHomeSequence() }));
+  }, [bookmarkId, completed, dispatch, known, ownerEpoch]);
+  return known;
+}
 
 export interface SavingRowProps {
   /** Detail route once the save has landed, the source URL before. */

@@ -24,8 +24,8 @@ const STRIP = cn(
   "snap-x snap-mandatory scroll-px-1 rounded-lg",
   "max-[640px]:-mx-4 max-[640px]:scroll-px-4 max-[640px]:px-4",
 );
-const RECENT_WIDTHS = "auto-cols-[68%] [@container_(min-width:36rem)_and_(max-width:42.49rem)]:auto-cols-[38%] [@container_(min-width:42.5rem)]:auto-cols-[calc((100%-24px)/3)]";
-const TOPIC_WIDTHS = "auto-cols-[80%] [@container_(min-width:36rem)]:auto-cols-[45%]";
+const RECENT_WIDTHS = "auto-cols-[68%] [@container_(max-width:18rem)]:auto-cols-[88%] [@container_(min-width:36rem)_and_(max-width:42.49rem)]:auto-cols-[38%] [@container_(min-width:42.5rem)]:auto-cols-[calc((100%-24px)/3)]";
+const TOPIC_WIDTHS = "auto-cols-[80%] [@container_(max-width:18rem)]:auto-cols-[88%] [@container_(min-width:36rem)]:auto-cols-[45%]";
 
 /** The source's first letter on its identity colour, seeded like every favicon chip. */
 export function SourceInitial({ entry, className }: { entry: HomeBookmarkEntry; className?: string }) {
@@ -76,11 +76,11 @@ function RecentTile({ entry }: { entry: HomeBookmarkEntry }) {
   return (
     <Link
       href={entry.href!}
-      className={cn(TILE, "bg-bg-subtle", hero.src ? "grid grid-cols-[minmax(0,1fr)_32%] items-center gap-2.5" : "flex flex-col gap-2.5")}
+      className={cn(TILE, "bg-bg-subtle", hero.src ? "grid grid-cols-[minmax(0,1fr)_32%] items-center gap-2.5 [@container_(max-width:18rem)]:grid-cols-1" : "flex flex-col gap-2.5")}
     >
       <span className="flex min-w-0 flex-col gap-2.5">
         <Byline entry={entry} initial={!hero.src} />
-        <span className={cn(TILE_TITLE, "line-clamp-3 text-[1.0625rem] leading-[1.3]")}>{entry.title}</span>
+        <span className={cn(TILE_TITLE, "line-clamp-3 text-[1.0625rem] leading-[1.3] [@container_(max-width:18rem)]:line-clamp-none")}>{entry.title}</span>
       </span>
       {hero.src ? <HomeHero src={hero.src} onFail={hero.fail} className="aspect-square" /> : null}
     </Link>
@@ -93,7 +93,7 @@ function TopicTile({ entry }: { entry: HomeBookmarkEntry }) {
   const preview = text.kind === "cosmic" || text.kind === "publisher" ? text.preview.first : undefined;
   return (
     <Link href={entry.href!} className={cn(TILE, "block bg-bg")}>
-      {hero.src ? <HomeHero src={hero.src} onFail={hero.fail} className="float-right mb-2 ml-3 aspect-square w-[30%]" /> : null}
+      {hero.src ? <HomeHero src={hero.src} onFail={hero.fail} className="float-right mb-2 ml-3 aspect-square w-[30%] [@container_(max-width:18rem)]:float-none [@container_(max-width:18rem)]:ml-0 [@container_(max-width:18rem)]:w-full" /> : null}
       <Byline entry={entry} initial={!hero.src} />
       <span className={cn(TILE_TITLE, "mt-2.5 block text-xl leading-[1.2] tracking-[-.01em]")}>{entry.title}</span>{" "}
       {entry.opener ?? preview ? (
@@ -154,7 +154,7 @@ export function HomeShelf({ section, cards }: { section: HomeSectionEntry; cards
       aria-label={`${direction > 0 ? "Next" : "Previous"} in ${section.title}`}
       disabled={direction > 0 ? ends.end : ends.start}
       onClick={() => step(direction)}
-      className="size-9 rounded-pill bg-bg-subtle [@media(pointer:coarse)]:size-11"
+      className="size-9 !rounded-pill bg-bg-subtle [@media(pointer:coarse)]:size-11"
     >
       {direction > 0 ? <ChevronRight aria-hidden="true" /> : <ChevronLeft aria-hidden="true" />}
     </Button>
