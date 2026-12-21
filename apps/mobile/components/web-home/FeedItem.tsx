@@ -1,7 +1,7 @@
 import React, { useContext, useEffect, useRef, useState } from "react";
 import { HomeFeedFixtureContext } from "@/hooks/HomeFeedFixtureContext";
-import { Image, Linking, Pressable, Share, Text, View } from "react-native";
-import { ChevronDown, ChevronUp, Heart, MessageCircle, Bookmark as SaveIcon, Share as ShareIcon, MoreHorizontal, Lock } from "lucide-react-native";
+import { Image, Linking, Pressable, Share, Text, View, type TextStyle } from "react-native";
+import { ArrowUpRight, ChevronDown, ChevronUp, Heart, MessageCircle, Bookmark as SaveIcon, Share as ShareIcon, MoreHorizontal, Lock } from "lucide-react-native";
 import type { FeedItem as FeedEntry } from "@cosmic-dolphin/api-client";
 import { useRouter } from "expo-router";
 import { radius } from "@/constants/theme";
@@ -13,7 +13,8 @@ import { SwipeableCard } from "@/components/SwipeableCard";
 import { openOriginal } from "@/components/BookmarkFailure";
 import { Action, Copy } from "./Primitives";
 import { homeRow, identitySlot, socialCount, type HomeHeart, type HomeRow } from "./data";
-import { useWebTheme, webSansFont, webText } from "./theme";
+import { Hero, useHero } from "./Hero";
+import { useWebTheme, webSansFont, webSerifFont, webText } from "./theme";
 
 export function Favicon({ domain, uri }: { domain: string; uri?: string }) {
   const { colors } = useWebTheme();
@@ -33,36 +34,64 @@ function Dot() {
 
 const TARGET = { minHeight: 44, minWidth: 44 } as const;
 
+export function SourceInitial({ label, small }: { label: string; small?: boolean }) {
+  const { colors } = useWebTheme();
+  const palette = colors as unknown as Record<string, string>;
+  const slot = identitySlot(label);
+  const size = small ? 20 : 24;
+  return <View accessible={false} style={{ width: size, height: size, flexShrink: 0, borderRadius: radius.pill, alignItems: "center", justifyContent: "center", backgroundColor: palette[`id${slot}Bg`] }}>
+    <Text accessible={false} allowFontScaling={false} style={{ fontFamily: webSerifFont(13, 600), fontSize: 13, lineHeight: 16, color: palette[`id${slot}`] }}>{Array.from(label)[0]?.toUpperCase()}</Text>
+  </View>;
+}
+
 function SourceLine({ row }: { row: HomeRow }) {
   const { colors } = useWebTheme();
   const label = [webText("meta"), { fontFamily: webSansFont(500), lineHeight: 24, color: colors.fgSecondary }];
   return <View style={{ minHeight: 24, marginBottom: -4, flexDirection: "row", alignItems: "center", gap: 8 }}>
+    <SourceInitial label={row.source.label} />
     {row.source.url ? <Pressable accessibilityRole="link" accessibilityLabel={`Open original source: ${row.source.label}`} onPress={() => openOriginal(row.source.url!)}
-      style={{ flexShrink: 1, ...TARGET, marginTop: -12, paddingTop: 12, justifyContent: "center" }}>
-      <Text maxFontSizeMultiplier={32 / 24} style={label}>{row.source.label}</Text>
+      style={{ flexShrink: 1, ...TARGET, marginVertical: -10, flexDirection: "row", alignItems: "center", gap: 3 }}>
+      <Text maxFontSizeMultiplier={32 / 24} style={[label, { flexShrink: 1 }]}>{row.source.label}</Text>
+      <ArrowUpRight size={12} strokeWidth={1.7} color={colors.fgTertiary} />
     </Pressable> : <Text maxFontSizeMultiplier={32 / 24} style={[label, { flexShrink: 1 }]}>{row.source.label}</Text>}
     {row.age ? <><Dot /><Text numberOfLines={1} maxFontSizeMultiplier={32 / 24} style={[webText("meta"), { flexShrink: 0, lineHeight: 24, color: colors.fgTertiary }]}>{row.age}</Text></> : null}
   </View>;
 }
 
-function Brief({ row, expanded }: { row: HomeRow; expanded: boolean }) {
+const PUBLISHER_LABEL = "Page description";
+
+/** The pair's opener, or the labelled first sentence of the original text. */
+export function OpenerText({ row, style, lines }: { row: HomeRow; style?: TextStyle; lines?: number }) {
   const { colors } = useWebTheme();
-  const text = row.text;
+  const { text, opener } = row;
+  const preview = text.kind === "cosmic" || text.kind === "publisher" ? text.preview.first : undefined;
+  if (!opener && !preview) return null;
+  return <Text numberOfLines={lines} style={[webText("body"), { color: colors.fgSecondary }, style]}>
+    {!opener && text.kind === "publisher" ? <Text style={[webText("meta"), { fontFamily: webSansFont(500), color: colors.fgTertiary }]}>{`${PUBLISHER_LABEL} · `}</Text> : null}
+    {opener ?? preview}
+  </Text>;
+}
+
+function Opener({ row }: { row: HomeRow }) {
+  const { colors } = useWebTheme();
+  const { kind } = row.text;
   const note = { backgroundColor: colors.bgSubtle, borderColor: colors.border, borderWidth: 1, borderRadius: radius.md, paddingHorizontal: 12, paddingVertical: 10 };
-  if (text.kind === "cosmic" || text.kind === "publisher") {
-    const shown = expanded ? text.preview.full : text.preview.first;
-    return <Text style={[webText("body"), { color: text.kind === "cosmic" ? colors.fg : colors.fgSecondary }]}>
-      {text.kind === "publisher" ? <Text style={[webText("meta"), { fontFamily: webSansFont(500), color: colors.fgTertiary }]}>Page description · </Text> : null}
-      {shown}
-    </Text>;
-  }
-  if (text.kind === "private") return <View style={[note, { flexDirection: "row", gap: 8 }]}><Lock size={14} strokeWidth={1.7} color={colors.warning} style={{ marginTop: 1 }} />
+  if (kind === "private") return <View style={[note, { flexDirection: "row", gap: 8 }]}><Lock size={14} strokeWidth={1.7} color={colors.warning} style={{ marginTop: 1 }} />
     <Copy style={{ flex: 1, fontSize: 13, lineHeight: 19.5 }}><Text style={{ fontFamily: "InterMedium", color: colors.fg }}>Private link.</Text>{" Cosmic couldn't read this page. Your title is shown."}</Copy></View>;
-  if (text.kind === "failed") return <View accessibilityRole="text" style={[note, { gap: 8, alignItems: "flex-start" }]}>
+  if (kind === "failed") return <View accessibilityRole="text" style={[note, { gap: 8, alignItems: "flex-start" }]}>
     <Copy style={{ fontSize: 13, lineHeight: 19.5 }}><Text style={{ fontFamily: "InterMedium", color: colors.fg }}>{"Cosmic couldn't read this page."}</Text>{" Your link is safe. Open the original, or open the bookmark to paste its text."}</Copy>
     {row.source.url ? <Action label="Open original" onPress={() => openOriginal(row.source.url!)} style={{ ...TARGET, borderWidth: 1, borderColor: colors.borderStrong, backgroundColor: colors.bgPanel }} hitSlop={0}>Open original</Action> : null}
   </View>;
-  return null;
+  return <OpenerText row={row} />;
+}
+
+/** The original text, whole, in place of the opener. */
+function OriginalText({ label, full }: { label: string; full: string }) {
+  const { colors } = useWebTheme();
+  return <View style={{ gap: 4, paddingHorizontal: 16, paddingVertical: 14, borderRadius: radius.md, backgroundColor: colors.bgSubtle }}>
+    <Copy role="meta" style={{ fontFamily: "InterSemibold" }}>{label}</Copy>
+    <Text style={[webText("reader"), { color: colors.fg }]}>{full}</Text>
+  </View>;
 }
 
 function Attribution({ actor }: { actor: NonNullable<HomeRow["actor"]> }) {
@@ -86,7 +115,9 @@ export function HeartAction({ heart, title, offline, onLike }: { heart: HomeHear
 
 export interface HomeRowState { heart: HomeHeart; expanded: boolean; onToggle: () => void; onLike: () => void }
 
-export function NativeFeedItem({ item, actions = {}, offline = false, onError, onComment, heart, expanded = false, onToggle, onLike }: {
+export function NativeFeedItem({ item, actions = {}, offline = false, onError, onComment, heart, expanded = false, onToggle, onLike, onOpen, openRef }: {
+  /** Called before the story or digest opens, so Home can come back to it. */
+  onOpen?: () => void; openRef?: React.Ref<View>;
   onComment?: () => void; item: FeedEntry; actions?: FeedCardActions; offline?: boolean; onError: (message: string) => void;
 } & Partial<HomeRowState> & Pick<HomeRowState, "heart" | "onLike">) {
   const { colors } = useWebTheme();
@@ -98,8 +129,9 @@ export function NativeFeedItem({ item, actions = {}, offline = false, onError, o
   const [saving, setSaving] = useState(false);
   const alive = useRef(true);
   useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
-  if (item.digest) return <NativeDigest item={item} heart={heart} offline={offline} onLike={onLike} onMore={actions.more} onOpen={() => router.push({ pathname: "/topic", params: { id: `digest:${item.digest!.id}` } })} />;
   const row = homeRow(item, __DEV__ ? fixture?.now : undefined);
+  const hero = useHero(row?.image);
+  if (item.digest) return <NativeDigest item={item} heart={heart} offline={offline} onLike={onLike} onMore={actions.more} openRef={openRef} onOpen={() => { onOpen?.(); router.push({ pathname: "/topic", params: { id: `digest:${item.digest!.id}` } }); }} />;
   if (!bookmark || !row) return null;
   const share = async () => {
     if (!user || !row.shareUrl) return;
@@ -114,32 +146,37 @@ export function NativeFeedItem({ item, actions = {}, offline = false, onError, o
     finally { if (alive.current) setSaving(false); }
   };
   const canOpen = row.opens !== "unavailable";
-  const open = () => { if (canOpen) router.push(bookmarkRoute(item)); };
-  const expandable = (row.text.kind === "cosmic" || row.text.kind === "publisher") && row.text.preview.more;
+  const open = () => { if (canOpen) { onOpen?.(); router.push(bookmarkRoute(item)); } };
+  const original = row.text.kind === "cosmic" || row.text.kind === "publisher" ? row.text.preview : undefined;
+  const expandable = !!original && (!!row.opener || original.more);
+  const opened = expandable && expanded;
+  const toggleName = opened ? "Less" : row.text.kind === "publisher" ? "Description" : "Brief";
   const unread = row.text.kind === "failed" || row.text.kind === "private";
   const own = row.own;
   return <SwipeableCard id={bookmark.id} done={own ? actions.done : undefined} tonight={own ? actions.tonight : undefined}>
-    <View testID={`feed-card-${bookmark.id}`} style={{ marginHorizontal: -12, paddingHorizontal: 12, paddingTop: 12, paddingBottom: 4, gap: 4, borderBottomWidth: 1, borderColor: colors.border }}>
+    <View testID={`feed-card-${bookmark.id}`} style={{ marginHorizontal: -12, paddingHorizontal: 12, paddingTop: 20, paddingBottom: 8, gap: 8, borderBottomWidth: 1, borderColor: colors.border }}>
       <SourceLine row={row} />
-      <View style={{ gap: 4 }}>
-        <Pressable onPress={canOpen ? open : undefined} disabled={!canOpen} onLongPress={actions.more} accessibilityRole={canOpen ? "button" : "header"} accessibilityLabel={canOpen ? `Open ${row.title}` : row.title}
+      <View style={{ gap: 8 }}>
+        <Pressable ref={openRef} onPress={canOpen ? open : undefined} disabled={!canOpen} onLongPress={actions.more} accessibilityRole={canOpen ? "button" : "header"} accessibilityLabel={canOpen ? `Open ${row.title}` : row.title}
           accessibilityActions={own ? [{ name: "done", label: "Mark done" }, { name: "later", label: "Later" }, { name: "more", label: "More actions" }] : [{ name: "more", label: "More actions" }]}
           onAccessibilityAction={event => { const name = event.nativeEvent.actionName; if (own && name === "done") actions.done?.(); else if (own && name === "later") actions.later?.(); else if (name === "more") actions.more?.(); }}
           style={{ minHeight: 44, justifyContent: "center" }}>
-          <Text style={[webText("title2"), { color: colors.fg }]}>{row.title}</Text>
+          <Text style={[webText("lead"), { color: colors.fg }]}>{row.title}</Text>
         </Pressable>
-        <Brief row={row} expanded={expanded} />
+        {opened ? null : <Opener row={row} />}
       </View>
       {row.actor ? <Attribution actor={row.actor} /> : null}
+      {hero.uri ? <Hero uri={hero.uri} onFail={hero.fail} /> : null}
+      {opened ? <OriginalText label={row.text.kind === "publisher" ? PUBLISHER_LABEL : "Cosmic Brief"} full={original!.full} /> : null}
       <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "flex-start", columnGap: 8, rowGap: 4, marginHorizontal: -8 }}>
-        {expandable ? <Action label={`${expanded ? "Collapse" : "Expand"} ${row.text.kind === "publisher" ? "page description" : "brief"}: ${row.title}`} expanded={expanded} onPress={onToggle} style={TARGET} hitSlop={0}>
+        {expandable ? <Action label={`${toggleName}: ${row.title}`} expanded={opened} onPress={onToggle} style={TARGET} hitSlop={0}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
-            <Text maxFontSizeMultiplier={1.3} style={{ fontFamily: "InterMedium", fontSize: 12.5, lineHeight: 12.5, color: colors.fgSecondary }}>{expanded ? "Collapse" : "Expand"}</Text>
-            {expanded ? <ChevronUp size={14} strokeWidth={1.7} color={colors.fgSecondary} /> : <ChevronDown size={14} strokeWidth={1.7} color={colors.fgSecondary} />}
+            <Text maxFontSizeMultiplier={1.3} style={{ fontFamily: "InterSemibold", fontSize: 12.5, lineHeight: 12.5, color: colors.accent }}>{toggleName}</Text>
+            {opened ? <ChevronUp size={14} strokeWidth={1.7} color={colors.accent} /> : <ChevronDown size={14} strokeWidth={1.7} color={colors.accent} />}
           </View>
         </Action> : null}
         <View style={{ flexDirection: "row", alignItems: "flex-end", gap: 4, flexGrow: 1, flexShrink: 1, minWidth: 0 }}>
-          {unread ? <View style={{ flex: 1 }} /> : <View style={{ flex: 1, flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 2 }}>
+          {unread ? <View style={{ flex: 1 }} /> : <View style={{ flex: 1, flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "flex-end", gap: 2 }}>
             <HeartAction heart={heart} title={row.title} offline={offline} onLike={onLike} />
             <Action label={`Comments on ${row.title}`} icon={MessageCircle} onPress={onComment ?? open} style={TARGET} hitSlop={0}>{row.commentCount ? socialCount(row.commentCount) : null}</Action>
             {own ? null : <Action label={saved ? "Saved" : "Save"} icon={SaveIcon} selected={saved} disabled={offline || saved || saving} onPress={save} style={TARGET} hitSlop={0}>{saved ? "Saved" : "Save"}</Action>}
@@ -152,13 +189,13 @@ export function NativeFeedItem({ item, actions = {}, offline = false, onError, o
   </SwipeableCard>;
 }
 
-function NativeDigest({ item, heart, onLike, onOpen, offline, onMore }: { item: FeedEntry; heart: HomeHeart; onLike: () => void; onOpen: () => void; offline: boolean; onMore?: () => void }) {
+function NativeDigest({ item, heart, onLike, onOpen, offline, onMore, openRef }: { openRef?: React.Ref<View>; item: FeedEntry; heart: HomeHeart; onLike: () => void; onOpen: () => void; offline: boolean; onMore?: () => void }) {
   const { colors } = useWebTheme();
   const router = useRouter();
   const digest = item.digest!;
   return <View testID={`feed-digest-${digest.id}`} style={{ marginVertical: 16, padding: 20, borderWidth: 1, borderRadius: radius.md, borderColor: colors.border, backgroundColor: colors.bgPanel }}>
     <Copy style={{ fontFamily: "InterSemibold", fontSize: 12.5, lineHeight: 17.5, marginBottom: 2 }}>This week in your library</Copy>
-    <Pressable accessibilityRole="button" accessibilityLabel={`Open digest: ${digest.title}`} onPress={onOpen} onLongPress={onMore} style={{ minHeight: 44, justifyContent: "center", marginBottom: 4 }}>
+    <Pressable ref={openRef} accessibilityRole="button" accessibilityLabel={`Open digest: ${digest.title}`} onPress={onOpen} onLongPress={onMore} style={{ minHeight: 44, justifyContent: "center", marginBottom: 4 }}>
       <Text style={[webText("title2"), { color: colors.fg }]}>{digest.title}</Text>
     </Pressable>
     <Copy style={{ fontSize: 14, lineHeight: 22.4 }}>{digest.summary}</Copy>

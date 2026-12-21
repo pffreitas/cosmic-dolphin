@@ -64,10 +64,15 @@ export type HomeText =
 
 export type HomeLikeRead = { known: false; count: number } | { known: true; liked: boolean; count: number };
 
-/** A Home bookmark row: docs/specs/2026-11-27-headline-brief-home.md §8.4. No image field exists. */
+/** A Home story or tile: docs/specs/2026-12-20-home-feed.md §8.4. */
 export interface HomeRow {
   key: string;
+  /** The generated headline when the server sent a pair, else the stored title. */
   title: string;
+  /** The pair's second half. Without it the card shows `text`'s preview. */
+  opener?: string;
+  /** The server's hero. The client never picks another one. */
+  image?: string;
   source: { label: string; url?: string };
   age?: string;
   text: HomeText;
@@ -100,8 +105,10 @@ export function homeRow(item: FeedItem, now?: Date): HomeRow | undefined {
   const actor = item.actor && !own ? { name: item.actor.name?.trim() || `@${item.actor.handle}`, handle: item.actor.handle, pictureUrl: item.actor.pictureUrl, action: item.type === "reshare" ? "reshared" as const : "shared" as const } : undefined;
   return {
     key: `bookmark:${bookmark.id}`,
-    title: bookmark.title?.trim() || domain || "Untitled",
-    source: { label: domain || bookmark.sourceUrl, url: originalUrl(bookmark.sourceUrl) },
+    title: item.lead?.headline || bookmark.title?.trim() || domain || "Untitled",
+    opener: item.lead?.opener,
+    image: item.image,
+    source: { label: bookmark.metadata?.openGraph?.siteName?.trim() || domain || bookmark.sourceUrl, url: originalUrl(bookmark.sourceUrl) },
     age: relativeTime(bookmark.createdAt, now),
     text, actor, own,
     like: bookmark.isLikedByCurrentUser === undefined ? { known: false, count: bookmark.likeCount ?? 0 } : { known: true, liked: bookmark.isLikedByCurrentUser, count: bookmark.likeCount ?? 0 },
