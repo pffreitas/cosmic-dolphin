@@ -1,13 +1,9 @@
 import type { Bookmark as BookmarkRow } from "../database/schema";
 import type { FeedItem, FeedItemType, HomeLead } from "../types";
+import { SUMMARY_LIMITS } from "./bookmark.processor.prompt";
 import { mapDatabaseRowToBookmark, stripPrivateCaptureFields } from "./bookmark.service";
 
 /** Home's generated copy and hero image - docs/specs/2026-12-20-home-feed.md §8.4. */
-
-export const HOME_LEAD_LIMITS = {
-  headline: { target: 60, cap: 80 },
-  opener: { target: 140, cap: 160 },
-} as const;
 
 /** What `scraped_url_contents.images` holds for one save. */
 export type PageImages = { url: string }[] | null | undefined;
@@ -17,7 +13,7 @@ export function parseHomeLead(raw: { headline?: string; opener?: string }): Home
   const headline = raw.headline?.trim() ?? "";
   const opener = raw.opener?.trim() ?? "";
   const fits = (text: string, cap: number) => text !== "" && [...text].length <= cap;
-  return fits(headline, HOME_LEAD_LIMITS.headline.cap) && fits(opener, HOME_LEAD_LIMITS.opener.cap)
+  return fits(headline, SUMMARY_LIMITS.headline.cap) && fits(opener, SUMMARY_LIMITS.opener.cap)
     ? { headline, opener }
     : null;
 }

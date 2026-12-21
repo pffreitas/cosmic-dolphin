@@ -14,7 +14,7 @@ describe("summary prompt v2", () => {
         briefOnly,
         linked: kind === "link_post" ? { url: "https://example.com/ar", status: "used", title: "تخزين الطاقة" } : undefined,
       });
-      expect(prompt).toContain("Write all generated prose in English, regardless of the source language: title, brief, key points, overview, section headings and section bodies.");
+      expect(prompt).toContain("Write all generated prose in English, regardless of the source language: title, brief, key points, overview, section headings, section bodies, headline and opener.");
       expect(prompt).toContain("Preserve proper names and direct quotes where appropriate");
       expect(prompt).toContain("Preserve caveats, uncertainty and attribution");
       expect(prompt).toContain(JSON.stringify(content));
@@ -71,10 +71,27 @@ describe("summary prompt v2", () => {
   });
 
   it("asks both schemas for a title", () => {
-    const record = { contentStatus: "ok", unusableReason: null, title: "On bottlenecks", brief: "B", overview: "", keyPoints: [], sections: [] };
+    const record = { contentStatus: "ok", unusableReason: null, title: "On bottlenecks", brief: "B", overview: "", keyPoints: [], sections: [], headline: "", opener: "" };
     expect(SUMMARY_SCHEMA.parse(record).title).toBe("On bottlenecks");
     expect(BRIEF_ONLY_SCHEMA.parse(record).title).toBe("On bottlenecks");
     const { title: _title, ...untitled } = record;
     expect(BRIEF_ONLY_SCHEMA.safeParse(untitled).success).toBe(false);
+  });
+
+  it.each([false, true])("asks for Home's pair with its limits, question rule and attribution (brief only: %s)", (briefOnly) => {
+    for (const kind of ["article", "youtube", "tweet", "link_post"] as const) {
+      const prompt = buildSummarisePrompt({ ...base, kind, briefOnly });
+      expect(prompt).toContain("Aim for 60 characters or fewer; never more than 80");
+      expect(prompt).toContain("Aim for 140 characters or fewer; never more than 160");
+      expect(prompt).toContain("a question only when the opener answers it");
+      expect(prompt).toContain("a detail the headline leaves out");
+      expect(prompt).toMatch(/opinion, a disputed claim or .* name /);
+      expect(prompt).toContain("Keep every qualification");
+    }
+  });
+
+  it("asks both schemas for the pair after every existing field, so it cannot steer them", () => {
+    for (const schema of [SUMMARY_SCHEMA, BRIEF_ONLY_SCHEMA])
+      expect(Object.keys(schema.shape).slice(-2)).toEqual(["headline", "opener"]);
   });
 });

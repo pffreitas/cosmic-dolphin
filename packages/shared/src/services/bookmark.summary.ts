@@ -11,6 +11,9 @@ export const SUMMARY_SCHEMA = z.object({
   overview: z.string(),
   keyPoints: z.array(z.string()),
   sections: z.array(z.object({ heading: z.string(), body: z.string() })),
+  // Last, because fields are generated in order: Home's copy cannot steer the summary.
+  headline: z.string(),
+  opener: z.string(),
 });
 
 export const BRIEF_ONLY_SCHEMA = SUMMARY_SCHEMA.pick({
@@ -19,6 +22,8 @@ export const BRIEF_ONLY_SCHEMA = SUMMARY_SCHEMA.pick({
   title: true,
   brief: true,
   keyPoints: true,
+  headline: true,
+  opener: true,
 });
 
 export type SummaryRecord = z.infer<typeof SUMMARY_SCHEMA>;

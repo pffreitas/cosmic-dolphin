@@ -2,6 +2,7 @@ import type { CaptureFields, PublicBookmark } from "../types";
 import {
   Bookmark,
   BookmarkMetadata,
+  HomeLead,
   ScrapedUrlContents,
   SearchBookmarksQuery,
   ShareBookmarkResponse,
@@ -78,9 +79,12 @@ export interface ReprocessOutcome {
 
 export type OwnerBookmarkUpdate = Pick<Partial<Bookmark>, "title" | "isArchived" | "cosmicTags" | "cosmicSummary" | "userNote" | "laterUntil">;
 
+/** A bookmark write. `homeLead` is stored but is never part of a `Bookmark`. */
+export type BookmarkWrite = Partial<Bookmark> & { homeLead?: HomeLead | null };
+
 export interface BookmarkService {
   captureSearchWriterFence(id: string, expectedOwner?: string, expectedSourceUrl?: string): Promise<SearchWriterFence>;
-  finalizeSearchWriter(id: string, fence: SearchWriterFence, data: Partial<Bookmark>, outcome: { status:"processing" | "completed" | "failed"; message?:string }, within?: (trx:Kysely<Database>) => Promise<void>): Promise<SearchWriterOutcome>;
+  finalizeSearchWriter(id: string, fence: SearchWriterFence, data: BookmarkWrite, outcome: { status:"processing" | "completed" | "failed"; message?:string }, within?: (trx:Kysely<Database>) => Promise<void>): Promise<SearchWriterOutcome>;
   findByUserAndUrl(userId: string, sourceUrl: string): Promise<Bookmark | null>;
   updateByOwner(id: string, userId: string, data: OwnerBookmarkUpdate): Promise<Bookmark>;
   mergeCapture(id: string, userId: string, note?: string, laterUntil?: Date | null): Promise<Bookmark>;
@@ -655,7 +659,7 @@ export class BookmarkServiceImpl implements BookmarkService {
     return this.mapDatabaseToBookmark(bookmark);
   }
 
-  private toUpdate(data: Partial<Bookmark>): BookmarkUpdate {
+  private toUpdate(data: BookmarkWrite): BookmarkUpdate {
     const updateData: Omit<
       BookmarkUpdate,
       "collection_id" | "filing_source"
@@ -672,6 +676,10 @@ export class BookmarkServiceImpl implements BookmarkService {
       updateData.cosmic_brief_summary = data.cosmicBriefSummary;
     if (data.cosmicKeyPoints !== undefined)
       updateData.cosmic_key_points = data.cosmicKeyPoints;
+    if (data.homeLead !== undefined) {
+      updateData.home_headline = data.homeLead?.headline ?? null;
+      updateData.home_opener = data.homeLead?.opener ?? null;
+    }
     if (data.cosmicTags !== undefined) updateData.cosmic_tags = data.cosmicTags;
     if (data.cosmicImages !== undefined)
       updateData.cosmic_images = data.cosmicImages;
@@ -686,7 +694,7 @@ export class BookmarkServiceImpl implements BookmarkService {
   }
 
   captureSearchWriterFence(id: string, expectedOwner?: string, expectedSourceUrl?: string) { return this.bookmarkRepository.captureSearchWriterFence(id,expectedOwner,expectedSourceUrl); }
-  finalizeSearchWriter(id: string, fence: SearchWriterFence, data: Partial<Bookmark>, outcome: { status:"processing" | "completed" | "failed"; message?:string }, within?: (trx:Kysely<Database>) => Promise<void>): Promise<SearchWriterOutcome> {
+  finalizeSearchWriter(id: string, fence: SearchWriterFence, data: BookmarkWrite, outcome: { status:"processing" | "completed" | "failed"; message?:string }, within?: (trx:Kysely<Database>) => Promise<void>): Promise<SearchWriterOutcome> {
     return this.bookmarkRepository.finalizeSearchWriter(id,fence,this.toUpdate(data),{
       processing_status:outcome.status,
       processing_error:outcome.status === "failed" ? outcome.message ?? "Unknown error" : null,
