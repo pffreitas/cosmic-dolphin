@@ -46,6 +46,7 @@ import { useTheme } from "@/hooks/useTheme";
 import { textStyle } from "@/constants/fonts";
 import { motion, radius, space } from "@/constants/theme";
 import { AppShell } from "@/components/AppShell";
+import { FloatingNavigation } from "@/components/web-home/FloatingNavigation";
 import { SearchHeader } from "@/components/search/SearchHeader";
 import {
   activeFilterChips,
@@ -61,6 +62,7 @@ import { SearchSheets } from "@/components/search/SearchSheets";
 import {
   SearchAnswer,
   ASK_DOCK_SPACE,
+  askDockShown,
   SearchAskDock,
 } from "@/components/search/SearchAnswer";
 import {
@@ -286,6 +288,8 @@ function SearchRoute({ prefill, from }: { prefill?: string; from?: string }) {
       },
     );
     const unsubscribe = navigation.addListener("beforeRemove", (event) => {
+      // The floating menu closes every screen at once. Only a step back stops here.
+      if (event.data.action.type === "POP_TO_TOP") return;
       if (keyboard.current || modalVisible) {
         event.preventDefault();
         consumeBack();
@@ -315,6 +319,8 @@ function SearchRoute({ prefill, from }: { prefill?: string; from?: string }) {
     !changedDraft &&
     state.capabilities?.ask === "ready" &&
     !activeAsk;
+  const menuBottom =
+    space.s4 + (askDockShown(state, canAsk) ? ASK_DOCK_SPACE : 0);
   const filterCount = activeFilterChips(state.scope, state.facets).length;
   const hasMore =
     state.page?.hasMore ||
@@ -547,7 +553,7 @@ function SearchRoute({ prefill, from }: { prefill?: string; from?: string }) {
                 style={{
                   gap: space.s3,
                   paddingTop: space.s5,
-                  paddingBottom: state.hits.length ? ASK_DOCK_SPACE : space.s5,
+                  paddingBottom: menuBottom + space.s7 + space.s4,
                 }}
               >
                 {state.phase === "ready" && state.hits.length ? (
@@ -593,6 +599,7 @@ function SearchRoute({ prefill, from }: { prefill?: string; from?: string }) {
             onShowAnswer={() => setShowAnswer(true)}
           />
         </Animated.View>
+        <FloatingNavigation homeActive={false} bottom={menuBottom} />
       </KeyboardAvoidingView>
       <SearchSheets
         answer={answerVisible ? <SearchAnswer canAsk={canAsk} /> : undefined}

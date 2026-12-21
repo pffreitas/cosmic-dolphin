@@ -40,6 +40,9 @@ jest.mock("@/hooks/useTheme", () => ({
   useTheme: () => ({ colors: mockColors.light, scheme: "light" }),
 }));
 jest.mock("@/hooks/useReducedMotion", () => ({ useReducedMotion: () => true }));
+jest.mock("@/components/web-home/FloatingNavigation", () => ({
+  FloatingNavigation: () => null,
+}));
 const mockPush = jest.fn(),
   mockBack = jest.fn(),
   mockReplace = jest.fn(),

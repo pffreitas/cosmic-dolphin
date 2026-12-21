@@ -18,7 +18,7 @@ export function AppShell({
   contained = false,
 }: {
   children: React.ReactNode;
-  /** Set on the pages that show the mark instead of Back. */
+  /** Names the page for Search. Home shows the mark instead of Back. */
   place?: HeaderPlace;
   backLabel?: string;
   title?: string;

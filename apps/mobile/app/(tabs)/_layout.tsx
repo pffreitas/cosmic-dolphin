@@ -1,10 +1,15 @@
-import { Tabs } from "expo-router";
+import { useRoute } from "@react-navigation/native";
+import { Tabs, useNavigation } from "expo-router";
 import React from "react";
 import { FloatingNavigation } from "@/components/web-home/FloatingNavigation";
 
 export default function TabLayout() {
+  const route = useRoute();
+  const opened = useNavigation().getState()?.routes[0]?.key !== route.key;
   return (
     <Tabs
+      // Tabs pushed over a save lead back to it, not to a second Home.
+      backBehavior={opened ? "none" : "firstRoute"}
       tabBar={props => props.state.routes[props.state.index].name === "index" ? null : <FloatingNavigation homeActive={false} />}
       screenOptions={{ headerShown: false }}
     >

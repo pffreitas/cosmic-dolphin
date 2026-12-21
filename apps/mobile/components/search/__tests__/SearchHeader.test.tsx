@@ -117,8 +117,8 @@ it.each([
   expect(view.getByLabelText(label)).toBeTruthy();
 });
 
-it("keeps Back in view when the previous page already showed it", () => {
-  const view = render(<Harness initial={0} from="page" />);
+it.each(["library", "page"])("keeps Back in view when %s already showed it", (from) => {
+  const view = render(<Harness initial={0} from={from} />);
   expect(view.getByTestId("search-back")).toHaveStyle({ opacity: 1 });
   expect(view.queryByTestId("search-mark")).toBeNull();
 });
