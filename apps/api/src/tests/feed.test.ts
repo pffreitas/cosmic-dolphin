@@ -7,6 +7,7 @@ import {
   FeedRankingServiceImpl,
   HomeSectionsServiceImpl,
   applyAuthorDiversity,
+  mapDatabaseRowToBookmark,
   mergeFeedRankingConfig,
   seenDecayMultiplier,
   socialProofScore,
@@ -213,6 +214,13 @@ class FakeFeedRepository implements FeedRepository {
 
   async findPending(_userId: string, limit: number): Promise<BookmarkRow[]> {
     return this.pending.slice(0, limit);
+  }
+
+  topicCandidates: { id: string; tags: string[] | null }[] = [];
+  topicError?: Error;
+  async findTopicCandidates() {
+    if (this.topicError) throw this.topicError;
+    return this.topicCandidates;
   }
 
   recentSaves: BookmarkRow[] = [];
@@ -1794,11 +1802,12 @@ describe("GET /feed/sections", () => {
   async function serve(
     homeSections: HomeSectionsService,
     authenticate: Parameters<typeof registerFeedRoutes>[2] = signedIn,
+    feed = new FakeFeedRepository(),
   ) {
     const { default: Fastify } = await import("fastify");
     const logs: { msg: string; kind?: string; errorMessage?: string }[] = [];
     const app = Fastify({ logger: { stream: { write: (line: string) => logs.push(JSON.parse(line)) } } });
-    await registerFeedRoutes(app, { feed: makeService(new FakeFeedRepository()), homeSections }, authenticate, false);
+    await registerFeedRoutes(app, { feed: makeService(feed), homeSections }, authenticate, false);
     const address = await app.listen({ port: 0, host: "127.0.0.1" });
     return { app, address, logs };
   }
@@ -1866,22 +1875,117 @@ describe("GET /feed/sections", () => {
   });
 
   it("serves the sections that loaded and logs a dropped one by kind", async () => {
-    const service = new HomeSectionsServiceImpl(new FakeFeedRepository(), [
-      { kind: "recent_saves", title: "Broken shelf", load: async () => { throw new Error("shelf query failed"); } },
-      { kind: "recent_saves", title: "Working shelf", load: async () => [{ type: "own_save" }] },
-    ]);
-    const { app, address, logs } = await serve(service);
+    const repository = new FakeFeedRepository();
+    repository.recentSaves = [bookmarkRow({ id: "newest" })];
+    repository.topicError = new Error("shelf query failed");
+    const { app, address, logs } = await serve(new HomeSectionsServiceImpl(repository));
     try {
-      const response = await fetch(`${address}/feed/sections`);
+      const response = await fetch(`${address}/feed/sections?include=topics`);
       expect(response.status).toBe(200);
       const body = await response.json() as { sections: { title: string }[] };
-      expect(body.sections.map((section) => section.title)).toEqual(["Working shelf"]);
+      expect(body.sections.map((section) => section.title)).toEqual(["Your last saves"]);
       expect(logs.filter((line) => line.msg === "Home section dropped")).toEqual([
-        expect.objectContaining({ kind: "recent_saves", errorMessage: "shelf query failed" }),
+        expect.objectContaining({ kind: "topic", errorMessage: "shelf query failed" }),
       ]);
     } finally {
       await app.close();
     }
+  });
+
+  const HERO = "https://cdn.example.com/spy-hero.jpg";
+  function homeRepository() {
+    const repository = new FakeFeedRepository();
+    const saves = Array.from({ length: 20 }, (_, index) => bookmarkRow({
+      id: `save-${index}`, cosmic_tags: ["ai-memory"], created_at: daysAgo(1 + index),
+      home_headline: `Spy headline ${index}`, home_opener: `Spy opener ${index}.`, metadata: { openGraph: { image: HERO } },
+    }));
+    repository.ownUnread = saves;
+    repository.recentSaves = saves;
+    repository.topicCandidates = saves.map(({ id, cosmic_tags }) => ({ id, tags: cosmic_tags }));
+    repository.pageImages = new Map(saves.map(({ id }) => [id, [{ url: HERO }]]));
+    return repository;
+  }
+
+  it("adds topics, leads and heroes for a client that asks for them, through the generated client", async () => {
+    const { app, address } = await serve(new HomeSectionsServiceImpl(homeRepository()));
+    try {
+      const { FeedApi, Configuration } = await import("@cosmic-dolphin/api-client");
+      const { sections } = await new FeedApi(new Configuration({ basePath: address })).feedSections({ include: "topics" });
+
+      expect(sections.map(({ kind, title, topic, matchingCount, items }) => [kind, title, topic, matchingCount, items.map((item) => item.bookmark?.id)])).toEqual([
+        ["recent_saves", "Your last saves", undefined, undefined, [0, 1, 2, 3, 4].map((index) => `save-${index}`)],
+        ["topic", "AI Memory", "ai-memory", 20, [5, 6, 7, 8, 9, 10, 11, 12, 13].map((index) => `save-${index}`)],
+      ]);
+      expect(sections[1].items[0]).toMatchObject({ lead: { headline: "Spy headline 5", opener: "Spy opener 5." }, image: HERO });
+    } finally {
+      await app.close();
+    }
+  });
+
+  it("sends an installed client the same 15 saves as before, with nothing new on them", async () => {
+    const repository = homeRepository();
+    const { app, address } = await serve(new HomeSectionsServiceImpl(repository));
+    try {
+      const body = await (await fetch(`${address}/feed/sections`)).text();
+      expect(body).toBe(JSON.stringify({ sections: [{
+        kind: "recent_saves", title: "Your last saves",
+        items: repository.recentSaves.slice(0, 15).map((row) => ({ type: "own_save", bookmark: mapDatabaseRowToBookmark(row) })),
+      }] }));
+      expect(body).not.toMatch(/Spy (headline|opener)/);
+    } finally {
+      await app.close();
+    }
+  });
+
+  it("reads an older API's response, which ignores include, as 15 saves with fallback copy", async () => {
+    const { default: Fastify } = await import("fastify");
+    const app = Fastify();
+    app.get("/feed/sections", async () => ({ sections: [{ kind: "recent_saves", title: "Your last saves", items: Array.from({ length: 15 }, (_, index) => ({ type: "own_save", bookmark: mapDatabaseRowToBookmark(bookmarkRow({ id: `old-${index}` })) })) }] }));
+    const address = await app.listen({ port: 0, host: "127.0.0.1" });
+    try {
+      const { FeedApi, Configuration } = await import("@cosmic-dolphin/api-client");
+      const { sections: [recent, ...rest] } = await new FeedApi(new Configuration({ basePath: address })).feedSections({ include: "topics" });
+      expect(rest).toEqual([]);
+      expect(recent.topic).toBeUndefined();
+      expect(recent.items.map((item) => [item.bookmark?.title, item.lead, item.image])).toEqual(Array.from({ length: 15 }, (_, index) => [`Title old-${index}`, undefined, undefined]));
+    } finally {
+      await app.close();
+    }
+  });
+
+  it.each(["?include=people", "?include=", "?include=topics&include=topics"])("refuses %s like any other bad query", async (query) => {
+    let reads = 0;
+    const { app, address } = await serve({ getSections: async () => { reads += 1; return { sections: [], failures: [] }; } });
+    try {
+      const response = await fetch(`${address}/feed/sections${query}`);
+      expect(response.status).toBe(400);
+      expect(typeof (await response.json() as { error: string }).error).toBe("string");
+      expect(reads).toBe(0);
+    } finally {
+      await app.close();
+    }
+  });
+
+  it("logs no pair text or image URL on Home's routes, not even when a lookup fails", async () => {
+    const repository = homeRepository();
+    const printed: unknown[] = [];
+    const levels = ["log", "info", "warn", "error"] as const;
+    const original = levels.map((level) => console[level]);
+    levels.forEach((level) => { console[level] = (...args: unknown[]) => { printed.push(args); }; });
+    const { app, address, logs } = await serve(new HomeSectionsServiceImpl(repository), signedIn, repository);
+    try {
+      for (const route of ["/bookmarks/feed", "/feed/sections?include=topics"]) {
+        expect(await (await fetch(`${address}${route}`)).text()).toContain("Spy headline");
+      }
+      repository.findPageImages = async () => { throw new Error("statement timeout"); };
+      expect((await fetch(`${address}/feed/sections?include=topics`)).status).toBe(200);
+    } finally {
+      levels.forEach((level, index) => { console[level] = original[index]; });
+      await app.close();
+    }
+    expect(logs.some((line) => line.msg === "Feed ranked")).toBe(true);
+    expect(JSON.stringify(printed)).toContain("Home hero lookup failed");
+    expect(JSON.stringify([logs, printed])).not.toMatch(/Spy (headline|opener)|spy-hero/);
   });
 });
 

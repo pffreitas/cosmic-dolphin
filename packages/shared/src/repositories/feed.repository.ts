@@ -154,6 +154,12 @@ export interface FeedRepository {
     now?: Date
   ): Promise<BookmarkRow[]>;
 
+  /**
+   * The viewer's own saves that a Home topic may count or show, newest first.
+   * Every one of them, because a topic's count and rank need the whole library.
+   */
+  findTopicCandidates(userId: string): Promise<{ id: string; tags: string[] | null }[]>;
+
   /** Current rows for cached entries. Deleted rows, and others' saves that are no longer public, are absent. */
   findLiveState(userId: string, ids: string[]): Promise<BookmarkRow[]>;
 
@@ -454,6 +460,14 @@ export class FeedRepositoryImpl
       .orderBy("id", "desc")
       .limit(limit)
       .execute(), "findRecentSaves");
+  }
+
+  async findTopicCandidates(userId: string): Promise<{ id: string; tags: string[] | null }[]> {
+    return this.executeQuery(async () => (await sql<{ id: string; tags: string[] | null }>`
+      SELECT b.id, b.cosmic_tags AS tags FROM bookmarks b
+      WHERE b.user_id = ${userId} AND NOT b.is_archived AND b.processing_status = 'completed'
+        AND b.processing_failure_code IS NULL AND NOT b.is_private_link AND ${this.feedbackGuard(userId)}
+      ORDER BY b.created_at DESC, b.id DESC`.execute(this.db)).rows, "findTopicCandidates");
   }
 
   async findLiveState(userId: string, ids: string[]): Promise<BookmarkRow[]> {
