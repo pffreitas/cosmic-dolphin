@@ -142,7 +142,7 @@ export function NativeFeedItem({ item, actions = {}, offline = false, onError, o
   const save = async () => {
     if (!user || saving || saved) return;
     setSaving(true);
-    try { await MobileAPI.saveRecommendation(bookmark.id, user.id); if (alive.current) onSaved?.(); }
+    try { await MobileAPI.saveRecommendation(bookmark.id, user.id); onSaved?.(); }
     catch { if (alive.current) onError("Couldn't save this link. Try again."); }
     finally { if (alive.current) setSaving(false); }
   };
