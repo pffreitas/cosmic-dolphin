@@ -63,7 +63,13 @@ export function useHomeReturn({ placed, visible, carryOpened }: {
   carryOpened: boolean;
 }) {
   const store = useStore<RootState>();
-  const root = React.useRef<HTMLDivElement>(null);
+  const root = React.useRef<HTMLDivElement | null>(null);
+  // Home can open as a skeleton or the first-save screen, and its Stream comes later.
+  const [attached, setAttached] = React.useState(false);
+  const attach = React.useCallback((node: HTMLDivElement | null) => {
+    root.current = node;
+    setAttached(node !== null);
+  }, []);
   const opened = React.useRef<{ key: string; href: string } | undefined>(undefined);
   const leaving = React.useRef<{ key: string; offset: number } | undefined>(undefined);
   const blocks = React.useRef({ placed, visible });
@@ -73,7 +79,7 @@ export function useHomeReturn({ placed, visible, carryOpened }: {
   useIsomorphicLayoutEffect(() => {
     const node = root.current;
     const { ownerEpoch, edition: held } = store.getState().home;
-    if (!node) return;
+    if (!attached || !node) return;
 
     const anchor = held?.anchor;
     for (const strip of node.querySelectorAll<HTMLElement>("[data-home-strip]")) {
@@ -89,6 +95,8 @@ export function useHomeReturn({ placed, visible, carryOpened }: {
       holdAt(target, anchor.offset);
       const moved = key !== anchor.key;
       if (moved || anchor.href) focusIn(target, moved || !anchor.href ? undefined : tileHref(placed, visible, key, anchor.href));
+      // A write sent from the reader can still take the opened story away.
+      if (anchor.href) leaving.current = { key, offset: anchor.offset };
     });
     restore.current?.();
 
@@ -113,12 +121,20 @@ export function useHomeReturn({ placed, visible, carryOpened }: {
       const { edition } = store.getState().home;
       if (edition) store.dispatch(homeLeft({ ownerEpoch, editionId: edition.id, ...(frozen ?? read()) }));
     };
-  }, [store, carryOpened]);
+  }, [store, carryOpened, attached]);
 
   // The router scrolls a new route to the top after layout effects have run.
   React.useEffect(() => {
     restore.current?.();
     restore.current = undefined;
+  }, [attached]);
+
+  // Once the reader does something, their new place is the one to keep.
+  React.useEffect(() => {
+    const release = () => { leaving.current = undefined; };
+    const inputs = ["wheel", "touchmove", "pointerdown", "keydown"] as const;
+    for (const input of inputs) window.addEventListener(input, release, { capture: true, passive: true });
+    return () => { for (const input of inputs) window.removeEventListener(input, release, { capture: true }); };
   }, []);
 
   useIsomorphicLayoutEffect(() => {
@@ -146,5 +162,5 @@ export function useHomeReturn({ placed, visible, carryOpened }: {
     opened.current = { key: block.dataset.homeBlock!, href: link.getAttribute("href")! };
   }, []);
 
-  return { root, onClickCapture, willRemove };
+  return { root: attach, onClickCapture, willRemove };
 }

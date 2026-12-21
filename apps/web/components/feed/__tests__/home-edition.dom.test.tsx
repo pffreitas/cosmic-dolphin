@@ -12,7 +12,7 @@ import { BookmarksClientAPI } from "@/lib/api/bookmarks-client";
 import { FeedClientAPI } from "@/lib/api/feed-client";
 import { makeStore, type AppStore } from "@/lib/store";
 import { captureStarted, saveCapture } from "@/lib/store/slices/bookmarksSlice";
-import { accountObserved, nextHomeSequence, removalCleared, removalRecorded } from "@/lib/store/slices/homeSlice";
+import { accountObserved, editionBuilt, nextHomeSequence, removalCleared, removalRecorded } from "@/lib/store/slices/homeSlice";
 import { toHomeEntries, toHomeSections } from "../home-data";
 import { HomeFallback, HomeView, type HomeViewProps } from "../home-view";
 
@@ -408,6 +408,42 @@ describe("the return position", () => {
     expect(blocks()).toEqual(["s1", "s3", "s4"]);
     expect(scrollY).toBe(350);
     expect(document.activeElement).toBe(link("s3"));
+  });
+
+  it("moves on when the opened story goes after Back, until the reader does something else", () => {
+    open(list());
+    scrollY = 550;
+    openLink("s3");
+    leave();
+    open();
+    expect(document.activeElement).toBe(link("s3"));
+    removed("s3", "story");
+    expect(blocks()).toEqual(["s1", "s2", "s4"]);
+    expect(scrollY).toBe(550);
+    expect(document.activeElement).toBe(link("s4"));
+
+    openLink("s4");
+    leave();
+    open();
+    act(() => void fireEvent.wheel(window));
+    (document.activeElement as HTMLElement).blur();
+    removed("s4", "story");
+    expect(document.activeElement).toBe(document.body);
+  });
+
+  it("keeps the place in a Stream that replaced the first-save screen", () => {
+    open({ newUser: true });
+    expect(blocks()).toEqual([]);
+    render({ newUser: true, entries: entries("s1") });
+    act(() => void store.dispatch(editionBuilt({ ownerEpoch: store.getState().home.ownerEpoch, read: nextHomeSequence(), pages: [entries("s1", "s2", "s3")], sections: [] })));
+    expect(blocks()).toEqual(["s1", "s2", "s3"]);
+    scrollY = 350;
+    openLink("s2");
+    leave();
+    scrollY = 0;
+    open();
+    expect(scrollY).toBe(350);
+    expect(document.activeElement).toBe(link("s2"));
   });
 
   it("reads the position before browser Back scrolls the other page", () => {
