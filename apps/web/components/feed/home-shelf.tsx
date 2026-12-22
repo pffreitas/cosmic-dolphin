@@ -97,14 +97,7 @@ function RecentTile({ entry, progress }: { entry: HomeBookmarkEntry; progress?: 
         {entry.fresh && !plain && !progress && hero.src ? <span className={cn(PILL, NEW, "absolute left-2 top-2")}>New</span> : null}
       </span>
       {progress ? (
-        <span
-          role="progressbar"
-          aria-valuenow={progress.percent}
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-label={`${progress.percent}% read`}
-          className="block h-1 w-full bg-bg-inset"
-        >
+        <span aria-hidden="true" className="block h-1 w-full bg-bg-inset">
           <span className="block h-full bg-accent" style={{ width: `${progress.percent}%` }} />
         </span>
       ) : null}
