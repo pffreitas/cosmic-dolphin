@@ -15,7 +15,7 @@ import { captureStarted, saveCapture } from "@/lib/store/slices/bookmarksSlice";
 import { accountRendered, nextHomeSequence, saveFinished, sendHomeFeedback } from "@/lib/store/slices/homeSlice";
 import comparison from "../../../../mobile/dev/home-fixture.json";
 import rowCases from "../../../../mobile/dev/home-row-cases.json";
-import { recentShelf, shelves, streamEntries, topicShelf } from "./stream-fixture";
+import { recentShelf, resumeCards, shelves, streamEntries, topicShelf } from "./stream-fixture";
 
 /* ---------------------------------------------------------------------------
    Fixtures.
@@ -28,13 +28,6 @@ import { recentShelf, shelves, streamEntries, topicShelf } from "./stream-fixtur
 const VIEWER = "fixture-reader";
 
 const RAIL: HomeRailProps = {
-  continueReading: comparison.resume.map((item) => ({
-    bookmarkId: item.bookmark.id,
-    href: `/bookmarks/${item.bookmark.id}`,
-    title: item.bookmark.title,
-    percent: item.progress.percent,
-    timeLeft: `${Math.max(1, Math.ceil(item.bookmark.metadata.readingTime * (1 - item.progress.percent / 100)))} min left`,
-  })),
   topics: [
     { topic: "agent memory", count: 6, href: "/search?q=agent%20memory" },
     { topic: "retrieval", count: 4, href: "/search?q=retrieval" },
@@ -46,7 +39,7 @@ const RAIL: HomeRailProps = {
   ],
 };
 
-const EMPTY_RAIL: HomeRailProps = { continueReading: [], topics: [], people: [] };
+const EMPTY_RAIL: HomeRailProps = { topics: [], people: [] };
 
 const LIBRARY = ["earthrise", "m0", "m1", "m2", "m3", "m4", "blocks", "m5", "m6", "m7", "m8", "m9", "m10", "m11", "m12", "m13", "m14"];
 const RANKED = ["grid", "bk_8f2a", "digest", "own-multi", "video", "bk_3e77", "reshared", "publisher", "followed-single", "own-public", "legacy", "uncertain", ...LIBRARY];
@@ -57,6 +50,7 @@ const ENGINEERING = ["m4", "m10", "m11", "m12", "m13", "m14"];
 const STREAM = {
   entries: streamEntries(RANKED),
   sections: shelves(recentShelf(LIBRARY.slice(0, 5)), topicShelf("AI Memory", 8, MEMORY), topicShelf("Software Engineering", 7, ENGINEERING)),
+  resume: resumeCards({ id: "resume-picture", percent: 64 }, { id: "resume-plain", percent: 22 }),
 };
 
 const ROW_CASES = toHomeEntries(
@@ -85,7 +79,6 @@ interface State {
 
 const STATES = {
   populated: { label: "Populated" },
-  progress: { label: "Progress", props: { rail: RAIL } },
   saving: {
     label: "Saving",
     setUp: (store) => {
@@ -113,9 +106,9 @@ const STATES = {
     label: "Muted",
     setUp: (store) => void store.dispatch(sendHomeFeedback({ ownerId: VIEWER, request: { kind: "mute_topic", topic: "ai memory" }, send: async () => undefined })),
   },
-  sections: { label: "Shelves unavailable", props: { sections: [] } },
+  sections: { label: "Shelves unavailable", props: { sections: [], resume: [] } },
   "caught-up": { label: "Caught up", props: { entries: [], sections: shelves(recentShelf(LIBRARY.slice(0, 5))) } },
-  first: { label: "First save", props: { entries: [], sections: [], rail: EMPTY_RAIL, newUser: true } },
+  first: { label: "First save", props: { entries: [], sections: [], resume: [], rail: EMPTY_RAIL, newUser: true } },
   loading: { label: "Loading" },
   error: { label: "Page error", props: { nextCursor: "unreachable", offline: false } },
   "first-error": { label: "Load error", props: { entries: [], sections: [], error: "We couldn't reach your feed." } },
@@ -153,7 +146,7 @@ function Gallery({ state }: { state: StateKey }) {
       {state === "loading" ? (
         <HomeFallback viewerId={VIEWER} />
       ) : (
-        <HomeView viewerId={VIEWER} newUser={false} rail={{ ...RAIL, continueReading: [] }} offline {...STREAM} {...definition.props} />
+        <HomeView viewerId={VIEWER} newUser={false} rail={RAIL} offline {...STREAM} {...definition.props} />
       )}
     </Provider>
   );

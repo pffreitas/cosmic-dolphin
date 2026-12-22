@@ -1,4 +1,4 @@
-import type { Bookmark, Digest, FeedItem as ApiFeedItem, HomeSection } from "@cosmic-dolphin/api-client";
+import type { Bookmark, ContinueReadingItem, Digest, FeedItem as ApiFeedItem, HomeSection } from "@cosmic-dolphin/api-client";
 
 import { shareUrlForSlug } from "@/components/bookmark/detail/detail-data";
 import { extractDomain, formatSavedAt } from "@/components/bookmark/library/row-data";
@@ -45,6 +45,12 @@ export interface HomeBookmarkEntry {
   /** The publisher's name, else its domain. `href` is set only for an http(s) `sourceUrl`. */
   source: { label: string; href?: string };
   savedAt: string;
+  /** Reading time in minutes, when the pipeline measured one. */
+  readingMinutes?: number;
+  /** The reader has finished it. */
+  read: boolean;
+  /** Unread and saved under 24 hours ago. */
+  fresh: boolean;
   text: HomeText;
   actor?: { name: string; handle: string; avatarUrl?: string; href: string; action: "shared" | "reshared" };
   like: HomeLikeRead;
@@ -144,6 +150,9 @@ export function toHomeBookmarkEntry(
         : undefined,
     source: { label: bookmark.metadata?.openGraph?.siteName?.trim() || domain || bookmark.sourceUrl || "", href: originalSourceHref(bookmark.sourceUrl) },
     savedAt: formatSavedAt(bookmark.createdAt, now),
+    readingMinutes: bookmark.metadata?.readingTime || undefined,
+    read: bookmark.isRead ?? Boolean(bookmark.readAt),
+    fresh: !(bookmark.isRead ?? Boolean(bookmark.readAt)) && now.getTime() - new Date(bookmark.createdAt).getTime() < 24 * 3_600_000,
     text: homeText(bookmark),
     actor: actor && !own
       ? {
@@ -235,5 +244,27 @@ export function toHomeSections(sections: HomeSection[], now: Date = new Date(), 
       matchingCount: section.matchingCount ?? entries.length,
       entries,
     }];
+  });
+}
+
+/** A part-read save and how far in the reader is. */
+export interface HomeResume {
+  entry: HomeBookmarkEntry;
+  /** 0-100, rounded. */
+  percent: number;
+  /** Absent when the pipeline never measured a length. */
+  minutesLeft?: number;
+}
+
+/** Continue-reading items through the feed adapter, so a card follows the same rules as any other. */
+export function toHomeResume(items: ContinueReadingItem[], now: Date = new Date()): HomeResume[] {
+  return items.map((item) => {
+    const percent = Math.min(100, Math.max(0, Math.round(item.progress.percent)));
+    const length = item.bookmark.metadata?.readingTime;
+    return {
+      entry: toHomeBookmarkEntry({ type: "own_save", bookmark: item.bookmark, lead: item.lead, image: item.image }, now),
+      percent,
+      minutesLeft: length && length > 0 ? Math.max(1, Math.ceil(length * (1 - percent / 100))) : undefined,
+    };
   });
 }

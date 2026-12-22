@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { identityClass } from "@/lib/identity";
@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { focusRing } from "@/components/ui/focus-ring";
 import { HomeHero, useHomeHero } from "./home-hero";
 import type { HomeBookmarkEntry, HomeSectionEntry } from "./home-data";
+import type { HomeProgress } from "./home-placement";
 
 /**
  * A shelf inside the Stream: docs/specs/2026-12-20-home-feed.md FR-4, FR-5.
@@ -24,7 +25,7 @@ const STRIP = cn(
   "snap-x snap-mandatory scroll-px-1 rounded-lg",
   "max-[640px]:-mx-4 max-[640px]:scroll-px-4 max-[640px]:px-4",
 );
-const RECENT_WIDTHS = "auto-cols-[68%] [@container_(max-width:18rem)]:auto-cols-[88%] [@container_(min-width:36rem)_and_(max-width:42.49rem)]:auto-cols-[38%] [@container_(min-width:42.5rem)]:auto-cols-[calc((100%-24px)/3)]";
+const RECENT_WIDTHS = "auto-cols-[62%] [@container_(max-width:18rem)]:auto-cols-[88%] [@container_(min-width:36rem)_and_(max-width:42.49rem)]:auto-cols-[44%] [@container_(min-width:42.5rem)]:auto-cols-[calc((100%-24px)/3)]";
 const TOPIC_WIDTHS = "auto-cols-[80%] [@container_(max-width:18rem)]:auto-cols-[88%] [@container_(min-width:36rem)]:auto-cols-[45%]";
 
 /** The source's first letter on its identity colour, seeded like every favicon chip. */
@@ -71,18 +72,60 @@ const TILE = cn(
 );
 const TILE_TITLE = "font-serif font-semibold text-fg [overflow-wrap:anywhere] [text-wrap:pretty] group-hover:underline group-hover:decoration-line-strong group-hover:underline-offset-[3px]";
 
-function RecentTile({ entry }: { entry: HomeBookmarkEntry }) {
-  const hero = useHomeHero(entry.image);
+const PILL = "inline-flex items-center gap-1 rounded-pill px-2 py-0.5 font-sans text-[11.5px] font-medium leading-[1.3]";
+const NEW = "border border-[color:var(--cd-hl-line)] bg-[color:var(--cd-hl-bg)] text-fg";
+
+/** Where a picture would be: the source's identity colour, its initial large and its name. */
+function HeroFallback({ entry }: { entry: HomeBookmarkEntry }) {
+  const label = entry.source.label;
   return (
-    <Link
-      href={entry.href!}
-      className={cn(TILE, "bg-bg-subtle", hero.src ? "grid grid-cols-[minmax(0,1fr)_32%] items-center gap-2.5 [@container_(max-width:18rem)]:grid-cols-1" : "flex flex-col gap-2.5")}
-    >
-      <span className="flex min-w-0 flex-col gap-2.5">
-        <Byline entry={entry} initial={!hero.src} />
-        <span className={cn(TILE_TITLE, "line-clamp-3 text-[1.0625rem] leading-[1.3] [@container_(max-width:18rem)]:line-clamp-none")}>{entry.title}</span>
+    <span aria-hidden="true" data-hero-fallback="" className={cn("flex aspect-video w-full flex-col justify-between px-3.5 py-3", identityClass(entry.domain ?? label))}>
+      <span className="font-serif text-[2rem] font-semibold leading-none">{label ? [...label][0].toUpperCase() : ""}</span>
+      <span className="truncate font-sans text-[12.5px] font-medium leading-[1.3]">{label}</span>
+    </span>
+  );
+}
+
+function RecentTile({ entry, progress }: { entry: HomeBookmarkEntry; progress?: { percent: number; minutesLeft?: number } }) {
+  const plain = entry.text.kind === "failed" || entry.text.kind === "private";
+  const hero = useHomeHero(plain ? undefined : entry.image);
+  const status = plain || progress ? undefined : entry.read ? "read" : entry.readingMinutes ? `${entry.readingMinutes} min read` : undefined;
+  return (
+    <Link href={entry.href!} className={cn(TILE, "flex flex-col overflow-hidden bg-bg p-0")}>
+      <span className="relative block">
+        {hero.src ? <HomeHero src={hero.src} onFail={hero.fail} className="aspect-video rounded-none" /> : <HeroFallback entry={entry} />}
+        {entry.fresh && !plain && !progress && hero.src ? <span className={cn(PILL, NEW, "absolute left-2 top-2")}>New</span> : null}
       </span>
-      {hero.src ? <HomeHero src={hero.src} onFail={hero.fail} className="aspect-square" /> : null}
+      {progress ? (
+        <span
+          role="progressbar"
+          aria-valuenow={progress.percent}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-label={`${progress.percent}% read`}
+          className="block h-1 w-full bg-bg-inset"
+        >
+          <span className="block h-full bg-accent" style={{ width: `${progress.percent}%` }} />
+        </span>
+      ) : null}
+      <span className="flex min-w-0 flex-1 flex-col gap-2 px-3.5 py-3">
+        <Byline entry={entry} initial={false} />
+        <span className={cn(TILE_TITLE, "line-clamp-2 text-[1.0625rem] leading-[1.3] [@container_(max-width:18rem)]:line-clamp-none")}>{entry.title}</span>
+        {progress ? (
+          <span className="mt-auto font-sans text-[12.5px] leading-[1.4] text-fg-tertiary">
+            {progress.minutesLeft ? `${progress.minutesLeft} min left · ` : ""}{progress.percent}% read
+          </span>
+        ) : status === "read" ? (
+          <span className={cn(PILL, "mt-auto self-start bg-bg-inset text-fg-secondary")}>
+            <Check aria-hidden="true" className="size-3" />Read
+          </span>
+        ) : status || (entry.fresh && !plain && !hero.src) ? (
+          <span className="mt-auto flex flex-wrap items-center gap-2.5">
+            {status ? <span className="font-sans text-[12.5px] leading-[1.4] text-fg-tertiary">{status}</span> : null}
+            {entry.fresh && !plain && !hero.src ? <span className={cn(PILL, NEW)}>New</span> : null}
+          </span>
+        ) : null}
+      </span>
     </Link>
   );
 }
@@ -106,7 +149,7 @@ function TopicTile({ entry }: { entry: HomeBookmarkEntry }) {
   );
 }
 
-export function HomeShelf({ section, cards }: { section: HomeSectionEntry; cards: HomeBookmarkEntry[] }) {
+export function HomeShelf({ section, cards, progress }: { section: HomeSectionEntry; cards: HomeBookmarkEntry[]; progress?: HomeProgress }) {
   const headingId = React.useId();
   const strip = React.useRef<HTMLDivElement>(null);
   const [ends, setEnds] = React.useState({ fits: true, start: true, end: false });
@@ -145,13 +188,15 @@ export function HomeShelf({ section, cards }: { section: HomeSectionEntry; cards
   };
 
   const topic = section.kind === "topic";
-  const Tile = topic ? TopicTile : RecentTile;
+  const resuming = progress ? cards.filter((card) => progress.has(card.bookmarkId)).length : 0;
+  // A removal can hide every in-progress card before the list is read again.
+  const title = resuming > 0 ? "Jump back in" : section.title;
   const arrow = (direction: 1 | -1) => (
     <Button
       type="button"
       variant="ghost"
       size="icon"
-      aria-label={`${direction > 0 ? "Next" : "Previous"} in ${section.title}`}
+      aria-label={`${direction > 0 ? "Next" : "Previous"} in ${title}`}
       disabled={direction > 0 ? ends.end : ends.start}
       onClick={() => step(direction)}
       className="size-9 !rounded-pill bg-bg-subtle [@media(pointer:coarse)]:size-11"
@@ -165,10 +210,14 @@ export function HomeShelf({ section, cards }: { section: HomeSectionEntry; cards
       <div className="flex min-h-9 items-center gap-2 pb-3">
         <div className="min-w-0 flex-1">
           <h2 id={headingId} className="m-0 font-sans text-[1.0625rem] font-semibold leading-[1.3] tracking-[-.015em] text-fg">
-            {section.title}
+            {title}
           </h2>
           {topic ? (
             <p className="m-0 pt-0.5 font-sans text-[12.5px] leading-[1.4] text-fg-tertiary">Based on {section.matchingCount} saves</p>
+          ) : resuming > 0 ? (
+            <p className="m-0 pt-0.5 font-sans text-[12.5px] leading-[1.4] text-fg-tertiary">
+              {resuming} in progress{cards.length > resuming ? ` · ${cards.length - resuming} newest` : ""}
+            </p>
           ) : null}
         </div>
         {ends.fits ? null : <div className="flex gap-2 max-[640px]:hidden">{arrow(-1)}{arrow(1)}</div>}
@@ -176,7 +225,7 @@ export function HomeShelf({ section, cards }: { section: HomeSectionEntry; cards
       <div
         ref={strip}
         role="group"
-        aria-label={`Browse ${section.title}`}
+        aria-label={`Browse ${title}`}
         tabIndex={0}
         data-home-strip={section.key}
         onScroll={measure}
@@ -186,7 +235,7 @@ export function HomeShelf({ section, cards }: { section: HomeSectionEntry; cards
         <ul className={cn("m-0 grid list-none grid-flow-col gap-3 p-0", topic ? TOPIC_WIDTHS : RECENT_WIDTHS)}>
           {cards.map((entry) => (
             <li key={entry.key} className="min-w-0 snap-start">
-              <Tile entry={entry} />
+              {topic ? <TopicTile entry={entry} /> : <RecentTile entry={entry} progress={progress?.get(entry.bookmarkId)} />}
             </li>
           ))}
         </ul>

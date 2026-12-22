@@ -52,19 +52,19 @@ import {
 
 import { SAVED_STEPS, SavingNow, SavingRow, useFinishedSave } from "./saving-now";
 import { PendingCaptureRow } from "@/components/bookmark/pending-captures";
-import { toHomeEntries, toHomeSections, type HomeBookmarkEntry, type HomeEntry, type HomeSectionEntry } from "./home-data";
-import { isStory, placeHome, visibleBlocks, type HomeBlock } from "./home-placement";
+import { toHomeEntries, toHomeSections, type HomeBookmarkEntry, type HomeEntry, type HomeResume, type HomeSectionEntry } from "./home-data";
+import { isStory, placeHome, visibleBlocks, withResume, type HomeBlock } from "./home-placement";
 import { useHomeReturn, useIsomorphicLayoutEffect } from "./home-return";
 import { HomeBookmarkRow, HomeDigestRow, HomeRowSkeleton } from "./home-row";
-import { HomeRail, HomeRailProps, HomeRailSkeleton, PickUp } from "./home-rail";
+import { HomeRail, HomeRailProps, HomeRailSkeleton } from "./home-rail";
 import { HomeShelf } from "./home-shelf";
 
 /**
  * Home, `/my/dashboard`: docs/specs/2026-12-20-home-feed.md and
  * docs/design-system/pages.md § Home.
  *
- * One Stream: what is *Saving now*, what to *Pick up where you left off*, then
- * *Your last saves*, stories, digests and topic shelves in one column, beside
+ * One Stream: what is *Saving now*, then *Jump back in* (part-read saves, then
+ * your last saves), stories, digests and topic shelves in one column, beside
  * a 260px rail that is **gone entirely below 900px**. Nothing in the rail is
  * unique, so a narrow window costs the reader a shortcut, never a destination.
  *
@@ -96,6 +96,8 @@ export interface HomeViewProps {
   rail?: HomeRailProps;
   /** Your last saves, then the reader's topics in the server's order. */
   sections?: HomeSectionEntry[];
+  /** Part-read saves. They lead the first shelf, which then reads "Jump back in". */
+  resume?: HomeResume[];
   /** Suppresses every network call — the states gallery and the tests. */
   offline?: boolean;
   /**
@@ -447,6 +449,7 @@ const FAILURES = {
 } as const;
 
 const NO_SECTIONS: HomeSectionEntry[] = [];
+const NO_RESUME: HomeResume[] = [];
 
 export function HomeView(props: HomeViewProps) {
   const { viewerId, entries } = props;
@@ -467,6 +470,7 @@ function HomeStream({
   newUser,
   rail,
   sections: initialSections = NO_SECTIONS,
+  resume = NO_RESUME,
   offline = false,
   forceOffline = false,
   outdated,
@@ -492,7 +496,7 @@ function HomeStream({
   const pages = React.useMemo(() => held?.pages ?? (outdated ? [] : [initialEntries]), [held?.pages, outdated, initialEntries]);
   const sections = held?.sections ?? (outdated ? NO_SECTIONS : initialSections);
   const cursor = held ? held.cursor : error || outdated ? undefined : initialCursor;
-  const placed = React.useMemo(() => placeHome({ pages, sections }), [pages, sections]);
+  const placed = React.useMemo(() => withResume(placeHome({ pages, sections }), resume), [pages, sections, resume]);
   const blocks = React.useMemo(
     () => (hydrated ? visibleBlocks(placed, home.removals, home.feedback.map((entry) => entry.request)) : placed),
     [hydrated, placed, home.removals, home.feedback],
@@ -638,7 +642,7 @@ function HomeStream({
   };
 
   const renderBlock = (block: HomeBlock) => {
-    if (block.type === "shelf") return <HomeShelf key={block.key} section={block.section} cards={block.cards} />;
+    if (block.type === "shelf") return <HomeShelf key={block.key} section={block.section} cards={block.cards} progress={block.progress} />;
     const { entry } = block;
     if (entry.kind === "digest") {
       return <HomeDigestRow key={entry.key} entry={entry} heart={heartFor(entry)} offline={writesOff} onLike={() => like(entry)} />;
@@ -696,8 +700,6 @@ function HomeStream({
             <PendingEntryRow key={entry.key} entry={entry} offline={offline} />
           ))}
         </SavingNow>
-
-        <PickUp entries={rail?.continueReading ?? []} />
 
         <div className={HOME_GRID}>
           <section aria-label="Feed" className={FEED_COLUMN}>

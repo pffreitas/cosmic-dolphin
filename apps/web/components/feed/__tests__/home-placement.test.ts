@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  FeedItemFromJSON,
   FeedItemType,
   HomeSectionFromJSON,
   type FeedFeedbackRequest,
@@ -7,8 +8,8 @@ import {
 } from "@cosmic-dolphin/api-client";
 
 import fixture from "../../../../../packages/apispec/fixtures/home-placement.json";
-import { toHomeEntries, toHomeSections } from "../home-data";
-import { placeHome, visibleBlocks, type HomeBlock, type HomeRemovals } from "../home-placement";
+import { toHomeEntries, toHomeSections, type HomeBookmarkEntry } from "../home-data";
+import { placeHome, visibleBlocks, withResume, type HomeBlock, type HomeRemovals } from "../home-placement";
 
 interface FixtureItem { type: string; sourceUrl?: string; tags?: string[] }
 interface FixtureCase {
@@ -91,5 +92,38 @@ describe("filtering", () => {
   it("skips a section kind it does not know", () => {
     const sections = toHomeSections([HomeSectionFromJSON({ kind: "a_future_kind", title: "Later", items: [payload("a1")] })]);
     expect(shape(placeHome({ ...edition, sections }))).toEqual([{ type: "row", id: "s1" }, { type: "row", id: "s2" }]);
+  });
+});
+
+describe("withResume", () => {
+  const card = (id: string) => toHomeEntries([FeedItemFromJSON({ type: "own_save", bookmark: { id, title: id, sourceUrl: `https://${id}.example`, createdAt: "2026-12-01T00:00:00.000Z", processingStatus: "completed" } })])[0] as HomeBookmarkEntry;
+  const resume = (id: string, percent = 50) => ({ entry: card(id), percent });
+  const shelf = (key: string, kind: "recent_saves" | "topic", ids: string[]): HomeBlock => ({
+    type: "shelf",
+    key,
+    section: kind === "topic" ? { kind, key, title: "Topic", topic: "t", matchingCount: ids.length, entries: ids.map(card) } : { kind, key, title: "Your last saves", entries: ids.map(card) },
+    cards: ids.map(card),
+  });
+  const ids = (block: HomeBlock) => (block.type === "shelf" ? block.cards.map((entry) => entry.bookmarkId) : []);
+
+  it("leads the recent shelf with up to three resume cards and removes their duplicates", () => {
+    const blocks = [shelf("recent_saves", "recent_saves", ["a", "b", "c", "d"]), shelf("topic:t", "topic", ["x"])];
+    const merged = withResume(blocks, [resume("c"), resume("z"), resume("a"), resume("y")]);
+    expect(merged.map((block) => block.key)).toEqual(["recent_saves", "topic:t"]);
+    expect(ids(merged[0])).toEqual(["c", "z", "a", "b", "d"]);
+    const first = merged[0];
+    expect(first.type === "shelf" && [...first.progress!.keys()]).toEqual(["c", "z", "a"]);
+    expect(merged[1]).toBe(blocks[1]);
+  });
+
+  it("prepends a recent shelf when there is none", () => {
+    const merged = withResume([shelf("topic:t", "topic", ["x"])], [resume("p", 30)]);
+    expect(merged.map((block) => block.key)).toEqual(["recent_saves", "topic:t"]);
+    expect(ids(merged[0])).toEqual(["p"]);
+  });
+
+  it("changes nothing without resume cards", () => {
+    const blocks = [shelf("recent_saves", "recent_saves", ["a"])];
+    expect(withResume(blocks, [])).toBe(blocks);
   });
 });

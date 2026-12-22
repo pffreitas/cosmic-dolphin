@@ -1,6 +1,6 @@
-import { FeedItemFromJSON, HomeSectionFromJSON } from "@cosmic-dolphin/api-client";
+import { ContinueReadingItemFromJSON, FeedItemFromJSON, HomeSectionFromJSON } from "@cosmic-dolphin/api-client";
 
-import { toHomeEntries, toHomeSections } from "@/components/feed/home-data";
+import { toHomeEntries, toHomeResume, toHomeSections } from "@/components/feed/home-data";
 import rowCases from "../../../../mobile/dev/home-row-cases.json";
 import stories from "./stream-stories.json";
 
@@ -27,6 +27,8 @@ interface Story {
   liked?: boolean;
   comments?: number;
   public?: boolean;
+  reading?: number;
+  read?: boolean;
 }
 
 const NOW = new Date("2026-12-20T12:00:00Z");
@@ -54,6 +56,7 @@ function payload(id: string, { plain = [], brokenImage = [] }: StoryOverrides) {
       updatedAt: at,
       processingStatus: story.kind === "failed" ? "failed" : "completed",
       isPrivateLink: story.kind === "private",
+      isRead: story.read,
       isPublic: Boolean(story.public),
       shareSlug: story.public ? id : undefined,
       cosmicBriefSummary: story.kind === "cosmic" ? story.text : undefined,
@@ -61,7 +64,7 @@ function payload(id: string, { plain = [], brokenImage = [] }: StoryOverrides) {
       likeCount: story.likes ?? 0,
       isLikedByCurrentUser: story.liked ?? false,
       commentCount: story.comments ?? 0,
-      metadata: { openGraph: { site_name: story.site, description: story.kind === "publisher" ? story.text : undefined } },
+      metadata: { readingTime: story.reading, openGraph: { site_name: story.site, description: story.kind === "publisher" ? story.text : undefined } },
     },
     ...(story.via ? { actor: { id: story.via, handle: story.via.split(" ")[0].toLowerCase(), name: story.via } } : {}),
     ...(paired ? { lead: { headline: story.headline, opener: story.opener } } : {}),
@@ -83,4 +86,15 @@ export function topicShelf(title: string, matchingCount: number, ids: string[], 
 
 export function shelves(...sections: ReturnType<typeof recentShelf>[]) {
   return toHomeSections(sections, NOW);
+}
+
+/** Part-read saves as the continue-reading route returns them, then through the same adapter as the page. */
+export function resumeCards(...saves: { id: string; percent: number }[]) {
+  return toHomeResume(
+    saves.map(({ id, percent }) => {
+      const { bookmark, lead, image } = payload(id, {});
+      return ContinueReadingItemFromJSON({ bookmark, lead, image, progress: { bookmarkId: id, percent, updatedAt: bookmark.updatedAt } });
+    }),
+    NOW,
+  );
 }

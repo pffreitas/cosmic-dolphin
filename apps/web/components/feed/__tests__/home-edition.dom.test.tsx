@@ -95,7 +95,7 @@ function render(props: Partial<HomeViewProps>, element?: React.ReactElement) {
   act(() => mounted!.root.render(
     <Provider store={store}>
       <ToastProvider>
-        {element ?? <HomeView viewerId="a" entries={[]} newUser={false} rail={{ continueReading: [], topics: [], people: [] }} {...props} />}
+        {element ?? <HomeView viewerId="a" entries={[]} newUser={false} rail={{ topics: [], people: [] }} {...props} />}
       </ToastProvider>
     </Provider>
   ));

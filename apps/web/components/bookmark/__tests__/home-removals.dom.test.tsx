@@ -154,7 +154,7 @@ describe("the reader", () => {
   it("drops a deleted save from Home, still opens Library, and Home opens at the next story", async () => {
     const items = ["one", "two", "three"].map((id) => FeedItemFromJSON({ type: "own_save", bookmark: { ...save(id), createdAt: NOW.toISOString(), updatedAt: NOW.toISOString() } }));
     const home = (
-      <HomeView viewerId="a" newUser={false} rail={{ continueReading: [], topics: [], people: [] }} entries={toHomeEntries(items, NOW)}
+      <HomeView viewerId="a" newUser={false} rail={{ topics: [], people: [] }} entries={toHomeEntries(items, NOW)}
         sections={toHomeSections([HomeSectionFromJSON({ kind: "recent_saves", title: "Your last saves", items: [{ type: "own_save", bookmark: { ...save("four"), createdAt: NOW.toISOString() } }] })], NOW)} />
     );
     show(home);
