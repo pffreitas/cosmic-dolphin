@@ -55,6 +55,6 @@ it("opens a save in progress in the stand-in reader, and Not for me takes its ca
   open("/dev/home?state=populated");
   fireEvent.press(await screen.findByRole("button", { name: /^What’s inside a language model\?, YouTube, .*, 3 min left · 80% read$/ }));
   await act(async () => { fireEvent.press(await screen.findByRole("button", { name: "Not for me" })); });
-  expect(screen.getByText("2 in progress · 4 newest")).toBeTruthy();
+  expect(screen.getByText("2 in progress · 3 newest")).toBeTruthy();
   expect(screen.queryByText("3 min left · 80% read")).toBeNull();
 });

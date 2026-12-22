@@ -9,7 +9,7 @@ import {
 
 import fixture from "../../../../../packages/apispec/fixtures/home-placement.json";
 import { toHomeEntries, toHomeSections, type HomeBookmarkEntry } from "../home-data";
-import { placeHome, visibleBlocks, withResume, type HomeBlock, type HomeRemovals } from "../home-placement";
+import { placeHome, visibleBlocks, withResume, withoutResumed, type HomeBlock, type HomeRemovals } from "../home-placement";
 
 interface FixtureItem { type: string; sourceUrl?: string; tags?: string[] }
 interface FixtureCase {
@@ -120,6 +120,15 @@ describe("withResume", () => {
     const merged = withResume([shelf("topic:t", "topic", ["x"])], [resume("p", 30)]);
     expect(merged.map((block) => block.key)).toEqual(["recent_saves", "topic:t"]);
     expect(ids(merged[0])).toEqual(["p"]);
+  });
+
+  it("keeps a save in progress out of the stories and topic shelves, and empties no shelf it does not have to", () => {
+    const row = (id: string): HomeBlock => ({ type: "row", key: `bookmark:${id}`, entry: card(id) });
+    const blocks = withResume([shelf("recent_saves", "recent_saves", ["a"]), row("p"), row("s"), shelf("topic:t", "topic", ["p", "x"]), shelf("topic:u", "topic", ["q"])], [resume("p"), resume("q")]);
+    const shown = withoutResumed(blocks);
+    expect(shown.map((block) => block.key)).toEqual(["recent_saves", "bookmark:s", "topic:t"]);
+    expect(ids(shown[0])).toEqual(["p", "q", "a"]);
+    expect(ids(shown[2])).toEqual(["x"]);
   });
 
   it("changes nothing without resume cards", () => {

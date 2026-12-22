@@ -64,8 +64,8 @@ function capture(id: string, title: string, status: Capture["status"], processin
     bookmark: processingStatus && nativeBookmark(BookmarkFromJSON({ id, userId: OWNER, title, sourceUrl: url, createdAt: NOW, updatedAt: NOW, processingStatus })),
   };
 }
-/** In progress: two with a hero, one without and with no reading time, which also leaves the newest. */
-const resume = ([["video", 80, 12], ["m2", 35], ["grid", 22, 9]] as const).map(([id, percent, readingTime]) => {
+/** In progress: two with a hero, one without and with no reading time. Two also leave the newest, and the video leaves the stories. */
+const resume = ([["video", 80, 12], ["m2", 35], ["earthrise", 22, 9]] as const).map(([id, percent, readingTime]) => {
   const { bookmark, lead, image } = FeedItemFromJSON(payload(id, {}));
   return { bookmark: { ...bookmark!, metadata: { ...bookmark!.metadata, readingTime } }, lead, image, progress: { bookmarkId: id, percent, updatedAt: NOW } };
 });

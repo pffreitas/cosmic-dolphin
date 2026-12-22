@@ -97,6 +97,20 @@ export function withResume(blocks: HomeBlock[], resume: HomeResume[]): HomeBlock
   return existing ? blocks.map((block, at) => (at === index ? merged : block)) : [merged, ...blocks];
 }
 
+/** A save in progress leads the recent shelf, so no story or topic card repeats it. Like a removal, it never moves another block. */
+export function withoutResumed(blocks: HomeBlock[]): HomeBlock[] {
+  const recent = blocks.find((block) => block.type === "shelf" && block.section.kind === "recent_saves");
+  const progress = recent?.type === "shelf" ? recent.progress : undefined;
+  const resumed = new Set(recent?.type === "shelf" && progress ? recent.cards.filter((card) => progress.has(card.bookmarkId)).map((card) => card.bookmarkId) : []);
+  if (resumed.size === 0) return blocks;
+  return blocks.flatMap((block): HomeBlock[] => {
+    if (block === recent) return [block];
+    if (block.type === "row") return block.entry.kind === "bookmark" && resumed.has(block.entry.bookmarkId) ? [] : [block];
+    const cards = block.cards.filter((card) => !resumed.has(card.bookmarkId));
+    return cards.length > 0 ? [{ ...block, cards }] : [];
+  });
+}
+
 const normalized = (topic: string) => topic.trim().toLowerCase();
 
 /** Only filters. An emptied shelf goes, and nothing takes its place. */

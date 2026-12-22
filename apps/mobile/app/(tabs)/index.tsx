@@ -26,7 +26,7 @@ import { Action, Copy } from "@/components/web-home/Primitives";
 import { NativeFeedItem } from "@/components/web-home/FeedItem";
 import { HomeShelf } from "@/components/web-home/HomeShelf";
 import { captureUrl, homeKey, resolveHeart, type HomeLikeRecord } from "@/components/web-home/data";
-import { isSaving, placeHome, visibleBlocks, withResume, type HomeBlock, type RemovalReach } from "@/components/web-home/placement";
+import { isSaving, placeHome, visibleBlocks, withResume, withoutResumed, type HomeBlock, type RemovalReach } from "@/components/web-home/placement";
 import { useWebTheme, webText } from "@/components/web-home/theme";
 
 /** Key every private field/request/confirmation by owner before the next paint. */
@@ -79,7 +79,7 @@ function Home() {
       if (pending) removals.set(item.bookmark.id, { reach: pending });
       else if (!removals.has(item.bookmark.id) && isOwn(item) && removalReach(item.bookmark)) removals.set(item.bookmark.id, { reach: "story" });
     }
-    return visibleBlocks(placed, removals);
+    return withoutResumed(visibleBlocks(placed, removals));
     // actionState carries the writes that pendingReach reads.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [placed, record, controller, actionState, feed.edition]);

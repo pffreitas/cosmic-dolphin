@@ -53,7 +53,7 @@ import {
 import { SAVED_STEPS, SavingNow, SavingRow, useFinishedSave } from "./saving-now";
 import { PendingCaptureRow } from "@/components/bookmark/pending-captures";
 import { toHomeEntries, toHomeSections, type HomeBookmarkEntry, type HomeEntry, type HomeResume, type HomeSectionEntry } from "./home-data";
-import { isStory, placeHome, visibleBlocks, withResume, type HomeBlock } from "./home-placement";
+import { isStory, placeHome, visibleBlocks, withResume, withoutResumed, type HomeBlock } from "./home-placement";
 import { useHomeReturn, useIsomorphicLayoutEffect } from "./home-return";
 import { HomeBookmarkRow, HomeDigestRow, HomeRowSkeleton } from "./home-row";
 import { HomeRail, HomeRailProps, HomeRailSkeleton } from "./home-rail";
@@ -498,7 +498,7 @@ function HomeStream({
   const cursor = held ? held.cursor : error || outdated ? undefined : initialCursor;
   const placed = React.useMemo(() => withResume(placeHome({ pages, sections }), resume), [pages, sections, resume]);
   const blocks = React.useMemo(
-    () => (hydrated ? visibleBlocks(placed, home.removals, home.feedback.map((entry) => entry.request)) : placed),
+    () => withoutResumed(hydrated ? visibleBlocks(placed, home.removals, home.feedback.map((entry) => entry.request)) : placed),
     [hydrated, placed, home.removals, home.feedback],
   );
   const { root, onClickCapture, willRemove } = useHomeReturn({ placed, visible: blocks, carryOpened: waitingForServer });

@@ -91,6 +91,19 @@ export function withResume(blocks: HomeBlock[], resume: ContinueReadingItem[]): 
   return recent ? blocks.map(block => block === recent ? merged : block) : [merged, ...blocks];
 }
 
+/** A save in progress leads the recent shelf, so no story or topic card repeats it. Like a removal, it never moves another block. */
+export function withoutResumed(blocks: HomeBlock[]): HomeBlock[] {
+  const recent = blocks.find((block): block is HomeShelfBlock => block.type === "shelf" && block.key === RECENT_KEY);
+  const resumed = new Set(recent?.cards.flatMap(card => recent.progress?.has(card.bookmark!.id) ? [card.bookmark!.id] : []));
+  if (!resumed.size) return blocks;
+  return blocks.flatMap((block): HomeBlock[] => {
+    if (block === recent) return [block];
+    if (block.type === "row") return block.item.bookmark && resumed.has(block.item.bookmark.id) ? [] : [block];
+    const cards = block.cards.filter(card => !resumed.has(card.bookmark!.id));
+    return cards.length ? [{ ...block, cards }] : [];
+  });
+}
+
 /** Hides what was removed or silenced on this device. Nothing that stays changes place. */
 export function visibleBlocks(blocks: HomeBlock[], removals: Removals, feedback: FeedFeedbackRequest[] = []): HomeBlock[] {
   const muted = new Set(feedback.flatMap(entry => entry.kind === "mute_topic" && entry.topic ? [entry.topic.toLowerCase()] : []));
