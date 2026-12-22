@@ -20,7 +20,9 @@ import {
   MAX_HIGHLIGHT_NOTE_LENGTH,
   MAX_HIGHLIGHT_QUOTE_LENGTH,
 } from "../highlight-anchor";
+import type { FeedRepository } from "../repositories/feed.repository";
 import { mapDatabaseRowToBookmark } from "./bookmark.service";
+import { findHeroPages, homeCard } from "./home-item";
 
 /**
  * Reading progress and highlights.
@@ -118,7 +120,10 @@ export function isInProgress(percent: number): boolean {
 }
 
 export class ReadingServiceImpl implements ReadingService {
-  constructor(private readonly repository: BookmarkReadingRepository) {}
+  constructor(
+    private readonly repository: BookmarkReadingRepository,
+    private readonly heroPages: Pick<FeedRepository, "findPageImages">
+  ) {}
 
   async saveProgress(
     bookmarkId: string,
@@ -165,10 +170,15 @@ export class ReadingServiceImpl implements ReadingService {
     );
 
     const rows = await this.repository.findContinueReading(userId, bounded);
+    const pages = await findHeroPages(
+      this.heroPages,
+      rows.map(({ bookmark }) => bookmark)
+    );
 
     return rows.map(({ bookmark, progress }) => ({
       bookmark: mapDatabaseRowToBookmark(bookmark),
       progress: mapProgress(progress),
+      ...homeCard(bookmark, pages.get(bookmark.id)),
     }));
   }
 
