@@ -191,7 +191,7 @@ Never a serif button. Never a sans bookmark title.
 | `body` | sans | 15px | 1.65 | 400 | AI summaries, descriptions. |
 | `body-sm` | sans | 13.5px | 1.55 | 400 | Comments, secondary copy, help text, sidebar rows. |
 | `meta` | sans | 12.5px | 1.4 | 400 | Domain, timestamp, reading time, counts. `--cd-fg-tertiary`. |
-| `section` | sans | 13px | 1 | 600 | In-page section headings ("Pick up where you left off", rail headings). Sentence case, `--cd-fg`. |
+| `section` | sans | 13px | 1 | 600 | In-page section headings (rail headings). Sentence case, `--cd-fg`. |
 | `label` | sans | 11.5px | 1.3 | 600 | Group labels in the sidebar and menus. Sentence case, `--cd-fg-tertiary`. |
 | `quote` | serif | 21px | 1.55 | 400 italic | Pull quotes inside reader content. |
 

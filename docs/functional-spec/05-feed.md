@@ -46,6 +46,14 @@ omitted, and one failure does not remove the others.
 newest first by save date. Read, Later, failed and private saves are included. Saves still processing
 appear in Saving now.
 
+**Jump back in** (amended 2026-12-22). Clients put up to 3 part-read saves from
+`GET /bookmarks/continue-reading` in front of the recent shelf's cards, drop those saves from the
+newest, and title the shelf "Jump back in" while one of them shows. The merge runs when Home renders,
+because the continue-reading list refetches on focus while the rest of Home stays as it was. A save
+can therefore move from the newest into the part-read lead on return. Continue-reading items carry
+`lead` and `image` by the same rules as feed items. A part-read card opens the reader at the saved
+position. There is no separate "Pick up where you left off" strip.
+
 **Topic shelves** (`topic`) hold the viewer's own completed, unarchived, public-page saves that share
 a tag, except saves that Not interested or Mute topic excludes. Tags are trimmed and lower-cased. Topics
 rank by number of matching saves, and a topic needs at least 4. `matchingCount` counts every match,
