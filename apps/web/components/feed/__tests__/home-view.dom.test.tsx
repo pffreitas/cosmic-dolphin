@@ -145,7 +145,7 @@ function view(props: Partial<HomeViewProps> = {}): React.ReactElement {
       viewerId="reader-a"
       entries={ALL_ROWS}
       newUser={false}
-      rail={{ continueReading: [], topics: [], people: [] }}
+      rail={{ topics: [], people: [] }}
       {...props}
     />
   );

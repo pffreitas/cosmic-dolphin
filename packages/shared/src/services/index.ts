@@ -164,7 +164,7 @@ export function createServiceContainer(
       collectionRepository
     ),
     bookmarkProcessing: bookmarkProcessingRepository,
-    reading: new ReadingServiceImpl(bookmarkReadingRepository),
+    reading: new ReadingServiceImpl(bookmarkReadingRepository, feedRepository),
     social: socialService,
     comment: new CommentServiceImpl(commentRepository),
     // The ranker asks the social graph about each distinct author it got back,

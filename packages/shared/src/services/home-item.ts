@@ -53,17 +53,19 @@ export async function findHeroPages(
   }
 }
 
-/** A ranked or shelved save as a Home card. No other mapper sends `lead` or `image`. */
 export function toHomeFeedItem(type: BookmarkItemType, row: BookmarkRow, images: PageImages): FeedItem {
   const bookmark = mapDatabaseRowToBookmark(row);
-  const lead = homeLead(row);
-  const image = heroImage(row, images);
   return {
     type,
     bookmark: type === "followed_save" || type === "reshare" ? stripPrivateCaptureFields(bookmark) : bookmark,
-    ...(lead ? { lead } : {}),
-    ...(image ? { image } : {}),
+    ...homeCard(row, images),
   };
+}
+
+export function homeCard(row: BookmarkRow, images: PageImages): { lead?: HomeLead; image?: string } {
+  const lead = homeLead(row);
+  const image = heroImage(row, images);
+  return { ...(lead ? { lead } : {}), ...(image ? { image } : {}) };
 }
 
 function isReady(row: BookmarkRow): boolean {

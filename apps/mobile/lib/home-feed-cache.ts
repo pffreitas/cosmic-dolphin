@@ -35,6 +35,7 @@ export function removeFromHomeFeedCache(userId: string, id: string, reach: Remov
     const cached = await readHomeFeedCache(userId);
     if (!cached) return;
     await AsyncStorage.setItem(key(userId), JSON.stringify({ ...cached, items: without(cached.items),
+      resume: reach === "everywhere" ? cached.resume.filter(item => item.bookmark.id !== id) : cached.resume,
       sections: reach === "everywhere" ? cached.sections.map(section => ({ ...section, items: without(section.items) })) : cached.sections }));
   });
 }

@@ -93,11 +93,22 @@ describe("the held edition", () => {
     serve(["new"]);
     jest.mocked(MobileAPI.resume).mockResolvedValue({ items: [{ bookmark: bookmark("half"), progress: { percent: 40 } }] } as never);
     await read("one"); await back();
-    expect(await screen.findByText("Pick up where you left off")).toBeTruthy();
+    expect(await screen.findByText("Jump back in")).toBeTruthy();
     expect(blocks()).toEqual(["shelf:recent_saves", "bookmark:one", "bookmark:two"]);
+    expect(cards("recent_saves")).toEqual(["Article half", "Article a"]);
     expect(MobileAPI.feed).toHaveBeenCalledTimes(1);
     expect(MobileAPI.sections).toHaveBeenCalledTimes(1);
     expect(MobileAPI.counts).toHaveBeenCalledTimes(2);
+  });
+
+  it("drops a removed save in progress from Jump back in before progress is read again", async () => {
+    jest.mocked(MobileAPI.resume).mockResolvedValue({ items: [{ bookmark: bookmark("half"), progress: { percent: 40 } }] } as never);
+    serve(["one"], [recent(["a"])]); await home("Article one");
+    expect(cards("recent_saves")).toEqual(["Article half", "Article a"]);
+    await act(async () => { homeRemovals.record("reader", "half", "everywhere"); });
+    expect(cards("recent_saves")).toEqual(["Article a"]);
+    expect(screen.getByRole("button", { name: "Your last saves" })).toBeTruthy();
+    expect(screen.queryByText("Jump back in")).toBeNull();
   });
 
   it("finishes a page that was loading when the reader opened a story", async () => {
@@ -283,9 +294,9 @@ describe("the return position", () => {
   it("focuses the opened card again, and the next card when that one was removed", async () => {
     serve(["one"], [recent(["a", "b", "c"])]); await home("Article one");
     await read("b"); await back(); await act(async () => { jest.advanceTimersByTime(500); });
-    expect(focus).toHaveBeenLastCalledWith("Article b, b.example, just now");
+    expect(focus).toHaveBeenLastCalledWith("Article b, b.example, just now, New");
     await read("b"); await press("Reader not for me"); await back(); await act(async () => { jest.advanceTimersByTime(500); });
-    expect(focus).toHaveBeenLastCalledWith("Article c, c.example, just now");
+    expect(focus).toHaveBeenLastCalledWith("Article c, c.example, just now, New");
   });
 
   it("moves focus on when a slow removal finishes after Back", async () => {

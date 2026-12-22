@@ -1,6 +1,6 @@
 import type { FeedFeedbackRequest } from "@cosmic-dolphin/api-client";
 
-import type { HomeBookmarkEntry, HomeEntry, HomeSectionEntry } from "./home-data";
+import type { HomeBookmarkEntry, HomeEntry, HomeResume, HomeSectionEntry } from "./home-data";
 
 /**
  * Where everything goes on Home: docs/specs/2026-12-20-home-feed.md §8.4.
@@ -13,8 +13,16 @@ export const TOPIC_SHELF_SIZE = 6;
 const TOPIC_SHELF_MINIMUM = 2;
 const ANCHOR_STORIES = [1, 3];
 
+export type HomeProgress = ReadonlyMap<string, { percent: number; minutesLeft?: number }>;
+
 export type HomeBlock =
-  | { type: "shelf"; key: string; section: HomeSectionEntry; cards: HomeBookmarkEntry[] }
+  | {
+      type: "shelf";
+      key: string;
+      section: HomeSectionEntry;
+      cards: HomeBookmarkEntry[];
+      progress?: HomeProgress;
+    }
   | { type: "row"; key: string; entry: HomeEntry };
 
 /** Bookmark id to how far its removal reaches. `story` leaves shelf cards alone. */
@@ -60,6 +68,39 @@ export function placeHome({ pages, sections }: { pages: HomeEntry[][]; sections:
     }
   }
   return blocks;
+}
+
+export const RESUME_SHELF_SIZE = 3;
+
+export function withResume(blocks: HomeBlock[], resume: HomeResume[]): HomeBlock[] {
+  const lead = resume.slice(0, RESUME_SHELF_SIZE);
+  if (lead.length === 0) return blocks;
+  const index = blocks.findIndex((block) => block.type === "shelf" && block.section.kind === "recent_saves");
+  const found = blocks[index];
+  const existing = found?.type === "shelf" ? found : undefined;
+  const section: HomeSectionEntry = existing?.section ?? { kind: "recent_saves", key: "recent_saves", title: "Your last saves", entries: [] };
+  const taken = new Set(lead.map(({ entry }) => entry.bookmarkId));
+  const merged: HomeBlock = {
+    type: "shelf",
+    key: existing?.key ?? section.key,
+    section,
+    cards: [...lead.map(({ entry }) => entry), ...(existing?.cards ?? []).filter((card) => !taken.has(card.bookmarkId))],
+    progress: new Map(lead.map(({ entry, percent, minutesLeft }) => [entry.bookmarkId, { percent, minutesLeft }])),
+  };
+  return existing ? blocks.map((block, at) => (at === index ? merged : block)) : [merged, ...blocks];
+}
+
+export function withoutResumed(blocks: HomeBlock[]): HomeBlock[] {
+  const recent = blocks.find((block) => block.type === "shelf" && block.section.kind === "recent_saves");
+  const progress = recent?.type === "shelf" ? recent.progress : undefined;
+  const resumed = new Set(recent?.type === "shelf" && progress ? recent.cards.filter((card) => progress.has(card.bookmarkId)).map((card) => card.bookmarkId) : []);
+  if (resumed.size === 0) return blocks;
+  return blocks.flatMap((block): HomeBlock[] => {
+    if (block === recent) return [block];
+    if (block.type === "row") return block.entry.kind === "bookmark" && resumed.has(block.entry.bookmarkId) ? [] : [block];
+    const cards = block.cards.filter((card) => !resumed.has(card.bookmarkId));
+    return cards.length > 0 ? [{ ...block, cards }] : [];
+  });
 }
 
 const normalized = (topic: string) => topic.trim().toLowerCase();

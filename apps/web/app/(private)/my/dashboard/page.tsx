@@ -4,7 +4,7 @@ import { FeedScope } from "@cosmic-dolphin/api-client";
 import { BookmarksAPI } from "@/lib/api/bookmarks";
 import { FeedAPI } from "@/lib/api/feed";
 import { HomeFallback, HomeView } from "@/components/feed/home-view";
-import { toHomeEntries, toHomeSections } from "@/components/feed/home-data";
+import { toHomeEntries, toHomeResume, toHomeSections } from "@/components/feed/home-data";
 import type { HomeRailProps } from "@/components/feed/home-rail";
 import { createClient } from "@/utils/supabase/server";
 
@@ -54,16 +54,6 @@ async function HomeData({ viewerId }: { viewerId: string }) {
   const now = new Date();
 
   const railProps: HomeRailProps = {
-    continueReading: continueReading.map((item) => ({
-      bookmarkId: item.bookmark.id,
-      href: `/bookmarks/${item.bookmark.id}`,
-      title: item.bookmark.title?.trim() || "Untitled",
-      percent: Math.round(item.progress.percent),
-      timeLeft: timeLeft(
-        item.bookmark.metadata?.readingTime,
-        item.progress.percent
-      ),
-    })),
     topics: rail.topics.map((topic) => ({
       topic: topic.topic,
       count: topic.count,
@@ -99,24 +89,7 @@ async function HomeData({ viewerId }: { viewerId: string }) {
       }
       rail={railProps}
       sections={toHomeSections(sections, now)}
+      resume={toHomeResume(continueReading, now)}
     />
   );
-}
-
-/**
- * "4 min left", from the reading time and how far in they are.
- *
- * Nothing when the pipeline never measured a length: an estimate built on an
- * absent number is a number the reader would believe.
- */
-function timeLeft(
-  readingMinutes: number | undefined,
-  percent: number
-): string | undefined {
-  if (!readingMinutes || readingMinutes <= 0) return undefined;
-  const remaining = Math.ceil(
-    readingMinutes * (1 - Math.min(100, Math.max(0, percent)) / 100)
-  );
-  if (remaining <= 0) return "almost done";
-  return `${remaining} min left`;
 }

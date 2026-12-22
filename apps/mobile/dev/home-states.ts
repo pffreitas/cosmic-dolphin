@@ -3,7 +3,6 @@ import { BookmarkFromJSON, FeedItemFromJSON, HomeSectionFromJSON, type HomeSecti
 import type { Capture } from "@/contexts/CaptureContext";
 import type { HomeEdition } from "@/hooks/useHomeFeed";
 import { nativeBookmark } from "@/lib/mobile-api";
-import sample from "./home-fixture.json";
 import rowCases from "./home-row-cases.json";
 import stories from "./home-stream.json";
 
@@ -11,7 +10,7 @@ import stories from "./home-stream.json";
 interface Story {
   id: string; title: string; url: string; site: string; minutes: number; kind: string;
   lead?: { headline: string; opener: string }; text?: string; topic?: string; image?: string;
-  via?: string; action?: string; likes?: number; liked?: boolean; comments?: number; public?: boolean;
+  via?: string; action?: string; likes?: number; liked?: boolean; comments?: number; public?: boolean; read?: boolean; readingTime?: number;
 }
 interface Overrides { noPair?: string[]; brokenImage?: string[] }
 
@@ -36,11 +35,11 @@ function payload(id: string, { noPair = [], brokenImage = [] }: Overrides) {
     image: brokenImage.includes(id) ? "https://missing.invalid/hero.jpg" : imageOf(story),
     bookmark: {
       id, userId: OWNER, title: story.title, sourceUrl: story.url, createdAt: at, updatedAt: at,
-      processingStatus: story.kind === "failed" ? "failed" : "completed", isPrivateLink: story.kind === "private",
+      processingStatus: story.kind === "failed" ? "failed" : "completed", isPrivateLink: story.kind === "private", readAt: story.read ? at : undefined, isRead: !!story.read,
       isPublic: !!story.public, shareSlug: story.public ? id : undefined, cosmicTags: story.topic ? [story.topic.toLowerCase()] : [],
       cosmicBriefSummary: story.kind === "cosmic" ? story.text : undefined,
       likeCount: story.likes ?? 0, isLikedByCurrentUser: story.liked ?? false, commentCount: story.comments ?? 0,
-      metadata: { openGraph: { site_name: story.site, description: story.kind === "publisher" ? story.text : undefined } },
+      metadata: { readingTime: story.readingTime, openGraph: { site_name: story.site, description: story.kind === "publisher" ? story.text : undefined } },
     },
   };
 }
@@ -65,9 +64,10 @@ function capture(id: string, title: string, status: Capture["status"], processin
     bookmark: processingStatus && nativeBookmark(BookmarkFromJSON({ id, userId: OWNER, title, sourceUrl: url, createdAt: NOW, updatedAt: NOW, processingStatus })),
   };
 }
-const resume = sample.resume.map(item => ({
-  bookmark: BookmarkFromJSON({ ...item.bookmark, processingStatus: "completed" }), progress: { ...item.progress, updatedAt: new Date(item.progress.updatedAt) },
-}));
+const resume = ([["video", 80, 12], ["m2", 35], ["earthrise", 22, 9]] as const).map(([id, percent, readingTime]) => {
+  const { bookmark, lead, image } = FeedItemFromJSON(payload(id, {}));
+  return { bookmark: { ...bookmark!, metadata: { ...bookmark!.metadata, readingTime } }, lead, image, progress: { bookmarkId: id, percent, updatedAt: NOW } };
+});
 
 export interface HomeState {
   edition: HomeEdition; resume?: typeof resume; captures?: Capture[];
@@ -75,8 +75,8 @@ export interface HomeState {
 }
 const NO_PAIR = { noPair: ["m0", "own-multi", "bk_8f2a", "reshared", "legacy", "uncertain"] };
 export const homeStates: Record<string, HomeState> = {
-  populated: { edition: populated },
-  progress: { edition: populated, resume },
+  populated: { edition: populated, resume },
+  "no-progress": { edition: populated },
   saving: { edition: populated, captures: [capture("the-memory-budget", "The memory budget", "saved", "processing"), capture("finished", "How to pick a memory store", "saved", "completed")] },
   "capture-failed": { edition: populated, captures: [capture("the-memory-budget", "every.to/p/the-memory-budget", "failed")] },
   fallback: {

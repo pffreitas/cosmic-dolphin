@@ -13,6 +13,13 @@
  */
 
 import { mapValues } from '../runtime';
+import type { HomeLead } from './HomeLead';
+import {
+    HomeLeadFromJSON,
+    HomeLeadFromJSONTyped,
+    HomeLeadToJSON,
+    HomeLeadToJSONTyped,
+} from './HomeLead';
 import type { Bookmark } from './Bookmark';
 import {
     BookmarkFromJSON,
@@ -46,6 +53,23 @@ export interface ContinueReadingItem {
      * @memberof ContinueReadingItem
      */
     progress: ReadingProgress;
+    /**
+     * The generated copy for this card, by the same rule as `FeedItem.lead`.
+     * Absent when the save has no generated pair, is not completed, failed,
+     * or is a private link. The client then shows the stored title.
+     * @type {HomeLead}
+     * @memberof ContinueReadingItem
+     */
+    lead?: HomeLead;
+    /**
+     * The hero image, an absolute `https:` URL, by the same rule as
+     * `FeedItem.image`: only when the source has one unambiguous lead image.
+     * Absent means the card has no picture. The client never picks another
+     * image.
+     * @type {string}
+     * @memberof ContinueReadingItem
+     */
+    image?: string;
 }
 
 /**
@@ -69,6 +93,8 @@ export function ContinueReadingItemFromJSONTyped(json: any, ignoreDiscriminator:
         
         'bookmark': BookmarkFromJSON(json['bookmark']),
         'progress': ReadingProgressFromJSON(json['progress']),
+        'lead': json['lead'] == null ? undefined : HomeLeadFromJSON(json['lead']),
+        'image': json['image'] == null ? undefined : json['image'],
     };
 }
 
@@ -85,6 +111,8 @@ export function ContinueReadingItemFromJSONTyped(json: any, ignoreDiscriminator:
         
         'bookmark': BookmarkToJSON(value['bookmark']),
         'progress': ReadingProgressToJSON(value['progress']),
+        'lead': HomeLeadToJSON(value['lead']),
+        'image': value['image'],
     };
 }
 

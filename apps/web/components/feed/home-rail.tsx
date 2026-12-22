@@ -9,10 +9,7 @@ import { focusRing } from "@/components/ui/focus-ring";
 /**
  * Home's rail — docs/design-system/pages.md § Home.
  *
- * Your topics this week · People you follow. Continue reading used to open the
- * rail; the morning edition moved it to the top of the page as *Pick up where
- * you left off* (`PickUp`, below), because finishing is what the ranker is
- * tuned for and the thing it optimises should not sit in the margin.
+ * Your topics this week · People you follow.
  *
  * **Nothing here is unique.** Below 900px the rail is not rendered at all, and
  * the page's definition of done says that costs the reader nothing — so every
@@ -23,16 +20,6 @@ import { focusRing } from "@/components/ui/focus-ring";
  * and counts already computed, and shipping it as a client component would put
  * three lists' worth of JavaScript on the page to render three lists of links.
  */
-
-export interface ContinueReadingEntry {
-  bookmarkId: string;
-  href: string;
-  title: string;
-  /** 0–100, already rounded. */
-  percent: number;
-  /** "4 min left", or nothing when the pipeline never measured a length. */
-  timeLeft?: string;
-}
 
 export interface RailTopic {
   topic: string;
@@ -51,7 +38,6 @@ export interface RailPerson {
 }
 
 export interface HomeRailProps {
-  continueReading: ContinueReadingEntry[];
   topics: RailTopic[];
   people: RailPerson[];
 }
@@ -79,101 +65,10 @@ function Section({
   );
 }
 
-/** The one place in the rail that is not a link list: a row plus its meter. */
-function ProgressMeter({
-  percent,
-  className,
-}: {
-  percent: number;
-  className?: string;
-}) {
-  const clamped = Math.min(100, Math.max(0, percent));
-  return (
-    <div
-      className={cn("mt-1.5 h-1 w-full overflow-hidden rounded-pill bg-bg-inset", className)}
-      role="progressbar"
-      aria-valuenow={clamped}
-      aria-valuemin={0}
-      aria-valuemax={100}
-      aria-label={`${clamped}% read`}
-    >
-      <div
-        className="h-full rounded-pill bg-accent"
-        style={{ width: `${clamped}%` }}
-      />
-    </div>
-  );
-}
-
 const EMPTY_NOTE =
   "m-0 font-sans text-[12.5px] leading-[1.5] text-fg-tertiary";
 
-/**
- * *Pick up where you left off* — the edition's block 3.
- *
- * Up to three in-progress saves as bordered cards: a title-3 title and a meter
- * with the time left. Absent when nothing is part-read — an empty block above
- * the lead would be the page apologising before it has said anything. Below
- * 640px the cards become a snapping horizontal strip, so three of them cost
- * one row of a phone screen rather than three.
- */
-export function PickUp({ entries }: { entries: ContinueReadingEntry[] }) {
-  if (entries.length === 0) return null;
-
-  return (
-    <section aria-labelledby="home-pickup" className="min-w-0">
-      {/*
-        No "see all" link: Library has no in-progress filter to land on, and a
-        link to a view that ignores its own query string is a link that lies.
-      */}
-      <h2
-        id="home-pickup"
-        className="m-0 pb-3 font-sans text-[13px] font-semibold leading-none tracking-[-.005em] text-fg"
-      >
-        Pick up where you left off
-      </h2>
-      <ul
-        className={cn(
-          "m-0 grid list-none gap-3 p-0",
-          "grid-cols-[repeat(auto-fit,minmax(min(240px,100%),1fr))]",
-          "max-[640px]:-mx-4 max-[640px]:auto-cols-[78%] max-[640px]:grid-flow-col max-[640px]:grid-cols-none",
-          "max-[640px]:snap-x max-[640px]:snap-mandatory max-[640px]:overflow-x-auto max-[640px]:px-4",
-          // Snap to the page gutter, not the screen edge — without the scroll
-          // padding the first card lands flush against the bezel. The strip is
-          // swiped, so its scrollbar is only a grey line under the cards.
-          "max-[640px]:scroll-px-4 max-[640px]:[scrollbar-width:none] max-[640px]:[&::-webkit-scrollbar]:hidden",
-        )}
-      >
-        {entries.map((entry) => (
-          <li key={entry.bookmarkId} className="min-w-0 snap-start">
-            <Link
-              href={entry.href}
-              className={cn(
-                "group flex h-full flex-col gap-3.5 rounded-md border border-line bg-bg-panel px-4 py-3.5",
-                "transition-colors duration-cd-fast ease-cd hover:border-line-strong",
-                focusRing,
-              )}
-            >
-              <span className="line-clamp-2 font-serif text-[17px] font-semibold leading-[1.35] text-fg group-hover:underline group-hover:decoration-line-strong group-hover:underline-offset-[3px]">
-                {entry.title}
-              </span>
-              <span className="mt-auto flex items-center gap-2.5">
-                <span className="min-w-0 flex-1">
-                  <ProgressMeter percent={entry.percent} className="mt-0" />
-                </span>
-                <span className="shrink-0 font-sans text-[12.5px] leading-none text-fg-tertiary">
-                  {entry.timeLeft ?? `${entry.percent}% read`}
-                </span>
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
-
-export function HomeRail({ topics, people }: Omit<HomeRailProps, "continueReading">) {
+export function HomeRail({ topics, people }: HomeRailProps) {
   return (
     <aside
       aria-label="Reading context"

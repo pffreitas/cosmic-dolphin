@@ -9,7 +9,7 @@ import {
   PostgresQueryCompiler,
   QueryResult,
 } from "kysely";
-import { Database } from "../database/schema";
+import { Bookmark as BookmarkRow, BookmarkReadingProgressRow, Database } from "../database/schema";
 import { BookmarkReadingRepositoryImpl } from "../repositories/bookmark-reading.repository";
 import {
   ReadingServiceImpl,
@@ -202,7 +202,10 @@ describe("Reading progress is monotonic in SQL", () => {
  * behaviour — clamping, the `accepted` flag, the shape it returns — can be
  * checked without a database.
  */
-function createFakeRepository() {
+function createFakeRepository(
+  inFlight: { bookmark: BookmarkRow; progress: BookmarkReadingProgressRow }[] = [],
+  pages = new Map<string, { url: string }[]>()
+) {
   const store = new Map<string, { percent: number; scroll_offset: number | null; updated_at: Date }>();
 
   const repository: BookmarkReadingRepository = {
@@ -238,7 +241,7 @@ function createFakeRepository() {
       return null;
     },
     async findContinueReading() {
-      return [];
+      return inFlight;
     },
     async findHighlightsByBookmark() {
       return [];
@@ -266,7 +269,8 @@ function createFakeRepository() {
     },
   };
 
-  return { repository, service: new ReadingServiceImpl(repository) };
+  const heroPages = { findPageImages: async (ids: string[]) => new Map([...pages].filter(([id]) => ids.includes(id))) };
+  return { repository, service: new ReadingServiceImpl(repository, heroPages) };
 }
 
 describe("ReadingService", () => {
@@ -328,5 +332,67 @@ describe("ReadingService", () => {
     expect(isInProgress(5)).toBe(true);
     expect(isInProgress(95)).toBe(true);
     expect(isInProgress(96)).toBe(false);
+  });
+});
+
+describe("ReadingService.getContinueReading as Home cards", () => {
+  const HERO = "https://cdn.example.com/hero.jpg";
+
+  function inFlight(id: string, overrides: Partial<BookmarkRow> = {}) {
+    const bookmark = {
+      id,
+      user_id: OWNER,
+      source_url: `https://example.com/${id}`,
+      title: "Navigating with grid-like representations",
+      metadata: { titleOrigin: "pipeline", openGraph: { image: HERO } },
+      home_headline: "An agent found a new route to a goal it remembered",
+      home_opener: "DeepMind's agent took shortcuts through doors it had never seen open.",
+      processing_status: "completed",
+      processing_failure_code: null,
+      is_private_link: false,
+      created_at: new Date("2026-12-01T00:00:00Z"),
+      updated_at: new Date("2026-12-01T00:00:00Z"),
+      ...overrides,
+    } as BookmarkRow;
+    const progress = { user_id: OWNER, bookmark_id: id, percent: 40, scroll_offset: 1200, updated_at: new Date("2026-12-02T00:00:00Z") };
+    return { bookmark, progress };
+  }
+
+  const read = (rows: ReturnType<typeof inFlight>[]) =>
+    createFakeRepository(rows, new Map(rows.map(({ bookmark }) => [bookmark.id, [{ url: HERO }]]))).service.getContinueReading(OWNER);
+
+  it("gives a completed save with a generated pair and a stored hero its lead and image", async () => {
+    const [item] = await read([inFlight("ready")]);
+
+    expect(item.lead).toEqual({
+      headline: "An agent found a new route to a goal it remembered",
+      opener: "DeepMind's agent took shortcuts through doors it had never seen open.",
+    });
+    expect(item.image).toBe(HERO);
+    expect(item.progress.percent).toBe(40);
+  });
+
+  it("leads with the owner's own title when they set one", async () => {
+    const [item] = await read([inFlight("renamed", { title: "My name for it", metadata: { titleOrigin: "owner", openGraph: { image: HERO } } })]);
+
+    expect(item.lead?.headline).toBe("My name for it");
+  });
+
+  it.each([
+    ["a private link", { is_private_link: true }],
+    ["a failed save", { processing_status: "failed" }],
+    ["a save completed with a failure code", { processing_failure_code: "paywall" }],
+  ] as [string, Partial<BookmarkRow>][])("gives %s neither lead nor image", async (_, overrides) => {
+    const [item] = await read([inFlight("plain", overrides)]);
+
+    expect(item).not.toHaveProperty("lead");
+    expect(item).not.toHaveProperty("image");
+  });
+
+  it("leaves out an image the stored page does not carry", async () => {
+    const [item] = await createFakeRepository([inFlight("unconfirmed")]).service.getContinueReading(OWNER);
+
+    expect(item).not.toHaveProperty("image");
+    expect(item.lead).toBeDefined();
   });
 });

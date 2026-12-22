@@ -26,16 +26,19 @@ An old `?scope=` link opens the same Stream.
    flight (optimistic captures and the feed's `pending` items, de-duplicated) shows favicon ·
    `title-3` title (clamp 1) · time, with staged progress inline on the right. A finished save reads
    Saved and joins the Stream at the next rebuild. Absent when nothing is in flight.
-2. **Pick up where you left off**: up to 3 part-read saves as bordered cards in an auto-fit grid
-   (`minmax(240px,1fr)`), each a `title-3` title (clamp 2) and a progress meter with the time left.
-   A snapping strip below 640px. Absent when nothing is part-read.
-3. **The Stream and its rail**: a grid of `minmax(0,720px) 260px` with a 40px gap from 900px up.
+2. **The Stream and its rail**: a grid of `minmax(0,720px) 260px` with a 40px gap from 900px up.
    Below 900px the rail is not shown, and nothing in it is unique.
 
 **The Stream** is one column, separated by hairlines:
 
-- **Your last saves**: the 5 newest saves as `--cd-bg-subtle` tiles with source, age, a `title-3`
-  headline (clamp 3) and an optional 1:1 hero. No opener.
+- **Jump back in** (amended 2026-12-22): up to 3 part-read saves lead the first shelf, then the 5
+  newest saves minus those. The heading reads "Jump back in" with "*n* in progress · *m* newest" while
+  a part-read card shows, else "Your last saves" with no subline. Each bordered tile is picture first:
+  a 16:9 hero, or a panel in the source's identity colour with its initial in serif and its name.
+  Below that come source and age and a `title-3` headline (17px, clamp 2). No opener. A part-read
+  tile has a 4px meter under the picture and "*k* min left · *p*% read". Other tiles show a New pill
+  (unread, saved under 24 hours ago), a Read pill, or "*n* min read". Failed and private saves have
+  no picture and no status.
 - **Stories**: source initial, linked source name and age, then a `lead` headline, a 17px opener,
   attribution, and an optional 16:9 hero. **Brief** or **Description** opens the whole original text
   under both, and reads **Less** while open. Like, comments, Save, Share and the overflow menu sit on

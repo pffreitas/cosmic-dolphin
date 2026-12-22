@@ -1,6 +1,6 @@
-import type { FeedFeedbackRequest, FeedItem, HomeSection } from "@cosmic-dolphin/api-client";
+import type { ContinueReadingItem, FeedFeedbackRequest, FeedItem, HomeSection } from "@cosmic-dolphin/api-client";
 import fixture from "../../../../../packages/apispec/fixtures/home-placement.json";
-import { placeHome, visibleBlocks, type HomeBlock, type RemovalReach } from "../placement";
+import { placeHome, visibleBlocks, withResume, withoutResumed, type HomeBlock, type RemovalReach } from "../placement";
 
 interface Case {
   name: string;
@@ -41,5 +41,29 @@ describe("the placement cases web and mobile share", () => {
       const first = plain(placeHome(held(value, value.input.pages.slice(0, index + 1))));
       expect(all.slice(0, first.length)).toEqual(first);
     });
+  });
+});
+
+describe("a save in progress", () => {
+  const save = (id: string): FeedItem => ({ type: "own_save", bookmark: { id, sourceUrl: `https://${id}.example`, processingStatus: "completed" } } as FeedItem);
+  const resume = (id: string): ContinueReadingItem => ({ bookmark: save(id).bookmark!, progress: { bookmarkId: id, percent: 40 } } as ContinueReadingItem);
+  const shelf = (key: string, kind: "recent_saves" | "topic", ids: string[]): HomeBlock => ({ type: "shelf", key, kind, title: key, topic: kind === "topic" ? key : undefined, cards: ids.map(save) });
+  const row = (id: string): HomeBlock => ({ type: "row", key: `bookmark:${id}`, item: save(id) });
+
+  it("is shown once, leading the recent shelf, and no other block moves", () => {
+    const blocks = withResume([shelf("shelf:recent_saves", "recent_saves", ["a"]), row("p"), row("s"), shelf("shelf:t", "topic", ["p", "x"]), shelf("shelf:u", "topic", ["q"])], [resume("p"), resume("q")]);
+    const shown = withoutResumed(blocks);
+    expect(shown.map(block => block.key)).toEqual(["shelf:recent_saves", "bookmark:s", "shelf:t"]);
+    expect(plain(shown)).toEqual([
+      { type: "shelf", kind: "recent_saves", cards: ["p", "q", "a"] },
+      { type: "row", id: "s" },
+      { type: "shelf", kind: "topic", topic: "shelf:t", cards: ["x"] },
+    ]);
+  });
+
+  it("leaves every block once it is removed", () => {
+    const blocks = withResume([shelf("shelf:recent_saves", "recent_saves", ["a"]), row("p")], [resume("p")]);
+    const shown = withoutResumed(visibleBlocks(blocks, new Map([["p", { reach: "everywhere" as const }]])));
+    expect(plain(shown)).toEqual([{ type: "shelf", kind: "recent_saves", cards: ["a"] }]);
   });
 });

@@ -311,6 +311,8 @@ export interface SaveReadingProgressResult {
 export interface ContinueReadingItem {
   bookmark: Bookmark;
   progress: ReadingProgress;
+  lead?: HomeLead;
+  image?: string;
 }
 
 /**
