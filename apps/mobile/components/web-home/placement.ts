@@ -1,4 +1,4 @@
-import type { FeedFeedbackRequest, FeedItem, HomeSection, HomeSectionKind } from "@cosmic-dolphin/api-client";
+import type { ContinueReadingItem, FeedFeedbackRequest, FeedItem, HomeSection, HomeSectionKind } from "@cosmic-dolphin/api-client";
 import { domainFor, homeKey } from "./data";
 
 /** What one rebuild and its later pages returned. Placement is always derived from it, never stored. */
@@ -8,7 +8,12 @@ export interface HeldRows {
   /** Row keys that only the refill kept. They lead page one, so Undo can restore them. */
   retained: ReadonlySet<string>;
 }
-export interface HomeShelfBlock { type: "shelf"; key: string; kind: HomeSectionKind; title: string; topic?: string; matchingCount?: number; cards: FeedItem[] }
+export interface HomeShelfBlock {
+  type: "shelf"; key: string; kind: HomeSectionKind; title: string; topic?: string; matchingCount?: number; cards: FeedItem[];
+  /** The cards that resume reading, by bookmark id. */
+  progress?: ReadonlyMap<string, ResumeProgress>;
+}
+export interface ResumeProgress { percent: number; minutesLeft?: number }
 export interface HomeRowBlock { type: "row"; key: string; item: FeedItem }
 export type HomeBlock = HomeShelfBlock | HomeRowBlock;
 
@@ -17,6 +22,10 @@ export type RemovalReach = "everywhere" | "story";
 export type Removals = ReadonlyMap<string, { reach: RemovalReach }>;
 
 const RECENT_LIMIT = 5;
+const RESUME_LIMIT = 3;
+const RECENT_KEY = "shelf:recent_saves";
+/** The recent shelf's heading while it shows a save in progress. */
+export const RESUME_TITLE = "Jump back in";
 const TOPIC_LIMIT = 6;
 const TOPIC_MINIMUM = 2;
 const TOPIC_ANCHORS = [1, 3];
@@ -60,6 +69,26 @@ function firstStoryFirst([first = [], ...later]: FeedItem[][], isRetained: (item
   const returned = first.filter(item => !isRetained(item));
   const lead = returned.find(isStory);
   return [kept, lead ? [lead, ...returned.filter(item => item !== lead)] : returned, ...later];
+}
+
+/**
+ * Up to three saves in progress lead the recent shelf, which then drops them from its newest.
+ * Progress is read again on every focus while the placement is held, so this runs at render time.
+ */
+export function withResume(blocks: HomeBlock[], resume: ContinueReadingItem[]): HomeBlock[] {
+  const lead = resume.slice(0, RESUME_LIMIT);
+  if (!lead.length) return blocks;
+  const progress = new Map(lead.map(({ bookmark, progress }): [string, ResumeProgress] => {
+    const percent = Math.max(0, Math.min(100, Math.round(progress.percent)));
+    const minutes = bookmark.metadata?.readingTime;
+    return [bookmark.id, { percent, minutesLeft: minutes ? Math.max(1, Math.ceil(minutes * (1 - percent / 100))) : undefined }];
+  }));
+  const recent = blocks.find((block): block is HomeShelfBlock => block.key === RECENT_KEY && block.type === "shelf");
+  const merged: HomeShelfBlock = {
+    type: "shelf", key: RECENT_KEY, kind: "recent_saves", title: recent?.title ?? RESUME_TITLE, progress,
+    cards: [...lead.map(({ bookmark, lead, image }): FeedItem => ({ type: "own_save", bookmark, lead, image })), ...(recent?.cards ?? []).filter(card => !progress.has(card.bookmark!.id))],
+  };
+  return recent ? blocks.map(block => block === recent ? merged : block) : [merged, ...blocks];
 }
 
 /** Hides what was removed or silenced on this device. Nothing that stays changes place. */

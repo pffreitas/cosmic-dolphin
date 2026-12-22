@@ -1,8 +1,8 @@
 import React, { useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { HomeFeedFixtureContext } from "@/hooks/HomeFeedFixtureContext";
-import { FlatList, Platform, RefreshControl, ScrollView, StatusBar, Text, TextInput, View, useWindowDimensions } from "react-native";
+import { FlatList, Platform, RefreshControl, StatusBar, Text, TextInput, View } from "react-native";
 import { useFocusEffect, useRouter } from "expo-router";
-import type { ContinueReadingItem, FeedItem, LikeResponse } from "@cosmic-dolphin/api-client";
+import type { FeedItem, LikeResponse } from "@cosmic-dolphin/api-client";
 import { Inbox, Link2, FileText, FolderTree } from "lucide-react-native";
 import { radius } from "@/constants/theme";
 import { useAuth } from "@/contexts/AuthContext";
@@ -26,7 +26,7 @@ import { Action, Copy } from "@/components/web-home/Primitives";
 import { NativeFeedItem } from "@/components/web-home/FeedItem";
 import { HomeShelf } from "@/components/web-home/HomeShelf";
 import { captureUrl, homeKey, resolveHeart, type HomeLikeRecord } from "@/components/web-home/data";
-import { isSaving, placeHome, visibleBlocks, type HomeBlock, type RemovalReach } from "@/components/web-home/placement";
+import { isSaving, placeHome, visibleBlocks, withResume, type HomeBlock, type RemovalReach } from "@/components/web-home/placement";
 import { useWebTheme, webText } from "@/components/web-home/theme";
 
 /** Key every private field/request/confirmation by owner before the next paint. */
@@ -70,7 +70,7 @@ function Home() {
   }, [controller, feed.serverRead]);
 
   const { pages } = feed.edition;
-  const placed = useMemo(() => feed.loading ? [] : placeHome(feed.edition), [feed.edition, feed.loading]);
+  const placed = useMemo(() => feed.loading ? [] : withResume(placeHome(feed.edition), feed.resume), [feed.edition, feed.loading, feed.resume]);
   const visible = useMemo(() => {
     const removals = new Map<string, { reach: RemovalReach }>(record);
     for (const item of [...feed.edition.pages.flat(), ...feed.edition.sections.flatMap(section => section.items)]) {
@@ -129,7 +129,7 @@ function Home() {
   const hasCaptures = saving.length > 0 || !!captures?.some(capture => !capture.bookmark || capture.bookmark.processingStatus === "processing" || !finished.includes(capture.bookmark.id));
   const settling = feed.loading || actionState.pendingRemoval || feed.refreshing && !rows.length;
   const firstRun = !settling && !hasCaptures && !hasStory && !feed.error && feed.counts?.all === 0 && feed.counts.archived === 0;
-  const hasStrips = !firstRun && (feed.offline || hasCaptures || feed.resume.length > 0);
+  const hasStrips = !firstRun && (feed.offline || hasCaptures);
   const pullToRefresh = () => { void drain().catch(() => {}).then(() => refresh()); };
   const heartFor = (item: FeedItem) => {
     const key = homeKey(item)!;
@@ -158,7 +158,7 @@ function Home() {
   const renderBlock = ({ item: block }: { item: HomeBlock }) => {
     if (block.type === "shelf") return <HomeShelf block={block} now={now} offset={strips.current.get(block.key)} onOffset={x => strips.current.set(block.key, x)}
       onHeading={block.kind === "recent_saves" ? () => router.push("/library") : undefined}
-      onOpen={card => { place.leave({ block: block.key, card: homeKey(card) }); router.push(fixture?.reader?.(card) ?? bookmarkRoute(card)); }} cardRef={card => place.cardRef(homeKey(card)!)} />;
+      onOpen={card => { place.leave({ block: block.key, card: homeKey(card) }); router.push(fixture?.reader?.(card) ?? (block.progress?.has(card.bookmark!.id) ? `/reader/${card.bookmark!.id}` : bookmarkRoute(card))); }} cardRef={card => place.cardRef(homeKey(card)!)} />;
     const { key } = block;
     const item = block.item.bookmark ? { ...block.item, bookmark: controller.view(block.item.bookmark) } : block.item;
     return <NativeFeedItem item={item} onComment={() => setCommentsFor(item)} actions={actions(item)} offline={feed.offline} onError={setError}
@@ -177,7 +177,6 @@ function Home() {
           {hasCaptures ? <CaptureStatus appearance="web" loadedIds={finished}
             pendingBookmarks={saving.map(item => nativeBookmark(item.bookmark!))}
             onCompleted={onCaptureCompleted} failedActions={bookmark => actions({ type: "own_save", bookmark })} /> : null}
-          {feed.resume.length ? <ContinueReading items={feed.resume.slice(0, 3)} /> : null}
         </View> : null}
         ListFooterComponent={<View style={{ gap: 16, paddingTop: 24 }}>
           {settling || feed.more ? <HomeSkeleton /> : firstRun || feed.hasMore || feed.error ? null
@@ -193,28 +192,6 @@ function Home() {
     <Toast message={actionState.toast?.message} undo={actionState.toast?.undo} close={controller.closeToast} />
     <BookmarkActionSheets selection={selection} accountId={user?.id} controller={controller} onChange={setSelection} onClose={() => setSelection(undefined)} />
   </AppShell>;
-}
-function ContinueReading({ items }: { items: ContinueReadingItem[] }) {
-  const { colors } = useWebTheme();
-  const { width } = useWindowDimensions();
-  const router = useRouter();
-  return <View style={{ gap: 12 }}>
-    <Copy role="section" style={{ color: colors.fg }}>Pick up where you left off</Copy>
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} snapToInterval={(width - 32) * 0.78 + 12} decelerationRate="fast" style={{ marginHorizontal: -16 }} contentContainerStyle={{ paddingHorizontal: 16, gap: 12 }}>
-      {items.map(item => {
-        const percent = Math.max(0, Math.min(100, item.progress.percent));
-        const minutes = item.bookmark.metadata?.readingTime;
-        const left = minutes ? Math.max(1, Math.ceil(minutes * (1 - percent / 100))) : undefined;
-        return <View key={item.bookmark.id} style={{ flexShrink: 0, width: (width - 32) * 0.78, minWidth: (width - 32) * 0.78, maxWidth: (width - 32) * 0.78, minHeight: 102, borderWidth: 1, borderRadius: radius.md, borderColor: colors.border, backgroundColor: colors.bgPanel, paddingHorizontal: 16, paddingVertical: 14, gap: 14 }}>
-          <Action label={`Continue reading: ${item.bookmark.title}`} onPress={() => router.push(`/reader/${item.bookmark.id}`)} style={{ width: "100%", paddingHorizontal: 0, justifyContent: "flex-start", minHeight: 0 }}><Text numberOfLines={2} style={[webText("title3"), { flexShrink: 1, color: colors.fg }]}>{item.bookmark.title}</Text></Action>
-          <View style={{ marginTop: "auto", flexDirection: "row", alignItems: "center", gap: 10 }}>
-            <View accessible accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 100, now: percent }} style={{ flex: 1, height: 4, borderRadius: radius.pill, backgroundColor: colors.bgInset }}><View style={{ height: 4, borderRadius: radius.pill, width: `${percent}%`, backgroundColor: colors.accent }} /></View>
-            <Copy role="meta" style={{ lineHeight: 12.5, color: colors.fgTertiary }}>{left ? `${left} min left` : `${percent}% read`}</Copy>
-          </View>
-        </View>;
-      })}
-    </ScrollView>
-  </View>;
 }
 function InlineNotice({ message, retry }: { message: string; retry?: () => void }) {
   const { colors } = useWebTheme();

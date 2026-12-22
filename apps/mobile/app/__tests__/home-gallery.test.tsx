@@ -14,7 +14,8 @@ const shelves = () => screen.queryAllByTestId(/^home-shelf-/).map(shelf => shelf
 
 it.each([
   ["populated", "How an AI found a shortcut it had never taken", ["recent_saves", "ai memory", "software engineering"]],
-  ["progress", "Pick up where you left off", ["recent_saves", "ai memory", "software engineering"]],
+  ["populated", "Jump back in", ["recent_saves", "ai memory", "software engineering"]],
+  ["no-progress", "Your last saves", ["recent_saves", "ai memory", "software engineering"]],
   ["saving", "Saved privately to your Library", ["recent_saves", "ai memory", "software engineering"]],
   ["capture-failed", "Couldn't save this link", ["recent_saves", "ai memory", "software engineering"]],
   ["fallback", "The Bottleneck Was Never Retrieval", ["recent_saves", "ai memory", "software engineering"]],
@@ -48,4 +49,12 @@ it("rehearses a return: Not for me in the stand-in reader takes the story off Ho
   expect(router.canGoBack()).toBe(false);
   expect(screen.queryByText("How an AI found a shortcut it had never taken")).toBeNull();
   expect(shelves()).toEqual(["recent_saves", "ai memory", "software engineering"]);
+});
+
+it("opens a save in progress in the stand-in reader, and Not for me takes its card off Jump back in", async () => {
+  open("/dev/home?state=populated");
+  fireEvent.press(await screen.findByRole("button", { name: /^What’s inside a language model\?, YouTube, .*, 3 min left · 80% read$/ }));
+  await act(async () => { fireEvent.press(await screen.findByRole("button", { name: "Not for me" })); });
+  expect(screen.getByText("2 in progress · 4 newest")).toBeTruthy();
+  expect(screen.queryByText("3 min left · 80% read")).toBeNull();
 });
