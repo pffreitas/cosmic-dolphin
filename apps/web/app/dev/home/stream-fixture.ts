@@ -88,7 +88,6 @@ export function shelves(...sections: ReturnType<typeof recentShelf>[]) {
   return toHomeSections(sections, NOW);
 }
 
-/** Part-read saves as the continue-reading route returns them, then through the same adapter as the page. */
 export function resumeCards(...saves: { id: string; percent: number }[]) {
   return toHomeResume(
     saves.map(({ id, percent }) => {

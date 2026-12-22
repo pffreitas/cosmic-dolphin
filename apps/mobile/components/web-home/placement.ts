@@ -10,7 +10,6 @@ export interface HeldRows {
 }
 export interface HomeShelfBlock {
   type: "shelf"; key: string; kind: HomeSectionKind; title: string; topic?: string; matchingCount?: number; cards: FeedItem[];
-  /** The cards that resume reading, by bookmark id. */
   progress?: ReadonlyMap<string, ResumeProgress>;
 }
 export interface ResumeProgress { percent: number; minutesLeft?: number }
@@ -24,7 +23,6 @@ export type Removals = ReadonlyMap<string, { reach: RemovalReach }>;
 const RECENT_LIMIT = 5;
 const RESUME_LIMIT = 3;
 const RECENT_KEY = "shelf:recent_saves";
-/** The recent shelf's heading while it shows a save in progress. */
 export const RESUME_TITLE = "Jump back in";
 const TOPIC_LIMIT = 6;
 const TOPIC_MINIMUM = 2;
@@ -71,10 +69,6 @@ function firstStoryFirst([first = [], ...later]: FeedItem[][], isRetained: (item
   return [kept, lead ? [lead, ...returned.filter(item => item !== lead)] : returned, ...later];
 }
 
-/**
- * Up to three saves in progress lead the recent shelf, which then drops them from its newest.
- * Progress is read again on every focus while the placement is held, so this runs at render time.
- */
 export function withResume(blocks: HomeBlock[], resume: ContinueReadingItem[]): HomeBlock[] {
   const lead = resume.slice(0, RESUME_LIMIT);
   if (!lead.length) return blocks;
@@ -91,7 +85,6 @@ export function withResume(blocks: HomeBlock[], resume: ContinueReadingItem[]): 
   return recent ? blocks.map(block => block === recent ? merged : block) : [merged, ...blocks];
 }
 
-/** A save in progress leads the recent shelf, so no story or topic card repeats it. Like a removal, it never moves another block. */
 export function withoutResumed(blocks: HomeBlock[]): HomeBlock[] {
   const recent = blocks.find((block): block is HomeShelfBlock => block.type === "shelf" && block.key === RECENT_KEY);
   const resumed = new Set(recent?.cards.flatMap(card => recent.progress?.has(card.bookmark!.id) ? [card.bookmark!.id] : []));

@@ -311,9 +311,7 @@ export interface SaveReadingProgressResult {
 export interface ContinueReadingItem {
   bookmark: Bookmark;
   progress: ReadingProgress;
-  /** Same rule as `FeedItem.lead`. */
   lead?: HomeLead;
-  /** Same rule as `FeedItem.image`. */
   image?: string;
 }
 

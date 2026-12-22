@@ -10,7 +10,6 @@ export function useHero(image?: string) {
 }
 
 /** Decorative: the headline already names the story. */
-/** `flush` sits edge to edge at the top of a card, which rounds it. */
 export function Hero({ uri, onFail, square, flush, children }: { uri: string; onFail: () => void; square?: boolean; flush?: boolean; children?: React.ReactNode }) {
   const { colors } = useWebTheme();
   return <View accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants"

@@ -9,10 +9,7 @@ import { focusRing } from "@/components/ui/focus-ring";
 /**
  * Home's rail — docs/design-system/pages.md § Home.
  *
- * Your topics this week · People you follow. Continue reading used to open the
- * rail; it now leads the first shelf of the Stream as *Jump back in*, because
- * finishing is what the ranker is tuned for and the thing it optimises should
- * not sit in the margin.
+ * Your topics this week · People you follow.
  *
  * **Nothing here is unique.** Below 900px the rail is not rendered at all, and
  * the page's definition of done says that costs the reader nothing — so every

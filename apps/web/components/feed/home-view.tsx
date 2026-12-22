@@ -96,7 +96,6 @@ export interface HomeViewProps {
   rail?: HomeRailProps;
   /** Your last saves, then the reader's topics in the server's order. */
   sections?: HomeSectionEntry[];
-  /** Part-read saves. They lead the first shelf, which then reads "Jump back in". */
   resume?: HomeResume[];
   /** Suppresses every network call — the states gallery and the tests. */
   offline?: boolean;

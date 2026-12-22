@@ -45,12 +45,9 @@ export interface HomeBookmarkEntry {
   /** The publisher's name, else its domain. `href` is set only for an http(s) `sourceUrl`. */
   source: { label: string; href?: string };
   savedAt: string;
-  /** Reading time in minutes, when the pipeline measured one. */
   readingMinutes?: number;
-  /** The reader has finished it. */
   read: boolean;
-  /** Unread and saved under 24 hours ago. */
-  fresh: boolean;
+  isNew: boolean;
   text: HomeText;
   actor?: { name: string; handle: string; avatarUrl?: string; href: string; action: "shared" | "reshared" };
   like: HomeLikeRead;
@@ -152,7 +149,7 @@ export function toHomeBookmarkEntry(
     savedAt: formatSavedAt(bookmark.createdAt, now),
     readingMinutes: bookmark.metadata?.readingTime || undefined,
     read: bookmark.isRead ?? Boolean(bookmark.readAt),
-    fresh: !(bookmark.isRead ?? Boolean(bookmark.readAt)) && now.getTime() - new Date(bookmark.createdAt).getTime() < 24 * 3_600_000,
+    isNew: !(bookmark.isRead ?? Boolean(bookmark.readAt)) && now.getTime() - new Date(bookmark.createdAt).getTime() < 24 * 3_600_000,
     text: homeText(bookmark),
     actor: actor && !own
       ? {
@@ -247,16 +244,12 @@ export function toHomeSections(sections: HomeSection[], now: Date = new Date(), 
   });
 }
 
-/** A part-read save and how far in the reader is. */
 export interface HomeResume {
   entry: HomeBookmarkEntry;
-  /** 0-100, rounded. */
   percent: number;
-  /** Absent when the pipeline never measured a length. */
   minutesLeft?: number;
 }
 
-/** Continue-reading items through the feed adapter, so a card follows the same rules as any other. */
 export function toHomeResume(items: ContinueReadingItem[], now: Date = new Date()): HomeResume[] {
   return items.map((item) => {
     const percent = Math.min(100, Math.max(0, Math.round(item.progress.percent)));

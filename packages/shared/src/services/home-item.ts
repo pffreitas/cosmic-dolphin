@@ -53,7 +53,6 @@ export async function findHeroPages(
   }
 }
 
-/** A ranked or shelved save as a Home card. */
 export function toHomeFeedItem(type: BookmarkItemType, row: BookmarkRow, images: PageImages): FeedItem {
   const bookmark = mapDatabaseRowToBookmark(row);
   return {
@@ -63,7 +62,6 @@ export function toHomeFeedItem(type: BookmarkItemType, row: BookmarkRow, images:
   };
 }
 
-/** What makes a save a Home card: its generated copy and hero, each only when it has one. */
 export function homeCard(row: BookmarkRow, images: PageImages): { lead?: HomeLead; image?: string } {
   const lead = homeLead(row);
   const image = heroImage(row, images);

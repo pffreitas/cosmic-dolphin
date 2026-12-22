@@ -75,7 +75,6 @@ const TILE_TITLE = "font-serif font-semibold text-fg [overflow-wrap:anywhere] [t
 const PILL = "inline-flex items-center gap-1 rounded-pill px-2 py-0.5 font-sans text-[11.5px] font-medium leading-[1.3]";
 const NEW = "border border-[color:var(--cd-hl-line)] bg-[color:var(--cd-hl-bg)] text-fg";
 
-/** Where a picture would be: the source's identity colour, its initial large and its name. */
 function HeroFallback({ entry }: { entry: HomeBookmarkEntry }) {
   const label = entry.source.label;
   return (
@@ -94,7 +93,7 @@ function RecentTile({ entry, progress }: { entry: HomeBookmarkEntry; progress?: 
     <Link href={entry.href!} className={cn(TILE, "flex flex-col overflow-hidden bg-bg p-0")}>
       <span className="relative block">
         {hero.src ? <HomeHero src={hero.src} onFail={hero.fail} className="aspect-video rounded-none" /> : <HeroFallback entry={entry} />}
-        {entry.fresh && !plain && !progress && hero.src ? <span className={cn(PILL, NEW, "absolute left-2 top-2")}>New</span> : null}
+        {entry.isNew && !plain && !progress && hero.src ? <span className={cn(PILL, NEW, "absolute left-2 top-2")}>New</span> : null}
       </span>
       {progress ? (
         <span aria-hidden="true" className="block h-1 w-full bg-bg-inset">
@@ -112,10 +111,10 @@ function RecentTile({ entry, progress }: { entry: HomeBookmarkEntry; progress?: 
           <span className={cn(PILL, "mt-auto self-start bg-bg-inset text-fg-secondary")}>
             <Check aria-hidden="true" className="size-3" />Read
           </span>
-        ) : status || (entry.fresh && !plain && !hero.src) ? (
+        ) : status || (entry.isNew && !plain && !hero.src) ? (
           <span className="mt-auto flex flex-wrap items-center gap-2.5">
             {status ? <span className="font-sans text-[12.5px] leading-[1.4] text-fg-tertiary">{status}</span> : null}
-            {entry.fresh && !plain && !hero.src ? <span className={cn(PILL, NEW)}>New</span> : null}
+            {entry.isNew && !plain && !hero.src ? <span className={cn(PILL, NEW)}>New</span> : null}
           </span>
         ) : null}
       </span>
@@ -182,7 +181,6 @@ export function HomeShelf({ section, cards, progress }: { section: HomeSectionEn
 
   const topic = section.kind === "topic";
   const resuming = progress ? cards.filter((card) => progress.has(card.bookmarkId)).length : 0;
-  // A removal can hide every in-progress card before the list is read again.
   const title = resuming > 0 ? "Jump back in" : section.title;
   const arrow = (direction: 1 | -1) => (
     <Button

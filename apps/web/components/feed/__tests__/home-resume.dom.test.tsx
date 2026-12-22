@@ -110,7 +110,6 @@ describe("the Jump back in shelf", () => {
     const [card] = cards();
     expect(card.getAttribute("href")).toBe("/bookmarks/p1");
     expect(card.textContent).toContain("6 min left · 40% read");
-    // The meter is decorative: the link is named by its words, not by a bare "40".
     expect(screen.getByRole("link", { name: /^\D.*6 min left · 40% read$/ })).toBe(card);
   });
 

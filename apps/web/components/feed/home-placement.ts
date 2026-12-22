@@ -13,7 +13,6 @@ export const TOPIC_SHELF_SIZE = 6;
 const TOPIC_SHELF_MINIMUM = 2;
 const ANCHOR_STORIES = [1, 3];
 
-/** How far into each in-progress card on the recent shelf the reader is, by bookmark id. */
 export type HomeProgress = ReadonlyMap<string, { percent: number; minutesLeft?: number }>;
 
 export type HomeBlock =
@@ -22,7 +21,6 @@ export type HomeBlock =
       key: string;
       section: HomeSectionEntry;
       cards: HomeBookmarkEntry[];
-      /** Set when in-progress saves lead the shelf, by bookmark id. */
       progress?: HomeProgress;
     }
   | { type: "row"; key: string; entry: HomeEntry };
@@ -74,11 +72,6 @@ export function placeHome({ pages, sections }: { pages: HomeEntry[][]; sections:
 
 export const RESUME_SHELF_SIZE = 3;
 
-/**
- * The recent shelf, led by up to three in-progress saves and then its own
- * cards minus those. Pure and cheap, so it runs at render time on the current
- * resume list; with no recent shelf, one is made in the same top slot.
- */
 export function withResume(blocks: HomeBlock[], resume: HomeResume[]): HomeBlock[] {
   const lead = resume.slice(0, RESUME_SHELF_SIZE);
   if (lead.length === 0) return blocks;
@@ -97,7 +90,6 @@ export function withResume(blocks: HomeBlock[], resume: HomeResume[]): HomeBlock
   return existing ? blocks.map((block, at) => (at === index ? merged : block)) : [merged, ...blocks];
 }
 
-/** A save in progress leads the recent shelf, so no story or topic card repeats it. Like a removal, it never moves another block. */
 export function withoutResumed(blocks: HomeBlock[]): HomeBlock[] {
   const recent = blocks.find((block) => block.type === "shelf" && block.section.kind === "recent_saves");
   const progress = recent?.type === "shelf" ? recent.progress : undefined;

@@ -35,7 +35,6 @@ export function HomeShelf({ block, now, offset = 0, onOffset, onOpen, onHeading,
   const heading = { fontFamily: webSansFont(600), fontSize: 17, lineHeight: 22, letterSpacing: -0.25, color: colors.fg };
   const resumed = block.cards.filter(card => block.progress?.has(card.bookmark!.id)).length;
   const newest = block.cards.length - resumed;
-  // Removals can hide every card in progress before the list is read again.
   const title = resumed ? RESUME_TITLE : block.title;
   const subline = resumed ? `${resumed} in progress${newest ? ` · ${newest} newest` : ""}` : block.matchingCount ? `Based on ${block.matchingCount} saves` : undefined;
   return <View testID={`home-shelf-${block.topic ?? block.kind}`} style={{ gap: 12, paddingTop: 16, paddingBottom: 20, borderBottomWidth: 1, borderColor: colors.border }}>
@@ -62,7 +61,6 @@ export function HomeShelf({ block, now, offset = 0, onOffset, onOpen, onHeading,
 
 const DAY = 86400000;
 
-/** What a recent card says under its title: progress, Read, or how long it takes. */
 function status(card: FeedItem, row: HomeRow, progress: ResumeProgress | undefined, now = new Date()) {
   if (progress) return { text: progress.minutesLeft ? `${progress.minutesLeft} min left · ${progress.percent}% read` : `${progress.percent}% read` };
   if (row.text.kind === "failed" || row.text.kind === "private") return { plain: true };
@@ -72,7 +70,6 @@ function status(card: FeedItem, row: HomeRow, progress: ResumeProgress | undefin
   return { text: minutes ? `${minutes} min read` : undefined, isNew: now.getTime() - new Date(bookmark.createdAt).getTime() < DAY };
 }
 
-/** Picture first: the server's hero, or the source's colour, initial and name. */
 function PictureTile({ row, card, progress, now, onPress, controlRef }: { row: HomeRow; card: FeedItem; progress?: ResumeProgress; now?: Date; onPress: () => void; controlRef: React.Ref<View> }) {
   const { colors } = useWebTheme();
   const { fontScale } = useWindowDimensions();
