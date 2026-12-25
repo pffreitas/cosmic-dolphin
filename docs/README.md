@@ -21,6 +21,7 @@ this checkout. If they disagree, report the difference rather than rebuilding a 
 | Production logs | [Log search runbook](runbooks/digitalocean-logs.md) | `scripts/log-forwarding`, [activation evidence](monitoring/digitalocean-logs/activation-2026-11-25.md) | Bridge tests; live claims need live receipts |
 | Save monitoring / queue incident | [Monitoring runbook](runbooks/save-bookmark-monitoring.md) | [Monitor task](monitoring/save-bookmark/tasks.md), [repair state](monitoring/save-bookmark/repair-tasks.md), `scripts/monitoring` | Isolated monitoring tests, no shared DB reset |
 | Merge / backend / TestFlight release | [Release runbook](runbooks/backend-and-testflight-release.md) | Current task summary, exact candidate and live workflows | Runbook stages; historical grants do not extend scope |
+| Parallel worktrees / local ports | [Worktrees](agents/worktrees.md) | `scripts/init-worktree.sh`, `scripts/configure-worktree.mjs` | `bun run worktree:test` |
 | Documentation / agent context | [Maintenance policy](agents/documentation.md) | [Context map](context-map.json), relevant document | `bun run docs:check` and `bun run docs:test` |
 
 ## Mobile feature map

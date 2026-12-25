@@ -11,18 +11,18 @@
 services:
   postgres-test:
     image: supabase/postgres:15.19.0.004
-    container_name: cosmic-dolphin-test-db
     environment:
       POSTGRES_PASSWORD: postgres
     ports:
       # 5433 so this never collides with a local Postgres on 5432 or with the
-      # Supabase CLI stack on 54322.
-      - "5433:5432"
+      # Supabase CLI stack on 54322. Each worktree has its own port, and its own
+      # Compose project so the containers stay separate too.
+      - "${TEST_DB_ALLOWED_PORT:-5433}:5432"
     # The contents are disposable: the reset script rebuilds the schema from the
-    # migrations, and every test truncates. Keeping the cluster in RAM with
-    # durability off is what makes the suite finish in seconds.
-    tmpfs:
-      - /var/lib/postgresql/data
+    # migrations, and every test truncates, so durability is off to keep the suite
+    # fast. Not on tmpfs: PGroonga leaves index files behind on every TRUNCATE until
+    # a later cleanup, which filled the RAM disk of a 2 GB Docker VM and crashed
+    # Postgres mid-suite. `db:test:down` discards the data with the container.
     command: >
       postgres
       -c listen_addresses=*
