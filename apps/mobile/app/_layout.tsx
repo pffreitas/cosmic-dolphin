@@ -36,9 +36,9 @@ function RootLayoutNav({ onReady, launchVisible }: { onReady: () => void; launch
   const router = useRouter();
   const pathname = usePathname();
   const segments = useSegments();
-  const devGallery = __DEV__ && pathname === "/dev/home";
+  const devGallery = __DEV__ && (pathname === "/dev/home" || pathname === "/dev/parts");
   const { session, isLoading, isReauthenticating } = useAuth();
-  const skyHeader = devGallery || (!isLoading && segments[0] !== "(auth)");
+  const skyHeader = pathname === "/dev/home" || (!isLoading && segments[0] !== "(auth)" && pathname !== "/dev/parts");
   const statusBarStyle = skyHeader || scheme === "dark" ? "light" : "dark";
 
   // React Navigation's own theme, fed from Signal so screen transitions and

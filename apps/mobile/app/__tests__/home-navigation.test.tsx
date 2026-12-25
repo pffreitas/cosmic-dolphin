@@ -116,7 +116,7 @@ it("keeps Library private and chronological with Topics and working read filters
   renderRouter({ index: LibraryScreen, collections: () => <Text>Topics destination</Text> });
   expect(screen.getByText("Your private archive.")).toBeTruthy();
   expect(screen.getByText("Newest first")).toBeTruthy();
-  fireEvent.press(screen.getByRole("tab", { name: "Unread" }));
+  fireEvent.press(screen.getByRole("radio", { name: "Unread" }));
   expect(useBookmarks).toHaveBeenLastCalledWith(expect.objectContaining({ mode: "library", readStatus: "unread", sort: "newest" }));
   fireEvent.press(screen.getByRole("button", { name: "Topics" }));
   expect(await screen.findByText("Topics destination")).toBeTruthy();
@@ -173,7 +173,7 @@ it("opens web Read later as an unread Library query", async () => {
   await waitFor(() => expect(route.getPathname()).toBe("/library"));
   expect(useBookmarks).toHaveBeenLastCalledWith(expect.objectContaining({ readStatus: "unread", scope: "all" }));
   expect(route.getSearchParams()).toEqual(expect.objectContaining({ readStatus: "unread" }));
-  fireEvent.press(screen.getByRole("tab", { name: "All" }));
+  fireEvent.press(screen.getByRole("radio", { name: "All" }));
   expect(route.getSearchParams()).toEqual(expect.objectContaining({ readStatus: "all" }));
   expect(useBookmarks).toHaveBeenLastCalledWith(expect.objectContaining({ readStatus: "all" }));
 });
