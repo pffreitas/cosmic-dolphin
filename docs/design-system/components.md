@@ -201,6 +201,15 @@ disabled opacity .45. Inset items pad left 32. Radio/checkbox items reserve 32px
 14px indicator slot at left 8 with 16px accent check. Caller owns destructive item text and menu
 alignment/width. Native adapter preserves check/disabled/submenu states and keyboard semantics.
 
+## Checkbox
+
+Source: `ui/checkbox.tsx`. A 32px target, sm radius, outward focus ring; an 18px box in its centre,
+xs radius, 1px border-strong on panel. Checked fills border and ground with accent and draws a 12px
+accent-fg check at stroke 2.4. Disabled opacity .5. Always give it an accessible name.
+`boxClassName` reveals or hides the box without changing the target. `children` sit under the box in
+the same centre: the Library puts its 7px unread dot there and swaps it for the box on row hover,
+keyboard focus, or while anything is selected.
+
 ## Notice
 
 A message that stays beside the problem. Sources: `form-message.tsx` on web, for one field;
@@ -247,7 +256,7 @@ If the act can be undone, do it at once and offer Undo in a toast instead.
 
 ## Remaining primitives
 
-Checkbox, label, scroll area, progress, collapsible and hover card are indexed in
+Label, scroll area, progress, collapsible and hover card are indexed in
 [inventory](./inventory.md). Use their source for adapter
 semantics and uncommon variants; do not manufacture a second primitive on each screen. The inventory
 also distinguishes production components from historical/vendored experiments.

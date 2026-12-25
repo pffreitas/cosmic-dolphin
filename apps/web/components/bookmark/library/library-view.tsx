@@ -8,7 +8,6 @@ import {
   ArrowDownUp,
   ChevronRight,
   BookmarkIcon,
-  Check,
   Inbox,
   MoreHorizontal,
   Tag as TagIcon,
@@ -25,6 +24,7 @@ import {
 
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   Dialog,
   DialogContent,
@@ -44,7 +44,6 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { EmptyState } from "@/components/ui/empty-state";
-import { focusRing } from "@/components/ui/focus-ring";
 import { Input } from "@/components/ui/input";
 import { PageHeader } from "@/components/ui/page-header";
 import { useLibraryDnd } from "@/components/shell/library-dnd";
@@ -794,15 +793,23 @@ function SelectionToggle({
   const boxVisible = checked || selecting;
 
   return (
-    <button
-      type="button"
-      role="checkbox"
-      aria-checked={checked}
+    <Checkbox
+      checked={checked}
       aria-label={`Select ${label}`}
+      // onCheckedChange carries no event, and the range needs to know about Shift.
       onClick={(event) => onToggle(event.shiftKey)}
-      className={cn(
-        "group/toggle relative -my-1 flex size-8 shrink-0 items-center justify-center rounded-sm",
-        focusRing,
+      // Radix ignores Enter on a checkbox. This list has always answered to it.
+      onKeyDown={(event) => {
+        if (event.key !== "Enter") return;
+        event.preventDefault();
+        onToggle(event.shiftKey);
+      }}
+      className="-my-1"
+      boxClassName={cn(
+        "transition-opacity duration-cd-fast ease-cd",
+        boxVisible
+          ? "opacity-100"
+          : "opacity-0 group-hover/row:opacity-100 group-focus-visible/checkbox:opacity-100",
       )}
     >
       {/* The unread dot, at rest. It yields to the box on hover or focus. */}
@@ -813,25 +820,10 @@ function SelectionToggle({
           unread ? "bg-accent" : "bg-transparent",
           boxVisible
             ? "opacity-0"
-            : "group-hover/row:opacity-0 group-focus-visible/toggle:opacity-0",
+            : "group-hover/row:opacity-0 group-focus-visible/checkbox:opacity-0",
         )}
       />
-      <span
-        aria-hidden="true"
-        className={cn(
-          "flex size-[18px] items-center justify-center rounded-xs border",
-          "transition-opacity duration-cd-fast ease-cd",
-          checked
-            ? "border-accent bg-accent text-accent-fg"
-            : "border-line-strong bg-bg-panel",
-          boxVisible
-            ? "opacity-100"
-            : "opacity-0 group-hover/row:opacity-100 group-focus-visible/toggle:opacity-100",
-        )}
-      >
-        {checked ? <Check className="size-3 [stroke-width:2.4]" /> : null}
-      </span>
-    </button>
+    </Checkbox>
   );
 }
 
