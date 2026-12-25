@@ -6,6 +6,7 @@ import React, {
   useRef,
   useState,
 } from "react";
+import { Appearance, Platform } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useAuth } from "./AuthContext";
 
@@ -74,6 +75,11 @@ export function PreferencesProvider({
       active = false;
     };
   }, [key]);
+  // System sheets, menus, alerts and the keyboard follow the phone unless told otherwise.
+  const { appearance } = preferences;
+  useEffect(() => {
+    if (Platform.OS === "ios") Appearance.setColorScheme(appearance === "system" ? null : appearance);
+  }, [appearance]);
   const update = useCallback(
     (patch: Partial<Preferences>) => {
       setPreferences((previous) => {
