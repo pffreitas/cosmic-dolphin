@@ -136,7 +136,7 @@ Steps 1 to 5 were checked on an iPhone 17 Pro simulator with iOS 26.5 and made-u
 
 | Not checked | What could be wrong | Done when |
 |---|---|---|
-| Android | `ActionMenu`, `Sheet` and `confirm` have their own Android code, and only tests have run it | Each opens, works and closes with Back on an emulator, on all five screens |
+| Android | `ActionMenu` and `Sheet` have their own Android code. Nobody has run it, and the part tests run as iPhone only | On an emulator, menus, sheets and `confirm` open, work and close with Back wherever the five screens use them. Tests cover the Android menu and sheet |
 | VoiceOver | Focus can get lost after a sheet or menu closes. A notice or toast can go unread | Focus returns to the button that opened it, and each message is read once |
 | A real iPhone, and iOS before 26 | System sheets look and move differently there | The five screens are seen on both |
 | Dark mode and largest text on Profile and Topic | Text can be cut or hard to read | Both are seen |
