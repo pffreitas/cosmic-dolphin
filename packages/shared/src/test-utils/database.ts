@@ -8,8 +8,11 @@ import { createDatabase } from '../database/connection';
  * throw, which pushed everyone towards pasting a hosted connection string into
  * `.env.test`, and TRUNCATE does not care whether that string is a test project.
  */
-const DEFAULT_TEST_DATABASE_URL =
-  'postgres://postgres:postgres@127.0.0.1:5433/postgres';
+const defaultTestDatabaseUrl = () =>
+  `postgres://postgres:postgres@127.0.0.1:${allowedPort()}/postgres`;
+
+/** 5433, or the port worktree setup assigned. Read late: Jest loads `.env.test` first. */
+const allowedPort = () => process.env.TEST_DB_ALLOWED_PORT || '5433';
 
 /** Written by `scripts/db-test-reset.mjs`. No marker, no TRUNCATE. */
 const MARKER_TABLE = '__test_database_marker';
@@ -20,7 +23,7 @@ let testDb: Kysely<Database> | null = null;
 let truncateAllowed = false;
 
 export function getTestDatabaseUrl(): string {
-  return process.env.DATABASE_URL ?? DEFAULT_TEST_DATABASE_URL;
+  return process.env.DATABASE_URL ?? defaultTestDatabaseUrl();
 }
 
 /**
@@ -34,7 +37,7 @@ function assertLocalHost(url: string): void {
   if (
     process.env.TEST_DB_ALLOW_NONLOCAL === '1' ||
     (LOOPBACK_HOSTS.has(host) &&
-      target.port === '5433' &&
+      target.port === allowedPort() &&
       target.pathname === '/postgres' &&
       target.username === 'postgres')
   ) {
@@ -43,7 +46,7 @@ function assertLocalHost(url: string): void {
 
   throw new Error(
     `DATABASE_URL points at "${target.host}${target.pathname}", not the ` +
-      `local test container on port 5433 (database postgres, user postgres).\n` +
+      `local test container on port ${allowedPort()} (database postgres, user postgres).\n` +
       `Run: bun run db:test:up && bun run db:test:reset\n` +
       `Delete the DATABASE_URL line from .env.test, or set ` +
       `TEST_DB_ALLOW_NONLOCAL=1 if this really is a disposable database in CI.`,

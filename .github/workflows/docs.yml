@@ -15,6 +15,8 @@ on:
       - 'scripts/__tests__/check-docs.test.mjs'
       - 'scripts/check-components.mjs'
       - 'scripts/__tests__/check-components.test.mjs'
+      - 'scripts/configure-worktree.mjs'
+      - 'scripts/__tests__/configure-worktree.test.mjs'
       - 'packages/apispec/templates/README.mustache'
       - 'apps/api/src/index.ts'
       - 'apps/mobile/lib/api.ts'
@@ -32,3 +34,4 @@ jobs:
       - run: node --test scripts/__tests__/check-docs.test.mjs
       - run: node scripts/check-components.mjs
       - run: node --test scripts/__tests__/check-components.test.mjs
+      - run: node --test scripts/__tests__/configure-worktree.test.mjs

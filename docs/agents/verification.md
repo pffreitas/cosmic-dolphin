@@ -14,13 +14,15 @@ Read workspace manifests and workflow files when changing their commands; they a
 | `bun run typecheck` | Turbo runs explicit scripts for shared, API, worker, web, mobile and api-client. Builds dependency workspaces first; does not typecheck tests excluded by each tsconfig or TypeSpec itself. Before this context cleanup only web exposed this script. |
 | `bun run build` | Workspace build tasks; native signed apps are not produced. |
 | `bun run test` | All workspace test tasks; requires generated contracts and an owned disposable DB for backend tests. Not the serial backend release gate. |
-| `bun run test:backend -- --env-mode=loose --concurrency=1` | Shared/API/worker suites serially. Supply the explicit local environment and ownership/setup in [backend guidance](backend.md). |
+| `bun run test:db` | Starts and resets this checkout's test database, then runs shared/API/worker suites serially. Ownership and single-suite commands are in [backend guidance](backend.md). |
 | `bun run lint` | Available workspace lint tasks; **worker lint uses `--fix` and mutates files**. For read-only worker lint use `bun x eslint "src/**/*.ts"` from `apps/worker`. Shared/client have no lint script. |
 | `bun run tokens:check` | Checks canonical JSON against both client themes and the generated reference stylesheet. `bun run tokens` writes them. |
 | Mobile | From `apps/mobile`: `bun x tsc --noEmit`, `bun run lint`, `bun run test -- --runInBand`. Native changes need affected native build/runtime proofs too. |
 | Web | From `apps/web`: `bun run typecheck`, `bun run lint`, `bun run test -- <pattern>`. Vitest; lint includes tokens and accessibility. |
 
 ## Fresh checkout
+
+In a linked worktree run `bun run worktree`, which covers the install and spec compile below.
 
 Install the pinned Bun dependencies with `bun install --frozen-lockfile`; root postinstall may
 mask a failed client build. Explicitly compile/build inputs before relying on checks:

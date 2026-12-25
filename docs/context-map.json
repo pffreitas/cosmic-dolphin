@@ -178,6 +178,7 @@
       "purpose": "Maintained task entry or operational guidance; scope via the documentation router.",
       "code": [
         "apps/api/src/index.ts",
+        "apps/api/src/config/environment.ts",
         "packages/shared/src/repositories/pgmq.repository.ts",
         "packages/apispec",
         "packages/shared/src",
@@ -322,6 +323,26 @@
         {
           "cwd": "apps/web",
           "script": "typecheck"
+        }
+      ]
+    },
+    "docs/agents/worktrees.md": {
+      "status": "active",
+      "purpose": "Maintained task entry or operational guidance; scope via the documentation router.",
+      "code": [
+        "scripts/init-worktree.sh",
+        "scripts/configure-worktree.mjs",
+        "scripts/with-test-db.mjs",
+        "docker-compose.test.yml"
+      ],
+      "commands": [
+        {
+          "cwd": ".",
+          "script": "worktree"
+        },
+        {
+          "cwd": ".",
+          "script": "db:test:down"
         }
       ]
     },

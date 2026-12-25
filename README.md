@@ -106,6 +106,9 @@ bunx supabase@2.122.1 start
 bun run dev:fullstack
 ```
 
+In a linked git worktree, run `bun run worktree` instead of `bun install`. It copies the env files and
+assigns the worktree its own ports and test database. See [worktrees](docs/agents/worktrees.md).
+
 ---
 
 ## 🔧 Development Workflow
@@ -217,7 +220,7 @@ bun run apispec
 | Command | Description |
 |---------|-------------|
 | `bun run db:migrate` | Push migrations to the linked production Supabase project |
-| `bun run db:test:up` | Start the disposable local test Postgres on port 5433 |
+| `bun run db:test:up` | Start the disposable local test Postgres (port 5433; own port in a worktree) |
 | `bun run db:test:reset` | Reapply all migrations to the local test database |
 | `bun run db:test:down` | Stop and discard the local test database |
 | `bun run test:db` | Start, migrate, and run all backend tests |
@@ -431,15 +434,15 @@ Use a separately owned Docker build context when the default VM hosts other work
 ```bash
 # Fresh contract tests read compiled OpenAPI.
 bun run apispec:compile
-COMPOSE_PROJECT_NAME=cosmic-dolphin bun run db:test:up
-DATABASE_URL=postgres://postgres:postgres@127.0.0.1:5433/postgres NODE_ENV=test COMPOSE_PROJECT_NAME=cosmic-dolphin bun run db:test:reset
-DATABASE_URL=postgres://postgres:postgres@127.0.0.1:5433/postgres NODE_ENV=test COMPOSE_PROJECT_NAME=cosmic-dolphin bun run test:backend -- --env-mode=loose --concurrency=1
+bun run db:test:up
+bun run db:test:reset
+node scripts/with-test-db.mjs bun run test:backend --concurrency=1
 
 # Only after every task using this disposable database has finished:
-COMPOSE_PROJECT_NAME=cosmic-dolphin bun run db:test:down
+bun run db:test:down
 ```
 
-The test harness defaults to `postgres://postgres:postgres@127.0.0.1:5433/postgres`. Shared/API/worker suites truncate the same tables and must run serially, without native/API fixtures using that database.
+The test harness defaults to `postgres://postgres:postgres@127.0.0.1:5433/postgres`; [worktrees](docs/agents/worktrees.md) get their own port and container. Shared/API/worker suites truncate the same tables and must run serially, without native/API fixtures using that database.
 Use `.env.test.example` only to override the local connection. The CI test job
 uses the same container flow; the Supabase CLI and production credentials are
 used only by the deployment migration job. See
