@@ -256,7 +256,6 @@ If the act can be undone, do it at once and offer Undo in a toast instead.
 
 ## Remaining primitives
 
-Label, scroll area, progress, collapsible and hover card are indexed in
-[inventory](./inventory.md). Use their source for adapter
+Label is indexed in [inventory](./inventory.md). Use its source for adapter
 semantics and uncommon variants; do not manufacture a second primitive on each screen. The inventory
 also distinguishes production components from historical/vendored experiments.
