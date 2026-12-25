@@ -42,15 +42,11 @@ vocabulary but must not all be promoted to native production primitives indiscri
 | --- | --- | --- |
 | DropdownMenu | [dropdown-menu.tsx](../../apps/web/components/ui/dropdown-menu.tsx) | panel/border/md/popover shadow; portal, focus/keyboard menu semantics, checkbox/radio/submenu parts. Copy actual item classes for an adapter, not OS default menu styling. |
 | Checkbox | [checkbox.tsx](../../apps/web/components/ui/checkbox.tsx) | 16px visible box, sm radius, primary border/checked fill, 16px check; disabled .5. Library's selection gutter is a separate caller implementation; do not replace it with this default size. |
-| Separator | [separator.tsx](../../apps/web/components/ui/separator.tsx) | 1px line; horizontal or vertical; decorative by default. |
 | Label | [label.tsx](../../apps/web/components/ui/label.tsx) | sans 14px/500 line 1; disabled peer opacity .7. Distinct from 11.5px group-label type role. |
 | ScrollArea | [scroll-area.tsx](../../apps/web/components/ui/scroll-area.tsx) | Radix viewport with 10px scrollbar, 1px padding and pill border-strong thumb; app also uses CSS thin quiet scrollbars; preserve actual scroll owner. |
-| Breadcrumb | [breadcrumb.tsx](../../apps/web/components/ui/breadcrumb.tsx) | Generic primitive. LibraryRow and detail own collection breadcrumb composition; use those patterns for parity. |
-| Card | [card.tsx](../../apps/web/components/ui/card.tsx) | Legacy shadcn rounded-xl/shadow styling. Feed/Library do not use this as their visual frame. Not a replacement for FeedItem or Callout. |
 | Progress | [progress.tsx](../../apps/web/components/ui/progress.tsx) | Generic 8px/pill track with primary/20 and translated primary fill; not the reader's 2px hairline. |
 | Collapsible | [collapsible.tsx](../../apps/web/components/ui/collapsible.tsx) | Behavioral Radix exports, no independent visual style. |
 | HoverCard | [hover-card.tsx](../../apps/web/components/ui/hover-card.tsx) | Desktop hover behavior; native must expose necessary information without hover. |
-| Carousel | [carousel.tsx](../../apps/web/components/ui/carousel.tsx) | Generic Embla wrapper. Home continue-reading is its own snapping layout; do not infer matching visuals from the name. |
 | Focus | [focus-ring.ts](../../apps/web/components/ui/focus-ring.ts) | 2px focus token, 2px outward offset/bg backing; field inset ring; composite focus-within wrapper. |
 | Inline code | [inline-code.tsx](../../apps/web/components/typography/inline-code.tsx) | UI inline code; reader has its own rich-text rule. |
 

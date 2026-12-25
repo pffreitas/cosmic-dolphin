@@ -13,6 +13,8 @@ on:
       - 'docs/**'
       - 'scripts/check-docs.mjs'
       - 'scripts/__tests__/check-docs.test.mjs'
+      - 'scripts/check-components.mjs'
+      - 'scripts/__tests__/check-components.test.mjs'
       - 'packages/apispec/templates/README.mustache'
       - 'apps/api/src/index.ts'
       - 'apps/mobile/lib/api.ts'
@@ -28,3 +30,5 @@ jobs:
           node-version: '22'
       - run: node scripts/check-docs.mjs
       - run: node --test scripts/__tests__/check-docs.test.mjs
+      - run: node scripts/check-components.mjs
+      - run: node --test scripts/__tests__/check-components.test.mjs

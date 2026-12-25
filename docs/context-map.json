@@ -573,6 +573,11 @@
       "task": true,
       "maxBytes": 6000
     },
+    "docs/specs/mobile-reading-app/2026-12-25-mobile-component-set.md": {
+      "status": "active",
+      "purpose": "One mobile component set: the parts, the order of work with its state, and the guardrails.",
+      "maxBytes": 16000
+    },
     "docs/specs/mobile-reading-app/BACKLOG.md": {
       "status": "reference",
       "purpose": "Scoped reference; read only for the affected task."
