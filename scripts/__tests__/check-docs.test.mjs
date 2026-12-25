@@ -99,7 +99,7 @@ function repositoryFixture(t, mutate = () => {}) {
     'package.json': JSON.stringify({ workspaces: ['apps/*', 'packages/*'] }),
     'apps/api/package.json': JSON.stringify({ scripts: { typecheck: 'tsc --noEmit' } }),
     'apps/api/tsconfig.json': '{}',
-    'apps/api/src/index.ts': "const schema = { PORT: { type: 'string', default: '3000' } };\n",
+    'apps/api/src/config/environment.ts': 'const config = { PORT: parseInt(process.env.API_PORT || "3001", 10) };\n',
     'apps/mobile/package.json': JSON.stringify({ scripts: { typecheck: 'tsc --noEmit' } }),
     'apps/mobile/tsconfig.json': '{}',
     'apps/mobile/lib/api.ts': 'const url = process.env.EXPO_PUBLIC_API_URL;\n',
@@ -107,7 +107,7 @@ function repositoryFixture(t, mutate = () => {}) {
     'packages/apispec/main.tsp': 'namespace Fixture;\n',
     'packages/apispec/templates/README.mustache': template,
     'packages/api-client/src/README.md': template,
-    'docs/agents/backend.md': '# Backend\n\n> Context: **active** — setup\n\nAPI uses `PORT` (default `3000`).\n',
+    'docs/agents/backend.md': '# Backend\n\n> Context: **active** — setup\n\nAPI uses `API_PORT` (default `3001`).\n',
     'apps/mobile/README.md': '# Mobile\n\n> Context: **active** — setup\n\nSet `EXPO_PUBLIC_API_URL`.\n',
   };
   const manifest = { documents: {
@@ -127,8 +127,8 @@ test('repository check discovers TS projects and leaves TypeSpec-only package se
   assert.deepEqual(result.typecheckWorkspaces, ['apps/api', 'apps/mobile']);
 });
 for (const [label, mutate, message] of [
-  ['API port drift', texts => { texts['apps/api/src/index.ts'] = "PORT: { default: '3030' }"; }, /API port guidance differs/],
-  ['API variable rename', texts => { texts['apps/api/src/index.ts'] = "API_PORT: { default: '3000' }"; }, /API port guidance differs/],
+  ['API port drift', texts => { texts['apps/api/src/config/environment.ts'] = 'process.env.API_PORT || "3030"'; }, /API port guidance differs/],
+  ['API variable rename', texts => { texts['apps/api/src/config/environment.ts'] = 'process.env.PORT || "3001"'; }, /API port guidance differs/],
   ['mobile adapter environment drift', texts => { texts['apps/mobile/lib/api.ts'] = 'process.env.API_URL'; }, /Mobile API environment guidance differs/],
   ['mobile documented environment drift', texts => { texts['apps/mobile/README.md'] = texts['apps/mobile/README.md'].replace('EXPO_PUBLIC_API_URL', 'API_URL'); }, /Mobile API environment guidance differs/],
   ['generated README drift', texts => { texts['packages/api-client/src/README.md'] += 'stale publishing advice'; }, /Generated README missing or differs/],

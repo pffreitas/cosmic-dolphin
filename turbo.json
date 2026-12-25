@@ -14,7 +14,7 @@
     "test": {
       "dependsOn": ["^build"],
       "cache": false,
-      "passThroughEnv": ["DATABASE_URL", "NODE_ENV"]
+      "passThroughEnv": ["DATABASE_URL", "NODE_ENV", "TEST_DB_ALLOWED_PORT", "COMPOSE_PROJECT_NAME"]
     },
     "lint": {
       "dependsOn": ["^build"]
