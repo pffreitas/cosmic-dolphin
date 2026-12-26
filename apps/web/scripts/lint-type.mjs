@@ -26,7 +26,7 @@ const SOURCE = /\.(tsx?|jsx?|css)$/;
 const TEST = /(^|\/)__tests__\/|\.test\.[jt]sx?$/;
 
 /** Generated from the tokens: where the sizes are meant to live. */
-const GENERATED = ["app/tokens.css", "lib/type-roles.ts", "../mobile/constants/theme.ts"]
+const GENERATED = ["app/tokens.css", "lib/type-roles.mjs", "../mobile/constants/theme.ts"]
   .map((path) => resolve(WEB_ROOT, path));
 
 const RULES = [

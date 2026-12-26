@@ -1,7 +1,7 @@
 import type { Config } from "tailwindcss";
 import defaultTheme from "tailwindcss/defaultTheme";
 import plugin from "tailwindcss/plugin";
-import { TYPE_RULES } from "./lib/type-roles";
+import { TYPE_RULES } from "./lib/type-roles.mjs";
 
 const config = {
   darkMode: ["class"],
