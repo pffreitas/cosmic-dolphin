@@ -69,7 +69,7 @@ export function SearchV2Answer({
       className="rounded-lg border border-line bg-bg-subtle p-5 sm:p-6"
     >
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <h2 className="font-sans text-sm font-semibold">
+        <h2 className="type-section">
           From your original articles
         </h2>
         <Button
@@ -81,18 +81,18 @@ export function SearchV2Answer({
           Remove
         </Button>
       </div>
-      <p className="mb-1 break-words text-sm text-fg-secondary">
+      <p className="mb-1 break-words type-body-sm text-fg-secondary">
         Answer for “{answer.query}”
       </p>
-      <p className="mb-4 text-xs text-fg-tertiary">
+      <p className="mb-4 type-meta text-fg-tertiary">
         {scopeLabel(answer.scope)}
       </p>
-      <p role="status" className="mb-4 text-sm text-fg-secondary">
+      <p role="status" className="mb-4 type-body-sm text-fg-secondary">
         {status}
         {!online ? " Offline. Previously received answer is shown." : ""}
       </p>
       {answer.sources.length && answer.text ? (
-        <div className="whitespace-pre-wrap break-words font-serif text-lg leading-relaxed">
+        <div className="whitespace-pre-wrap break-words type-reader">
           {pieces.map((piece, i) => {
             const number = /^\[(\d+)\]$/.exec(piece)?.[1],
               source = answer.sources.find((s) => s.number === Number(number));
@@ -100,7 +100,7 @@ export function SearchV2Answer({
               <button
                 key={i}
                 type="button"
-                className={`inline-flex min-h-11 min-w-11 items-center justify-center rounded-xs font-sans text-sm font-medium text-accent ${focusRing}`}
+                className={`inline-flex min-h-11 min-w-11 items-center justify-center rounded-xs type-body-sm font-medium text-accent ${focusRing}`}
                 aria-label={`Preview source ${number}: ${source.title}`}
                 onClick={() => onPreview(source, source.passages[0])}
               >
@@ -119,10 +119,10 @@ export function SearchV2Answer({
         >
           {answer.sources.map((source) => (
             <li key={source.number}>
-              <p className="break-words text-sm font-medium">
+              <p className="break-words type-title-3">
                 [{source.number}] {source.title}
               </p>
-              <p className="text-xs text-fg-secondary">{source.domain}</p>
+              <p className="type-meta text-fg-secondary">{source.domain}</p>
               {source.passages.map((evidence, i) => (
                 <Button
                   key={evidence.evidenceToken}

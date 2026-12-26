@@ -51,11 +51,11 @@ const AiCallout = React.forwardRef<HTMLDivElement, AiCalloutProps>(
           compact ? "mb-2" : "mb-2.5",
         )}
       >
-        <span className="font-sans text-[12.5px] font-semibold leading-[1.4] text-fg-secondary">
+        <span className="type-meta font-semibold text-fg-secondary">
           {label}
         </span>
         {meta ? (
-          <span className="ml-auto font-sans text-[12.5px] leading-[1.4] text-fg-secondary">
+          <span className="type-meta ml-auto text-fg-secondary">
             {meta}
           </span>
         ) : null}
@@ -105,7 +105,7 @@ const AiKeyPoint = React.forwardRef<HTMLLIElement, AiKeyPointProps>(
     <li
       ref={ref}
       className={cn(
-        "flex gap-[11px] font-sans text-sm leading-[1.55] text-fg-secondary",
+        "type-body flex gap-[11px] text-fg-secondary",
         className,
       )}
       {...props}
@@ -113,7 +113,7 @@ const AiKeyPoint = React.forwardRef<HTMLLIElement, AiKeyPointProps>(
       <span
         aria-hidden="true"
         className={cn(
-          "mt-[9px] size-[5px] shrink-0 rounded-pill bg-fg-tertiary",
+          "mt-[10px] size-[5px] shrink-0 rounded-pill bg-fg-tertiary",
         )}
       />
       <span className="min-w-0">

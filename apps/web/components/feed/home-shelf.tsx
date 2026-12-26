@@ -36,6 +36,7 @@ export function SourceInitial({ entry, className }: { entry: HomeBookmarkEntry; 
       aria-hidden="true"
       data-source-initial=""
       className={cn(
+        // cd-type-allow: a letter drawn as a picture (the source mark)
         "inline-grid size-5 shrink-0 place-items-center rounded-pill font-serif text-[13px] font-semibold leading-none",
         identityClass(entry.domain ?? entry.source.label),
         className,
@@ -52,7 +53,7 @@ export function SourceDot() {
 
 function Byline({ entry, initial }: { entry: HomeBookmarkEntry; initial: boolean }) {
   return (
-    <span className="flex min-w-0 max-w-full items-center gap-1.5 font-sans text-[12.5px] leading-[1.4] text-fg-tertiary">
+    <span className="flex min-w-0 max-w-full items-center gap-1.5 type-meta text-fg-tertiary">
       {initial ? <SourceInitial entry={entry} /> : null}
       <span className="min-w-0 truncate font-medium text-fg-secondary">{entry.source.label}</span>{" "}
       {entry.savedAt ? (
@@ -70,17 +71,18 @@ const TILE = cn(
   "transition-colors duration-cd-fast ease-cd motion-reduce:transition-none hover:border-line-strong",
   focusRing,
 );
-const TILE_TITLE = "font-serif font-semibold text-fg [overflow-wrap:anywhere] [text-wrap:pretty] group-hover:underline group-hover:decoration-line-strong group-hover:underline-offset-[3px]";
+const TILE_TITLE = "text-fg [overflow-wrap:anywhere] [text-wrap:pretty] group-hover:underline group-hover:decoration-line-strong group-hover:underline-offset-[3px]";
 
-const PILL = "inline-flex items-center gap-1 rounded-pill px-2 py-0.5 font-sans text-[11.5px] font-medium leading-[1.3]";
+const PILL = "inline-flex items-center gap-1 rounded-pill px-2 py-0.5 type-label font-medium";
 const NEW = "border border-[color:var(--cd-hl-line)] bg-[color:var(--cd-hl-bg)] text-fg";
 
 function HeroFallback({ entry }: { entry: HomeBookmarkEntry }) {
   const label = entry.source.label;
   return (
     <span aria-hidden="true" data-hero-fallback="" className={cn("flex aspect-video w-full flex-col justify-between px-3.5 py-3", identityClass(entry.domain ?? label))}>
+      {/* cd-type-allow: a letter drawn as a picture (the cover) */}
       <span className="font-serif text-[2rem] font-semibold leading-none">{label ? [...label][0].toUpperCase() : ""}</span>
-      <span className="truncate font-sans text-[12.5px] font-medium leading-[1.3]">{label}</span>
+      <span className="type-meta truncate font-medium leading-[1.3]">{label}</span>
     </span>
   );
 }
@@ -102,9 +104,9 @@ function RecentTile({ entry, progress }: { entry: HomeBookmarkEntry; progress?: 
       ) : null}
       <span className="flex min-w-0 flex-1 flex-col gap-2 px-3.5 py-3">
         <Byline entry={entry} initial={false} />
-        <span className={cn(TILE_TITLE, "line-clamp-2 text-[1.0625rem] leading-[1.3] [@container_(max-width:18rem)]:line-clamp-none")}>{entry.title}</span>
+        <span className={cn(TILE_TITLE, "type-title-3 line-clamp-2 [@container_(max-width:18rem)]:line-clamp-none")}>{entry.title}</span>
         {progress ? (
-          <span className="mt-auto font-sans text-[12.5px] leading-[1.4] text-fg-tertiary">
+          <span className="type-meta mt-auto text-fg-tertiary">
             {progress.minutesLeft ? `${progress.minutesLeft} min left · ` : ""}{progress.percent}% read
           </span>
         ) : status === "read" ? (
@@ -113,7 +115,7 @@ function RecentTile({ entry, progress }: { entry: HomeBookmarkEntry; progress?: 
           </span>
         ) : status || (entry.isNew && !plain && !hero.src) ? (
           <span className="mt-auto flex flex-wrap items-center gap-2.5">
-            {status ? <span className="font-sans text-[12.5px] leading-[1.4] text-fg-tertiary">{status}</span> : null}
+            {status ? <span className="type-meta text-fg-tertiary">{status}</span> : null}
             {entry.isNew && !plain && !hero.src ? <span className={cn(PILL, NEW)}>New</span> : null}
           </span>
         ) : null}
@@ -130,9 +132,9 @@ function TopicTile({ entry }: { entry: HomeBookmarkEntry }) {
     <Link href={entry.href!} className={cn(TILE, "block bg-bg")}>
       {hero.src ? <HomeHero src={hero.src} onFail={hero.fail} className="float-right mb-2 ml-3 aspect-square w-[30%] [@container_(max-width:18rem)]:float-none [@container_(max-width:18rem)]:ml-0 [@container_(max-width:18rem)]:w-full" /> : null}
       <Byline entry={entry} initial={!hero.src} />
-      <span className={cn(TILE_TITLE, "mt-2.5 block text-xl leading-[1.2] tracking-[-.01em]")}>{entry.title}</span>{" "}
+      <span className={cn(TILE_TITLE, "type-title-2 mt-2.5 block")}>{entry.title}</span>{" "}
       {entry.opener ?? preview ? (
-        <span className="mt-2 block font-sans text-[0.90625rem] leading-[1.5] text-fg-secondary [overflow-wrap:anywhere] [text-wrap:pretty]">
+        <span className="type-body mt-2 block text-fg-secondary [overflow-wrap:anywhere] [text-wrap:pretty]">
           {!entry.opener && text.kind === "publisher" ? <span className="text-fg-tertiary">Page description · </span> : null}
           {entry.opener ?? preview}
         </span>
@@ -200,13 +202,13 @@ export function HomeShelf({ section, cards, progress }: { section: HomeSectionEn
     <section aria-labelledby={headingId} data-home-block={section.key} className="min-w-0 border-b border-line pb-6 pt-5 first:pt-0">
       <div className="flex min-h-9 items-center gap-2 pb-3">
         <div className="min-w-0 flex-1">
-          <h2 id={headingId} className="m-0 font-sans text-[1.0625rem] font-semibold leading-[1.3] tracking-[-.015em] text-fg">
+          <h2 id={headingId} className="type-title-3 m-0 font-sans text-fg">
             {title}
           </h2>
           {topic ? (
-            <p className="m-0 pt-0.5 font-sans text-[12.5px] leading-[1.4] text-fg-tertiary">Based on {section.matchingCount} saves</p>
+            <p className="type-meta m-0 pt-0.5 text-fg-tertiary">Based on {section.matchingCount} saves</p>
           ) : resuming > 0 ? (
-            <p className="m-0 pt-0.5 font-sans text-[12.5px] leading-[1.4] text-fg-tertiary">
+            <p className="type-meta m-0 pt-0.5 text-fg-tertiary">
               {resuming} in progress{cards.length > resuming ? ` · ${cards.length - resuming} newest` : ""}
             </p>
           ) : null}

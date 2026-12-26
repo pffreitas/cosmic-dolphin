@@ -204,7 +204,7 @@ const ProvenanceRow = React.forwardRef<HTMLDivElement, ProvenanceRowProps>(
           "flex min-w-0 flex-wrap items-center gap-x-[17px] gap-y-[7px]",
           // Cuts off a dot that would open a line. See below.
           "[clip-path:inset(-99px_-99px_-99px_-5px)]",
-          "font-sans text-[12.5px] leading-[1.4] text-fg-secondary",
+          "type-meta text-fg-secondary",
           className,
         )}
         {...props}
@@ -262,7 +262,7 @@ const WhyThisAppeared = React.forwardRef<
       <summary
         className={cn(
           "inline-flex w-fit cursor-pointer list-none items-center rounded-xs",
-          "font-sans text-[12.5px] leading-[1.4] text-fg-tertiary",
+          "type-meta text-fg-tertiary",
           "underline decoration-dotted underline-offset-[3px]",
           "transition-colors duration-cd-fast ease-cd hover:text-fg",
           "[&::-webkit-details-marker]:hidden",
@@ -274,7 +274,7 @@ const WhyThisAppeared = React.forwardRef<
       <div
         className={cn(
           "mt-2 rounded-md border border-line bg-bg-subtle px-[13px] py-[11px]",
-          "font-sans text-[13px] leading-[1.55] text-fg-secondary",
+          "type-body-sm text-fg-secondary",
         )}
       >
         {reason}

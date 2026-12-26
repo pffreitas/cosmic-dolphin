@@ -55,7 +55,7 @@ export const ConnectionStatus = () => {
 
   return (
     <div
-      className={`flex items-center gap-2 p-3 ${statusInfo.color} border rounded-md text-sm`}
+      className={`flex items-center gap-2 p-3 ${statusInfo.color} border rounded-md type-body-sm`}
     >
       <div className={`w-2 h-2 rounded-full ${statusInfo.dot}`} />
       <span className={statusInfo.text}>{statusInfo.message}</span>

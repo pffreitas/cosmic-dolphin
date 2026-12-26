@@ -69,10 +69,10 @@ export interface ProfileViewProps {
 function Count({ value, label }: { value: number; label: string }) {
   return (
     <span className="flex items-baseline gap-1.5">
-      <span className="nums font-sans text-[15px] font-semibold leading-none text-fg">
+      <span className="nums type-body font-semibold leading-none text-fg">
         {value}
       </span>
-      <span className="font-sans text-[13px] leading-none text-fg-secondary">
+      <span className="type-body-sm leading-none text-fg-secondary">
         {label}
       </span>
     </span>
@@ -101,13 +101,14 @@ export function ProfileView({
           <div className="flex min-w-0 flex-1 basis-[320px] items-center gap-5 max-sm:gap-4">
             <Avatar className="size-[72px] shrink-0">
               {avatarUrl ? <AvatarImage src={avatarUrl} alt="" /> : null}
+              {/* cd-type-allow: initials drawn as a picture, sized to the 72px avatar */}
               <AvatarFallback name={name} className="text-base" />
             </Avatar>
             <div className="flex min-w-0 flex-col gap-1">
-              <h1 className="m-0 line-clamp-2 font-serif text-[30px] [overflow-wrap:anywhere] font-semibold leading-[1.15] tracking-[-.022em] text-fg">
+              <h1 className="m-0 line-clamp-2 type-lead [overflow-wrap:anywhere] text-fg">
                 {name}
               </h1>
-              <p className="m-0 font-sans text-[13.5px] leading-[1.4] text-fg-secondary">
+              <p className="m-0 type-body-sm text-fg-secondary">
                 @{handle}
                 {joinedAt ? ` · ${joinedAt}` : ""}
               </p>
@@ -184,7 +185,7 @@ function ProfileTabs({
             className={cn(
               touchTarget,
               "-mb-px flex items-center gap-1.5 border-b-2 px-3 py-2.5",
-              "font-sans text-[13.5px] font-medium leading-none",
+              "type-body-sm font-medium leading-none",
               "transition-colors duration-cd-fast ease-cd",
               active
                 ? "border-accent text-fg"
@@ -194,7 +195,7 @@ function ProfileTabs({
           >
             {PROFILE_TAB_LABELS[candidate]}
             {count !== null ? (
-              <span className="nums font-sans text-[11.5px] leading-none text-fg-tertiary">
+              <span className="nums type-label font-normal leading-none text-fg-tertiary">
                 {count}
               </span>
             ) : null}
@@ -317,15 +318,15 @@ function CollectionsTab({
     <ul className="m-0 flex list-none flex-col divide-y divide-line p-0">
       {collections.map((collection) => (
         <li key={collection.id} className="flex flex-col gap-1 py-3.5">
-          <span className="font-serif text-[16px] font-semibold leading-[1.35] text-fg">
+          <span className="type-title-3 text-fg">
             {collection.name}
           </span>
           {collection.description ? (
-            <span className="font-sans text-[13.5px] leading-[1.5] text-fg-secondary">
+            <span className="type-body-sm text-fg-secondary">
               {collection.description}
             </span>
           ) : null}
-          <span className="font-sans text-[12px] leading-none text-fg-tertiary">
+          <span className="type-label font-normal leading-none text-fg-tertiary">
             {countLabel(collection.saveCount, "public save")}
           </span>
         </li>
