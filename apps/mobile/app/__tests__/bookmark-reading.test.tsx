@@ -187,7 +187,7 @@ it("marks the current pick done, retains the count and Undo, and voluntarily rep
   (MobileAPI.read as jest.Mock).mockResolvedValue({});
   const view = render(<BookmarkDetailScreen />);
   fireEvent.press(await view.findByText("Mark as read"));
-  expect(await view.findByText("Done · 2 of 3")).toBeTruthy();
+  expect(await view.findByText("Read · 2 of 3")).toBeTruthy();
   expect(view.getByText("Undo")).toBeTruthy();
   expect(mockRouter.replace).not.toHaveBeenCalled();
   await waitFor(() =>
@@ -218,16 +218,16 @@ it("finishes the last visible original pick with All N done and Back, ignoring h
   });
   const view = render(<BookmarkDetailScreen />);
   fireEvent.press(await view.findByText("Mark as read"));
-  expect(await view.findByText("All 2 done")).toBeTruthy();
+  expect(await view.findByText("All 2 read")).toBeTruthy();
   expect(view.queryByText("Next pick")).toBeNull();
   fireEvent.press(view.getByText("Back"));
   expect(mockRouter.back).toHaveBeenCalled();
 });
-it("uses Done, reversible Undo and Back outside today's set, never All 0 done", async () => {
+it("uses Done, reversible Undo and Back outside today's set, never All 0 read", async () => {
   const view = render(<BookmarkDetailScreen />);
   fireEvent.press(await view.findByText("Mark as read"));
-  expect(await view.findByText("Done")).toBeTruthy();
-  expect(view.queryByText("All 0 done")).toBeNull();
+  expect(await view.findByText("Read")).toBeTruthy();
+  expect(view.queryByText("All 0 read")).toBeNull();
   expect(view.queryByText("Next pick")).toBeNull();
   await waitFor(() =>
     expect(MobileAPI.read).toHaveBeenCalledWith("article", true, "owner"),
@@ -575,7 +575,7 @@ it("keeps unread processing saves in the phase state instead of offering the fin
   const view = render(<BookmarkDetailScreen />);
   await view.findByLabelText("Processing phases");
   expect(view.getByRole("button", { name: "Mark as read" })).toBeTruthy();
-  expect(view.queryByText("Done")).toBeNull();
+  expect(view.queryByText("Read")).toBeNull();
   expect(view.queryByText("Later")).toBeNull();
 });
 it("retains generic load/retry and completed no-brief states without metadata guesses", async () => {
@@ -851,7 +851,7 @@ it("keeps accepted Done when an earlier picks read completes with unread data", 
       ],
     }),
   );
-  expect(await view.findByText("All 1 done")).toBeTruthy();
+  expect(await view.findByText("All 1 read")).toBeTruthy();
   expect(view.queryByText("Mark as read")).toBeNull();
 });
 it("ignores late full text from the previous save after page replacement", async () => {
