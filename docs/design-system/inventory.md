@@ -66,8 +66,7 @@ rollback, public-slug isolation) remain governed by AGENTS.md and the approved f
 
 ## Historical and excluded material
 
-`docs/design-system/prototypes/*`, `components/design-system-prototype/*`,
-`components/home-brief-prototype/*`, and dead pre-revamp
+`docs/design-system/prototypes/*` and dead pre-revamp
 `components/realtime/ConnectionStatus.tsx` are not
 blanket authority for new product components. Confirm route reachability before adopting one.
 User-owned untracked logo studies/mobile concepts are not part of this reconciliation. Keep
