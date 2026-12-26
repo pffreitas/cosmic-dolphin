@@ -43,6 +43,11 @@ for (const name of examples) {
           await Promise.all(images.map((image) => image.decode()));
           await Promise.all([...document.fonts].map((face) => face.load()));
           await document.fonts.ready;
+          // Lay the page out again in the real fonts. Without this, one run in
+          // ten drew the form dialog's buttons a fraction of a pixel aside.
+          document.body.style.display = "none";
+          await new Promise((drawn) => requestAnimationFrame(() => requestAnimationFrame(drawn)));
+          document.body.style.display = "";
         });
         expect(network, "an example must not need the network").toEqual([]);
         await expect(page).toHaveScreenshot(picture(name, theme, width), { fullPage: true });
