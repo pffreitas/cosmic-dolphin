@@ -106,15 +106,15 @@ function Section({
   return (
     <section id={id} className="border-t border-line py-12 first:border-t-0">
       <div className="mb-2 flex flex-wrap items-baseline gap-3">
-        <span className="font-mono text-xs text-fg-tertiary">{index}</span>
-        <h2 className="m-0 font-serif text-[29px] font-semibold leading-[1.2] tracking-[-.01em] text-fg">
+        <span className="type-meta font-mono text-fg-tertiary">{index}</span>
+        <h2 className="m-0 type-lead text-fg">
           {title}
         </h2>
-        <code className="rounded-xs bg-bg-inset px-1.5 py-0.5 font-mono text-[11.5px] text-fg-secondary">
+        <code className="rounded-xs bg-bg-inset px-1.5 py-0.5 type-label font-mono font-normal text-fg-secondary">
           {file}
         </code>
       </div>
-      <p className="mb-6 max-w-[68ch] font-sans text-[15px] leading-[1.65] text-fg-secondary">
+      <p className="mb-6 max-w-[68ch] type-body text-fg-secondary">
         {lede}
       </p>
       <div className="flex flex-col gap-6">{children}</div>
@@ -135,7 +135,7 @@ function Case({
 }) {
   return (
     <div>
-      <p className="mb-3 font-sans text-[11px] font-semibold uppercase leading-[1.3] tracking-[.09em] text-fg-tertiary">
+      <p className="mb-3 type-label uppercase tracking-[.09em] text-fg-tertiary">
         {label}
       </p>
       <div
@@ -148,7 +148,7 @@ function Case({
         {children}
       </div>
       {note ? (
-        <p className="mt-3 max-w-[68ch] font-sans text-[12.5px] leading-[1.4] text-fg-secondary">
+        <p className="mt-3 max-w-[68ch] type-meta text-fg-secondary">
           {note}
         </p>
       ) : null}
@@ -232,17 +232,17 @@ export function PatternsGallery() {
       <div className="w-full pb-16">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4 pt-6">
           <div>
-            <p className="mb-3 font-sans text-[11px] font-semibold uppercase leading-[1.3] tracking-[.09em] text-fg-tertiary">
+            <p className="mb-3 type-label uppercase tracking-[.09em] text-fg-tertiary">
               Dev only · not reachable in production
             </p>
-            <h1 className="m-0 max-w-[22ch] font-serif text-[40px] font-semibold leading-[1.1] tracking-[-.015em] text-fg">
+            <h1 className="m-0 max-w-[22ch] type-title-1 text-fg">
               The seven patterns, in every state.
             </h1>
-            <p className="mt-4 max-w-[68ch] font-sans text-base leading-[1.65] text-fg-secondary">
+            <p className="mt-4 max-w-[68ch] type-body text-fg-secondary">
               The composite components that carry Cosmic Dolphin&apos;s
               identity, rendered against fixture data before any page consumes
               them. Open{" "}
-              <code className="rounded-xs bg-bg-inset px-1.5 py-0.5 font-mono text-[12.5px] text-fg">
+              <code className="rounded-xs bg-bg-inset px-1.5 py-0.5 type-meta font-mono text-fg">
                 docs/design-system/prototypes/index.html
               </code>{" "}
               beside this and flip both themes.
@@ -354,14 +354,14 @@ export function PatternsGallery() {
                 />
               }
             >
-              <p className="m-0 mb-4 font-sans text-[15px] leading-[1.65] text-fg-secondary">
+              <p className="m-0 mb-4 type-body text-fg-secondary">
                 Retrieval quality has become a distraction. In the
                 author&apos;s testing, agents with excellent search still
                 looped on solved sub-problems because nothing recorded what had
                 already been attempted. The fix is a cheap episodic log, not a
                 better index.
               </p>
-              <p className="m-0 mb-2.5 font-sans text-[11px] font-semibold uppercase leading-[1.3] tracking-[.09em] text-fg-tertiary">
+              <p className="m-0 mb-2.5 type-label uppercase tracking-[.09em] text-fg-tertiary">
                 Key points
               </p>
               <AiKeyPoints>
@@ -383,7 +383,7 @@ export function PatternsGallery() {
           <Grid>
             <Case label="Compact · collection suggestion" bare>
               <AiCallout label="Suggestion" compact>
-                <p className="m-0 mb-3 font-sans text-[13.5px] leading-[1.55] text-fg-secondary">
+                <p className="m-0 mb-3 type-body-sm text-fg-secondary">
                   9 saves look like a new collection:{" "}
                   <b className="font-medium text-fg">
                     Typography &amp; reading UX

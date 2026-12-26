@@ -143,7 +143,7 @@ export function ExploreView({
               role="alert"
               className="flex items-center justify-between gap-3 rounded-md border border-line bg-bg-panel p-4"
             >
-              <p className="m-0 font-sans text-[13.5px] leading-[1.5] text-fg-secondary">
+              <p className="m-0 type-body-sm text-fg-secondary">
                 {pageError}
               </p>
               <Button
