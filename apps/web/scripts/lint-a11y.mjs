@@ -52,11 +52,6 @@ const IGNORED = [
   "app/(private)/my/dashboard/prototype",
   "components/design-system-prototype",
   "components/home-brief-prototype",
-  // Vendored ai-sdk "AI Elements", not imported by any product surface. They
-  // are not Signal components and holding them to Signal's rules would only
-  // teach people to add exemptions. If they are ever wired to a screen they
-  // must be restyled first, which is when they come off this list.
-  "components/ai-elements",
 ];
 
 const isTest = (rel) =>

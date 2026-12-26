@@ -41,12 +41,8 @@ vocabulary but must not all be promoted to native production primitives indiscri
 | Primitive | Source | Observed contract / caveat |
 | --- | --- | --- |
 | DropdownMenu | [dropdown-menu.tsx](../../apps/web/components/ui/dropdown-menu.tsx) | panel/border/md/popover shadow; portal, focus/keyboard menu semantics, checkbox/radio/submenu parts. Copy actual item classes for an adapter, not OS default menu styling. |
-| Checkbox | [checkbox.tsx](../../apps/web/components/ui/checkbox.tsx) | 16px visible box, sm radius, primary border/checked fill, 16px check; disabled .5. Library's selection gutter is a separate caller implementation; do not replace it with this default size. |
+| Checkbox | [checkbox.tsx](../../apps/web/components/ui/checkbox.tsx) | 32px target, 18px box, xs radius, accent fill when checked; disabled .5. The Library selection gutter uses it. Contract in [components](./components.md#checkbox). |
 | Label | [label.tsx](../../apps/web/components/ui/label.tsx) | sans 14px/500 line 1; disabled peer opacity .7. Distinct from 11.5px group-label type role. |
-| ScrollArea | [scroll-area.tsx](../../apps/web/components/ui/scroll-area.tsx) | Radix viewport with 10px scrollbar, 1px padding and pill border-strong thumb; app also uses CSS thin quiet scrollbars; preserve actual scroll owner. |
-| Progress | [progress.tsx](../../apps/web/components/ui/progress.tsx) | Generic 8px/pill track with primary/20 and translated primary fill; not the reader's 2px hairline. |
-| Collapsible | [collapsible.tsx](../../apps/web/components/ui/collapsible.tsx) | Behavioral Radix exports, no independent visual style. |
-| HoverCard | [hover-card.tsx](../../apps/web/components/ui/hover-card.tsx) | Desktop hover behavior; native must expose necessary information without hover. |
 | Focus | [focus-ring.ts](../../apps/web/components/ui/focus-ring.ts) | 2px focus token, 2px outward offset/bg backing; field inset ring; composite focus-within wrapper. |
 | Inline code | [inline-code.tsx](../../apps/web/components/typography/inline-code.tsx) | UI inline code; reader has its own rich-text rule. |
 
@@ -71,8 +67,8 @@ rollback, public-slug isolation) remain governed by AGENTS.md and the approved f
 ## Historical and excluded material
 
 `docs/design-system/prototypes/*`, `components/design-system-prototype/*`,
-`components/home-brief-prototype/*`, `components/ui/shadcn-io/rotating-text/*`, vendored
-`components/ai-elements/*`, and dead pre-revamp `components/realtime/ConnectionStatus.tsx` are not
+`components/home-brief-prototype/*`, and dead pre-revamp
+`components/realtime/ConnectionStatus.tsx` are not
 blanket authority for new product components. Confirm route reachability before adopting one.
 User-owned untracked logo studies/mobile concepts are not part of this reconciliation. Keep
 historical experiments available without allowing them to override the current production reference.
