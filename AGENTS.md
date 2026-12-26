@@ -57,7 +57,8 @@ Bun/Turborepo monorepo: `apps/api` (Fastify), `apps/worker` (NestJS), `apps/web`
 | All build / test / lint tasks | `bun run build` / `bun run test` / `bun run lint` (not a substitute for scoped setup) |
 | Exact verification coverage and side effects | [Verification guide](docs/agents/verification.md) |
 | API port and environment | `apps/api/src/config/environment.ts`: `API_PORT`, default `3001`; root `.env` |
-| Set up a git worktree | `bun run worktree`: env files, own ports and test database, install. [Worktrees](docs/agents/worktrees.md) |
+| Set up a git worktree | `bun run worktree`: env files, own ports and databases, install. [Worktrees](docs/agents/worktrees.md) |
+| Run the apps | `bun run db:up` first: local database and sign-in, never a hosted Supabase project. [Details](docs/agents/worktrees.md#development-database-and-sign-in) |
 | Web dev port / environment | `apps/web/package.json`: `WEB_PORT`, default `3001`; `apps/web/.env.local` |
 | Mobile public environment | [Mobile README](apps/mobile/README.md) |
 

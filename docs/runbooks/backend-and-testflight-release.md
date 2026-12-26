@@ -71,14 +71,14 @@ Verify each required stage in [.github/workflows/deploy-backend.yml](../../.gith
 
 | Stage | Required evidence |
 | --- | --- |
-| Build/tests | Completed backend build-and-test job, with required tests passing |
+| Build/tests | Completed backend build-and-test job (`backend-tests.yml`), with required tests passing |
 | Migrations | Successful linked production migration push, or “already up to date” |
 | API | Actual image build/push and App Platform deployment success/ACTIVE |
 | Worker | Image build/push, packaged extraction, deployment `--wait` and an actual bookmarks queue startup/processing log |
 
 Worker markers must come from runtime output, not the workflow's echoed grep command. A failed migration or skipped deploy leaves the backend gate closed even when tests pass.
 
-The workflow pins Supabase CLI **2.122.1**. CLI 3 rejected `[inbucket]` and changed the default `db push` target. A section rename alone was insufficient compatibility proof. Upgrade CLI/config/target semantics together with disposable checks and review. Root `bun run db:migrate` is unpinned and targets the linked project; use the tested authorized workflow for this release path.
+The workflow pins Supabase CLI **2.122.1**. CLI 3 rejected `[inbucket]` and changed the default `db push` target. A section rename alone was insufficient compatibility proof. Upgrade CLI/config/target semantics together with disposable checks and review. Root `bun run db:migrate` changes only the local development database; the workflow is the only path to production.
 
 For a genuinely stuck Actions run, inspect its exact head, jobs, concurrency, workflow state and service status. Record cancellation responses accurately. A “cannot cancel” response is not successful cancellation. Do not create repeated replacement runs; any authorized recovery dispatch must be singular and identified.
 
