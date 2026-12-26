@@ -7,8 +7,8 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import { Thumbnail } from "@/components/bookmark/thumbnail";
 import { identityClass } from "@/lib/identity";
-import { SourceCover } from "../source-cover";
-import { SourceMark } from "../source-mark";
+import { SourceCover } from "@/components/ui/source-cover";
+import { SourceMark } from "@/components/ui/source-mark";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
