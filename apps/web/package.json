@@ -9,6 +9,7 @@
     "lint": "eslint . && bun run lint:tokens && bun run lint:a11y && bun run tokens:check",
     "lint:tokens": "node scripts/lint-tokens.mjs",
     "lint:a11y": "node scripts/lint-a11y.mjs",
+    "lint:type": "node scripts/lint-type.mjs",
     "tokens:check": "node ../../scripts/generate-tokens.mjs --check",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",

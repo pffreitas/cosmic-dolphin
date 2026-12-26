@@ -49,8 +49,8 @@ export function ReadingDemo() {
               />
               <Icon aria-hidden="true" size={18} />
               <span>
-                <b>{sample.format}</b>
-                <small>{sample.title}</small>
+                <b className="type-body-sm font-semibold leading-[1.3]">{sample.format}</b>
+                <small className="type-meta leading-[1.3]">{sample.title}</small>
               </span>
             </label>
           );
@@ -63,7 +63,7 @@ export function ReadingDemo() {
           className="reading-demo-panel"
         >
           <div className="reading-demo-side">
-            <p className="reading-demo-label">What you saved</p>
+            <p className="reading-demo-label type-meta font-semibold">What you saved</p>
             <SavedLinkCover sample={sample} />
           </div>
           <ArrowRight
@@ -72,13 +72,13 @@ export function ReadingDemo() {
             size={22}
           />
           <div className="reading-demo-side">
-            <p className="reading-demo-label">What you get back</p>
+            <p className="reading-demo-label type-meta font-semibold">What you get back</p>
             <AiCallout
               label="Cosmic brief"
               meta={`From a ${sample.length.toLowerCase()}`}
               footer={
                 <a
-                  className={`reading-demo-source ${focusRing}`}
+                  className={`reading-demo-source type-meta ${focusRing}`}
                   href={sample.url}
                   target="_blank"
                   rel="noreferrer"
@@ -88,7 +88,7 @@ export function ReadingDemo() {
                 </a>
               }
             >
-              <p className="reading-demo-summary">{sample.summary}</p>
+              <p className="reading-demo-summary type-body">{sample.summary}</p>
               {sample.points.length > 0 ? (
                 <AiKeyPoints className="mt-4">
                   {sample.points.map((point) => (
@@ -99,7 +99,7 @@ export function ReadingDemo() {
                 </AiKeyPoints>
               ) : null}
             </AiCallout>
-            <div className="reading-demo-filing">
+            <div className="reading-demo-filing type-meta">
               <span>
                 <Folder aria-hidden="true" size={15} />
                 Filed in <b>{sample.collection}</b>
@@ -111,7 +111,7 @@ export function ReadingDemo() {
           </div>
         </div>
       ))}
-      <p className="reading-demo-note">
+      <p className="reading-demo-note type-meta">
         Real public links. The briefs here are written by hand as examples.
       </p>
     </div>

@@ -181,7 +181,7 @@ it.each(reasons)(
     expect(card.queryByText("Paste the text") !== null).toBe(
       code !== "provider",
     );
-    expect(card.getByText("Mark done")).toBeTruthy();
+    expect(card.getByText("Mark as read")).toBeTruthy();
   },
 );
 
@@ -369,7 +369,7 @@ it("replaces an accepted failed capture in place while transport 400 stays a dis
     ),
   ).toBeTruthy();
   expect(view.queryByText("Saved privately to your Library")).toBeNull();
-  fireEvent.press(view.getByText("Mark done"));
+  fireEvent.press(view.getByText("Mark as read"));
   expect(done).toHaveBeenCalledTimes(1);
   fireEvent.press(view.getByText("Later"));
   expect(later).toHaveBeenCalledTimes(1);

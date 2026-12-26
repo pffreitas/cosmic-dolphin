@@ -333,12 +333,30 @@
         "scripts/init-worktree.sh",
         "scripts/configure-worktree.mjs",
         "scripts/with-test-db.mjs",
+        "scripts/local-db.mjs",
+        "docker-compose.dev.yml",
         "docker-compose.test.yml"
       ],
       "commands": [
         {
           "cwd": ".",
           "script": "worktree"
+        },
+        {
+          "cwd": ".",
+          "script": "db:up"
+        },
+        {
+          "cwd": ".",
+          "script": "db:down"
+        },
+        {
+          "cwd": ".",
+          "script": "db:reset"
+        },
+        {
+          "cwd": ".",
+          "script": "db:migrate"
         },
         {
           "cwd": ".",

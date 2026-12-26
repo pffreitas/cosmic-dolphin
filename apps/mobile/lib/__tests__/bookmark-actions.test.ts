@@ -99,7 +99,7 @@ it("a newer Done after Undo survives a delayed failure of the first request and 
   controller.getSnapshot().toast!.undo!(); controller.done(b); await settle();
   fail(new TypeError("old offline response")); await settle();
   expect(controller.view(b).readAt).toBeDefined();
-  expect(controller.getSnapshot().toast?.message).toBe("Marked done");
+  expect(controller.getSnapshot().toast?.message).toBe("Marked as read");
 });
 it("Undo while Done is pending restores the UI immediately and sends in order so a late accepted read cannot overwrite unread", async () => {
   let accept!: (value: Response) => void;

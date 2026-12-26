@@ -20,6 +20,7 @@ export function NavigationBrandSignature() {
   return <View style={{ flexDirection: "row", alignItems: "center", gap: navigationBrand.nameGap, flexShrink: 1 }}>
     <NavigationMark width={navigationBrand.symbolWidth} />
     <Text accessible={false} numberOfLines={1} maxFontSizeMultiplier={1.3}
+      // cd-type-allow: the brand lockup, sized by its own tokens
       style={{ flexShrink: 1, fontFamily: sansFont(navigationBrand.nameWeight), fontSize: navigationBrand.nameSize, lineHeight: navigationBrand.nameLine, color: colors.fg, includeFontPadding: false,
         letterSpacing: navigationBrand.nameTrackingEm * navigationBrand.nameSize * fontScale,
         transform: [{ translateY: navigationBrand.nameOpticalOffsetEm * navigationBrand.nameSize * fontScale }] }}>

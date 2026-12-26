@@ -264,7 +264,7 @@ export function EditProfileDialog({
                   message={handleMessage}
                 />
               ) : (
-                <p className="font-sans text-[12.5px] leading-[1.45] text-fg-tertiary">
+                <p className="type-meta text-fg-tertiary">
                   Lowercase letters, numbers and underscores. Changeable once
                   every 30 days.
                 </p>
@@ -272,7 +272,7 @@ export function EditProfileDialog({
             }
           >
             <div className="flex items-center gap-2">
-              <span className="font-mono text-[13px] leading-none text-fg-tertiary">
+              <span className="type-body-sm font-mono leading-none text-fg-tertiary">
                 /u/
               </span>
               <Input
@@ -341,7 +341,7 @@ function Field({
     <div className="flex flex-col gap-1.5">
       <label
         htmlFor={htmlFor}
-        className="font-sans text-[12.5px] font-medium leading-none text-fg-secondary"
+        className="type-meta font-medium leading-none text-fg-secondary"
       >
         {label}
       </label>

@@ -120,7 +120,7 @@ export function ReportDialog({
         />
 
         {error ? (
-          <p className="font-sans text-[12.5px] leading-[1.4] text-[color:var(--cd-danger)]">
+          <p className="type-meta text-[color:var(--cd-danger)]">
             {error}
           </p>
         ) : null}

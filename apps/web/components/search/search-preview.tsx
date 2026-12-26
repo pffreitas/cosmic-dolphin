@@ -35,27 +35,32 @@ export function SearchPreview({ onOpen }: { onOpen: (id: string) => void }) {
         }}
         className="flex w-full flex-col overflow-y-auto [&>button]:size-11 sm:max-w-lg"
       >
-        <SheetTitle>{preview?.title ?? "Preview match"}</SheetTitle>
+        <SheetTitle className="pr-8">
+          {/* The save's title, so serif, set on its own element. */}
+          <span className="block type-title-2 [overflow-wrap:anywhere]">
+            {preview?.title ?? "Preview match"}
+          </span>
+        </SheetTitle>
         <SheetDescription>
           {preview?.domain ?? "Inspect the exact search evidence."}
         </SheetDescription>
         {preview?.phase === "loading" ? (
-          <p role="status">Loading evidence…</p>
+          <p role="status" className="type-body-sm">Loading evidence…</p>
         ) : null}
         {preview?.evidence && preview.phase === "ready" ? (
           <div className="my-5">
-            <p className="mb-3 text-sm font-medium text-fg-secondary">
+            <p className="mb-3 type-body-sm font-medium text-fg-secondary">
               {FIELD_LABEL[preview.evidence.field]}
               {preview.historical ? " · Historical excerpt, offline" : ""}
             </p>
-            <blockquote className="whitespace-pre-wrap break-words font-serif text-xl leading-relaxed">
+            <blockquote className="whitespace-pre-wrap break-words type-reader">
               <EvidenceText evidence={preview.evidence} />
             </blockquote>
           </div>
         ) : null}
         {preview?.phase === "changed" ? (
           <div className="my-5" role="status">
-            <p>Source changed or expired. This quote was removed.</p>
+            <p className="type-body-sm">Source changed or expired. This quote was removed.</p>
             <Button
               variant="primary"
               className="mt-4 min-h-11"
@@ -67,7 +72,7 @@ export function SearchPreview({ onOpen }: { onOpen: (id: string) => void }) {
         ) : null}
         {preview?.phase === "error" ? (
           <div className="my-5" role="status">
-            <p>Evidence is unavailable. Try again.</p>
+            <p className="type-body-sm">Evidence is unavailable. Try again.</p>
             <Button
               variant="secondary"
               className="mt-4 min-h-11"

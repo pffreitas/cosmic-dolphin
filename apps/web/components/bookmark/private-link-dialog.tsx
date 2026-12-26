@@ -135,7 +135,7 @@ export default function PrivateLinkDialog({
 
         <div className="-mx-1 flex-1 space-y-4 overflow-y-auto px-1 py-2">
           <div className="space-y-1.5">
-            <p className="font-sans text-sm font-medium text-fg-secondary">
+            <p className="type-body-sm font-medium text-fg-secondary">
               Link
             </p>
             <div className="flex items-center gap-2 rounded-md border border-line bg-bg-subtle px-3 py-2">
@@ -143,7 +143,7 @@ export default function PrivateLinkDialog({
                 aria-hidden="true"
                 className="size-4 shrink-0 text-fg-tertiary"
               />
-              <span className="truncate font-sans text-sm text-fg">
+              <span className="type-body-sm truncate text-fg">
                 {preview?.metadata.title || url}
               </span>
             </div>
@@ -152,7 +152,7 @@ export default function PrivateLinkDialog({
           <div className="space-y-1.5">
             <label
               htmlFor="private-link-description"
-              className="font-sans text-sm font-medium text-fg"
+              className="type-body-sm font-medium text-fg"
             >
               Brief description
             </label>
@@ -170,7 +170,7 @@ export default function PrivateLinkDialog({
           {saveError ? (
             <p
               id={errorId}
-              className="font-sans text-[12.5px] leading-[1.4] text-[color:var(--cd-danger)]"
+              className="type-meta text-[color:var(--cd-danger)]"
             >
               {saveError}
             </p>

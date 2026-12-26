@@ -38,7 +38,7 @@ import { Thumbnail } from "@/components/bookmark/thumbnail";
  *
  *   1. provenance row — who and where, before anything else
  *   2. title          — title-2, serif, clamp 2, inside the link
- *   3. summary        — 14px `--cd-fg-secondary`, clamp 3
+ *   3. summary        — body, `--cd-fg-secondary`, clamp 3
  *   4. tags           — max 3, plus reading time as a neutral tag
  *   5. why this appeared — a <details> disclosure
  *   6. social action row
@@ -47,8 +47,8 @@ import { Thumbnail } from "@/components/bookmark/thumbnail";
  * animation. Never two digests within one screenful.
  *
  * Two more shapes carry Home's morning edition (docs/design-system/pages.md
- * § Home): `lead`, the top-ranked item at title-1 with its image leading, and
- * `row`, everything after it as separator rows at title-3. Same anatomy, same
+ * § Home): `lead`, the top-ranked item at the lead role with its image leading,
+ * and `row`, everything after it as separator rows at title-2. Same anatomy, same
  * order — only the scale and the frame change, so a reader who learned one
  * item has learned all of them.
  */
@@ -79,7 +79,7 @@ export interface DigestSourceLink {
  *
  * A display decision over a complete list, never a truncation of it: the whole
  * list is always in the props, and three chips plus a tail is what fits on one
- * line at 12.5px without pushing the row to two.
+ * line of meta text without pushing the row to two.
  */
 export const DIGEST_SOURCES_SHOWN = 3;
 
@@ -179,11 +179,11 @@ const MAX_TAGS = 3;
 
 const PANEL = "rounded-md border border-line bg-bg-panel p-4";
 
-/** foundations.md § Typography: title-1 (29px), title-2 (20px), title-3 (17px). */
+/** By the item's scale: 1 is the lead, 2 an article, 3 a separator row. */
 const TITLE_SIZE = {
-  1: "text-[36px] leading-[1.12] tracking-[-.022em] [text-wrap:balance]",
-  2: "text-xl leading-[1.3] tracking-[-.01em]",
-  3: "text-[19px] leading-[1.3] tracking-[-.008em]",
+  1: "type-lead [text-wrap:balance]",
+  2: "type-title-2",
+  3: "type-title-2",
 } as const;
 
 function Title({
@@ -207,7 +207,7 @@ function Title({
         href={href}
         className={cn(
           "flex items-start gap-2 rounded-xs",
-          "font-serif font-semibold text-fg",
+          "text-fg",
           TITLE_SIZE[size],
           "hover:underline hover:decoration-line-strong hover:underline-offset-[3px]",
           focusRing,
@@ -248,7 +248,7 @@ function Tags({
       ))}
       {overflow > 0 ? <Tag variant="neutral">{`+${overflow}`}</Tag> : null}
       {readingTime ? (
-        <span className="nums pl-1 font-sans text-[12.5px] leading-none text-fg-tertiary">
+        <span className="type-meta nums pl-1 leading-none text-fg-tertiary">
           {`${readingTime} read`}
         </span>
       ) : null}
@@ -311,7 +311,7 @@ function TopRow({
           */}
           <span
             aria-hidden="true"
-            className="text-[12.5px] leading-none text-fg-tertiary max-[640px]:hidden"
+            className="type-meta leading-none text-fg-tertiary max-[640px]:hidden"
           >
             ·
           </span>
@@ -364,7 +364,7 @@ function FeedItem(props: FeedItemProps) {
         >
           <Title href={href} title={title} className="mb-2" />
           {summary ? (
-            <p className="m-0 font-sans text-sm leading-[1.6] text-fg-secondary">
+            <p className="type-body m-0 text-fg-secondary">
               {summary}
             </p>
           ) : null}
@@ -460,7 +460,7 @@ function FeedItem(props: FeedItemProps) {
       {privateLink ? (
         <PrivateLinkNote />
       ) : summary ? (
-        <p className="m-0 line-clamp-3 font-sans text-sm leading-[1.6] text-fg-secondary">
+        <p className="type-body m-0 line-clamp-3 text-fg-secondary">
           {summary}
         </p>
       ) : null}
@@ -532,10 +532,10 @@ type EditionItemProps = Extract<FeedItemProps, { variant: "lead" | "row" }>;
  *
  * `lead`: no panel. The image leads at full width × 300 *when there is one* —
  * a 300px placeholder wash would be decoration, and thumbnails are evidence,
- * not ornament (decisions.md #9). Then provenance, a title-1 title, the
- * summary at 15px within 62ch, tags, why, and the action row.
+ * not ornament (decisions.md #9). Then provenance, a lead title, the
+ * summary in body within 62ch, tags, why, and the action row.
  *
- * `row`: a separator row on Home's tail — title-3, a two-line summary in
+ * `row`: a separator row on Home's tail — title-2, a two-line summary in
  * body-sm, and an 88×64 thumbnail that always holds its box so the list stays
  * scannable.
  */
@@ -589,10 +589,10 @@ function EditionItem(props: EditionItemProps) {
   ) : summary ? (
     <p
       className={cn(
-        "m-0 font-sans text-fg-secondary [text-wrap:pretty]",
+        "m-0 text-fg-secondary [text-wrap:pretty]",
         lead
-          ? "line-clamp-4 max-w-[62ch] text-[15px] leading-[1.65]"
-          : "line-clamp-2 text-[13.5px] leading-[1.55]",
+          ? "type-body line-clamp-4 max-w-[62ch]"
+          : "type-body-sm line-clamp-2",
       )}
     >
       {summary}
@@ -624,7 +624,6 @@ function EditionItem(props: EditionItemProps) {
           title={title}
           privateLink={privateLink}
           size={1}
-          className="max-[640px]:[&_a]:text-[28px]"
         />
         {brief}
         {progress}

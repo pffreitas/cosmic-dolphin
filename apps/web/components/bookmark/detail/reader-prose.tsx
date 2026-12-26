@@ -29,22 +29,22 @@ export interface ReaderProseProps
  * looks identical to the reader's without the reader's machinery around it.
  */
 export const readerProseClass = cn(
-  // 17px on a phone, 18px from 640px — on the 680px column that is the same
-  // ~70 characters `--cd-measure` asks for, without a second, narrower edge
+  // `type-reader` is 17px on a phone and 18px from 640px — on the 680px column
+  // that is the same ~70 characters `--cd-measure` asks for, without a second, narrower edge
   // inside the column the brief already defines.
-  "font-serif text-[17px] leading-[1.72] text-fg sm:text-[18px]",
+  "type-reader text-fg",
   // Blocks
   "[&_p]:my-[1.1em]",
-  "[&_h2]:mb-[0.5em] [&_h2]:mt-[1.8em] [&_h2]:font-serif [&_h2]:text-[26px] [&_h2]:font-semibold [&_h2]:leading-[1.25] [&_h2]:tracking-[-0.015em]",
-  "[&_h3]:mb-[0.45em] [&_h3]:mt-[1.6em] [&_h3]:font-serif [&_h3]:text-[20px] [&_h3]:font-semibold [&_h3]:leading-[1.35] [&_h3]:tracking-[-0.01em]",
-  "[&_h4]:mb-[0.4em] [&_h4]:mt-[1.5em] [&_h4]:font-sans [&_h4]:text-[14px] [&_h4]:font-semibold",
+  "[&_h2]:mb-[0.5em] [&_h2]:mt-[1.8em] [&_h2]:type-page",
+  "[&_h3]:mb-[0.45em] [&_h3]:mt-[1.6em] [&_h3]:type-title-2",
+  "[&_h4]:mb-[0.4em] [&_h4]:mt-[1.5em] [&_h4]:type-body [&_h4]:font-semibold",
   "[&_ul]:my-[1.15em] [&_ul]:list-disc [&_ul]:pl-[1.4em]",
   "[&_ol]:my-[1.15em] [&_ol]:list-decimal [&_ol]:pl-[1.4em]",
   "[&_li]:my-[0.4em]",
   "[&_li::marker]:text-fg-tertiary",
   // A pull quote, which is the only place the reader raises its voice.
   "[&_blockquote]:my-[1.6em] [&_blockquote]:border-l-2 [&_blockquote]:border-accent-border",
-  "[&_blockquote]:pl-[1.1em] [&_blockquote]:text-[21px] [&_blockquote]:leading-[1.55] [&_blockquote]:italic [&_blockquote]:text-fg-secondary",
+  "[&_blockquote]:pl-[1.1em] [&_blockquote]:type-quote [&_blockquote]:text-fg-secondary",
   "[&_blockquote_p]:my-[0.6em]",
   "[&_hr]:my-[2.2em] [&_hr]:border-line",
   // Inline
@@ -52,13 +52,14 @@ export const readerProseClass = cn(
   "[&_strong]:font-semibold [&_strong]:text-fg",
   "[&_em]:italic",
   "[&_code]:rounded-xs [&_code]:bg-bg-inset [&_code]:px-1 [&_code]:py-0.5",
+  // cd-type-allow: code in running text scales with the text around it
   "[&_code]:font-mono [&_code]:text-[0.86em]",
   "[&_pre]:my-[1.5em] [&_pre]:overflow-x-auto [&_pre]:rounded-md [&_pre]:bg-bg-inset [&_pre]:p-4",
-  "[&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_pre_code]:text-[13px]",
+  "[&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_pre_code]:type-body-sm [&_pre_code]:font-mono",
   "[&_img]:my-[1.6em] [&_img]:h-auto [&_img]:max-w-full [&_img]:rounded-md",
   // Tables scroll inside themselves rather than widening the column.
   "[&_table]:my-[1.5em] [&_table]:block [&_table]:w-full [&_table]:overflow-x-auto",
-  "[&_table]:font-sans [&_table]:text-[14px]",
+  "[&_table]:type-body-sm",
   "[&_th]:border-b [&_th]:border-line [&_th]:px-2 [&_th]:py-1.5 [&_th]:text-left [&_th]:font-semibold",
   "[&_td]:border-b [&_td]:border-line [&_td]:px-2 [&_td]:py-1.5",
   // The highlight. `--cd-hl-bg` and nothing else — no underline, no border,

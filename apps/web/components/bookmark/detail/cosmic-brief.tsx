@@ -83,7 +83,7 @@ export function CosmicBrief({
       {summary ? (
         <p
           className={cn(
-            "m-0 font-sans text-[14.5px] leading-[1.6] text-fg-secondary",
+            "type-body m-0 text-fg-secondary",
             keyPoints.length > 0 && "mb-4",
           )}
         >
@@ -93,7 +93,7 @@ export function CosmicBrief({
 
       {keyPoints.length > 0 ? (
         <>
-          <p className="mb-2.5 font-sans text-[12.5px] font-semibold text-fg">
+          <p className="type-meta mb-2.5 font-semibold text-fg">
             Key points
           </p>
           <AiKeyPoints>

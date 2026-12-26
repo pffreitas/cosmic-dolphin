@@ -193,17 +193,17 @@ export function CommentThread({
   return (
     <section className={cn("flex flex-col gap-4", className)} aria-label="Comments">
       {hideHeading ? null : (
-        <h2 className="font-serif text-[17px] font-semibold leading-[1.35] text-fg">
+        <h2 className="type-title-3 text-fg">
           {heading}
         </h2>
       )}
 
       {loading ? (
-        <p className="font-sans text-[13.5px] leading-[1.55] text-fg-tertiary">
+        <p className="type-body-sm text-fg-tertiary">
           Loading the conversation…
         </p>
       ) : needsSignIn ? (
-        <p className="font-sans text-[13.5px] leading-[1.55] text-fg-secondary">
+        <p className="type-body-sm text-fg-secondary">
           <Link
             href={`/sign-in?redirect_to=${encodeURIComponent(pathname ?? "/")}`}
             className={cn("text-accent underline-offset-4 hover:underline", focusRing)}
@@ -213,11 +213,11 @@ export function CommentThread({
           to read the conversation and join it.
         </p>
       ) : loadError ? (
-        <p className="font-sans text-[13.5px] leading-[1.55] text-[color:var(--cd-danger)]">
+        <p className="type-body-sm text-[color:var(--cd-danger)]">
           {loadError}
         </p>
       ) : comments.length === 0 ? (
-        <p className="font-sans text-[13.5px] leading-[1.55] text-fg-tertiary">
+        <p className="type-body-sm text-fg-tertiary">
           No comments yet.
         </p>
       ) : (
@@ -312,7 +312,7 @@ function CommentRow({
   // something was said and withdrawn, and nothing to act on.
   if (comment.isDeleted) {
     return (
-      <p className="font-sans text-[13.5px] italic leading-[1.55] text-fg-tertiary">
+      <p className="type-body-sm italic text-fg-tertiary">
         Comment deleted
       </p>
     );
@@ -331,14 +331,14 @@ function CommentRow({
 
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
         <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-          <span className="font-sans text-[13px] font-medium leading-[1.4] text-fg">
+          <span className="type-body-sm font-medium text-fg">
             {name}
           </span>
-          <span className="font-sans text-[12px] leading-[1.4] text-fg-tertiary">
+          <span className="type-label font-normal text-fg-tertiary">
             {formatSavedAt(comment.createdAt)}
           </span>
           {comment.isEdited ? (
-            <span className="font-sans text-[12px] leading-[1.4] text-fg-tertiary">
+            <span className="type-label font-normal text-fg-tertiary">
               edited
             </span>
           ) : null}
@@ -357,7 +357,7 @@ function CommentRow({
           // `whitespace-pre-wrap` and nothing else. The body is plain text plus
           // links, and rendering it as anything richer would be inventing a
           // capability the API deliberately does not offer.
-          <p className="whitespace-pre-wrap break-words font-sans text-[13.5px] leading-[1.55] text-fg-secondary">
+          <p className="whitespace-pre-wrap break-words type-body-sm text-fg-secondary">
             {comment.body}
           </p>
         )}
@@ -502,11 +502,12 @@ function CommentComposer({
         disabled={disabled || submitting}
         aria-invalid={tooLong || undefined}
         onChange={(event) => setValue(event.target.value)}
-        className="min-h-[72px]"
+        // cd-type-allow: iOS zooms the page for a field under 16px
+        className="min-h-[72px] max-sm:text-[16px]"
       />
 
       {error ? (
-        <p className="font-sans text-[12.5px] leading-[1.4] text-[color:var(--cd-danger)]">
+        <p className="type-meta text-[color:var(--cd-danger)]">
           {error}
         </p>
       ) : null}
@@ -527,7 +528,7 @@ function CommentComposer({
         {trimmed.length > MAX_COMMENT_LENGTH - 200 ? (
           <span
             className={cn(
-              "ml-auto font-sans text-[12px] leading-[1.4]",
+              "type-label ml-auto font-normal",
               tooLong
                 ? "text-[color:var(--cd-danger)]"
                 : "text-fg-tertiary",

@@ -169,7 +169,7 @@ const SegmentedItem = React.forwardRef<HTMLButtonElement, SegmentedItemProps>(
         className={cn(
           touchTarget,
           "inline-flex h-8 min-w-[64px] items-center justify-center rounded-pill px-3",
-          "font-sans text-[12.5px] font-medium leading-none",
+          "type-meta font-medium leading-none",
           "transition-colors duration-cd-fast ease-cd",
           "text-fg-secondary hover:text-fg",
           "disabled:cursor-not-allowed disabled:opacity-45",

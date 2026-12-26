@@ -6,7 +6,7 @@ export function SavedLinkCover({ sample }: { sample: ReadingSample }) {
   if (sample.id === "video") {
     return (
       <div className="saved-link-cover saved-link-video">
-        <div className="saved-link-source">
+        <div className="saved-link-source type-meta">
           <Youtube size={16} aria-hidden="true" /> YouTube
           <span>{sample.length}</span>
         </div>
@@ -22,8 +22,8 @@ export function SavedLinkCover({ sample }: { sample: ReadingSample }) {
             <Play size={22} fill="currentColor" />
           </span>
         </div>
-        <p className="saved-link-caption">
-          <b>{sample.title}</b>
+        <p className="saved-link-caption type-meta">
+          <b className="type-title-3">{sample.title}</b>
           {sample.author}
         </p>
       </div>
@@ -32,15 +32,15 @@ export function SavedLinkCover({ sample }: { sample: ReadingSample }) {
   if (sample.id === "post") {
     return (
       <div className="saved-link-cover saved-link-post">
-        <div className="saved-link-source">
+        <div className="saved-link-source type-meta">
           <MessageCircle size={16} aria-hidden="true" /> X / Twitter
           <span>{sample.length}</span>
         </div>
         <div className="saved-link-author">
-          <span aria-hidden="true">JC</span>
+          <span aria-hidden="true" className="type-label font-normal">JC</span>
           <div>
-            <strong>James Clear</strong>
-            <small>@JamesClear</small>
+            <strong className="type-meta font-bold">James Clear</strong>
+            <small className="type-meta">@JamesClear</small>
           </div>
         </div>
         <blockquote>
@@ -52,11 +52,11 @@ export function SavedLinkCover({ sample }: { sample: ReadingSample }) {
   }
   return (
     <div className="saved-link-cover saved-link-article">
-      <div className="saved-link-source">
+      <div className="saved-link-source type-meta">
         <FileText size={16} aria-hidden="true" /> paulgraham.com
         <span>{sample.length}</span>
       </div>
-      <span className="saved-link-byline">Paul Graham / Essays</span>
+      <span className="saved-link-byline type-meta">Paul Graham / Essays</span>
       <p className="saved-link-editorial-title">
         How to Do
         <br />

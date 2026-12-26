@@ -32,7 +32,7 @@ export default async function Layout({
         >
           <div className="w-full max-w-[380px]">{children}</div>
         </main>
-        <p className="nums font-sans text-[12.5px] text-fg-tertiary">
+        <p className="nums type-meta text-fg-tertiary">
           © {new Date().getFullYear()} Cosmic Dolphin
         </p>
       </div>
@@ -44,11 +44,11 @@ export default async function Layout({
         <div className="mx-auto flex w-full max-w-[520px] flex-col gap-10">
           <BriefVignette />
           <div className="flex flex-col gap-3">
-            <p className="font-serif text-[26px] font-semibold leading-[1.2] tracking-[-.02em] text-fg">
+            <p className="type-page text-fg">
               Everything you meant to read, summarised, filed, and back in
               front of you when it matters.
             </p>
-            <p className="font-sans text-[14px] leading-[1.6] text-fg-secondary">
+            <p className="type-body text-fg-secondary">
               Every summary names its source. Every collection is yours to
               override.
             </p>

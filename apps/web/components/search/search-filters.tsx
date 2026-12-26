@@ -109,13 +109,13 @@ export function SearchFilters() {
           descendants.
         </SheetDescription>
         {state.facetPhase === "loading" ? (
-          <p role="status" className="text-sm text-fg-secondary">
+          <p role="status" className="type-body-sm text-fg-secondary">
             Loading all filter choices…
           </p>
         ) : null}
         {state.facetPhase === "error" || state.facetError ? (
           <div role="status">
-            <p>{state.facetError ?? "Filter choices are unavailable."}</p>
+            <p className="type-body-sm">{state.facetError ?? "Filter choices are unavailable."}</p>
             <Button
               variant="secondary"
               className="min-h-11"
@@ -128,7 +128,7 @@ export function SearchFilters() {
         <div className="my-4 space-y-5">
           {controls.map((c) => (
             <div key={c.key}>
-              <p id={`filter-${c.key}`} className="mb-2 text-sm font-medium">
+              <p id={`filter-${c.key}`} className="mb-2 type-body-sm font-medium">
                 {c.label}
               </p>
               <Select

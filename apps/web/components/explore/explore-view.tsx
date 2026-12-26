@@ -8,7 +8,13 @@ import { cn } from "@/lib/utils";
 import { PageHeader } from "@/components/ui/page-header";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
-import { Segmented, SegmentedItem } from "@/components/ui/segmented";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { CommentDrawer } from "@/components/social/comment-drawer";
 import { useReshare } from "@/components/social/use-reshare";
@@ -60,6 +66,13 @@ export interface ExploreViewProps {
 }
 
 const PAGE_SIZE = 20;
+
+/**
+ * Choosing a topic is a navigation, and the page replaces this whole view while
+ * it loads. This carries the reader's focus across to the new filter, so a
+ * keyboard does not start again from the top of the page.
+ */
+let refocusTopic = false;
 
 export function ExploreView({
   topic,
@@ -143,7 +156,7 @@ export function ExploreView({
               role="alert"
               className="flex items-center justify-between gap-3 rounded-md border border-line bg-bg-panel p-4"
             >
-              <p className="m-0 font-sans text-[13.5px] leading-[1.5] text-fg-secondary">
+              <p className="m-0 type-body-sm text-fg-secondary">
                 {pageError}
               </p>
               <Button
@@ -200,15 +213,12 @@ export function ExploreView({
 }
 
 /**
- * The topic control.
- *
- * `components.md` puts the ceiling for a segmented control at four options,
- * and pages.md asks for a segmented control here — so this shows **All plus
- * the four leading topics**, not every tag in the window. The rest are
- * reachable through search, which is where an arbitrary tag has always been a
- * query. A currently-selected topic outside the leading four is appended
- * rather than dropped: a control that cannot show its own selection is worse
- * than a fifth segment.
+ * The topic control: a `Select`, because there are more choices than a
+ * segmented control holds. It offers **Everything plus every topic the request
+ * returned**. A selected topic the data did not return is appended rather than
+ * dropped: a control that cannot show its own selection is worse than one with
+ * an extra option. Any other tag is reachable through search, which is where an
+ * arbitrary tag has always been a query.
  */
 function ExploreTopics({
   topic,
@@ -219,26 +229,45 @@ function ExploreTopics({
   topics: ExploreTopicOption[];
   onSelect: (topic: string) => void;
 }) {
-  const shown = React.useMemo(() => {
-    const leading = topics.slice(0, 4);
-    if (topic !== ALL_TOPICS && !leading.some((row) => row.topic === topic)) {
-      const selected = topics.find((row) => row.topic === topic);
-      leading.push(selected ?? { topic, count: 0 });
-    }
-    return leading;
-  }, [topics, topic]);
+  const names = topics.map((row) => row.topic);
+  if (topic !== ALL_TOPICS && !names.includes(topic)) names.push(topic);
 
-  if (shown.length === 0) return null;
+  const trigger = React.useRef<HTMLButtonElement>(null);
+  React.useEffect(() => {
+    if (!refocusTopic || !trigger.current) return;
+    refocusTopic = false;
+    trigger.current.focus({ preventScroll: true });
+  }, []);
+
+  if (names.length === 0) return null;
 
   return (
-    <Segmented value={topic} onValueChange={onSelect} aria-label="Topic">
-      <SegmentedItem value={ALL_TOPICS}>Everything</SegmentedItem>
-      {shown.map((row) => (
-        <SegmentedItem key={row.topic} value={row.topic}>
-          {row.topic}
-        </SegmentedItem>
-      ))}
-    </Segmented>
+    <Select
+      value={topic}
+      onValueChange={(next) => {
+        refocusTopic = true;
+        onSelect(next);
+      }}
+    >
+      <SelectTrigger
+        ref={trigger}
+        aria-label="Topic"
+        className="w-[240px] max-w-full gap-2 [@media(pointer:coarse)]:min-h-11"
+      >
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        {[ALL_TOPICS, ...names].map((name) => (
+          <SelectItem
+            key={name}
+            value={name}
+            className="[@media(pointer:coarse)]:min-h-11"
+          >
+            {name === ALL_TOPICS ? "Everything" : name}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
   );
 }
 
@@ -353,7 +382,7 @@ export function ExploreFallback() {
       />
       <div className="flex justify-between gap-10 pb-6">
         <div className={cn("flex min-w-0 max-w-[680px] flex-1 flex-col gap-4")}>
-          <Skeleton className="h-[38px] w-[280px] rounded-pill" />
+          <Skeleton className="h-10 w-[240px] rounded-md [@media(pointer:coarse)]:h-11" />
           <div className="flex flex-col gap-3">
             <FeedItemSkeleton />
             <FeedItemSkeleton />
