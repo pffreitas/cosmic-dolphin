@@ -102,7 +102,7 @@ export function ProfileView({
             <Avatar className="size-[72px] shrink-0">
               {avatarUrl ? <AvatarImage src={avatarUrl} alt="" /> : null}
               {/* cd-type-allow: initials drawn as a picture, sized to the 72px avatar */}
-              <AvatarFallback name={name} className="text-base" />
+              <AvatarFallback name={name} className="text-[1rem] leading-6" />
             </Avatar>
             <div className="flex min-w-0 flex-col gap-1">
               <h1 className="m-0 line-clamp-2 type-lead [overflow-wrap:anywhere] text-fg">

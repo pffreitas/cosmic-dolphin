@@ -106,7 +106,7 @@ const ICON = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewB
 function Case({ label, children, className }: { label: string; children: React.ReactNode; className?: string }) {
   return (
     <section className="flex min-w-0 flex-col gap-3">
-      <p className="m-0 font-sans text-[11.5px] font-semibold leading-[1.3] text-fg-tertiary">{label}</p>
+      <p className="m-0 type-label text-fg-tertiary">{label}</p>
       <div className={className ?? "min-w-0"}>{children}</div>
     </section>
   );
@@ -497,7 +497,7 @@ export const SPECIMENS: Specimen[] = [
       <DropdownMenu defaultOpen>
         <DropdownMenuTrigger>More</DropdownMenuTrigger>
         <DropdownMenuContent className="w-56">
-          <DropdownMenuLabel>The bottleneck was never retrieval</DropdownMenuLabel>
+          <DropdownMenuLabel>The memory budget</DropdownMenuLabel>
           <DropdownMenuItem><Folder aria-hidden="true" />Move to…</DropdownMenuItem>
           <DropdownMenuItem><Archive aria-hidden="true" />Archive</DropdownMenuItem>
           <DropdownMenuItem disabled><Pencil aria-hidden="true" />Edit title</DropdownMenuItem>

@@ -136,8 +136,7 @@
 <li>Use three roles on a normal screen, four at most. Title, support and fact is usually enough.</li>
 <li>Use a role from the list. If a design seems to need 15.5px or 22px, it needs the nearest role and better spacing.</li>
 <li>Weights are 400, 500 and 600. Use 500 for names and controls, 600 for titles and headings. Nothing is 700.</li>
-<li>Do not use <code>text-sm</code>, <code>text-lg</code> or <code>leading-relaxed</code> in new code. They are close to a role without being one.</li>
-<li>Many shipped screens still set sizes by hand. Move them to a role when you change them.</li>
+<li>Tailwind's own sizes, such as <code>text-sm</code> and <code>text-lg</code>, do not exist on web: they draw nothing. Do not use <code>leading-relaxed</code> either; a role sets its line height.</li>
 </ul>
 <h3>Old sizes</h3>
 <p>Keep the weight and colour the text has now, and <code>leading-none</code> where a control needs one line. If a role makes something wrap, clip or collide, fix the spacing.</p>
@@ -158,7 +157,7 @@
 <tr><td>11 to 12px</td><td><code>label</code>, with <code>font-medium</code> or <code>font-normal</code> where it was that weight</td></tr>
 </tbody></table></div>
 <h3>Exceptions</h3>
-<p>A form field stays at 16px or more on phones, or iOS zooms the page. A letter drawn as a picture (avatar initials, source mark, cover letter) may set its own size, 11px at least. Say why with <code>cd-type-allow: reason</code> in a comment on the line or the line above, or around a block with <code>cd-type-allow-start: reason</code> and <code>cd-type-allow-end</code>. <code>bun run lint:type</code> in <code>apps/web</code> lists the hand-set sizes; it takes paths and is not part of <code>lint</code> yet.</p>
+<p>A form field stays at 16px or more on phones, or iOS zooms the page. A letter drawn as a picture (avatar initials, source mark, cover letter) may set its own size, 11px at least. Say why with <code>cd-type-allow: reason</code> in a comment on the line or the line above, or around a block with <code>cd-type-allow-start: reason</code> and <code>cd-type-allow-end</code>. <code>bun run lint:type</code> lists the hand-set sizes in either app. It takes paths, and <code>bun run lint</code> runs it, so CI rejects a size with no reason.</p>
 
 <h2 id="setting">Setting text</h2>
 <ul>

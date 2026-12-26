@@ -356,7 +356,7 @@ function scan(file, rel) {
    *
    * Class lists are assembled, not written in one place: `processing-steps.tsx`
    * spins in one `cn()` argument and stills itself in the next, and
-   * `ConnectionStatus` keeps its classes in an object of variants far from any
+   * other parts keep their classes in an object of variants far from any
    * JSX. Both are correct scopes to look in; the enclosing *statement* is not,
    * because a sibling component's `motion-reduce:` would then excuse this one.
    */

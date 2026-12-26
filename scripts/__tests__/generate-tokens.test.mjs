@@ -101,17 +101,8 @@ test('reference CSS and runtime CSS are generated together', async () => {
   assert.equal(readFileSync(REFERENCE_OUT, 'utf8'), outputs.get(WEB_OUT));
 });
 
-test('twelve roles are current, and each retired one names a current replacement', () => {
-  const { scale } = source().typography;
-  const current = Object.keys(scale).filter(role => !scale[role].retired);
-  assert.equal(current.length, 12);
-  assert.deepEqual(
-    Object.fromEntries(Object.entries(scale).filter(([, spec]) => spec.retired).map(([role, spec]) => [role, spec.retired])),
-    {
-      display: 'title-1', edition: 'lead', 'feed-row': 'title-2', saving: 'title-3',
-      'reader-heading': 'page', 'reader-subheading': 'title-2', 'brief-summary': 'body', 'brief-key-point': 'body',
-    },
-  );
+test('there are twelve roles', () => {
+  assert.equal(Object.keys(source().typography.scale).length, 12);
   assert.match(renderMobileTheme(source()), /label: \{ family: 'sans'.*fontSize: 12, lineHeight: 15\.6/);
 });
 
@@ -123,7 +114,4 @@ test('web classes and the guide stylesheet come from the same roles', async () =
   const tokens = source();
   tokens.typography.scale.meta.size = '80px';
   assert.match(renderTypeClasses(tokens), /\.type-meta[^}]*5rem/);
-  assert.doesNotMatch(outputs.get(GUIDE_TYPE_OUT), /type-(display|edition|feed-row|saving|brief)/);
-  tokens.typography.scale.meta.retired = 'nothing';
-  assert.throws(() => renderTypeClasses(tokens), /nothing/);
 });
