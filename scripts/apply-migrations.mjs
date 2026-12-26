@@ -20,6 +20,11 @@ export async function applyMigrations(client) {
   const files = readdirSync(MIGRATIONS_DIR).filter((name) => name.endsWith(".sql")).sort();
   if (files.length === 0) throw new Error(`No migrations found in ${MIGRATIONS_DIR}`);
 
+  // The path migrations run with in production. `supabase_admin` also searches
+  // `auth` here, where an old migration would drop Supabase Auth's own ledger, and
+  // Auth then fails to start again.
+  await client.query('SET search_path TO "$user", public, extensions');
+
   // Declared before the migrations run, so every table they create is reachable by
   // `postgres`. Recreating `public` discards the ones the image sets.
   for (const kind of KINDS) {
