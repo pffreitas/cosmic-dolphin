@@ -14,7 +14,8 @@ export async function GET(request: Request) {
     const cookieStore = await cookies();
     const returnTo = redirectTo ?? safeReturnPath(cookieStore.get(RETURN_COOKIE)?.value);
     const response = NextResponse.redirect(`${origin}${returnTo ?? SIGNED_IN_HOME}`);
-    response.cookies.delete(RETURN_COOKIE);
+    // A password reset stops on the way, so the page asked for has to wait.
+    if (!redirectTo) response.cookies.delete(RETURN_COOKIE);
 
     const supabase = createServerClient(
       process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -42,8 +43,11 @@ export async function GET(request: Request) {
     if (error) {
       console.error("Auth callback error:", error.message);
       const errorUrl = new URL("/sign-in", origin);
-      errorUrl.searchParams.set("error", "auth_callback_failed");
-      errorUrl.searchParams.set("error_description", error.message);
+      errorUrl.searchParams.set(
+        "error",
+        "That link didn't work. It may be old or already used. Sign in, or ask for a new one.",
+      );
+      if (redirectTo) errorUrl.searchParams.set("redirect_to", redirectTo);
       return NextResponse.redirect(errorUrl.toString());
     }
 

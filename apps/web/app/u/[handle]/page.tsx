@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ProfilePage } from "@/components/profile/profile-page";
 import { FollowButton } from "@/components/profile/follow-button";
-import { parseProfileTab } from "@/components/profile/profile-data";
+import { parseProfileTab, profileTabHref } from "@/components/profile/profile-data";
 
 /**
  * `/u/{handle}` — someone else's profile.
@@ -82,7 +82,7 @@ export default async function PublicProfileRoute({
           description="Profiles, and the saves people make public on them, are for signed-in readers."
           action={
             <Button asChild variant="primary">
-              <Link href={`/sign-in?redirect_to=${encodeURIComponent(`/u/${handle}`)}`}>Sign in</Link>
+              <Link href={`/sign-in?redirect_to=${encodeURIComponent(profileTabHref(`/u/${handle}`, tab))}`}>Sign in</Link>
             </Button>
           }
         />
