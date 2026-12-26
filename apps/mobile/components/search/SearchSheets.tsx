@@ -19,7 +19,7 @@ import { evidenceSegments, fieldNames, HighlightedText, hitDetail, PASSAGE_CHANG
 
 type FilterField = "collectionId" | "tag" | "dateRange" | "archive";
 const FIELDS: { field: FilterField; title: string; choose: string }[] = [
-  { field: "collectionId", title: "Collection", choose: "Choose a collection" },
+  { field: "collectionId", title: "Topic", choose: "Choose a topic" },
   { field: "tag", title: "Tag", choose: "Choose a tag" },
   { field: "dateRange", title: "Saved date", choose: "Choose a saved date" },
   { field: "archive", title: "Archive", choose: "Search the archive?" },
@@ -62,11 +62,11 @@ function FiltersSheet({ filters, setFilters, closeFilters, anchor }: {
   useEffect(() => { if (!visible) setSelector(undefined); }, [visible]);
   const { collections, tags, phase, error } = state.facets;
   const choices = (field: FilterField): Choice[] =>
-    field === "collectionId" ? [{ label: "All collections" }, ...collections.map(choice)]
+    field === "collectionId" ? [{ label: "All topics" }, ...collections.map(choice)]
       : field === "tag" ? [{ label: "All tags" }, ...tags.map(choice)]
         : FIXED[field];
   const value = (field: FilterField) => choices(field).find(item => item.id === filters?.[field])?.label
-    ?? (field === "tag" ? filters?.tag : "Selected collection unavailable");
+    ?? (field === "tag" ? filters?.tag : "Selected topic unavailable");
   const back = () => {
     const from = selector;
     Keyboard.dismiss();
@@ -74,7 +74,7 @@ function FiltersSheet({ filters, setFilters, closeFilters, anchor }: {
     requestAnimationFrame(() => { if (from) returnFocus({ current: rows.current[from] ?? null }); });
   };
   const close = () => { Keyboard.dismiss(); closeFilters(); };
-  const problem = phase === "error" ? <Notice tone="error" action="Try again" onAction={() => void controller.loadFacets()}>{`Collections and tags could not be loaded. ${searchErrorMessage(error)}`}</Notice> : null;
+  const problem = phase === "error" ? <Notice tone="error" action="Try again" onAction={() => void controller.loadFacets()}>{`Topics and tags could not be loaded. ${searchErrorMessage(error)}`}</Notice> : null;
   const count = state.filterCount;
   const matches = count === undefined ? null : <View accessibilityLiveRegion="polite"><Copy tone="secondary" align={large ? undefined : "center"}>{`${count} ${count === 1 ? "match" : "matches"} for these filters`}</Copy></View>;
   const open = FIELDS.find(item => item.field === selector);
@@ -87,7 +87,7 @@ function FiltersSheet({ filters, setFilters, closeFilters, anchor }: {
     {!filters ? null : selector ? <>
       {selector === "collectionId" || selector === "tag" ? problem : null}
       <Choices key={selector} items={choices(selector)} selected={filters[selector]} loading={phase === "loading" && (selector === "collectionId" || selector === "tag")}
-        search={selector === "collectionId" ? "Find a collection" : selector === "tag" ? "Find a tag" : undefined}
+        search={selector === "collectionId" ? "Find a topic" : selector === "tag" ? "Find a tag" : undefined}
         onPick={id => { setFilters({ ...filters, [selector]: id }); back(); }} />
     </> : <>
       {/* In the largest text it would push the filters off the sheet. */}

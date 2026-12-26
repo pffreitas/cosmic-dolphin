@@ -200,6 +200,14 @@ describe("Jump back in", () => {
     expect(within(card("pictured")).getByTestId("home-hero-fallback")).toBeTruthy();
   });
 
+  it("gives a source the colour of its domain, whatever name its page uses", async () => {
+    const named = (id: string, siteName?: string) => item(id, { bookmark: bookmark(id, { sourceUrl: `https://tides.example/${id}`, metadata: siteName ? { openGraph: { siteName } } : {} } as Partial<Bookmark>) });
+    serve([named("named", "The Tide Desk"), named("bare")], []);
+    home(); await shelf();
+    const colour = (id: string) => within(card(id)).getByTestId("home-hero-fallback").props.style.backgroundColor;
+    expect(colour("named")).toBe(colour("bare"));
+  });
+
   it("opens a save in progress in the reader", async () => {
     serve([item("c")], [resume("x", 10)]);
     const route = home(); await shelf();
@@ -287,7 +295,11 @@ it("rolls back a failed like instead of inventing social state", async () => {
 it("opens comments over the feed on request, posts as the owner and closes in place", async () => {
   const existing = { id: "c1", bookmarkId: "lead", body: "First thought", author: { id: "other", name: "Ada" }, createdAt: new Date(), updatedAt: new Date(), isEdited: false, isDeleted: false, isOwn: false, canEdit: false };
   (MobileAPI.comments as jest.Mock).mockResolvedValue({ comments: [existing] });
-  (MobileAPI.comment as jest.Mock).mockResolvedValue({ ...existing, id: "c2", body: "Reply" });
+  (MobileAPI.comment as jest.Mock).mockImplementation(async () => {
+    const posted = { ...existing, id: "c2", body: "Reply" };
+    (MobileAPI.comments as jest.Mock).mockResolvedValue({ comments: [existing, posted] });
+    return posted;
+  });
   home(); await screen.findByText("Article lead");
   expect(MobileAPI.comments).not.toHaveBeenCalled();
   fireEvent.press(screen.getByRole("button", { name: "Comments on Article lead" }));
@@ -302,6 +314,8 @@ it("opens comments over the feed on request, posts as the owner and closes in pl
   fireEvent.press(screen.getByRole("button", { name: "Close" }));
   await waitFor(() => expect(screen.queryByText("First thought")).toBeNull());
   expect(screen.queryByText("Bookmark destination")).toBeNull();
+  // The card agrees with the conversation it just closed.
+  expect(screen.getByRole("button", { name: "Comments on Article lead" })).toHaveTextContent("2");
 });
 
 it("keeps digest likes owner-bound, rolls back a failure, and offers no Comment, Save or Share", async () => {

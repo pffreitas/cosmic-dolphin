@@ -139,10 +139,10 @@ it("keeps all five dimensions, full collection paths and staged edits when Andro
   expect(
     view.getByLabelText("Unread").props.accessibilityState.checked,
   ).toBe(true);
-  fireEvent.press(view.getByLabelText("Collection, All collections"));
+  fireEvent.press(view.getByLabelText("Topic, All topics"));
   fireEvent.press(view.getByLabelText("Parent / Research"));
   expect(
-    view.getByLabelText("Collection, Parent / Research"),
+    view.getByLabelText("Topic, Parent / Research"),
   ).toBeTruthy();
   fireEvent.press(view.getByLabelText("Saved date, Any time"));
   fireEvent.press(view.getByLabelText("Past month"));

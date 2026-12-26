@@ -10,7 +10,7 @@ import { Segmented } from "@/components/ui/Segmented";
 import { Sheet } from "@/components/ui/Sheet";
 import { TextField } from "@/components/ui/TextField";
 import { ICON_STROKE, useTheme } from "@/components/ui/theme";
-import type { SaveReadWhen } from "@/lib/read-when";
+import { nightLabel, type SaveReadWhen } from "@/lib/read-when";
 
 export type SaveSheetProps = {
   stage: "link" | "private" | "confirmation"; visible?: boolean;
@@ -25,8 +25,6 @@ export type SaveSheetProps = {
   onPrivate: () => void; onSave: () => void; onDone: () => void; onClose: () => void; onClosed?: () => void;
   clipboard?: boolean;
 };
-
-const WHEN = (["Tonight", "This weekend", "No rush"] as const).map(value => ({ label: value, value }));
 
 /** Save a link, or one behind a login. Then, if you like, say why and when. The link is safe before that second step. */
 export function SaveSheet(props: SaveSheetProps) {
@@ -44,7 +42,7 @@ export function SaveSheet(props: SaveSheetProps) {
       </View>
       <View style={{ gap: space.s2 }}>
         <Copy>Read when</Copy>
-        <Segmented label="Read when" options={WHEN} value={props.when} onChange={props.onWhen} />
+        <Segmented label="Read when" options={[{ label: nightLabel(), value: "Tonight" }, { label: "This weekend", value: "This weekend" }, { label: "No rush", value: "No rush" }]} value={props.when} onChange={props.onWhen} />
         {props.timing ? <Copy role="meta" tone="tertiary">{props.timing}</Copy> : null}
       </View>
       <TextField label="Note" optional multiline maxLength={500} hint="Private to you." placeholder="Why you’re saving it" value={props.note} onChangeText={props.onNote} />

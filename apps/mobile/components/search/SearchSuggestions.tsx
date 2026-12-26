@@ -43,7 +43,7 @@ export function activeFilterChips(
     );
     chips.push({
       key: "collectionId",
-      label: collection ? facetLabel(collection) : "Selected collection",
+      label: collection ? facetLabel(collection) : "Selected topic",
       next: { ...scope, collectionId: undefined },
     });
   }
@@ -104,7 +104,7 @@ export function SearchSuggestions() {
       })}
     </View> : <Copy tone="secondary">Search by title, phrase, note or URL.</Copy>}
     {collections.length ? <View>
-      <Copy role="title3" heading>Search in a collection</Copy>
+      <Copy role="title3" heading>Search in a topic</Copy>
       {collections.map((collection, index) => <ListRow key={collection.id} icon={Folder} chevron title={facetLabel(collection)} last={index === collections.length - 1}
         onPress={() => controller.apply({ ...state.scope, collectionId: collection.id })} />)}
     </View> : null}

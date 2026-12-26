@@ -1,9 +1,10 @@
-import { readWhen, restoreLater } from "../read-when";
+import { nightLabel, readWhen, restoreLater } from "../read-when";
 
 it("Tonight uses device-local 20:00 today before 19:00 and tomorrow at or after 19:00", () => {
   for (const [hour, minute, expectedDay] of [[18, 59, 11], [19, 0, 12], [23, 59, 12]]) {
     const value = readWhen("Tonight", new Date(2026, 10, 11, hour, minute))!;
     expect([value.getDate(), value.getHours(), value.getMinutes()]).toEqual([expectedDay, 20, 0]);
+    expect(nightLabel(new Date(2026, 10, 11, hour, minute))).toBe(expectedDay === 11 ? "Tonight" : "Tomorrow night");
   }
 });
 it("This weekend is the next future Saturday or Sunday 09:00, including exact 09:00 and 10:00", () => {

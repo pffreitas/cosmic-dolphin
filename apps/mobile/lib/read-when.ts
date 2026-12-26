@@ -1,5 +1,7 @@
 export type SaveReadWhen = "Tonight" | "This weekend" | "No rush";
 export type LaterOption = "Tonight" | "Tomorrow" | "This weekend" | "Next week";
+/** From 7 pm "Tonight" already means the next evening, so it says so. */
+export const nightLabel = (now = new Date()) => now.getHours() >= 19 ? "Tomorrow night" : "Tonight";
 export function readWhen(option: SaveReadWhen | LaterOption, now = new Date()): Date | null {
   if (option === "No rush") return null;
   const result = new Date(now);

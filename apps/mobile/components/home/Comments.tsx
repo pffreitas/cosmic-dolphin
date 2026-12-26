@@ -12,7 +12,7 @@ import { Skeleton } from "@/components/ui/Skeleton";
 import { TextField } from "@/components/ui/TextField";
 
 /** The conversation about one story, read when it opens. The owning Home is keyed by account. */
-export function HomeComments({ item, visible, onClose, offline, anchor }: { item: FeedItem; visible: boolean; onClose: () => void; offline: boolean; anchor?: React.RefObject<View | null> }) {
+export function HomeComments({ item, visible, onClose, onCount, offline, anchor }: { item: FeedItem; visible: boolean; onClose: () => void; onCount: (count: number) => void; offline: boolean; anchor?: React.RefObject<View | null> }) {
   const { user } = useAuth();
   const [comments, setComments] = useState<Comment[]>();
   const [body, setBody] = useState("");
@@ -20,13 +20,15 @@ export function HomeComments({ item, visible, onClose, offline, anchor }: { item
   const [failed, setFailed] = useState(false);
   const [postError, setPostError] = useState<string>();
   const [revision, setRevision] = useState(0);
+  const told = useRef(onCount);
+  told.current = onCount;
   const id = item.bookmark!.id;
   const count = comments ? commentCount(comments) : item.bookmark?.commentCount ?? 0;
   useEffect(() => {
     if (!visible) return;
     let active = true;
     setFailed(false);
-    void MobileAPI.comments(id, user?.id).then(result => { if (active) setComments(result.comments); }, () => { if (active) setFailed(true); });
+    void MobileAPI.comments(id, user?.id).then(result => { if (active) { setComments(result.comments); told.current(commentCount(result.comments)); } }, () => { if (active) setFailed(true); });
     return () => { active = false; };
   }, [id, user?.id, revision, visible]);
   // A separate leaf fences posting completions after close/unmount, too.
