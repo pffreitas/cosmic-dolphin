@@ -11,10 +11,11 @@ Use Bun from the monorepo root:
 ```bash
 bun install
 bun run apispec:build
+bun run db:up
 bun run dev:mobile
 ```
 
-Set these public runtime values in `apps/mobile/.env`:
+`bun run db:up` writes these public runtime values to `apps/mobile/.env`, for the iOS simulator on this computer:
 
 - `EXPO_PUBLIC_API_URL` — API origin, without `/api/v1`; native devices need a reachable host rather than the computer's loopback address.
 - `EXPO_PUBLIC_SUPABASE_URL`

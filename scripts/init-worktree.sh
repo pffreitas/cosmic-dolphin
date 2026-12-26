@@ -6,9 +6,10 @@
 # and without installed dependencies. Run this from inside the worktree to:
 #   1. Copy the .env* files (recursively, preserving relative paths) from the
 #      main worktree into this one. Tracked *.example files and .env.test* are
-#      left out: each worktree gets a generated .env.test instead.
-#   2. Give the worktree its own ports and test database, with the queue worker
-#      off (scripts/configure-worktree.mjs).
+#      left out: each worktree gets a generated .env.test instead. .env.dev is
+#      too: it named a hosted development project, which is no longer used.
+#   2. Give the worktree its own ports, development database and test database
+#      (scripts/configure-worktree.mjs). `bun run db:up` starts the first.
 #   3. Install the worker's browser once for all worktrees, in the shared git
 #      directory (scripts/install-lightpanda.sh).
 #   4. Install dependencies for the whole monorepo and compile the API spec that
@@ -58,7 +59,7 @@ else
   done < <(
     find "$SOURCE_ROOT" \
       \( -name node_modules -o -name .git -o -name .worktrees -o -name dist -o -name .next -o -name .turbo \) -prune -o \
-      -type f -name '.env*' ! -name '*.example' ! -name '.env.test*' -print0
+      -type f -name '.env*' ! -name '*.example' ! -name '.env.test*' ! -name '.env.dev' -print0
   )
   echo "Copied ${copied} .env* file(s)."
 fi
@@ -82,3 +83,4 @@ bun run apispec:compile
 
 echo
 echo "Worktree initialized: $TARGET_ROOT"
+echo "Start its database and sign-in with: bun run db:up"

@@ -1,0 +1,44 @@
+name: Local database
+# Proves on a fresh checkout that `bun run db:up` works: the migrations apply to a
+# database that Supabase Auth has set up, and the sample account can sign in.
+# No secrets and no hosted project.
+on:
+  pull_request:
+    paths:
+      - "supabase/migrations/**"
+      - "docker-compose.dev.yml"
+      - "scripts/local-db.mjs"
+      - "scripts/apply-migrations.mjs"
+      - "scripts/configure-worktree.mjs"
+      - "scripts/fixtures/sample-api.mjs"
+      - ".env.example"
+      - ".github/workflows/local-database.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: local-database-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  start:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.3.11"
+      - run: bun install --frozen-lockfile --ignore-scripts
+      - name: Start twice, as a second run must keep the data
+        run: bun run db:up && bun run db:up
+      - name: Sign in and count the sample saves
+        run: |
+          set -euo pipefail
+          . ./.env
+          curl -fsS "$SUPABASE_URL/auth/v1/token?grant_type=password" -H "apikey: $SUPABASE_ANON_KEY" \
+            -H "content-type: application/json" -d '{"email":"reader@sample.example","password":"cosmic-dolphin"}' > session.json
+          curl -fsS -o /dev/null "$SUPABASE_URL/auth/v1/user" -H "apikey: $SUPABASE_SERVICE_ROLE_KEY" \
+            -H "authorization: Bearer $(jq -r .access_token session.json)"
+          test "$(docker compose -p cosmic-dolphin-dev exec -T db psql -U postgres -Atc 'select count(*) from bookmarks')" -gt 0
