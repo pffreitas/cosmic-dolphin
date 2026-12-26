@@ -82,37 +82,63 @@ The workflow pins Supabase CLI **2.122.1**. CLI 3 rejected `[inbucket]` and chan
 
 For a genuinely stuck Actions run, inspect its exact head, jobs, concurrency, workflow state and service status. Record cancellation responses accurately. A “cannot cancel” response is not successful cancellation. Do not create repeated replacement runs; any authorized recovery dispatch must be singular and identified.
 
-## Submit production iOS once
+## Build iOS locally and submit it once
 
-After the required backend gate is green and the production head still matches the candidate:
+Mobile builds run on a Mac, not in CI. Pushes to `main` only run the mobile checks. This path does not use the EAS plan's cloud build allowance; it still uses the EAS account for signing credentials, the build number and the upload.
 
-```bash
-gh workflow run deploy-mobile.yml --repo pffreitas/cosmic-dolphin --ref main -f destination=testflight
-```
-
-Record the returned GitHub run ID. The workflow requires Expo authentication, signing/submission credentials and the production public API/issuer/anon configuration. Never print service-role keys or signing credentials. Verify native targets/entitlements/configuration against the signed artifact; committed native projects make `app.json` changes alone insufficient proof.
-
-The production profile increments the build number and schedules automatic submission. Internal previews are a different distribution. Do not submit one or dispatch another build just because Apple's processing is unfinished.
-
-If **submission failed after a valid production build finished**, resolve the recorded credential/submission issue, verify that exact build and use the existing-build input within the release grant:
+Start after the required backend gate is green. Build from a clean checkout of the exact commit to release, normally the merged `main`: a local build packages uncommitted changes too. It needs Xcode, CocoaPods and fastlane.
 
 ```bash
-gh workflow run deploy-mobile.yml --repo pffreitas/cosmic-dolphin --ref main -f destination=testflight -f ios_build_id=<verified-production-build-uuid>
+git status --short                      # must be empty, apart from files you know are not build inputs
+git rev-parse HEAD                      # record this commit
+cd apps/mobile
+bunx eas-cli whoami                     # must list the cosmic-dolphin account
+bunx eas-cli env:list production | cut -d= -f1   # names only: API URL, Supabase URL and anon key
+
+OUT=~/.cache/cosmic-dolphin-releases/$(date -u +%Y%m%dT%H%M%SZ); mkdir -p -m 700 "$OUT"
+bunx eas-cli build --platform ios --profile production --local --non-interactive \
+  --output "$OUT/CosmicDolphin.ipa" > "$OUT/build.log" 2>&1 < /dev/null
 ```
 
-This retries submission without building again. Do not use it for an already-finished submission or an unrelated/internal build.
+Run the build in the background; it takes several minutes. Each attempt uses up a build number, even a failed one, so read `build.log` before retrying. Two messages are expected and harmless: Expo Doctor reporting failed checks, and App Store Connect authentication failing with “Input is required”.
+
+Check the result before uploading. The bundle ID must be `com.cosmicdolphin.app`, the build number must match the log, and the encryption flag must be `false`:
+
+```bash
+unzip -q -o "$OUT/CosmicDolphin.ipa" -d "$OUT/ipa"
+APP="$OUT/ipa/Payload/CosmicDolphin.app"
+for key in CFBundleIdentifier CFBundleShortVersionString CFBundleVersion ITSAppUsesNonExemptEncryption; do
+  echo "$key=$(/usr/libexec/PlistBuddy -c "Print $key" "$APP/Info.plist")"
+done
+codesign --verify --deep --strict "$APP" && ls "$APP/PlugIns"   # valid signature, share extension present
+grep -c -a 'https://api.cosmic-dolphin.com' "$APP/main.jsbundle"   # at least 1
+```
+
+Never print service-role keys or signing credentials. Committed native projects make `app.json` changes alone insufficient proof, so verify changed entitlements or configuration in the signed app. Then upload that exact file:
+
+```bash
+bunx eas-cli submit --platform ios --profile production --path "$OUT/CosmicDolphin.ipa" \
+  --non-interactive > "$OUT/submit.log" 2>&1 < /dev/null
+```
+
+Record the submission ID from `submit.log`. If only the upload failed, fix its cause and submit the same file again; do not rebuild. Do not build or submit again just because Apple is still processing.
+
+Android has no TestFlight equivalent and no release path here. Use `bun run --cwd apps/mobile android:device` to install on a connected device.
+
+### Cloud builds, only when the user asks
+
+**Deploy Mobile** can still be started by hand on `main` with `destination` `internal` or `testflight`. Both use the monthly cloud allowance. `ios_build_id` retries the submission of a finished production cloud build without rebuilding. To resume automatic previews, remove the `workflow_dispatch` condition from `build-internal` in `deploy-mobile.yml` and update `mobile-pr-workflow.test.ts`.
 
 ## Verify actual TestFlight availability
 
 Run EAS reads from `apps/mobile`, using the installed/tested CLI:
 
 ```bash
-bunx eas-cli build:view <build-id> --json
 bunx eas-cli submit:view <submission-id> --json
 bunx eas-cli submit:status -p ios -e production --json --non-interactive
 ```
 
-Match exact build/submission IDs, commit, STORE distribution, bundle, app version and build number. Submission `FINISHED` proves completed upload; Apple processing and beta-group assignment are later stages.
+Match the submission ID, bundle, app version and build number to the file you built, and that file to its recorded commit. A local build has no EAS build ID; for a cloud build also check `build:view <build-id> --json`. Submission `FINISHED` proves completed upload; Apple processing and beta-group assignment are later stages.
 
 If the read-only status command cannot resolve multiple native schemes/targets, first verify the host bundle in the native project and production build. The tested EAS CLI supports this scoped lookup:
 

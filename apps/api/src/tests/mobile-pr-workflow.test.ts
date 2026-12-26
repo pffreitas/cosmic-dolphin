@@ -21,6 +21,14 @@ it("gates the exact mobile deployment paths and its own workflow on pull request
   for (const path of ["apps/api/src/index.ts", "apps/web/app/page.tsx", "README.md"]) expect(triggers(path)).toBe(false);
 });
 
+it("never starts an EAS build from a push to main", () => {
+  const { jobs } = Bun.YAML.parse(readFileSync(resolve(root, ".github/workflows/deploy-mobile.yml"), "utf8")) as any;
+  const building = Object.values<any>(jobs).filter(job => /eas (build|submit)/.test(JSON.stringify(job.steps)));
+  expect(building).toHaveLength(2);
+  for (const job of building) expect(job.if).toContain("github.event_name == 'workflow_dispatch'");
+  expect(jobs.quality.if).toBeUndefined();
+});
+
 it("installs pinned Bun and Java, generates before types, and never deploys or skips quality", () => {
   const gate = workflow();
   expect(gate.env).toEqual({ BUN_VERSION: "1.3.11", JAVA_VERSION: "17" });

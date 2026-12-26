@@ -59,7 +59,9 @@ jobs:
     name: Build Internal (${{ matrix.platform }})
     runs-on: ubuntu-latest
     needs: quality
-    if: github.ref == 'refs/heads/main' && inputs.destination != 'testflight'
+    # Paused on push: a push to main only runs the quality checks. Builds run
+    # locally, see docs/runbooks/backend-and-testflight-release.md.
+    if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.destination != 'testflight'
     strategy:
       fail-fast: false
       matrix:

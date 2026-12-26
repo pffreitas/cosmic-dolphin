@@ -18,8 +18,6 @@
     "lint": "expo lint && bun run lint:tokens && bun run tokens:check",
     "lint:tokens": "node scripts/lint-tokens.mjs",
     "tokens:check": "node ../../scripts/generate-tokens.mjs --check",
-    "build:dev:android": "eas build --profile development --platform android",
-    "build:dev:ios": "eas build --profile development --platform ios",
     "typecheck": "tsc --noEmit"
   },
   "jest": {
