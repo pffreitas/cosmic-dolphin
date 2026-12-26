@@ -709,10 +709,6 @@
       "status": "reference",
       "purpose": "Dated task/handoff record with original proof limits; current user scope and later source take precedence. No new grant or live result is implied."
     },
-    "docs/design-system/home-rows/README.md": {
-      "status": "active",
-      "purpose": "Maintained platform or identity implementation guidance; read only for this feature scope."
-    },
     "docs/design-system/logo-study/README.md": {
       "status": "active",
       "purpose": "Maintained platform or identity implementation guidance; read only for this feature scope."

@@ -1,10 +1,5 @@
 # The accessibility gate — Signal's rule ten, in CI.
 #
-# docs/design-system/README.md: "Accessibility is build-breaking, not polish."
-# Until D20 that sentence was aspirational, because nothing in `.github/`
-# ran a lint or a test at all: the three deploy workflows type-check and build
-# on a push to `main`, behind path filters, and by then review is over.
-#
 # This runs on every pull request, unfiltered. The gate is four checks:
 #
 #   lint:tokens   rule zero  — no raw colour or radius in a component

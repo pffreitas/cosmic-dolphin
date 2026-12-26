@@ -10,7 +10,7 @@ check coverage. This document owns implementation boundaries, not release status
 
 The capture/ownership boundaries below remain behavioral requirements. The original daily-picks,
 topic-chip and Brief/Read descriptions are historical UI context. For current Home use the
-[headline/brief row contract](../../docs/design-system/home-rows/README.md),
+[Home Stream](../../docs/specs/2026-12-20-home-feed.md),
 [For you availability amendment](../../docs/specs/for-you-feed/2026-11-28-for-you-feed.md) and
 [feed sections](../../docs/functional-spec/05-feed.md#sections). The [saved-detail contract](../../docs/design-system/bookmark-detail-parity/README.md)
 owns the migrated reader. Inspect current renderers rather than reconstructing the old prototype.

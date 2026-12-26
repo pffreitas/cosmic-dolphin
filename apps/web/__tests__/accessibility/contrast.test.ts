@@ -170,7 +170,7 @@ const NOT_CONTRAST_BEARING: Record<string, string> = {
   // by them alone, and every surface they outline is also named by its text.
   border: "decorative hairline — list separators, panel and feed-item outlines",
   "border-strong":
-    "control outline — see docs/design-system/audit.md § Accepted deviation. " +
+    "control outline — see docs/design-system/history.md § Accessibility audit. " +
     "Every control it outlines is identified by its own label or glyph at 4.5:1.",
   "accent-border": "decorative hairline on accent-soft, pull-quote rule",
   "hl-line": "decorative rule under a reader highlight",
