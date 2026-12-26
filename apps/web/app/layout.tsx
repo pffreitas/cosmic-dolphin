@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Script from "next/script";
 import { SAFE_ANALYTICS_BOOTSTRAP } from "@/lib/search/telemetry";
 import { Inter, Source_Serif_4 } from "next/font/google";
@@ -50,6 +51,10 @@ const sourceSerif = Source_Serif_4({
   display: "swap",
   variable: "--cd-font-serif",
 });
+
+export const metadata: Metadata = {
+  title: { default: "Cosmic Dolphin", template: "%s · Cosmic Dolphin" },
+};
 
 export default async function RootLayout({
   children,

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { UserRound } from "lucide-react";
 
@@ -32,6 +33,7 @@ import { ProfileAPI } from "@/lib/api/profile";
  * know which handle to ask for.
  */
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = { title: "Profile" };
 
 type SearchParams = { tab?: string };
 
@@ -45,7 +47,7 @@ export default async function MyProfilePage({
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (!user) redirect("/sign-in");
+  if (!user) redirect("/sign-in?redirect_to=%2Fmy%2Fprofile");
 
   const tab = parseProfileTab((await searchParams).tab);
   const me = await ProfileAPI.me();

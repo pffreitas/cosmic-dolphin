@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import { ExploreAPI } from "@/lib/api/explore";
@@ -25,6 +26,7 @@ import type { ExploreRailProps } from "@/components/explore/explore-rail";
  * dies while the page still screenshots perfectly.
  */
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = { title: "Explore" };
 
 type SearchParams = { topic?: string };
 

@@ -3,7 +3,8 @@
 import { encodedRedirect } from "@/utils/utils";
 import { createClient } from "@/utils/supabase/server";
 
-import { headers } from "next/headers";
+import { RETURN_COOKIE, safeReturnPath, SIGNED_IN_HOME } from "@/lib/auth-return";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 export const signUpAction = async (formData: FormData) => {
@@ -50,7 +51,10 @@ export const signInAction = async (formData: FormData) => {
     return encodedRedirect("error", "/sign-in", error.message);
   }
 
-  return redirect("/");
+  const jar = await cookies();
+  const returnTo = safeReturnPath(jar.get(RETURN_COOKIE)?.value);
+  jar.delete(RETURN_COOKIE);
+  return redirect(returnTo ?? SIGNED_IN_HOME);
 };
 
 export const forgotPasswordAction = async (formData: FormData) => {

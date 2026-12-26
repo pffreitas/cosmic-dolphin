@@ -1,3 +1,5 @@
+import { cache } from "react";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { BookmarkDetail } from "@/components/bookmark/detail/bookmark-detail";
@@ -17,13 +19,25 @@ import { BookmarksAPI } from "@/lib/api/bookmarks";
  * and for someone else's: telling a stranger that an id exists but is not
  * theirs is telling them something about another person's library.
  */
+// One request serves the tab title and the page.
+const findBookmark = cache((id: string) => BookmarksAPI.findById(id));
+
 interface PageProps {
   params: Promise<{ bookmarkId: string }>;
 }
 
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const bookmark = await findBookmark((await params).bookmarkId);
+  return {
+    title: bookmark?.id
+      ? toDetailModel(bookmark, { mode: "owner" }).title
+      : "Save not found",
+  };
+}
+
 export default async function BookmarkDetailPage({ params }: PageProps) {
   const { bookmarkId } = await params;
-  const bookmark = await BookmarksAPI.findById(bookmarkId);
+  const bookmark = await findBookmark(bookmarkId);
 
   // `notFound()` rather than a rendered panel: the page has to answer 404,
   // not 200 with an apology in it. The copy and the way back to Library live

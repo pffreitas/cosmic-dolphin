@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Flag, MessageCircle, Pencil, Trash2 } from "lucide-react";
 import type { Comment } from "@cosmic-dolphin/api-client";
 
@@ -63,8 +64,6 @@ export interface CommentThreadProps {
   className?: string;
   /** Drops the heading; the drawer draws its own. */
   hideHeading?: boolean;
-  /** Where the sign-in prompt on `/s/{slug}` points. */
-  signInHref?: string;
 }
 
 export function CommentThread({
@@ -75,9 +74,9 @@ export function CommentThread({
   offline = false,
   className,
   hideHeading = false,
-  signInHref = "/sign-in",
 }: CommentThreadProps) {
   const toast = useOptionalToast();
+  const pathname = usePathname();
   const alive = React.useRef(true);
   React.useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
 
@@ -205,7 +204,7 @@ export function CommentThread({
       ) : needsSignIn ? (
         <p className="font-sans text-[13.5px] leading-[1.55] text-fg-secondary">
           <Link
-            href={signInHref}
+            href={`/sign-in?redirect_to=${encodeURIComponent(pathname ?? "/")}`}
             className={cn("text-accent underline-offset-4 hover:underline", focusRing)}
           >
             Sign in

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { UserRound } from "lucide-react";
@@ -7,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ProfilePage } from "@/components/profile/profile-page";
 import { FollowButton } from "@/components/profile/follow-button";
-import { parseProfileTab } from "@/components/profile/profile-data";
+import { parseProfileTab, profileTabHref } from "@/components/profile/profile-data";
 
 /**
  * `/u/{handle}` — someone else's profile.
@@ -36,6 +37,14 @@ type SearchParams = { tab?: string };
  * so it is a 404 here rather than a request the API will 404 anyway.
  */
 const HANDLE_PATTERN = /^[a-z0-9_]{3,30}$/;
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<Params>;
+}): Promise<Metadata> {
+  return { title: `@${decodeURIComponent((await params).handle).trim().toLowerCase()}` };
+}
 
 export default async function PublicProfileRoute({
   params,
@@ -73,13 +82,7 @@ export default async function PublicProfileRoute({
           description="Profiles, and the saves people make public on them, are for signed-in readers."
           action={
             <Button asChild variant="primary">
-              {/*
-                No `redirect_to`: `signInAction` sends every successful sign-in
-                to `/`, so a return parameter here would be a promise the auth
-                action does not keep. The handle is in the address bar, and the
-                browser's back button is honest about what it does.
-              */}
-              <Link href="/sign-in">Sign in</Link>
+              <Link href={`/sign-in?redirect_to=${encodeURIComponent(profileTabHref(`/u/${handle}`, tab))}`}>Sign in</Link>
             </Button>
           }
         />

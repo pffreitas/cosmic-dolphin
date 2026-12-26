@@ -256,6 +256,10 @@ main button, then Google. A message about a field sits under it. Any other messa
 buttons, so the keyboard never hides it. Sign-in also offers a link by email, which is how a reader
 who forgot the password gets in.
 
+A signed-out reader who opens Home, Library, Profile, Explore or a saved page goes to sign-in and comes
+back to that page afterwards, whichever way they sign in. Search, shared saves and other people's
+profiles stay open and ask for an account in place. `lib/auth-return.ts` holds the rule.
+
 Marketing/auth are not covered by the four `/dev/*` fixtures: validate their actual routes.
 
 ## Frame and route state boundaries
@@ -265,7 +269,8 @@ PublicHeader: sticky top/z30, 64px row, max-width 1200, padding 16 horizontal (2
 brand left, account buttons right with 8px gap. Brand collapses to a 44px tile below 640.
 Landing owns a separate marketing frame; do not apply app page typography to its sans hero.
 
-The historical audit records no route-level loading boundary on detail/shared/profile and no
-`error.tsx`; verify the current route before promising one. In-component skeletons and errors are
+`app/not-found.tsx` answers an address with no page, and `app/error.tsx` a page that failed to draw. Both
+keep the frame around them. Every route names its browser tab: page name first, then "Cosmic Dolphin".
+Detail, shared and profile have no route-level loading boundary. In-component skeletons and errors are
 not equivalent to route bootstrap handling. See inventory for source owners and parity.md for
 matched captures and known limits.
