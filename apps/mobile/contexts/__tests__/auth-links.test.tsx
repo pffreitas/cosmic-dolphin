@@ -131,6 +131,21 @@ describe("a sign-in link that does not work", () => {
     expect(mockAuth.setSession).not.toHaveBeenCalled();
   });
 
+  it("does not let an old link undo the session from a good one opened at the same moment", async () => {
+    await start();
+    let finish = () => {};
+    mockAuth.setSession.mockImplementation(() => new Promise(resolve => {
+      finish = () => { signedIn(); resolve({ data: { session: {} }, error: null }); };
+    }));
+    const good = tokens(now() + 60, "good");
+    await act(async () => {
+      for (const url of [good, tokens(now() - 60, "old")]) mockListeners.forEach(listener => listener({ url }));
+    });
+    await act(async () => finish());
+    expect(mockAuth.setSession).toHaveBeenCalledTimes(1);
+    expect(mockAuth.setSession).toHaveBeenCalledWith(expect.objectContaining({ refresh_token: "secret-good" }));
+  });
+
   it("tells a signed-in reader who was asked to sign in again", async () => {
     signedIn();
     const view = await start();

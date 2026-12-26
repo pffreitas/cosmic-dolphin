@@ -70,6 +70,7 @@ export function AuthProvider({ children, shareKeys = defaultShareKeys }: { child
   reauthenticating.current = isReauthenticating;
   const inGoogle = useRef(false);
   const openingLinks = useRef(new Set<string>());
+  const linkQueue = useRef(Promise.resolve());
   const observeSession = React.useCallback((next: Session | null) => {
     const id = next?.user.id ?? null;
     if (owner.current !== id) {
@@ -161,17 +162,15 @@ export function AuthProvider({ children, shareKeys = defaultShareKeys }: { child
 
   // Handle incoming deep links
   useEffect(() => {
-    const handleDeepLink = async ({ url }: { url: string }) => {
+    const handleDeepLink = ({ url }: { url: string }) => {
       // Android also sends Google's return here. The Google request answers for that one.
       if ((inGoogle.current && isAuthCallback(url)) || openingLinks.current.has(url)) return;
       openingLinks.current.add(url);
-      try {
-        await openLink(url);
-      } catch {
-        console.warn('A sign-in link did not work');
-      } finally {
-        openingLinks.current.delete(url);
-      }
+      // One at a time, or an old link could undo the session a newer one just made.
+      linkQueue.current = linkQueue.current
+        .then(() => openLink(url))
+        .catch(() => console.warn('A sign-in link did not work'))
+        .finally(() => { openingLinks.current.delete(url); });
     };
 
     // Listen for deep links
@@ -181,7 +180,7 @@ export function AuthProvider({ children, shareKeys = defaultShareKeys }: { child
     Linking.getInitialURL().then((url) => {
       if (url && !handledLaunchUrls.has(url)) {
         handledLaunchUrls.add(url);
-        void handleDeepLink({ url });
+        handleDeepLink({ url });
       }
     });
 
