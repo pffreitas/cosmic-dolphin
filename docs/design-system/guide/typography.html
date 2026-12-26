@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="assets/fonts.css">
 <link rel="stylesheet" href="../tokens.css">
 <link rel="stylesheet" href="assets/guide.css">
+<link rel="stylesheet" href="assets/type.css">
 <script src="assets/guide.js"></script>
 </head>
 <body>
@@ -48,125 +49,85 @@
 <p>Test: is the reader judging it, or operating it? A saved title is judged, so it is serif in the feed, in the Library, in search and on its own page. A save's brief explains it, so it is sans. Two exceptions, both because the text itself is the reading: a brief opened inside a Home story, and a search answer.</p>
 
 <h2 id="roles">Roles</h2>
-<p>Every piece of text has one role. Copy the class string as it is. The strings are generated from the tokens, so they match the shipped components. Text colour is separate.</p>
+<p>Every piece of text has one of 12 roles. On web a role is one class, <code>type-&lt;role&gt;</code>, that sets family, size, line, weight and tracking; the classes are generated from the tokens. Text colour is separate. The narrow size applies by itself below 640px.</p>
+<p><code>font-medium</code>, <code>leading-none</code>, <code>font-sans</code> or <code>italic</code> beside a role wins. A role behind a variant, such as <code>sm:type-meta</code>, wins over a plain utility. In <code>cn</code>, a later role replaces an earlier one. It is not called <code>text-&lt;role&gt;</code>, because that reads as a colour.</p>
 <h3>Serif</h3>
 <!-- generated:type serif -->
-<article class="role" id="type-display">
-<p class="sample" style='font:normal 600 44px/1.06 var(--cd-font-serif);letter-spacing:-0.028em'>What the reader came for</p>
-<p><b>display</b> · 44px (34px when narrow) · line 1.06 · weight 600 · tracking -0.028em</p>
-<p>The one sentence on an empty first-run Home.</p>
-<p><code>font-serif text-[44px] font-semibold leading-[1.06] tracking-[-.028em] max-[640px]:text-[34px]</code></p>
-</article>
 <article class="role" id="type-lead">
-<p class="sample" style='font:normal 600 36px/1.12 var(--cd-font-serif);letter-spacing:-0.022em'>What the reader came for</p>
+<div class="sample type-lead">What the reader came for</div>
 <p><b>lead</b> · 36px (28px when narrow) · line 1.12 · weight 600 · tracking -0.022em</p>
 <p>Home story headline.</p>
-<p><code>font-serif text-[36px] font-semibold leading-[1.12] tracking-[-.022em] [@container_(max-width:36rem)]:text-[28px]</code></p>
+<p><code>type-lead</code></p>
+<p>Where a layout switches on its column and not the window: <code>[@container_(max-width:36rem)]:type-lead-narrow</code></p>
 </article>
 <article class="role" id="type-title-1">
-<p class="sample" style='font:normal 600 44px/1.1 var(--cd-font-serif);letter-spacing:-0.022em'>What the reader came for</p>
+<div class="sample type-title-1">What the reader came for</div>
 <p><b>title-1</b> · 44px (32px when narrow) · line 1.1 · weight 600 · tracking -0.022em</p>
-<p>Title of the save being read. One per page.</p>
-<p><code>font-serif text-[44px] font-semibold leading-[1.1] tracking-[-.022em] max-sm:text-[32px]</code></p>
+<p>Title of the save being read, or the one sentence on an empty first-run Home. One per page.</p>
+<p><code>type-title-1</code></p>
 </article>
 <article class="role" id="type-page">
-<p class="sample" style='font:normal 600 28px/1.15 var(--cd-font-serif);letter-spacing:-0.018em'>What the reader came for</p>
+<div class="sample type-page">What the reader came for</div>
 <p><b>page</b> · 28px (24px when narrow) · line 1.15 · weight 600 · tracking -0.018em</p>
-<p>Page title, through PageHeader.</p>
-<p><code>font-serif text-[28px] font-semibold leading-[1.15] tracking-[-.018em] max-sm:text-[24px]</code></p>
+<p>Page title, through PageHeader, and second-level headings inside an article.</p>
+<p><code>type-page</code></p>
 </article>
 <article class="role" id="type-title-2">
-<p class="sample" style='font:normal 600 20px/1.3 var(--cd-font-serif);letter-spacing:-0.01em'>What the reader came for</p>
+<div class="sample type-title-2">What the reader came for</div>
 <p><b>title-2</b> · 20px · line 1.3 · weight 600 · tracking -0.01em</p>
-<p>Panel, dialog and digest titles.</p>
-<p><code>font-serif text-[20px] font-semibold leading-[1.3] tracking-[-.01em]</code></p>
-</article>
-<article class="role" id="type-feed-row">
-<p class="sample" style='font:normal 600 19px/1.3 var(--cd-font-serif);letter-spacing:-0.008em'>What the reader came for</p>
-<p><b>feed-row</b> · 19px · line 1.3 · weight 600 · tracking -0.008em</p>
-<p>Explore feed title.</p>
-<p><code>font-serif text-[19px] font-semibold leading-[1.3] tracking-[-.008em]</code></p>
+<p>Panel, dialog, digest and feed titles, and third-level headings inside an article.</p>
+<p><code>type-title-2</code></p>
 </article>
 <article class="role" id="type-title-3">
-<p class="sample" style='font:normal 600 17px/1.35 var(--cd-font-serif);letter-spacing:-0.006em'>What the reader came for</p>
+<div class="sample type-title-3">What the reader came for</div>
 <p><b>title-3</b> · 17px · line 1.35 · weight 600 · tracking -0.006em</p>
-<p>Library row title, empty-state title, comment heading.</p>
-<p><code>font-serif text-[17px] font-semibold leading-[1.35] tracking-[-.006em]</code></p>
+<p>Library row title, empty-state title, comment heading, and a save still being processed.</p>
+<p><code>type-title-3</code></p>
 </article>
 <article class="role" id="type-reader">
-<p class="sample" style='font:normal 400 18px/1.72 var(--cd-font-serif);letter-spacing:-0.006em'>What the reader came for</p>
+<div class="sample type-reader">What the reader came for</div>
 <p><b>reader</b> · 18px (17px when narrow) · line 1.72 · weight 400 · tracking -0.006em</p>
 <p>The article itself.</p>
-<p><code>font-serif text-[18px] leading-[1.72] tracking-[-.006em] max-sm:text-[17px]</code></p>
+<p><code>type-reader</code></p>
 </article>
 <article class="role" id="type-quote">
-<p class="sample" style='font:italic 400 21px/1.55 var(--cd-font-serif);letter-spacing:-0.006em'>What the reader came for</p>
+<div class="sample type-quote">What the reader came for</div>
 <p><b>quote</b> · 21px · line 1.55 · weight 400 · tracking -0.006em</p>
 <p>Pull quote inside an article.</p>
-<p><code>font-serif text-[21px] italic leading-[1.55] tracking-[-.006em]</code></p>
-</article>
-<article class="role" id="type-saving">
-<p class="sample" style='font:normal 600 16px/1.35 var(--cd-font-serif);letter-spacing:-0.006em'>What the reader came for</p>
-<p><b>saving</b> · 16px · line 1.35 · weight 600 · tracking -0.006em</p>
-<p>Title of a save still being processed.</p>
-<p><code>font-serif text-[16px] font-semibold leading-[1.35] tracking-[-.006em]</code></p>
-</article>
-<article class="role" id="type-reader-heading">
-<p class="sample" style='font:normal 600 26px/1.25 var(--cd-font-serif);letter-spacing:-0.015em'>What the reader came for</p>
-<p><b>reader-heading</b> · 26px · line 1.25 · weight 600 · tracking -0.015em</p>
-<p>Second-level heading inside an article.</p>
-<p><code>font-serif text-[26px] font-semibold leading-[1.25] tracking-[-.015em]</code></p>
-</article>
-<article class="role" id="type-reader-subheading">
-<p class="sample" style='font:normal 600 20px/1.35 var(--cd-font-serif);letter-spacing:-0.01em'>What the reader came for</p>
-<p><b>reader-subheading</b> · 20px · line 1.35 · weight 600 · tracking -0.01em</p>
-<p>Third-level heading inside an article.</p>
-<p><code>font-serif text-[20px] font-semibold leading-[1.35] tracking-[-.01em]</code></p>
+<p><code>type-quote</code></p>
 </article>
 <!-- /generated -->
 <h3>Sans</h3>
 <!-- generated:type sans -->
 <article class="role" id="type-body">
-<p class="sample" style='font:normal 400 15px/1.65 var(--cd-font-sans);letter-spacing:normal'>What the reader works with</p>
+<div class="sample type-body">What the reader works with</div>
 <p><b>body</b> · 15px · line 1.65 · weight 400</p>
-<p>Descriptions and introductions.</p>
-<p><code>font-sans text-[15px] leading-[1.65]</code></p>
+<p>Descriptions, introductions, and the summary and key points of a brief.</p>
+<p><code>type-body</code></p>
 </article>
 <article class="role" id="type-body-sm">
-<p class="sample" style='font:normal 400 13.5px/1.55 var(--cd-font-sans);letter-spacing:normal'>What the reader works with</p>
+<div class="sample type-body-sm">What the reader works with</div>
 <p><b>body-sm</b> · 13.5px · line 1.55 · weight 400</p>
 <p>Comments, help text, sidebar rows, dialog text.</p>
-<p><code>font-sans text-[13.5px] leading-[1.55]</code></p>
+<p><code>type-body-sm</code></p>
 </article>
 <article class="role" id="type-meta">
-<p class="sample" style='font:normal 400 12.5px/1.4 var(--cd-font-sans);letter-spacing:normal'>What the reader works with</p>
+<div class="sample type-meta">What the reader works with</div>
 <p><b>meta</b> · 12.5px · line 1.4 · weight 400</p>
 <p>Domain, time, reading time, counts.</p>
-<p><code>font-sans text-[12.5px] leading-[1.4]</code></p>
+<p><code>type-meta</code></p>
 </article>
 <article class="role" id="type-section">
-<p class="sample" style='font:normal 600 13px/1 var(--cd-font-sans);letter-spacing:normal'>What the reader works with</p>
+<div class="sample type-section">What the reader works with</div>
 <p><b>section</b> · 13px · line 1 · weight 600</p>
 <p>Heading of a rail or a small block.</p>
-<p><code>font-sans text-[13px] font-semibold leading-[1]</code></p>
+<p><code>type-section</code></p>
 </article>
 <article class="role" id="type-label">
-<p class="sample" style='font:normal 600 11.5px/1.3 var(--cd-font-sans);letter-spacing:normal'>What the reader works with</p>
-<p><b>label</b> · 11.5px · line 1.3 · weight 600</p>
+<div class="sample type-label">What the reader works with</div>
+<p><b>label</b> · 12px · line 1.3 · weight 600</p>
 <p>Group label in the sidebar and in menus.</p>
-<p><code>font-sans text-[11.5px] font-semibold leading-[1.3]</code></p>
-</article>
-<article class="role" id="type-brief-summary">
-<p class="sample" style='font:normal 400 14.5px/1.6 var(--cd-font-sans);letter-spacing:normal'>What the reader works with</p>
-<p><b>brief-summary</b> · 14.5px · line 1.6 · weight 400</p>
-<p>Summary paragraph of a Cosmic brief.</p>
-<p><code>font-sans text-[14.5px] leading-[1.6]</code></p>
-</article>
-<article class="role" id="type-brief-key-point">
-<p class="sample" style='font:normal 400 14px/1.55 var(--cd-font-sans);letter-spacing:normal'>What the reader works with</p>
-<p><b>brief-key-point</b> · 14px · line 1.55 · weight 400</p>
-<p>One key point.</p>
-<p><code>font-sans text-[14px] leading-[1.55]</code></p>
+<p><code>type-label</code></p>
 </article>
 <!-- /generated -->
 
@@ -176,8 +137,28 @@
 <li>Use a role from the list. If a design seems to need 15.5px or 22px, it needs the nearest role and better spacing.</li>
 <li>Weights are 400, 500 and 600. Use 500 for names and controls, 600 for titles and headings. Nothing is 700.</li>
 <li>Do not use <code>text-sm</code>, <code>text-lg</code> or <code>leading-relaxed</code> in new code. They are close to a role without being one.</li>
-<li>Some shipped screens still carry other sizes, such as search results. Match the role when you change them, and do not copy the odd size elsewhere.</li>
+<li>Many shipped screens still set sizes by hand. Move them to a role when you change them.</li>
 </ul>
+<h3>Old sizes</h3>
+<p>Keep the weight and colour the text has now, and <code>leading-none</code> where a control needs one line. If a role makes something wrap, clip or collide, fix the spacing.</p>
+<div class="scroll"><table>
+<thead><tr><th scope="col">Old size</th><th scope="col">Role</th></tr></thead>
+<tbody>
+<tr><td>40px and up</td><td><code>title-1</code></td></tr>
+<tr><td>29 to 36px</td><td><code>lead</code></td></tr>
+<tr><td>22 to 28px</td><td><code>page</code></td></tr>
+<tr><td>21px</td><td><code>quote</code> in a quotation, otherwise <code>title-2</code></td></tr>
+<tr><td>18 to 20px</td><td><code>title-2</code>; 18px running article text is <code>reader</code></td></tr>
+<tr><td>16 to 17px, <code>text-base</code>, <code>text-lg</code></td><td><code>title-3</code>; running text is <code>body</code></td></tr>
+<tr><td>17px sans heading of a Home shelf</td><td><code>type-title-3 font-sans</code></td></tr>
+<tr><td>14 to 15px, <code>text-sm</code></td><td><code>body</code> for running text, <code>body-sm</code> for controls, rows and dialogs</td></tr>
+<tr><td>13.5px</td><td><code>body-sm</code></td></tr>
+<tr><td>13px</td><td><code>section</code> for a heading, otherwise <code>body-sm</code></td></tr>
+<tr><td>12.5px, <code>text-xs</code></td><td><code>meta</code></td></tr>
+<tr><td>11 to 12px</td><td><code>label</code>, with <code>font-medium</code> or <code>font-normal</code> where it was that weight</td></tr>
+</tbody></table></div>
+<h3>Exceptions</h3>
+<p>A form field stays at 16px or more on phones, or iOS zooms the page. A letter drawn as a picture (avatar initials, source mark, cover letter) may set its own size, 11px at least. Say why with <code>cd-type-allow: reason</code> in a comment on the line or the line above, or around a block with <code>cd-type-allow-start: reason</code> and <code>cd-type-allow-end</code>. <code>bun run lint:type</code> in <code>apps/web</code> lists the hand-set sizes; it takes paths and is not part of <code>lint</code> yet.</p>
 
 <h2 id="setting">Setting text</h2>
 <ul>
@@ -192,7 +173,7 @@
 </ul>
 
 <h2 id="native-type">On mobile</h2>
-<p>The app has two sets of roles. Home, saved detail and Save use the web's roles through <code>webText("title2")</code>. Library, Search, Profile and Settings use <code>textStyle("title2")</code>, an older scale with some different sizes. Stay with the set the screen already uses. <a href="native.html#text">Mobile app</a> has the details.</p>
+<p>The app has one set of roles: the web's scale at its narrow sizes, read with <code>textStyle("title2")</code>. Role names are camel case. <a href="native.html#text">Mobile app</a> has the details.</p>
 <p>Both follow the reader's text size setting. Never set <code>allowFontScaling={false}</code>. A control label may cap at <code>maxFontSizeMultiplier={1.3}</code>; content has no cap.</p>
 </main>
 </body>

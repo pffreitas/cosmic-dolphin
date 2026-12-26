@@ -238,7 +238,7 @@ export const type = {
   bodySm: { family: 'sans' as FontRole, fontSize: 13.5, lineHeight: 20.925, fontWeight: '400' as const },
   meta: { family: 'sans' as FontRole, fontSize: 12.5, lineHeight: 17.5, fontWeight: '400' as const },
   section: { family: 'sans' as FontRole, fontSize: 13, lineHeight: 13, fontWeight: '600' as const },
-  label: { family: 'sans' as FontRole, fontSize: 11.5, lineHeight: 14.95, fontWeight: '600' as const },
+  label: { family: 'sans' as FontRole, fontSize: 12, lineHeight: 15.6, fontWeight: '600' as const },
   quote: { family: 'serif' as FontRole, fontSize: 21, lineHeight: 32.55, fontWeight: '400' as const, letterSpacing: -0.126, fontStyle: 'italic' as const },
   saving: { family: 'serif' as FontRole, fontSize: 16, lineHeight: 21.6, fontWeight: '600' as const, letterSpacing: -0.096 },
   readerHeading: { family: 'serif' as FontRole, fontSize: 26, lineHeight: 32.5, fontWeight: '600' as const, letterSpacing: -0.39 },

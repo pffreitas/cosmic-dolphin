@@ -1,5 +1,7 @@
 import type { Config } from "tailwindcss";
 import defaultTheme from "tailwindcss/defaultTheme";
+import plugin from "tailwindcss/plugin";
+import { TYPE_RULES } from "./lib/type-roles";
 
 const config = {
   darkMode: ["class"],
@@ -200,7 +202,12 @@ const config = {
       },
     },
   },
-  plugins: [require("tailwindcss-animate")],
+  plugins: [
+    require("tailwindcss-animate"),
+    // The `type-<role>` classes. Components layer: `font-medium`, `leading-none`,
+    // `font-sans` or `italic` beside one still wins.
+    plugin(({ addComponents }) => addComponents(TYPE_RULES)),
+  ],
 } satisfies Config;
 
 export default config;

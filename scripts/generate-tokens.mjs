@@ -3,12 +3,13 @@
  * One source of truth, two clients and a generated reference stylesheet.
  *
  * `docs/design-system/tokens.json` is the canonical Signal palette. This script
- * compiles it into the two things that actually get imported:
+ * compiles it into what actually gets imported:
  *
  *   apps/web/app/tokens.css       CSS custom properties + the shadcn HSL bridge
+ *   apps/web/lib/type-roles.ts    the `type-<role>` classes
  *   apps/mobile/constants/theme.ts  a typed theme object for React Native
  *
- * and refreshes the token tables inside docs/design-system/guide.
+ * and refreshes the token tables and type classes inside docs/design-system/guide.
  *
  * Neither output may be hand-edited. Change the JSON, run the generator, and
  * both clients move together — which is the whole point: a transcribed palette
@@ -34,6 +35,11 @@ export const TOKENS = resolve(REPO_ROOT, "docs/design-system/tokens.json");
 export const WEB_OUT = resolve(REPO_ROOT, "apps/web/app/tokens.css");
 export const REFERENCE_OUT = resolve(REPO_ROOT, "docs/design-system/tokens.css");
 export const MOBILE_OUT = resolve(REPO_ROOT, "apps/mobile/constants/theme.ts");
+export const WEB_TYPE_OUT = resolve(REPO_ROOT, "apps/web/lib/type-roles.ts");
+export const GUIDE_TYPE_OUT = resolve(REPO_ROOT, "docs/design-system/guide/assets/type.css");
+
+/** Tailwind's `max-sm`: the narrow sizes apply below this width. */
+const NARROW_QUERY = "@media not all and (min-width: 640px)";
 
 /**
  * Colour tokens, grouped and ordered for output. Every key under
@@ -295,6 +301,75 @@ function renderShadcn(tokens, mode, push) {
 }
 
 // ---------------------------------------------------------------------------
+// type roles: one class each, for apps/web and for the guide
+// ---------------------------------------------------------------------------
+
+/**
+ * `{ ".type-page": { "font-size": "28px", … } }` for every role that is not
+ * retired. `lead` also gets its narrow size as a class, for a layout that
+ * switches on its column and not the window. It sets the size and nothing else:
+ * behind a query it sorts after plain utilities, and must not undo one.
+ */
+function typeRules(tokens) {
+  const { families, scale, compact } = tokens.typography;
+  const current = Object.keys(scale).filter((role) => !scale[role].retired);
+  for (const [role, { retired }] of Object.entries(scale)) {
+    if (retired && !current.includes(retired)) {
+      throw new Error(`typography.scale.${role}.retired names no current role: ${retired}.`);
+    }
+  }
+
+  const rules = {};
+  for (const role of current) {
+    const spec = scale[role];
+    const narrow = compact?.scale[role]?.size;
+    const [, ...fallbacks] = families[spec.family].split(",");
+    const rule = {
+      "font-family": [`var(--cd-font-${spec.family})`, ...fallbacks].join(","),
+      "font-size": spec.size,
+      "line-height": spec.line,
+      "font-weight": String(spec.weight),
+      "letter-spacing": spec.tracking ?? "normal",
+      ...(spec.style && { "font-style": spec.style }),
+    };
+    rules[`.type-${role}`] = narrow ? { ...rule, [NARROW_QUERY]: { "font-size": narrow } } : rule;
+    if (role === "lead" && narrow) rules[".type-lead-narrow"] = { "font-size": narrow };
+  }
+  return rules;
+}
+
+/** Imported by the Tailwind config, which adds the rules, and by `cn`. */
+export function renderTypeModule(tokens) {
+  const rules = typeRules(tokens);
+  const names = Object.keys(rules).map((selector) => selector.slice(".type-".length));
+  return [
+    "// Generated from docs/design-system/tokens.json by `bun run tokens`. Do not edit.",
+    "",
+    "/** Every `type-*` class there is, without the prefix. */",
+    `export const TYPE_CLASSES = ${JSON.stringify(names)};`,
+    "",
+    "/** Added to Tailwind's components layer, so a utility beside a role wins. */",
+    `export const TYPE_RULES = ${JSON.stringify(rules, null, 2)};`,
+    "",
+  ].join("\n");
+}
+
+/** The same rules as plain CSS, for the guide's hand-written pages. */
+export function renderTypeClasses(tokens) {
+  const block = (selector, rule) => {
+    const lines = Object.entries(rule).filter(([, value]) => typeof value === "string")
+      .map(([property, value]) => `  ${property}: ${value};`);
+    return `${selector} {\n${lines.join("\n")}\n}`;
+  };
+  const out = ["/* Generated from docs/design-system/tokens.json by `bun run tokens`. Do not edit. */"];
+  for (const [selector, rule] of Object.entries(typeRules(tokens))) {
+    out.push(block(selector, rule));
+    if (rule[NARROW_QUERY]) out.push(`${NARROW_QUERY} {\n${block(selector, rule[NARROW_QUERY])}\n}`);
+  }
+  return out.join("\n") + "\n";
+}
+
+// ---------------------------------------------------------------------------
 // apps/mobile/constants/theme.ts
 // ---------------------------------------------------------------------------
 
@@ -508,6 +583,8 @@ export function build() {
     [WEB_OUT, renderCss(tokens)],
     [REFERENCE_OUT, renderCss(tokens)],
     [MOBILE_OUT, renderMobileTheme(tokens)],
+    [WEB_TYPE_OUT, renderTypeModule(tokens)],
+    [GUIDE_TYPE_OUT, renderTypeClasses(tokens)],
     ...renderGuide(tokens),
   ];
 }
