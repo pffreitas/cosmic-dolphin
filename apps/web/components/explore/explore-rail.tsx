@@ -47,7 +47,7 @@ export interface ExploreRailProps {
 
 function SectionLabel({ children }: { children: React.ReactNode }) {
   return (
-    <h2 className="m-0 pb-2.5 font-sans text-[13px] font-semibold leading-none tracking-[-.005em] text-fg">
+    <h2 className="m-0 pb-2.5 type-section text-fg">
       {children}
     </h2>
   );
@@ -96,10 +96,10 @@ export function ExploreRail({ collections, people }: ExploreRailProps) {
             {collections.map((collection) => (
               <li key={collection.id}>
                 <Link href={collection.href} className={cn(rowLink, "flex-col items-start gap-0.5")}>
-                  <span className="font-serif text-[14px] font-semibold leading-[1.35] text-fg">
+                  <span className="type-body-sm font-serif font-semibold leading-[1.35] text-fg">
                     {collection.name}
                   </span>
-                  <span className="font-sans text-[12px] leading-[1.4] text-fg-tertiary">
+                  <span className="type-label font-normal leading-[1.4] text-fg-tertiary">
                     {saveCountLabel(collection.saveCount)} · {collection.ownerName}
                   </span>
                 </Link>
@@ -122,10 +122,10 @@ export function ExploreRail({ collections, people }: ExploreRailProps) {
                     <AvatarFallback name={person.name} />
                   </Avatar>
                   <span className="flex min-w-0 flex-col gap-0.5">
-                    <span className="truncate font-sans text-[13px] font-medium leading-none text-fg">
+                    <span className="truncate type-body-sm font-medium leading-none text-fg">
                       {person.name}
                     </span>
-                    <span className="font-sans text-[12px] leading-none text-fg-tertiary">
+                    <span className="type-label font-normal leading-none text-fg-tertiary">
                       {person.followed
                         ? "Following"
                         : saveCountLabel(person.savesThisWeek, "public save")}

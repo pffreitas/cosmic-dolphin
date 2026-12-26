@@ -115,22 +115,22 @@ export function SearchView() {
   }
   if (state.auth === "unknown")
     return (
-      <p role="status" className="mx-auto max-w-4xl text-sm text-fg-secondary">
+      <p role="status" className="mx-auto max-w-4xl type-body-sm text-fg-secondary">
         Checking your account…
       </p>
     );
   if (state.auth !== "signed-in")
     return (
       <div className="mx-auto max-w-xl py-12">
-        <h1 className="font-serif text-[28px] font-semibold leading-[1.15] tracking-[-.018em] max-sm:text-[24px]">
+        <h1 className="type-page">
           Search your saved ideas
         </h1>
-        <p className="my-4 text-fg-secondary">
+        <p className="my-4 type-body text-fg-secondary">
           Sign in to search your private library.
         </p>
         {state.historyError ? (
           <div role="status">
-            <p>{state.historyError}</p>
+            <p className="type-body">{state.historyError}</p>
             <Button
               variant="secondary"
               className="min-h-11"
@@ -149,7 +149,7 @@ export function SearchView() {
         </Button>
       </div>
     );
-  if (!state.routeEntered) return <p role="status">Opening Search…</p>;
+  if (!state.routeEntered) return <p role="status" className="type-body">Opening Search…</p>;
   const differs =
     !!state.intent && normalizeQuery(state.draft) !== state.intent.query;
   const active =
@@ -206,7 +206,8 @@ export function SearchView() {
           enterKeyHint="search"
           autoComplete="off"
           placeholder="Search your saved ideas"
-          className="h-12 min-w-0 flex-1 basis-48 text-base"
+          // cd-type-allow: iOS zooms a field under 16px
+          className="h-12 min-w-0 flex-1 basis-48 text-[16px]"
         />
         <Button type="submit" variant="primary" className="min-h-12">
           Find
@@ -227,21 +228,21 @@ export function SearchView() {
         <p
           id="search-validation"
           role="alert"
-          className="mt-2 text-sm text-fg-secondary"
+          className="mt-2 type-body-sm text-fg-secondary"
         >
           {state.validation}
         </p>
       ) : null}
       <div className="my-5 flex flex-wrap items-center justify-between gap-3 border-y border-line py-4">
         <div className="min-w-0">
-          <p className="break-words text-sm font-medium">
+          <p className="break-words type-body-sm font-medium">
             {scopeLabel(
               state.scope,
               collection?.path?.join(" › ") ?? collection?.label,
             )}
           </p>
           {state.intent ? (
-            <p className="mt-1 break-words text-sm text-fg-secondary">
+            <p className="mt-1 break-words type-body-sm text-fg-secondary">
               Results for “{state.intent.query}”
             </p>
           ) : null}
@@ -269,7 +270,7 @@ export function SearchView() {
         <p
           id="search-draft-notice"
           role="status"
-          className="mb-5 text-sm text-fg-secondary"
+          className="mb-5 type-body-sm text-fg-secondary"
         >
           Submit search first. Your draft has not been searched. Results
           {state.answer ? " and answer" : ""} still use “{state.intent?.query}”.
@@ -277,11 +278,11 @@ export function SearchView() {
       ) : null}
       {!state.online ? (
         <div role="status" className="mb-5 rounded-md border border-line p-4">
-          <p>
+          <p className="type-body">
             Offline. Only previously loaded matches for this search are shown.
             Coverage may be incomplete or out of date.
           </p>
-          <p className="mt-1 text-sm text-fg-secondary">
+          <p className="mt-1 type-body-sm text-fg-secondary">
             Connect, then choose Retry search. Ask is available online.
           </p>
         </div>
@@ -295,7 +296,7 @@ export function SearchView() {
         </Button>
       ) : null}
       {state.online && state.capabilityPhase === "loading" ? (
-        <p role="status" className="mb-5 text-sm text-fg-secondary">
+        <p role="status" className="mb-5 type-body-sm text-fg-secondary">
           Checking Search availability…
         </p>
       ) : null}
@@ -304,7 +305,7 @@ export function SearchView() {
         state.capabilities?.find === "unavailable" ||
         state.capabilities?.ask === "unavailable") ? (
         <div role="status" className="mb-5">
-          <p>
+          <p className="type-body">
             {state.capabilityError
               ? failureCopy(state.capabilityError)
               : state.capabilities?.find === "unavailable"
@@ -323,7 +324,7 @@ export function SearchView() {
       {!state.intent ? (
         <section aria-label="Recent searches" className="max-w-2xl pt-5">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-            <h2 className="font-serif text-[20px] font-semibold leading-[1.3] tracking-[-.01em]">
+            <h2 className="type-title-2">
               Recent searches
             </h2>
             {state.history.length ? (
@@ -338,7 +339,7 @@ export function SearchView() {
           </div>
           {state.historyError ? (
             <div role="status">
-              <p>{state.historyError}</p>
+              <p className="type-body">{state.historyError}</p>
               <Button
                 variant="secondary"
                 className="min-h-11"
@@ -366,7 +367,7 @@ export function SearchView() {
                       <span className="block break-words font-medium">
                         {r.intent.query}
                       </span>
-                      <span className="block text-xs text-fg-secondary">
+                      <span className="block type-meta font-medium text-fg-secondary">
                         {scopeLabel(r.intent.scope)}
                       </span>
                     </span>
@@ -385,9 +386,9 @@ export function SearchView() {
               ))}
             </ul>
           ) : (
-            <p className="text-sm text-fg-secondary">No recent searches.</p>
+            <p className="type-body-sm text-fg-secondary">No recent searches.</p>
           )}
-          <p className="mt-5 text-xs text-fg-tertiary">
+          <p className="mt-5 type-meta text-fg-tertiary">
             Up to 10 searches on this device for 30 days. Queries and filters
             only.
           </p>
@@ -400,14 +401,14 @@ export function SearchView() {
             aria-label="Search results"
             className={state.answer ? "order-2 min-w-0 lg:order-1" : "min-w-0"}
           >
-            <p className="mb-2 text-sm text-fg-secondary" role="status">
+            <p className="mb-2 type-body-sm text-fg-secondary" role="status">
               {state.phase === "loading" ? "Finding matches… " : ""}
               {state.rows.length} {state.rows.length === 1 ? "save" : "saves"} loaded
             </p>
             {limited ? (
               <div role="status" className="my-4 border-l-2 border-accent pl-4">
-                <p className="font-medium">Search is limited</p>
-                <p className="mt-1 text-sm text-fg-secondary">
+                <p className="type-body font-medium">Search is limited</p>
+                <p className="mt-1 type-body-sm text-fg-secondary">
                   Literal: {state.page?.coverage.literal}. Related:{" "}
                   {state.page?.coverage.semantic}.{" "}
                   {state.page?.coverage.unembeddedSaves
@@ -429,12 +430,12 @@ export function SearchView() {
                 role="status"
                 className="my-4 rounded-md border border-line p-4"
               >
-                <h2 className="font-serif text-[20px] font-semibold leading-[1.3] tracking-[-.01em]">
+                <h2 className="type-title-2">
                   {state.changed
                     ? "Your results need a refresh"
                     : "Search is unavailable"}
                 </h2>
-                <p className="my-3 text-sm text-fg-secondary">
+                <p className="my-3 type-body-sm text-fg-secondary">
                   {failureCopy(state.error, state.retryAfter)}
                   {state.rows.length
                     ? " Previously loaded rows remain here."
@@ -489,10 +490,10 @@ export function SearchView() {
               </ul>
             ) : state.phase === "ready" && !limited ? (
               <div className="py-10">
-                <h2 className="font-serif text-[20px] font-semibold leading-[1.3] tracking-[-.01em]">
+                <h2 className="type-title-2">
                   No matches in this scope
                 </h2>
-                <p className="my-3 text-sm text-fg-secondary">
+                <p className="my-3 type-body-sm text-fg-secondary">
                   Try different words or adjust your filters.
                 </p>
                 <Button
@@ -506,7 +507,7 @@ export function SearchView() {
                 </Button>
               </div>
             ) : state.phase === "offline" ? (
-              <p>No previously loaded matches. Other saves may match online.</p>
+              <p className="type-body">No previously loaded matches. Other saves may match online.</p>
             ) : null}
             {state.page?.hasMore && !state.changed ? (
               <Button
@@ -518,7 +519,7 @@ export function SearchView() {
                 Load more matches
               </Button>
             ) : state.phase === "ready" && !limited && state.rows.length ? (
-              <p className="mt-5 text-sm text-fg-tertiary">
+              <p className="mt-5 type-body-sm text-fg-tertiary">
                 All available matches in this scope are loaded.
               </p>
             ) : null}

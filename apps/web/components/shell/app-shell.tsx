@@ -165,7 +165,7 @@ export function SkipLink({ href = "#main" }: { href?: string }) {
       href={href}
       className={cn(
         "sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[60]",
-        "focus:rounded-sm focus:bg-bg-panel focus:px-3 focus:py-2 focus:font-sans focus:text-[13.5px] focus:font-medium focus:text-fg",
+        "focus:rounded-sm focus:bg-bg-panel focus:px-3 focus:py-2 focus:type-body-sm focus:font-medium focus:text-fg",
         "focus:shadow-[var(--cd-shadow-popover)]",
         focusRing,
       )}
