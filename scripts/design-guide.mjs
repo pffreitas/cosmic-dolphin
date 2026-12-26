@@ -70,12 +70,12 @@ export const contrast = (a, b) => {
   return (high + 0.05) / (low + 0.05);
 };
 
-/** Every colour says what it is for, or is listed as legacy. No third state. */
+/** Every colour says what it is for. */
 export function assertColourUsage(tokens) {
-  const { usage, legacy, light } = tokens.color;
-  const undecided = Object.keys(light).filter((name) => Boolean(usage[name]) === legacy.includes(name));
+  const { usage, light } = tokens.color;
+  const undecided = Object.keys(light).filter((name) => !usage[name]);
   if (undecided.length > 0) {
-    throw new Error(`Give each colour a line in tokens.json color.usage, or list it in color.legacy: ${undecided.join(", ")}.`);
+    throw new Error(`Give each colour a line in tokens.json color.usage: ${undecided.join(", ")}.`);
   }
   const shown = Object.values(COLOUR_GROUPS).flat();
   const hidden = Object.keys(usage).filter((name) => !shown.includes(name));
@@ -112,7 +112,7 @@ const ratios = (tokens) =>
 function typeRoles(tokens, family) {
   const { scale, roles, compact } = tokens.typography;
   return Object.entries(scale)
-    .filter(([, spec]) => spec.family === family && !spec.retired)
+    .filter(([, spec]) => spec.family === family)
     .map(([role, spec]) => {
       const small = compact.scale[role]?.size;
       const column = role === "lead" && small
@@ -165,7 +165,6 @@ const motion = (tokens) =>
     [code("--cd-duration"), tokens.motion.duration, code("duration-cd"), code("motion.duration"), "Position and size"],
     [code("--cd-ease"), code(tokens.motion.ease), code("ease-cd"), code("motion.easing"), "Every transition above"],
   ]);
-const legacy = (tokens) => `<p>${tokens.color.legacy.map((name) => code(`--cd-${name}`)).join(", ")}</p>`;
 
 function navigation(file, html) {
   const sections = [...html.matchAll(/<h2 id="([^"]+)">([\s\S]*?)<\/h2>/g)];
@@ -176,7 +175,7 @@ function navigation(file, html) {
   ).join("\n")}\n</ul>`;
 }
 
-const REGIONS = { colours, ratios, type: typeRoles, radius, space, elevation, motion, legacy };
+const REGIONS = { colours, ratios, type: typeRoles, radius, space, elevation, motion };
 const REGION = /(<!-- generated:([a-z]+)(?: ([a-z-]+))? -->)[\s\S]*?(<!-- \/generated -->)/g;
 
 export function renderPage(file, html, tokens) {

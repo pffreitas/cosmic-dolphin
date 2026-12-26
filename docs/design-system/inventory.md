@@ -44,7 +44,6 @@ vocabulary but must not all be promoted to native production primitives indiscri
 | Checkbox | [checkbox.tsx](../../apps/web/components/ui/checkbox.tsx) | 32px target, 18px box, xs radius, accent fill when checked; disabled .5. The Library selection gutter uses it. Contract in [components](./components.md#checkbox). |
 | Label | [label.tsx](../../apps/web/components/ui/label.tsx) | sans 14px/500 line 1; disabled peer opacity .7. Distinct from 11.5px group-label type role. |
 | Focus | [focus-ring.ts](../../apps/web/components/ui/focus-ring.ts) | 2px focus token, 2px outward offset/bg backing; field inset ring; composite focus-within wrapper. |
-| Inline code | [inline-code.tsx](../../apps/web/components/typography/inline-code.tsx) | UI inline code; reader has its own rich-text rule. |
 
 ## Fixture and route coverage
 
@@ -66,8 +65,7 @@ rollback, public-slug isolation) remain governed by AGENTS.md and the approved f
 
 ## Historical and excluded material
 
-`docs/design-system/prototypes/*` and dead pre-revamp
-`components/realtime/ConnectionStatus.tsx` are not
+`docs/design-system/prototypes/*` are not
 blanket authority for new product components. Confirm route reachability before adopting one.
 User-owned untracked logo studies/mobile concepts are not part of this reconciliation. Keep
 historical experiments available without allowing them to override the current production reference.

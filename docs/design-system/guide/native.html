@@ -150,7 +150,7 @@ import { space } from "@/constants/theme";
 <h2 id="text">Text and text size</h2>
 <ul>
 <li>Set text with <code>Copy</code> and a role. React Native does not inherit fonts, so a bare <code>Text</code> shows the wrong one.</li>
-<li>Never set <code>fontSize</code>. A part that draws its own text spreads <code>textStyle(role)</code> and may change the face, weight and, for a one-line control, the line height. <code>bun run lint:type</code> lists hand-set sizes. An exception says why with <code>cd-type-allow: reason</code>, as on the <a href="typography.html">typography page</a>.</li>
+<li>Never set <code>fontSize</code>. A part that draws its own text spreads <code>textStyle(role)</code> and may change the face, weight and, for a one-line control, the line height. <code>bun run lint:type</code>, part of <code>lint</code>, rejects hand-set sizes. An exception says why with <code>cd-type-allow: reason</code>, as on the <a href="typography.html">typography page</a>.</li>
 <li>Article text starts from the <code>reader</code> role and grows with the size the reader picks. Headings, quotes, tables and code grow with it, from their own roles.</li>
 <li>Never disable font scaling for words. Content grows without limit, except a page title, which stops at 2× so long words still fit. The label of a control stops at <code>CONTROL_SCALE</code> (1.3) and wraps. Only letters drawn as pictures stay fixed: avatar initials, a site's letter and a cover's letter.</li>
 <li>Give containers a minimum height, never a fixed one. Rows wrap when text gets large.</li>
@@ -175,7 +175,7 @@ import { space } from "@/constants/theme";
 
 <h2 id="checks">Checks for a mobile change</h2>
 <ol>
-<li>From <code>apps/mobile</code>: <code>bun x tsc --noEmit</code>, <code>bun run lint</code>, <code>bun run lint:type</code>, <code>bun run test -- --runInBand</code>. From the root: <code>bun run components:check</code>.</li>
+<li>From <code>apps/mobile</code>: <code>bun x tsc --noEmit</code>, <code>bun run lint</code>, <code>bun run test -- --runInBand</code>. From the root: <code>bun run components:check</code>.</li>
 <li>On an iPhone and an Android size: light and dark, default and largest text, offline.</li>
 <li>With reduced motion on, and once through with VoiceOver.</li>
 <li>If the web has the same feature, compare them and record any intended difference in <code>docs/design-system/parity.md</code>.</li>

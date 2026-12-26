@@ -14,6 +14,8 @@ const config = {
   ],
   prefix: "",
   theme: {
+    // No `text-xs` to `text-9xl`: text takes a `type-<role>` class (see the plugin below).
+    fontSize: {},
     container: {
       center: true,
       padding: {

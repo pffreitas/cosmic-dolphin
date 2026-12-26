@@ -48,8 +48,7 @@ const NARROW_QUERY = "@media not all and (min-width: 640px)";
  */
 const COLOR_SECTIONS = [
   ["Star-field header", ["sky-bg", "sky-fg", "sky-muted", "sky-field-bg", "sky-field-active-bg", "sky-field-border", "sky-field-border-active"]],
-  ["Mobile Home header (opt-in)", ["home-header-bg", "home-header-fg", "home-header-focus", "home-header-border", "home-header-pressed"]],
-  ["Plum shadow brand", ["brand-plum", "brand-mid", "brand-black", "brand-edge", "brand-fg", "brand-gradient"]],
+  ["Plum shadow brand", ["brand-plum", "brand-mid", "brand-black", "brand-edge", "brand-fg"]],
   ["Surfaces", ["bg", "bg-subtle", "bg-panel", "bg-inset"]],
   ["Text", ["fg", "fg-secondary", "fg-tertiary"]],
   ["Lines", ["border", "border-strong"]],
@@ -61,7 +60,7 @@ const COLOR_SECTIONS = [
   ],
   [
     "Header capsule",
-    ["nav-glass", "nav-edge", "nav-sheen", "nav-pill", "nav-surface", "nav-shadow"],
+    ["nav-sheen", "nav-pill", "nav-surface"],
   ],
   // The app icon's own night-sky ground. The same in both modes: it belongs
   // to the artwork, not to the theme.
@@ -305,8 +304,7 @@ function renderShadcn(tokens, mode, push) {
 // ---------------------------------------------------------------------------
 
 /**
- * `{ ".type-page": { "font-size": "28px", … } }` for every role that is not
- * retired. `lead` also gets its narrow size as a class, for a layout that
+ * `{ ".type-page": { "font-size": "28px", … } }` for every role. `lead` also gets its narrow size as a class, for a layout that
  * switches on its column and not the window. It sets the size and nothing else:
  * behind a query it sorts after plain utilities, and must not undo one.
  */
@@ -314,15 +312,8 @@ function typeRules(tokens) {
   // In rem, so text follows the size a reader sets in the browser.
   const rem = (size) => `${Number.parseFloat(size) / 16}rem`;
   const { families, scale, compact } = tokens.typography;
-  const current = Object.keys(scale).filter((role) => !scale[role].retired);
-  for (const [role, { retired }] of Object.entries(scale)) {
-    if (retired && !current.includes(retired)) {
-      throw new Error(`typography.scale.${role}.retired names no current role: ${retired}.`);
-    }
-  }
-
   const rules = {};
-  for (const role of current) {
+  for (const role of Object.keys(scale)) {
     const spec = scale[role];
     const narrow = compact?.scale[role] && rem(compact.scale[role].size);
     const [, ...fallbacks] = families[spec.family].split(",");
@@ -435,8 +426,8 @@ export function renderMobileTheme(tokens) {
   push(" *   bun run tokens          regenerate");
   push(" *   bun run tokens:check    fail if this file is stale");
   push(" *");
-  push(` * Left out on purpose: ${skipped.join(", ")} and the elevation tokens are CSS`);
-  push(" * gradients and box-shadows; native adapters must translate them explicitly.");
+  push(` * Left out on purpose: ${[...skipped, "the elevation tokens"].join(", ")}. Gradients and box-shadows`);
+  push(" * are CSS; native adapters must translate them explicitly.");
   push(" * `type` is the web's scale with its values for small screens. A color.mobile");
   push(" * override, if there ever is one, lands in `colors`.");
   push(" */");

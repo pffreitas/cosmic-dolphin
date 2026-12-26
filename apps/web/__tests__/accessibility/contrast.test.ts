@@ -85,12 +85,6 @@ const TEXT: Pairs = {
   "sky-fg": ["sky-bg", "sky-field-active-bg"],
   "sky-muted": ["sky-bg", "sky-field-active-bg"],
   "sky-bg": ["sky-fg", "sky-muted"],
-  // Mobile Home's live wordmark and unselected topic labels; topic presses
-  // retain white text on the pressed ground (Signal.tsx, BrandMark.tsx).
-  "home-header-fg": ["home-header-bg", "home-header-pressed"],
-  // Selected topics and the profile fallback invert the header inks:
-  // black labels/initials on the white fill (Signal.tsx, TopBar.tsx).
-  "home-header-bg": ["home-header-fg"],
   // Permanent Plum shadow capsule: live wordmark over every gradient stop,
   // including when the surrounding application uses its light palette.
   "brand-fg": ["brand-plum", "brand-mid", "brand-black"],
@@ -132,14 +126,6 @@ const TEXT: Pairs = {
 const NON_TEXT: Pairs = {
   "sky-fg": ["sky-bg", "sky-field-active-bg"],
   "sky-field-border-active": ["sky-bg", "sky-field-active-bg"],
-  // Mobile Home's Search glyph at rest/pressed, and selected topic/profile
-  // fills against the black header (TopBar.tsx, Signal.tsx).
-  "home-header-fg": ["home-header-bg", "home-header-pressed"],
-  // Focus outlines are offset onto the black header, including around white
-  // selected topics; they are not painted on the selected white fill.
-  "home-header-focus": ["home-header-bg"],
-  // Topic boundaries against resting/pressed grounds and selected white fill.
-  "home-header-border": ["home-header-bg", "home-header-pressed", "home-header-fg"],
   // The focus ring must be visible against every ground a control can sit on.
   // This is the pair that fails loudest if anyone "tones down" the accent.
   focus: ["bg", "bg-subtle", "bg-panel", "bg-inset"],
@@ -194,12 +180,8 @@ const NOT_CONTRAST_BEARING: Record<string, string> = {
   // is no single pair to measure, and none of them carries information.
   overlay: "translucent scrim — dims the page, states nothing",
   "nav-surface": "translucent compact-navigation ground — composited contrast measured below",
-  "nav-glass": "gradient",
-  "brand-gradient": "gradient — its three opaque stops are measured under brand-fg",
-  "nav-edge": "translucent capsule edge",
   "nav-sheen": "translucent capsule highlight",
   "nav-pill": "translucent nav-pill fill",
-  "nav-shadow": "shadow",
 };
 
 // ---------------------------------------------------------------------------
@@ -246,15 +228,6 @@ describe("the maths", () => {
 
   it("refuses a colour it cannot measure", () => {
     expect(() => luminance("rgba(9,15,22,.45)")).toThrow();
-  });
-});
-
-describe("header material", () => {
-  it.each(MODES)("uses an opaque glass base in %s mode", (mode) => {
-    const glass = TOKENS.color[mode]["nav-glass"];
-
-    expect(glass).toBeTruthy();
-    expect(glass).not.toMatch(/rgba|hsla|transparent|#[0-9a-f]{8}\b|\//i);
   });
 });
 

@@ -8,8 +8,8 @@
  *   bun run tokens          regenerate
  *   bun run tokens:check    fail if this file is stale
  *
- * Left out on purpose: brand-gradient, nav-glass, nav-shadow and the elevation tokens are CSS
- * gradients and box-shadows; native adapters must translate them explicitly.
+ * Left out on purpose: the elevation tokens. Gradients and box-shadows
+ * are CSS; native adapters must translate them explicitly.
  * `type` is the web's scale with its values for small screens. A color.mobile
  * override, if there ever is one, lands in `colors`.
  */
@@ -24,12 +24,6 @@ export const colors = {
     skyFieldActiveBg: '#201D2A',
     skyFieldBorder: '#625B75',
     skyFieldBorderActive: '#C4C0D0',
-    /* Mobile Home header (opt-in) */
-    homeHeaderBg: '#000000',
-    homeHeaderFg: '#FFFFFF',
-    homeHeaderFocus: '#FFFFFF',
-    homeHeaderBorder: '#8A8A8A',
-    homeHeaderPressed: '#242424',
     /* Plum shadow brand */
     brandPlum: '#34162F',
     brandMid: '#160D1B',
@@ -76,7 +70,6 @@ export const colors = {
     id5: '#0D6866',
     id5Bg: '#D1F1EF',
     /* Header capsule */
-    navEdge: 'rgba(255,255,255,.9)',
     navSheen: 'rgba(255,255,255,.85)',
     navPill: 'rgba(255,255,255,.96)',
     navSurface: 'rgba(112,37,98,.95)',
@@ -92,12 +85,6 @@ export const colors = {
     skyFieldActiveBg: '#201D2A',
     skyFieldBorder: '#625B75',
     skyFieldBorderActive: '#C4C0D0',
-    /* Mobile Home header (opt-in) */
-    homeHeaderBg: '#000000',
-    homeHeaderFg: '#FFFFFF',
-    homeHeaderFocus: '#FFFFFF',
-    homeHeaderBorder: '#8A8A8A',
-    homeHeaderPressed: '#242424',
     /* Plum shadow brand */
     brandPlum: '#34162F',
     brandMid: '#160D1B',
@@ -144,7 +131,6 @@ export const colors = {
     id5: '#82D9D5',
     id5Bg: '#113A39',
     /* Header capsule */
-    navEdge: 'rgba(255,255,255,.13)',
     navSheen: 'rgba(255,255,255,.15)',
     navPill: 'rgba(255,255,255,.11)',
     navSurface: 'rgba(161,82,144,.98)',
@@ -156,14 +142,12 @@ export const colors = {
 /** Shadows, as CSS values for React Native's `boxShadow`. */
 export const effects = {
   light: {
-    shadowCapsule: "0 10px 26px -14px rgba(28,22,16,.32), 0 2px 6px -3px rgba(28,22,16,.12)",
     shadowPopover: "0 12px 32px -12px rgba(28, 22, 16, 0.2), 0 2px 6px -3px rgba(28, 22, 16, 0.1)",
     shadowDialog: "0 24px 60px -20px rgba(28, 22, 16, 0.32)",
     shadowFloatingNav: "0 4px 14px -2px rgba(28, 22, 16, 0.16), 0 1px 4px 0 rgba(28, 22, 16, 0.06)",
     shadowSegment: "0 1px 2px 0 rgba(0,0,0,.05)",
   },
   dark: {
-    shadowCapsule: "0 12px 30px -16px rgba(0,0,0,.85)",
     shadowPopover: "0 12px 32px -12px rgba(0, 0, 0, 0.7), 0 2px 6px -3px rgba(0, 0, 0, 0.5)",
     shadowDialog: "0 24px 60px -20px rgba(0, 0, 0, 0.8)",
     shadowFloatingNav: "0 4px 14px -2px rgba(0, 0, 0, 0.4), 0 1px 4px 0 rgba(0, 0, 0, 0.2)",
@@ -225,13 +209,10 @@ export type FontRole = keyof typeof fontStacks;
  * everything the user operates; never a serif button, never a sans title.
  */
 export const type = {
-  display: { family: 'serif' as FontRole, fontSize: 34, lineHeight: 36.04, fontWeight: '600' as const, letterSpacing: -0.952 },
   lead: { family: 'serif' as FontRole, fontSize: 28, lineHeight: 31.36, fontWeight: '600' as const, letterSpacing: -0.616 },
-  edition: { family: 'serif' as FontRole, fontSize: 28, lineHeight: 31.36, fontWeight: '600' as const, letterSpacing: -0.616 },
   title1: { family: 'serif' as FontRole, fontSize: 32, lineHeight: 35.2, fontWeight: '600' as const, letterSpacing: -0.704 },
   page: { family: 'serif' as FontRole, fontSize: 24, lineHeight: 27.6, fontWeight: '600' as const, letterSpacing: -0.432 },
   title2: { family: 'serif' as FontRole, fontSize: 20, lineHeight: 26, fontWeight: '600' as const, letterSpacing: -0.2 },
-  feedRow: { family: 'serif' as FontRole, fontSize: 19, lineHeight: 24.7, fontWeight: '600' as const, letterSpacing: -0.152 },
   title3: { family: 'serif' as FontRole, fontSize: 17, lineHeight: 22.95, fontWeight: '600' as const, letterSpacing: -0.102 },
   reader: { family: 'serif' as FontRole, fontSize: 17, lineHeight: 29.24, fontWeight: '400' as const, letterSpacing: -0.102 },
   body: { family: 'sans' as FontRole, fontSize: 15, lineHeight: 24.75, fontWeight: '400' as const },
@@ -240,11 +221,6 @@ export const type = {
   section: { family: 'sans' as FontRole, fontSize: 13, lineHeight: 13, fontWeight: '600' as const },
   label: { family: 'sans' as FontRole, fontSize: 12, lineHeight: 15.6, fontWeight: '600' as const },
   quote: { family: 'serif' as FontRole, fontSize: 21, lineHeight: 32.55, fontWeight: '400' as const, letterSpacing: -0.126, fontStyle: 'italic' as const },
-  saving: { family: 'serif' as FontRole, fontSize: 16, lineHeight: 21.6, fontWeight: '600' as const, letterSpacing: -0.096 },
-  readerHeading: { family: 'serif' as FontRole, fontSize: 26, lineHeight: 32.5, fontWeight: '600' as const, letterSpacing: -0.39 },
-  readerSubheading: { family: 'serif' as FontRole, fontSize: 20, lineHeight: 27, fontWeight: '600' as const, letterSpacing: -0.2 },
-  briefSummary: { family: 'sans' as FontRole, fontSize: 14.5, lineHeight: 23.2, fontWeight: '400' as const },
-  briefKeyPoint: { family: 'sans' as FontRole, fontSize: 14, lineHeight: 21.7, fontWeight: '400' as const },
 } as const;
 
 export type TypeRole = keyof typeof type;

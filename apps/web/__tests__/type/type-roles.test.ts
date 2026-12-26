@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 
 const ROLES = ["title-1", "lead", "page", "title-2", "title-3", "reader", "quote", "body", "body-sm", "meta", "section", "label"];
 const CLASSES = [...ROLES.map((role) => `type-${role}`), "type-lead-narrow"];
-const RETIRED = ["display", "edition", "feed-row", "saving", "reader-heading", "reader-subheading", "brief-summary", "brief-key-point"];
+const TAILWIND_SIZES = ["xs", "sm", "base", "lg", "xl", "2xl", "3xl", "4xl", "5xl", "6xl", "7xl", "8xl", "9xl"].map((size) => `text-${size}`);
 const OVERRIDES = ["font-medium", "leading-none", "font-sans", "italic"];
 
 describe("cn and the type roles", () => {
@@ -42,7 +42,7 @@ describe("compiled type classes", () => {
   const base = (name: string) => declarations(root.nodes[position(`.${name}`)] as Rule);
 
   beforeAll(async () => {
-    const raw = [...CLASSES, ...RETIRED.map((role) => `type-${role}`), ...OVERRIDES, "[@container_(max-width:36rem)]:type-lead-narrow"].join(" ");
+    const raw = [...CLASSES, ...TAILWIND_SIZES, ...OVERRIDES, "[@container_(max-width:36rem)]:type-lead-narrow"].join(" ");
     const config = { ...tailwindConfig, content: [{ raw, extension: "html" }] } as unknown as Parameters<typeof tailwindcss>[0];
     const { css } = await postcss([tailwindcss(config)]).process("@tailwind components;\n@tailwind utilities;", { from: undefined });
     root = postcss.parse(css);
@@ -65,8 +65,8 @@ describe("compiled type classes", () => {
     root.walkDecls("font-size", (decl) => expect(decl.value).toMatch(/^[\d.]+rem$/));
   });
 
-  it("generates no class for a retired role", () => {
-    for (const role of RETIRED) expect(position(`.type-${role}`)).toBe(-1);
+  it("has none of Tailwind's own sizes", () => {
+    for (const name of TAILWIND_SIZES) expect(position(`.${name}`)).toBe(-1);
   });
 
   it("takes the narrow size below 640px by itself", () => {

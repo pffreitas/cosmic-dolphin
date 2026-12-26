@@ -62,20 +62,12 @@
   --cd-sky-field-border: #625B75;
   --cd-sky-field-border-active: #C4C0D0;
 
-  /* Mobile Home header (opt-in) */
-  --cd-home-header-bg: #000000;
-  --cd-home-header-fg: #FFFFFF;
-  --cd-home-header-focus: #FFFFFF;
-  --cd-home-header-border: #8A8A8A;
-  --cd-home-header-pressed: #242424;
-
   /* Plum shadow brand */
   --cd-brand-plum: #34162F;
   --cd-brand-mid: #160D1B;
   --cd-brand-black: #050509;
   --cd-brand-edge: #49273E;
   --cd-brand-fg: #F4F3FC;
-  --cd-brand-gradient: linear-gradient(125deg,var(--cd-brand-plum) 0%,var(--cd-brand-mid) 48%,var(--cd-brand-black) 100%);
 
   /* Surfaces */
   --cd-bg: #FFFFFF;
@@ -123,18 +115,14 @@
   --cd-id-5-bg: #D1F1EF;
 
   /* Header capsule */
-  --cd-nav-glass: linear-gradient(145deg,#FFFFFF 0%,#FBFAF8 42%,#F4F2EF 76%,#FDFCFB 100%);
-  --cd-nav-edge: rgba(255,255,255,.9);
   --cd-nav-sheen: rgba(255,255,255,.85);
   --cd-nav-pill: rgba(255,255,255,.96);
   --cd-nav-surface: rgba(112,37,98,.95);
-  --cd-nav-shadow: 0 10px 26px -14px rgba(28,22,16,.32), 0 2px 6px -3px rgba(28,22,16,.12);
 
   /* Brand artwork */
   --cd-brand-ground: #010317;
 
   /* -------- Elevation -------- */
-  --cd-shadow-capsule: var(--cd-nav-shadow);
   --cd-shadow-popover: 0 12px 32px -12px rgba(28, 22, 16, 0.2), 0 2px 6px -3px rgba(28, 22, 16, 0.1);
   --cd-shadow-dialog: 0 24px 60px -20px rgba(28, 22, 16, 0.32);
   --cd-shadow-floating-nav: 0 4px 14px -2px rgba(28, 22, 16, 0.16), 0 1px 4px 0 rgba(28, 22, 16, 0.06);
@@ -152,20 +140,12 @@
   --cd-sky-field-border: #625B75;
   --cd-sky-field-border-active: #C4C0D0;
 
-  /* Mobile Home header (opt-in) */
-  --cd-home-header-bg: #000000;
-  --cd-home-header-fg: #FFFFFF;
-  --cd-home-header-focus: #FFFFFF;
-  --cd-home-header-border: #8A8A8A;
-  --cd-home-header-pressed: #242424;
-
   /* Plum shadow brand */
   --cd-brand-plum: #34162F;
   --cd-brand-mid: #160D1B;
   --cd-brand-black: #050509;
   --cd-brand-edge: #49273E;
   --cd-brand-fg: #F4F3FC;
-  --cd-brand-gradient: linear-gradient(125deg,var(--cd-brand-plum) 0%,var(--cd-brand-mid) 48%,var(--cd-brand-black) 100%);
 
   /* Surfaces */
   --cd-bg: #12100E;
@@ -213,12 +193,9 @@
   --cd-id-5-bg: #113A39;
 
   /* Header capsule */
-  --cd-nav-glass: linear-gradient(145deg,#282522 0%,#211F1C 42%,#1B1917 76%,#24211F 100%);
-  --cd-nav-edge: rgba(255,255,255,.13);
   --cd-nav-sheen: rgba(255,255,255,.15);
   --cd-nav-pill: rgba(255,255,255,.11);
   --cd-nav-surface: rgba(161,82,144,.98);
-  --cd-nav-shadow: 0 12px 30px -16px rgba(0,0,0,.85);
 
   /* Brand artwork */
   --cd-brand-ground: #010317;
@@ -2267,9 +2244,6 @@ p {
 .font-serif {
   font-family: var(--cd-font-serif), ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
 }
-.text-\[11\.5px\] {
-  font-size: 11.5px;
-}
 .text-\[11px\] {
   font-size: 11px;
 }
@@ -2317,9 +2291,6 @@ p {
 }
 .leading-\[1\.2\] {
   line-height: 1.2;
-}
-.leading-\[1\.3\] {
-  line-height: 1.3;
 }
 .leading-\[1\.45\] {
   line-height: 1.45;
