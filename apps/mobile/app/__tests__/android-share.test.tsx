@@ -29,7 +29,8 @@ jest.mock("react-native-safe-area-context", () => jest.requireActual("react-nati
 jest.mock("expo-crypto", () => ({ randomUUID: () => require("crypto").randomUUID() }));
 jest.mock("react-native-reanimated", () => ({}));
 jest.mock("expo-font", () => ({ useFonts: () => [true], isLoaded: () => true, loadAsync: jest.fn() }));
-jest.mock("expo-linking", () => ({ addEventListener: () => ({ remove: jest.fn() }), getInitialURL: async () => null }));
+let mockOpenLink: (event: { url: string }) => void;
+jest.mock("expo-linking", () => ({ addEventListener: (_: string, listener: any) => { mockOpenLink = listener; return { remove: jest.fn() }; }, getInitialURL: async () => null }));
 jest.mock("expo-auth-session", () => ({ makeRedirectUri: () => "cosmicdolphin:///" }));
 jest.mock("expo-web-browser", () => ({ maybeCompleteAuthSession: jest.fn() }));
 jest.mock("expo-share-intent", () => ({ ShareIntentProvider: ({ children }: any) => children,
@@ -259,5 +260,16 @@ it("does not replace a pending offline result navigation with sign-in before Exp
   await act(async () => { mockDeferredRoutes = null; mockCommitRoute(route); });
   expect(await app.findByText("Saved on this phone. Cosmic reads it when you open the app.")).toBeTruthy();
   expect(await saveQueue.list()).toHaveLength(1);
+  app.unmount();
+});
+it("brings a signed-out reader from sign-up to sign-in when a link fails", async () => {
+  mockHasIntent = false;
+  const app = render(<RootLayout />);
+  await finishAuth(null);
+  expect(await app.findByText("Sign in")).toBeTruthy();
+  act(() => mockCommitRoute("/(auth)/sign-up"));
+  mockAuthPending = false;
+  await act(async () => mockOpenLink({ url: "cosmicdolphin://auth/callback#error=access_denied&error_code=otp_expired" }));
+  expect(mockPath).toBe("/(auth)/sign-in");
   app.unmount();
 });

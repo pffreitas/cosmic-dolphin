@@ -10,9 +10,24 @@ import { shareKeys as defaultShareKeys } from '@/lib/share-key-client';
 import type { ShareKeyManager } from '@/lib/share-key';
 import { clearBookmarkCache } from '@/lib/bookmark-cache';
 import { searchHistory } from '@/lib/search-history';
+import { linkMessage, linkProblem, type LinkProblem } from '@/lib/auth-errors';
+import { isAuthCallback } from '@/lib/auth-link';
 
 // Required for web only
 WebBrowser.maybeCompleteAuthSession();
+
+// The system keeps handing back the link that started the app, also when the screens are rebuilt.
+const handledLaunchUrls = new Set<string>();
+
+// Only the access token's own expiry is read here. The service still checks the token.
+function isPast(token: string) {
+  try {
+    const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+    return payload.exp * 1000 <= Date.now();
+  } catch {
+    return false;
+  }
+}
 
 type AuthContextType = {
   session: Session | null;
@@ -28,6 +43,8 @@ type AuthContextType = {
   isReauthenticating: boolean;
   requireSignIn: () => void;
   sendMagicLink: (email: string) => Promise<void>;
+  /** Why the last email link did not sign the reader in. A new object each time one fails. */
+  linkFailure?: { message: string };
 };
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -48,6 +65,12 @@ export function AuthProvider({ children, shareKeys = defaultShareKeys }: { child
   const [isReauthenticating, setIsReauthenticating] = useState(false);
   const owner = useRef<string | null>(null);
   const explicitSignIn = useRef(false);
+  const [linkFailure, setLinkFailure] = useState<{ message: string }>();
+  const reauthenticating = useRef(false);
+  reauthenticating.current = isReauthenticating;
+  const inGoogle = useRef(false);
+  const openingLinks = useRef(new Set<string>());
+  const linkQueue = useRef(Promise.resolve());
   const observeSession = React.useCallback((next: Session | null) => {
     const id = next?.user.id ?? null;
     if (owner.current !== id) {
@@ -87,10 +110,7 @@ export function AuthProvider({ children, shareKeys = defaultShareKeys }: { child
   const createSessionFromUrl = async (url: string) => {
     const { params, errorCode } = QueryParams.getQueryParams(url);
 
-    if (errorCode) {
-      console.error('OAuth error:', errorCode);
-      throw new Error(errorCode);
-    }
+    if (errorCode) throw new Error('The sign-in link carried an error');
 
     const { access_token, refresh_token } = params;
 
@@ -103,21 +123,54 @@ export function AuthProvider({ children, shareKeys = defaultShareKeys }: { child
     });
 
     if (error) {
-      console.error('Error setting session:', error.message);
+      explicitSignIn.current = false;
       throw error;
     }
 
     return data.session;
   };
 
+  const isSignedIn = async () => !!(await supabase.auth.getSession()).data.session && !reauthenticating.current;
+
+  // Signs in from a link, or says why it could not. A signed-in reader has
+  // what the link was for, so an old one is left alone.
+  const openLink = async (url: string) => {
+    const callback = isAuthCallback(url);
+    let problem: LinkProblem | undefined;
+    try {
+      const { params } = QueryParams.getQueryParams(url);
+      if (callback && (params.error || params.error_code || params.error_description)) {
+        problem = linkProblem({ code: params.error_code });
+      } else if (params.access_token && !params.refresh_token) {
+        problem = 'incomplete';
+      } else if (params.access_token) {
+        // Refreshing a spent session fails, and Supabase then drops the one the reader has.
+        if (isPast(params.access_token) && await isSignedIn()) return;
+        await createSessionFromUrl(url);
+      } else if (callback && !params.message) {
+        problem = 'incomplete';
+      }
+    } catch (error) {
+      problem = linkProblem(error);
+    }
+    if (!problem) return;
+    // The kind only: a link, and the errors about one, can carry tokens.
+    console.warn('A sign-in link did not work:', problem);
+    if (await isSignedIn()) return;
+    setLinkFailure({ message: linkMessage(problem) });
+  };
+
   // Handle incoming deep links
   useEffect(() => {
-    const handleDeepLink = async (event: { url: string }) => {
-      try {
-        await createSessionFromUrl(event.url);
-      } catch (error) {
-        console.error('Error handling deep link:', error);
-      }
+    const handleDeepLink = ({ url }: { url: string }) => {
+      // Android also sends Google's return here. The Google request answers for that one.
+      if ((inGoogle.current && isAuthCallback(url)) || openingLinks.current.has(url)) return;
+      openingLinks.current.add(url);
+      // One at a time, or an old link could undo the session a newer one just made.
+      linkQueue.current = linkQueue.current
+        .then(() => openLink(url))
+        .catch(() => console.warn('A sign-in link did not work'))
+        .finally(() => { openingLinks.current.delete(url); });
     };
 
     // Listen for deep links
@@ -125,7 +178,8 @@ export function AuthProvider({ children, shareKeys = defaultShareKeys }: { child
 
     // Check for initial URL (app opened via deep link)
     Linking.getInitialURL().then((url) => {
-      if (url) {
+      if (url && !handledLaunchUrls.has(url)) {
+        handledLaunchUrls.add(url);
         handleDeepLink({ url });
       }
     });
@@ -163,6 +217,7 @@ export function AuthProvider({ children, shareKeys = defaultShareKeys }: { child
           void searchHistory.purge(owner.current).catch(() => {});
         }
         if (event === 'SIGNED_IN' || event === 'SIGNED_OUT') setIsReauthenticating(false);
+        if (event === 'SIGNED_IN') setLinkFailure(undefined);
         observeSession(session);
         setIsLoading(false);
       }
@@ -176,26 +231,34 @@ export function AuthProvider({ children, shareKeys = defaultShareKeys }: { child
 
   // Each of these throws when it fails. The screen that asked says so, beside the form.
   const signInWithGoogle = async () => {
+    setLinkFailure(undefined);
     explicitSignIn.current = true;
     const { data, error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: { redirectTo, skipBrowserRedirect: true },
     });
     if (error) throw error;
-    const result = await WebBrowser.openAuthSessionAsync(data.url, redirectTo);
-    // Closing the browser is the reader's choice, not a failure.
-    if (result.type === 'success' && !(await createSessionFromUrl(result.url))) {
-      throw new Error('Google returned no session');
+    inGoogle.current = true;
+    try {
+      const result = await WebBrowser.openAuthSessionAsync(data.url, redirectTo);
+      // Closing the browser is the reader's choice, not a failure.
+      if (result.type === 'success' && !(await createSessionFromUrl(result.url))) {
+        throw new Error('Google returned no session');
+      }
+    } finally {
+      inGoogle.current = false;
     }
   };
 
   const signInWithEmail = async (email: string, password: string) => {
+    setLinkFailure(undefined);
     explicitSignIn.current = true;
     const { error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) throw error;
   };
 
   const signUpWithEmail = async (email: string, password: string) => {
+    setLinkFailure(undefined);
     const { error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: redirectTo } });
     if (error) throw error;
   };
@@ -224,6 +287,7 @@ export function AuthProvider({ children, shareKeys = defaultShareKeys }: { child
   };
 
   const sendMagicLink = async (email: string) => {
+    setLinkFailure(undefined);
     explicitSignIn.current = true;
     const { error } = await supabase.auth.signInWithOtp({ email, options: { emailRedirectTo: redirectTo } });
     if (error) throw error;
@@ -243,6 +307,7 @@ export function AuthProvider({ children, shareKeys = defaultShareKeys }: { child
     isReauthenticating,
     requireSignIn: () => setIsReauthenticating(true),
     sendMagicLink,
+    linkFailure,
   };
 
   return (
