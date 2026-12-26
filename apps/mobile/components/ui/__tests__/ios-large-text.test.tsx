@@ -3,6 +3,7 @@ import { PixelRatio, StyleSheet } from "react-native";
 import { render } from "@testing-library/react-native";
 import { BookmarkCard } from "@/components/BookmarkCard";
 import { readerText } from "@/components/bookmark/Reader";
+import { KeyPoints } from "@/components/KeyPoints";
 import { Copy } from "../Copy";
 import { Sheet } from "../Sheet";
 import { HomeComments } from "@/components/home/Comments";
@@ -40,6 +41,8 @@ describe("on iOS", () => {
     // Copied text must still be the address.
     view.rerender(<Copy selectable>https://slowpress.example/reading</Copy>);
     expect(view.getByText("https://slowpress.example/reading")).toBeTruthy();
+    const points = render(<KeyPoints points={[{ term: "slowpress.example", text: "Paper maps" }]} />);
+    expect(points.getByText("slowpress.example")).toBeTruthy();
   });
 
   it("lets a story's comment box follow the comments once large text would leave them no room", () => {
