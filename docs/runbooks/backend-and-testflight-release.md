@@ -71,7 +71,7 @@ Verify each required stage in [.github/workflows/deploy-backend.yml](../../.gith
 
 | Stage | Required evidence |
 | --- | --- |
-| Build/tests | Completed backend build-and-test job, with required tests passing |
+| Build/tests | Completed backend build-and-test job (`backend-tests.yml`), with required tests passing |
 | Migrations | Successful linked production migration push, or “already up to date” |
 | API | Actual image build/push and App Platform deployment success/ACTIVE |
 | Worker | Image build/push, packaged extraction, deployment `--wait` and an actual bookmarks queue startup/processing log |
