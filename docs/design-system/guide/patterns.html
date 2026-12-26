@@ -78,7 +78,7 @@
 </ul>
 <figure class="specimen"><iframe src="specimens/omnibox.html" title="HeaderOmnibox specimen" height="92" loading="lazy"></iframe>
 <figcaption><code data-source="apps/web/components/header-omnibox.tsx" data-exports="HeaderOmnibox">header-omnibox.tsx</code> The only thing in the top bar on desktop</figcaption></figure>
-<p>Looks like a field but opens search, also on ⌘K. Do not add a second search box to a page. A filter that narrows the list on screen is not search, and sits with the list.</p>
+<p>Looks like a field but opens search, also on ⌘K. Do not add a second search box to a page. A filter that narrows the list on screen is not search, and sits with the list. Below 768px the field goes to <code>/search</code>.</p>
 <p>Signed-out pages use <code>shell/public-header.tsx</code>.</p>
 
 <h2 id="home-story">Home story</h2>
@@ -86,9 +86,9 @@
 <figcaption><code data-source="apps/web/components/feed/home-row.tsx" data-exports="HomeBookmarkRow, HomeRowSkeleton">feed/home-row.tsx</code> Shared by someone, brief open, private, failed, loading</figcaption></figure>
 <ul>
 <li>Order: source and age, title, the opener in one sentence, the brief, then actions.</li>
-<li>The opener is a claim from the page. It is missing when there is none. Never fill it with "Discover…" or a repeated title.</li>
+<li>The opener is a claim from the page. If the page has none, leave it out. Never fill it with "Discover…" or a repeated title.</li>
 <li>The brief opens in place. The title goes to the save. The source goes to the original.</li>
-<li>Only a story with an image from the API gets a picture. Without one the text takes the width.</li>
+<li>Only a story with an image from the API gets a picture. Without one, or when it fails to load, the text takes the width.</li>
 <li>A story that could not be read says so and still opens the original.</li>
 <li>It sizes to its column, so its parent needs <code>[container-type:inline-size]</code>.</li>
 </ul>
@@ -101,7 +101,7 @@
 <h2 id="home-digest">Digest</h2>
 <figure class="specimen"><iframe src="specimens/home-digest.html" title="HomeDigestRow specimen" height="432" loading="lazy"></iframe>
 <figcaption><code data-source="apps/web/components/feed/home-row.tsx" data-exports="HomeDigestRow">feed/home-row.tsx</code> Written by Cosmic from several saves</figcaption></figure>
-<p>What Cosmic noticed across several saves. The title is the finding, not "Your weekly digest". Each source is listed and opens. Without sources there is no digest.</p>
+<p>What Cosmic noticed across several saves. The title is the finding, not "Your weekly digest". Each source is listed and opens. Without sources there is no digest. Never show two digests within one screen.</p>
 
 <h2 id="feed-item">Explore item</h2>
 <figure class="specimen"><iframe src="specimens/feed-item.html" title="FeedItem, FeedItemSkeleton specimen" height="628" loading="lazy"></iframe>
@@ -112,7 +112,9 @@
 <figure class="specimen"><iframe src="specimens/library-row.html" title="LibraryRow, LibraryList, LibraryRowSkeleton specimen" height="710" loading="lazy"></iframe>
 <figcaption><code data-source="apps/web/components/bookmark/library-row.tsx" data-exports="LibraryRow, LibraryList, LibraryRowSkeleton">bookmark/library-row.tsx</code> Unread, read, being filed, private, loading</figcaption></figure>
 <ul>
-<li>Unread is a small plum dot, read has none. No "NEW" label, no bold.</li>
+<li>Unread is a small plum dot and read has none. Do not add a "NEW" or "Read" label, or make the title bold.</li>
+<li>The list stays in time order. Collections narrow it and do not replace it.</li>
+<li>On a public list, leave out <code>collectionPath</code>. Where a save is filed belongs to its owner.</li>
 <li>The collection path is second, because this is where things are sorted.</li>
 <li>The image box stays when there is no image, so titles line up.</li>
 <li>Selecting rows and dragging them belong to the Library page. Pass controls through <code>leading</code> and <code>actions</code>.</li>
@@ -128,7 +130,7 @@
 <h2 id="search-row">Search result</h2>
 <figure class="specimen"><iframe src="specimens/search-row.html" title="SearchV2Row, EvidenceText specimen" height="290" loading="lazy"></iframe>
 <figcaption><code data-source="apps/web/components/search/search-v2-row.tsx" data-exports="SearchV2Row, EvidenceText">search/search-v2-row.tsx</code> Preview opens beside the list</figcaption></figure>
-<p>Shows the passage that matched, where it came from, and marks the matching words. If the evidence is only a stored copy, it says so. Never make up a snippet.</p>
+<p>Shows the passage that matched, where it came from, and marks the matching words. If the evidence is only a stored copy, it says so. Every snippet must come from the save itself.</p>
 
 <h2 id="search-answer">Search answer</h2>
 <figure class="specimen"><iframe src="specimens/search-answer.html" title="SearchV2Answer specimen" height="423" loading="lazy"></iframe>
@@ -137,7 +139,7 @@
 <li>Every claim has a number that opens its passage. An answer with no sources is not shown as an answer.</li>
 <li>It can be stopped while it is being written, and retried when it fails.</li>
 <li>It sits above the results and does not replace them.</li>
-<li>It is not a chat. No bubbles, no avatar for Cosmic, no greeting.</li>
+<li>It is not a chat, so it has no bubbles, no greeting and no avatar for Cosmic.</li>
 </ul>
 
 <h2 id="saving-now">Saving now</h2>
@@ -157,12 +159,12 @@
 <h2 id="provenance">Where it came from</h2>
 <figure class="specimen"><iframe src="specimens/provenance.html" title="ProvenanceRow, WhyThisAppeared specimen" height="394" loading="lazy"></iframe>
 <figcaption><code data-source="apps/web/components/provenance-row.tsx" data-exports="ProvenanceRow, WhyThisAppeared">provenance-row.tsx</code> On every save, brief and digest</figcaption></figure>
-<p>One line: who, what they did, which site, when. It is the first thing on a shared save and the last on anything Cosmic wrote. Do not write this line by hand. <code>WhyThisAppeared</code> gives the reason something was suggested, and stays hidden when there is no true reason.</p>
+<p>One line: who, what they did, which site, when. It is the first thing on a shared save and the last on anything Cosmic wrote. Do not write this line by hand. <code>WhyThisAppeared</code> gives the reason something was suggested, and stays hidden when there is no true reason. The reason is one sentence that speaks to the reader as "you", and opens on a press, not on hover.</p>
 
 <h2 id="brief">Cosmic brief</h2>
 <figure class="specimen"><iframe src="specimens/brief.html" title="CosmicBrief specimen" height="359" loading="lazy"></iframe>
 <figcaption><code data-source="apps/web/components/bookmark/detail/cosmic-brief.tsx" data-exports="CosmicBrief">bookmark/detail/cosmic-brief.tsx</code> On the page of a save</figcaption></figure>
-<p>The page in a few sentences and key points, set in sans so it is not mistaken for the author's words. It ends with its source. The short brief that opens inside a Home story is serif, because there it is the reading. Regenerate is quiet. If the page could not be read, the brief is left out and the page says why.</p>
+<p>The page in a few sentences and key points, set in sans so it is not mistaken for the author's words. It ends with its source. The short brief that opens inside a Home story is serif, because there it is the reading. Key points are marked with dots and not numbers, because they are not steps. Regenerate is quiet. If the page could not be read, the brief is left out and the page says why.</p>
 
 <h2 id="callout">Callout</h2>
 <figure class="specimen"><iframe src="specimens/callout.html" title="AiCallout, AiKeyPoints, AiKeyPoint specimen" height="520" loading="lazy"></iframe>
@@ -178,8 +180,9 @@
 <figure class="specimen"><iframe src="specimens/action-row.html" title="ActionRow, formatSocialCount specimen" height="281" loading="lazy"></iframe>
 <figcaption><code data-source="apps/web/components/social/action-row.tsx" data-exports="ActionRow, formatSocialCount">social/action-row.tsx</code> Like, comment, save, share</figcaption></figure>
 <ul>
-<li>Always this order. Icons with counts. No count until there is one, never "0".</li>
-<li>A pressed heart is filled red (<code>text-like</code>), the only place that red appears. A saved item turns plum and reads "Saved".</li>
+<li>Keep this order. Each icon shows its count only once the count is above zero.</li>
+<li>Do not put this row on a Library row.</li>
+<li>A pressed heart is filled pink (<code>text-like</code>), and nothing else uses that pink. A saved item turns plum and reads "Saved".</li>
 <li>Pass <code>itemTitle</code>, so each heart on a page has its own name to a screen reader.</li>
 <li>Counts shorten from 1,000 through <code>formatSocialCount</code>.</li>
 <li>Use <code>saveOnce</code> where saving cannot be undone from the row. The button then stays "Saved".</li>
@@ -189,8 +192,9 @@
 <figure class="specimen"><iframe src="specimens/comments.html" title="CommentThread specimen" height="440" loading="lazy"></iframe>
 <figcaption><code data-source="apps/web/components/social/comment-thread.tsx" data-exports="CommentThread">social/comment-thread.tsx</code> In a drawer from lists: CommentDrawer</figcaption></figure>
 <ul>
-<li>A comment appears after the server has it, not before. What was typed stays if sending fails.</li>
+<li>A comment appears once the server has saved it. If sending fails, what was typed stays.</li>
 <li>Replies go one level deep.</li>
+<li>Show edit and delete only to the person who wrote the comment.</li>
 <li>A deleted comment with replies leaves a line in italics, so the replies make sense.</li>
 <li>Reporting uses <code>social/report-dialog.tsx</code>. The comments drawer is <code>social/comment-drawer.tsx</code>.</li>
 </ul>
@@ -206,12 +210,12 @@
 <h2 id="private-link">Private link</h2>
 <figure class="specimen"><iframe src="specimens/private-link.html" title="PrivateLinkNote specimen" height="109" loading="lazy"></iframe>
 <figcaption><code data-source="apps/web/components/bookmark/private-link-note.tsx" data-exports="PrivateLinkNote">bookmark/private-link-note.tsx</code> Cosmic has not read the page</figcaption></figure>
-<p>Some links can only be opened by the reader. This is a normal state, not an error. The lock sits by the title and the note takes the place of the summary. On its own page the reader can write a summary. Never invent one.</p>
+<p>Some links can only be opened by the reader. This is a normal state, not an error. The lock sits by the title and the note takes the place of the summary. On its own page the reader can write a summary. Cosmic does not invent one.</p>
 
 <h2 id="brand">Brand</h2>
 <figure class="specimen"><iframe src="specimens/brand.html" title="Brandmark, LogoMark specimen" height="92" loading="lazy"></iframe>
 <figcaption><code data-source="apps/web/components/brand/logo.tsx" data-exports="Brandmark, LogoMark">brand/logo.tsx</code> Sidebar, public pages, sign-in</figcaption></figure>
-<p>One mark per screen, in its own colours. Do not recolour it, animate it, or use the dolphin as an icon or empty-state picture.</p>
+<p>Use one mark per screen. It is the flat dolphin symbol, dark on light pages and white on dark ones, with the name set as live text. Keep clear space around it of at least an eighth of its width. Do not recolour it, animate it, or use it as an icon or an empty-state picture.</p>
 
 <h2 id="others">Other shared parts</h2>
 <div class="scroll wrap"><table>

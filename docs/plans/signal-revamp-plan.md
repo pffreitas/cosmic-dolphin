@@ -62,7 +62,7 @@ Not restated here — read them where they live and treat them as acceptance cri
 - The ten rules in [`design-system/README.md`](../design-system/README.md#the-rules-that-do-not-bend).
 - The six non-negotiables in [`functional-spec/README.md`](../functional-spec/README.md#non-negotiables).
 - The per-surface checklist in
-  [`design-system/implementation.md`](../design-system/implementation.md#definition-of-done).
+  [`design-system/guide/index.html`](../design-system/guide/index.html#done).
 
 Two process rules apply to every deliverable that touches an endpoint: the change starts in
 `packages/apispec/*.tsp` and the client is regenerated with `bun run apispec` — `packages/api-client`

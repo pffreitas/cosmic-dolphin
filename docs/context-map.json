@@ -374,33 +374,6 @@
     },
     "docs/design-system/README.md": {
       "status": "active",
-      "purpose": "Maintained task entry or operational guidance; scope via the documentation router."
-    },
-    "docs/design-system/audit.md": {
-      "status": "reference",
-      "purpose": "Scoped reference; read only for the affected task."
-    },
-    "docs/design-system/components.md": {
-      "status": "reference",
-      "purpose": "Scoped reference; read only for the affected task."
-    },
-    "docs/design-system/decisions.md": {
-      "status": "reference",
-      "purpose": "Scoped reference; read only for the affected task."
-    },
-    "docs/design-system/foundations.md": {
-      "status": "reference",
-      "purpose": "Scoped reference; read only for the affected task."
-    },
-    "docs/design-system/implementation-history.md": {
-      "status": "historical",
-      "purpose": "Earlier baseline, execution history or migration recipe; not current execution instructions.",
-      "supersededBy": [
-        "docs/design-system/implementation.md"
-      ]
-    },
-    "docs/design-system/implementation.md": {
-      "status": "active",
       "purpose": "Maintained task entry or operational guidance; scope via the documentation router.",
       "code": [
         "scripts/generate-tokens.mjs",
@@ -415,10 +388,19 @@
           "cwd": ".",
           "script": "tokens:check"
         }
-      ],
-      "allowHistoricalLinks": [
-        "docs/design-system/implementation-history.md"
       ]
+    },
+    "docs/design-system/components.md": {
+      "status": "reference",
+      "purpose": "Scoped reference; read only for the affected task."
+    },
+    "docs/design-system/foundations.md": {
+      "status": "reference",
+      "purpose": "Scoped reference; read only for the affected task."
+    },
+    "docs/design-system/history.md": {
+      "status": "historical",
+      "purpose": "Dated design records with their original proof limits; not current rules."
     },
     "docs/design-system/pages.md": {
       "status": "reference",
@@ -727,14 +709,6 @@
       "status": "reference",
       "purpose": "Dated task/handoff record with original proof limits; current user scope and later source take precedence. No new grant or live result is implied."
     },
-    "docs/design-system/home-rows/README.md": {
-      "status": "active",
-      "purpose": "Maintained platform or identity implementation guidance; read only for this feature scope."
-    },
-    "docs/design-system/inventory.md": {
-      "status": "reference",
-      "purpose": "Source ownership inventory at its stated baseline; verify current paths and caller behavior before adaptation."
-    },
     "docs/design-system/logo-study/README.md": {
       "status": "active",
       "purpose": "Maintained platform or identity implementation guidance; read only for this feature scope."
@@ -742,14 +716,6 @@
     "docs/design-system/logo-study/ring-gargantua/README.md": {
       "status": "active",
       "purpose": "Maintained platform or identity implementation guidance; read only for this feature scope."
-    },
-    "docs/design-system/native-parity-handoff.md": {
-      "status": "reference",
-      "purpose": "Dated task/handoff record with original proof limits; current user scope and later source take precedence. No new grant or live result is implied."
-    },
-    "docs/design-system/native-parity-wrap-up.md": {
-      "status": "reference",
-      "purpose": "Dated task/handoff record with original proof limits; current user scope and later source take precedence. No new grant or live result is implied."
     },
     "docs/design-system/navigation-identity/tasks.md": {
       "status": "reference",

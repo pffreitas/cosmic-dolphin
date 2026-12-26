@@ -8,9 +8,9 @@ Dev runs on port `3001`, or `WEB_PORT` in [a worktree](worktrees.md); public con
 To look at signed-in screens without an account, run `bun run sample:web`.
 
 For any interface work read [the design guide](../design-system/guide/index.html) first, then its
-section for the part you are changing. [Design overview](../design-system/README.md) maps deeper records. Read the matching [functional chapter](../functional-spec/README.md) for behavior.
+section for the part you are changing. The guide is the only design authority; [design overview](../design-system/README.md) lists the other records. Read the matching [functional chapter](../functional-spec/README.md) for behavior.
 For marketing, read [product positioning](../../PRODUCT.md) and the Landing section of
-[pages](../design-system/pages.md). Read decisions/history only when changing an established decision.
+[pages](../design-system/pages.md). Read [history](../design-system/history.md) only when changing an established decision.
 
 Use existing Radix primitives and semantic tokens, not screen-specific replacements. Change
 `docs/design-system/tokens.json`, then `bun run tokens` and `bun run tokens:check`.

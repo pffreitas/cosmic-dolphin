@@ -7,7 +7,7 @@
         "rule": "overused-font",
         "value": "inter",
         "createdAt": "2026-12-25T14:01:41.407Z",
-        "reason": "project decision: docs/design-system/decisions.md #12 sets Inter for controls and Source Serif 4 for content"
+        "reason": "project decision: docs/design-system/history.md decision 12 sets Inter for controls and Source Serif 4 for content"
       },
       {
         "rule": "marquee",

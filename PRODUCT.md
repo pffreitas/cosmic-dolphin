@@ -75,9 +75,9 @@ not by popularity.
   person, in plain language ("why this appeared"). Errors name the problem and the way back.
 - **AI has no personality.** It is a quiet editor: it does not chat, does not announce itself as AI,
   and does not claim confidence it cannot show a source for.
-- **Visual authority:** the adopted direction is Signal, specified in `docs/design-system/`
-  (`README.md` lists the ten rules that do not bend; `tokens.json` is the source of every value).
-  `docs/design-system/decisions.md` records the 20 decisions and their revisions behind it.
+- **Visual authority:** the adopted direction is Signal, specified by the design guide,
+  `docs/design-system/guide/index.html` (it lists the ten rules that do not bend; `tokens.json` is the source of every value).
+  `docs/design-system/history.md` records the 20 decisions and their revisions behind it.
 
 ## Evidence on Hand
 
@@ -108,5 +108,5 @@ not by popularity.
 Accessibility is build-breaking, not polish: 4.5:1 contrast on all text in both light and dark mode,
 a visible focus ring on every interactive element, 32px targets (44px on touch), and
 `prefers-reduced-motion` honoured everywhere. Enforced in CI by `apps/web/__tests__/accessibility/`
-and `apps/web/scripts/lint-a11y.mjs`; `docs/design-system/audit.md` records the checks and the one
+and `apps/web/scripts/lint-a11y.mjs`; `docs/design-system/history.md` records the audit and the one
 accepted deviation.

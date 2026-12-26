@@ -83,7 +83,7 @@ Spec each numbered item independently, in this order. The first spec covers Save
 
 ## 6. Plum accent on web
 **Done 2026-12-25.** Plum replaced the web's ink accent, and both clients share one palette. See revision R7 in
-[the decision record](../../design-system/decisions.md#revisions).
+[the decision record](../../design-system/history.md#revisions).
 
 ## 7. Collections → Topics on web
 **Outcome:** web uses the same word as mobile.

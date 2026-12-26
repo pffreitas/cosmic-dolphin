@@ -124,7 +124,7 @@
 <li><b>Look again.</b> Most "new" parts are an existing one with other content.</li>
 <li><b>Compose.</b> Two shared parts side by side need no new component.</li>
 <li><b>Add a variant</b> to the shared component when the difference will recur and changes meaning, not taste.</li>
-<li><b>Propose a new part</b> when none of that works. Say what you tried, show it in all its states, and get the person's agreement before building it. Then add its specimen and section here in the same change.</li>
+<li><b>Propose a new part</b> when none of that works. Say what you tried, show it in all its states, and get the person's agreement before building it. Then add its specimen and section here in the same change. When a part replaces another, delete the old one in that change too.</li>
 </ol>
 <p>Ask the person too before you change a token's value, add a colour, change what a shared component looks like everywhere, or drop a state from a surface.</p>
 
@@ -135,6 +135,7 @@
 <li>Tab reaches everything in reading order, the ring is visible, and Escape closes what opened.</li>
 <li>A 140-character title, a missing image, a missing person and a count of 0 all look deliberate.</li>
 <li>Nothing on <a href="#slop">the list above</a> is in it.</li>
+<li>If you changed how a shared web part looks, the <b>Web part pictures</b> check will fail until the new pictures are accepted. <a href="../../../apps/web/visual/README.md">How to accept them</a>.</li>
 <li>The checks pass, and you have said which screens you looked at and which you did not.</li>
 </ul>
 <pre><code># Web, from apps/web
@@ -155,7 +156,7 @@ bun run components:check &amp;&amp; bun run tokens:test</code></pre>
 <li>New examples: add them to <code>apps/web/__tests__/design-guide/specimens.tsx</code>.</li>
 <li>Rules and prose: edit the page by hand, outside the <code>generated</code> markers.</li>
 </ul>
-<p>If this guide and an older document in <code>docs/design-system</code> disagree, follow the guide. If the guide and the shipped component disagree, the component is right: correct the guide in the same change. Feature specs still decide what a screen does.</p>
+<p>This guide is the only authority on how the interface looks and behaves. The Markdown files in <code>docs/design-system</code> add what each page does, engineering notes and history. If one of them disagrees with the guide, follow the guide. If the guide and the shipped component disagree, the component is right: correct the guide in the same change. Feature specs still decide what a screen does.</p>
 </main>
 </body>
 </html>
