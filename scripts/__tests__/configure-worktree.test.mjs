@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { parseEnv, promisify } from 'node:util';
-import { configureWorktree, moveLocalUrls, portsFor, setEnv } from '../configure-worktree.mjs';
+import { configureWorktree, localBackend, moveLocalUrls, portsFor, setEnv, useLocalBackend } from '../configure-worktree.mjs';
 
 const script = join(import.meta.dirname, '..', 'configure-worktree.mjs');
 const git = (cwd, ...args) => execFileSync('git', ['-C', cwd, '-c', 'user.name=t', '-c', 'user.email=t@example.test', ...args], { stdio: 'pipe' });
@@ -30,26 +30,28 @@ function repository(t) {
   return { main, add };
 }
 
-test('a worktree gets its own ports, queue-free worker and test database', (t) => {
+test('a worktree gets its own ports, databases and queue', (t) => {
   const { add } = repository(t);
   const root = add('one');
   const { ports, slot } = configureWorktree(root);
   assert.equal(slot, 1);
-  assert.deepEqual(ports, { web: 20011, api: 20012, worker: 20013, testDb: 20014 });
+  assert.deepEqual(ports, { web: 20011, api: 20012, worker: 20013, testDb: 20014, devDb: 20015, auth: 20016 });
 
   const backend = env(root, '.env');
   assert.equal(backend.API_PORT, '20012');
   assert.equal(backend.WORKER_PORT, '20013');
   assert.equal(backend.FRONTEND_URL, 'http://localhost:20011');
-  assert.equal(backend.QUEUE_AUTO_START, 'false');
-  assert.equal(backend.DIGEST_SCHEDULER_ENABLED, 'false');
+  assert.equal(backend.QUEUE_AUTO_START, 'true');
   assert.equal(backend.JWT_SECRET, 'a=b');
-  assert.equal(backend.SUPABASE_URL, 'https://example.supabase.co');
+  assert.equal(backend.SUPABASE_URL, 'http://127.0.0.1:20016');
+  assert.equal(backend.DATABASE_URL, 'postgres://postgres:postgres@127.0.0.1:20015/postgres');
 
   const web = env(root, 'apps/web/.env.local');
   assert.equal(web.WEB_PORT, '20011');
   assert.equal(web.NEXT_PUBLIC_BASE_URL, 'http://localhost:20011');
   assert.equal(web.NEXT_PUBLIC_API_URL, 'http://localhost:20012');
+  assert.equal(web.NEXT_PUBLIC_SUPABASE_URL, 'http://127.0.0.1:20016');
+  assert.equal(env(root, 'apps/mobile/.env').EXPO_PUBLIC_SUPABASE_URL, 'http://127.0.0.1:20016');
   assert.equal(env(root, 'apps/mobile/.env').EXPO_PUBLIC_API_URL, 'http://192.168.1.20:20012');
 
   for (const path of ['.env.test', 'apps/api/.env.test', 'apps/worker/.env.test']) {
@@ -74,6 +76,42 @@ test('the main checkout is left alone', (t) => {
   assert.equal(configureWorktree(main), null);
   assert.equal(readFileSync(join(main, '.env'), 'utf8'), 'API_PORT=3002\n');
   assert.equal(existsSync(join(main, '.env.test')), false);
+});
+
+test('starting the database in the main checkout replaces hosted settings but keeps them as comments', (t) => {
+  const { main } = repository(t);
+  mkdirSync(join(main, 'apps/web'), { recursive: true });
+  const hosted = 'https://example.supabase.co';
+  writeFileSync(join(main, '.env'), `API_PORT=3002\nSUPABASE_URL=${hosted}\nOPENROUTER_API_KEY=k\n`);
+  assert.equal(useLocalBackend(main).devProject, 'cosmic-dolphin-dev');
+
+  const text = readFileSync(join(main, '.env'), 'utf8');
+  assert.ok(text.includes(`# Before the local database: SUPABASE_URL=${hosted}\n`));
+  assert.deepEqual({ ...parseEnv(text) }, { API_PORT: '3002', OPENROUTER_API_KEY: 'k', ...localBackend({ devDb: 54322, auth: 54321 }).server });
+  const web = env(main, 'apps/web/.env.local');
+  assert.equal(web.NEXT_PUBLIC_API_URL, 'http://localhost:3002/api/v1');
+  assert.equal(web.NEXT_PUBLIC_SUPABASE_URL, 'http://127.0.0.1:54321');
+
+  useLocalBackend(main);
+  assert.equal(readFileSync(join(main, '.env'), 'utf8'), text);
+});
+
+test('a fresh clone gets its env files from the example', (t) => {
+  const { main } = repository(t);
+  writeFileSync(join(main, '.env.example'), 'API_PORT=3030\nDATABASE_URL=\n');
+  useLocalBackend(main);
+  assert.equal(env(main, '.env').API_PORT, '3030');
+  assert.match(env(main, '.env').DATABASE_URL, /127\.0\.0\.1:54322/);
+});
+
+test('starting the database sets up a worktree once and then keeps edits', (t) => {
+  const { add } = repository(t);
+  const root = add('one');
+  assert.equal(useLocalBackend(root).devProject, 'cosmic-dolphin-wt1-dev');
+  assert.equal(env(root, '.env').API_PORT, '20012');
+  writeFileSync(join(root, '.env'), readFileSync(join(root, '.env'), 'utf8').replace('QUEUE_AUTO_START=true', 'QUEUE_AUTO_START=false'));
+  useLocalBackend(root);
+  assert.equal(env(root, '.env').QUEUE_AUTO_START, 'false');
 });
 
 test('a repeat run keeps the slot and changes nothing', (t) => {
