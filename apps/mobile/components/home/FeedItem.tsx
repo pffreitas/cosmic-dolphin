@@ -15,27 +15,16 @@ import { openOriginal, ORIGINAL_NOT_OPENED } from "@/lib/open-original";
 import { Avatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
 import { Copy } from "@/components/ui/Copy";
-import { FaviconChip } from "@/components/ui/FaviconChip";
 import { IconButton } from "@/components/ui/IconButton";
+import { SourceMark } from "@/components/ui/SourceMark";
 import { ICON_STROKE, sansFont, TARGET, textStyle, useTheme } from "@/components/ui/theme";
 import { useControlFocus } from "@/hooks/useControlFocus";
-import { homeRow, identitySlot, socialCount, type HomeHeart, type HomeRow } from "./data";
+import { homeRow, socialCount, type HomeHeart, type HomeRow } from "./data";
 import { Hero, useHero } from "./Hero";
-import { serifFont } from "@/constants/fonts";
 
 function Dot() {
   const { colors } = useTheme();
   return <View accessible={false} style={{ width: 3, height: 3, borderRadius: radius.pill, backgroundColor: colors.fgTertiary }} />;
-}
-
-export function SourceInitial({ label, domain = label, small }: { label: string; domain?: string; small?: boolean }) {
-  const { colors } = useTheme();
-  const slot = identitySlot(domain) as 1 | 2 | 3 | 4 | 5;
-  const size = small ? 20 : 24;
-  return <View accessible={false} style={{ width: size, height: size, flexShrink: 0, borderRadius: radius.pill, alignItems: "center", justifyContent: "center", backgroundColor: colors[`id${slot}Bg`] }}>
-    {/* cd-type-allow: a letter drawn as a picture; SourceMark replaces it */}
-    <Text accessible={false} allowFontScaling={false} style={{ fontFamily: serifFont(13, 600), fontSize: 13, lineHeight: 16, color: colors[`id${slot}`] }}>{Array.from(label)[0]?.toUpperCase()}</Text>
-  </View>;
 }
 
 function SourceLine({ row, onOriginal }: { row: HomeRow; onOriginal: () => void }) {
@@ -43,7 +32,7 @@ function SourceLine({ row, onOriginal }: { row: HomeRow; onOriginal: () => void 
   const { focusStyle, ...focusEvents } = useControlFocus();
   const label = [textStyle("meta"), { fontFamily: sansFont(500), lineHeight: 24, color: colors.fgSecondary }];
   return <View style={{ minHeight: 24, marginBottom: -4, flexDirection: "row", alignItems: "center", gap: 8 }}>
-    <SourceInitial label={row.source.label} domain={row.source.domain} />
+    <SourceMark domain={row.source.domain} uri={row.source.favicon} size={22} />
     {row.source.url ? <Pressable accessibilityRole="link" accessibilityLabel={`Open original source: ${row.source.label}`} onPress={onOriginal}
       {...focusEvents} style={[{ flexShrink: 1, minWidth: TARGET, minHeight: TARGET, marginVertical: -(TARGET - 24) / 2, flexDirection: "row", alignItems: "center", gap: 3 }, focusStyle]}>
       <Text maxFontSizeMultiplier={32 / 24} style={[label, { flexShrink: 1 }]}>{row.source.label}</Text>
@@ -205,6 +194,6 @@ function DigestSource({ source }: { source: NonNullable<FeedEntry["digest"]>["so
   const router = useRouter();
   const { focusStyle, ...focusEvents } = useControlFocus();
   return <Pressable {...focusEvents} accessibilityRole="link" accessibilityLabel={`Open digest source: ${source.title}`} onPress={() => router.push(`/bookmark/${source.bookmarkId}`)} style={[{ flexDirection: "row", alignItems: "center", gap: 7, minHeight: TARGET }, focusStyle]}>
-    <FaviconChip domain={source.domain} uri={source.faviconUrl} /><Copy role="meta" strong>{source.domain}</Copy>
+    <SourceMark domain={source.domain} uri={source.faviconUrl} /><Copy role="meta" strong>{source.domain}</Copy>
   </Pressable>;
 }

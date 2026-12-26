@@ -4,13 +4,14 @@ import { Check, ChevronRight } from "lucide-react-native";
 import type { FeedItem } from "@cosmic-dolphin/api-client";
 import { radius } from "@/constants/theme";
 import { Copy } from "@/components/ui/Copy";
+import { SourceCover } from "@/components/ui/SourceCover";
+import { SourceMark } from "@/components/ui/SourceMark";
 import { CONTROL_SCALE, GUTTER, ICON_STROKE, LARGEST_TEXT, sansFont, TARGET, textStyle, useTheme } from "@/components/ui/theme";
 import { useControlFocus } from "@/hooks/useControlFocus";
-import { homeRow, identitySlot, type HomeRow } from "./data";
-import { OpenerText, SourceInitial } from "./FeedItem";
+import { homeRow, type HomeRow } from "./data";
+import { OpenerText } from "./FeedItem";
 import { Hero, useHero } from "./Hero";
 import { RESUME_TITLE, type HomeShelfBlock, type ResumeProgress } from "./placement";
-import { serifFont } from "@/constants/fonts";
 
 const GAP = 12;
 
@@ -84,7 +85,6 @@ function PictureTile({ row, card, progress, now, onPress, controlRef }: { row: H
   const said = status(card, row, progress, now);
   const hero = useHero(said.plain ? undefined : row.image);
   const unclamped = fontScale >= LARGEST_TEXT;
-  const identity = `id${identitySlot(row.source.domain ?? row.source.label)}` as "id1" | "id2" | "id3" | "id4" | "id5";
   const pill = (label: string, tone: "new" | "read") => <View style={{ alignSelf: "flex-start", flexDirection: "row", alignItems: "center", gap: 5, paddingHorizontal: 9, paddingVertical: 5, borderWidth: 1, borderRadius: radius.pill,
     borderColor: tone === "new" ? colors.hlLine : colors.border, backgroundColor: tone === "new" ? colors.hlBg : colors.bgSubtle }}>
     {tone === "read" ? <Check size={12} strokeWidth={2} color={colors.fgSecondary} /> : null}
@@ -94,11 +94,7 @@ function PictureTile({ row, card, progress, now, onPress, controlRef }: { row: H
   return <Tap label={label} onPress={onPress} controlRef={controlRef} style={{ flex: 1, borderRadius: radius.lg }}>
     {hero.uri ? <Hero uri={hero.uri} onFail={hero.fail} flush>
       {said.isNew ? <View style={{ position: "absolute", left: 8, top: 8 }}>{pill("New", "new")}</View> : null}
-    </Hero> : <View testID="home-hero-fallback" style={{ width: "100%", aspectRatio: 16 / 9, justifyContent: "space-between", paddingHorizontal: 14, paddingVertical: 12, backgroundColor: colors[`${identity}Bg`] }}>
-      {/* cd-type-allow: the cover's letter, drawn as a picture */}
-      <Text allowFontScaling={false} style={{ fontFamily: serifFont(44, 600), fontSize: 44, lineHeight: 48, opacity: 0.9, color: colors[identity] }}>{Array.from(row.source.label)[0]?.toUpperCase()}</Text>
-      <Text numberOfLines={1} maxFontSizeMultiplier={CONTROL_SCALE} style={[textStyle("section"), { fontFamily: sansFont(600), lineHeight: 16, color: colors[identity] }]}>{row.source.label}</Text>
-    </View>}
+    </Hero> : <View style={{ width: "100%", aspectRatio: 16 / 9 }}><SourceCover domain={row.source.domain} name={row.source.label} /></View>}
     {progress ? <View style={{ height: 4, backgroundColor: colors.bgInset }}><View style={{ height: 4, width: `${progress.percent}%`, backgroundColor: colors.accent }} /></View> : null}
     <View style={{ flex: 1, gap: 8, paddingHorizontal: 14, paddingTop: 12, paddingBottom: 14 }}>
       <View style={{ flexDirection: "row", flexWrap: unclamped ? "wrap" : "nowrap", alignItems: "center", gap: 6 }}>
@@ -119,14 +115,16 @@ function Tile({ row, onPress, controlRef }: { row: HomeRow; onPress: () => void;
   const { fontScale } = useWindowDimensions();
   const hero = useHero(row.image);
   const stacked = fontScale >= LARGEST_TEXT;
-  const picture = hero.uri ? <View style={{ width: stacked ? "100%" : "28%" }}><Hero uri={hero.uri} onFail={hero.fail} square /></View> : null;
+  // A cover stays small when the tile stacks: a letter as wide as the tile says nothing more.
+  const picture = hero.uri ? <View style={{ width: stacked ? "100%" : "28%" }}><Hero uri={hero.uri} onFail={hero.fail} square /></View>
+    : <View style={{ width: "28%", aspectRatio: 1, borderRadius: radius.md, overflow: "hidden" }}><SourceCover domain={row.source.domain} /></View>;
   const text = row.text.kind === "cosmic" || row.text.kind === "publisher" ? row.text.preview.first : undefined;
   return <Tap label={[row.title, row.opener ?? text, row.source.label, row.age].filter(Boolean).join(", ")} onPress={onPress} controlRef={controlRef}
     style={{ flex: 1, minHeight: 100, gap: 10, paddingHorizontal: 16, paddingVertical: 14, borderRadius: radius.lg }}>
     <View style={{ flexDirection: "row", alignItems: "flex-start", gap: 12 }}>
       <View style={{ flex: 1, minWidth: 0, gap: 10 }}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-          {hero.uri ? null : <SourceInitial label={row.source.label} domain={row.source.domain} small />}
+          <SourceMark domain={row.source.domain} uri={row.source.favicon} />
           <Copy role="meta" tone="secondary" strong lines={1} style={{ flexShrink: 1 }}>{row.source.label}</Copy>
           {row.age ? <><View style={{ width: 3, height: 3, borderRadius: radius.pill, backgroundColor: colors.fgTertiary }} /><Copy role="meta" tone="tertiary" lines={1} style={{ flexShrink: 0 }}>{row.age}</Copy></> : null}
         </View>

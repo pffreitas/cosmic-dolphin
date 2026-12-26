@@ -71,6 +71,14 @@ it("places topic shelves after the first and third stories with their counts and
   fireEvent.press(shelf.getByRole("button", { name: /^Article t1/ }));
   expect(await screen.findByText("Bookmark destination")).toBeTruthy();
 });
+it("gives a topic tile with no picture, or a broken one, the same cover", async () => {
+  (MobileAPI.sections as jest.Mock).mockResolvedValue([{ kind: "topic", title: "Tides", topic: "tides", items: [item("bare"), item("broken", { image: "https://broken.example/hero.jpg" })] }]);
+  home();
+  const tile = async (id: string) => within(within(await screen.findByTestId("home-shelf-tides")).getByRole("button", { name: new RegExp(`^Article ${id}`) }));
+  expect((await tile("bare")).getByTestId("source-cover", { includeHiddenElements: true })).toBeTruthy();
+  fireEvent((await tile("broken")).getByTestId("home-hero", { includeHiddenElements: true }), "error");
+  expect((await tile("broken")).getByTestId("source-cover", { includeHiddenElements: true })).toBeTruthy();
+});
 it("shows failed and private recent saves as plain tiles", async () => {
   (MobileAPI.sections as jest.Mock).mockResolvedValue([{ kind: "recent_saves", title: "Your last saves", items: [
     item("bad", { bookmark: bookmark("bad", { processingStatus: "failed" }) }), item("mine", { bookmark: bookmark("mine", { isPrivateLink: true }) }),
@@ -182,7 +190,7 @@ describe("Jump back in", () => {
     expect(card("fresh").props.accessibilityLabel).toBe("Article fresh, fresh.example, just now, New");
     expect(within(card("fresh")).getByText("New")).toBeTruthy();
     expect(card("failed").props.accessibilityLabel).toBe("Article failed, failed.example, just now");
-    expect(within(card("failed")).getByTestId("home-hero-fallback")).toBeTruthy();
+    expect(within(card("failed")).getByTestId("source-cover", { includeHiddenElements: true })).toBeTruthy();
     expect(within(card("failed")).queryByTestId("home-hero", { includeHiddenElements: true })).toBeNull();
   });
 
@@ -193,19 +201,21 @@ describe("Jump back in", () => {
     expect(hero.props.source).toEqual({ uri: "https://pictured.example/hero.jpg" });
     expect(within(card("pictured")).getByText("New", { includeHiddenElements: true })).toBeTruthy();
     expect(within(card("reading")).getByTestId("home-hero", { includeHiddenElements: true }).props.source).toEqual({ uri: "https://reading.example/hero.jpg" });
-    const panel = within(within(card("plain")).getByTestId("home-hero-fallback"));
-    expect(panel.getByText("P")).toBeTruthy();
-    expect(panel.getByText("plain.example")).toBeTruthy();
+    const panel = within(within(card("plain")).getByTestId("source-cover", { includeHiddenElements: true }));
+    expect(panel.getByText("P", { includeHiddenElements: true })).toBeTruthy();
+    expect(panel.getByText("plain.example", { includeHiddenElements: true })).toBeTruthy();
     fireEvent(hero, "error");
-    expect(within(card("pictured")).getByTestId("home-hero-fallback")).toBeTruthy();
+    expect(within(card("pictured")).getByTestId("source-cover", { includeHiddenElements: true })).toBeTruthy();
   });
 
   it("gives a source the colour of its domain, whatever name its page uses", async () => {
     const named = (id: string, siteName?: string) => item(id, { bookmark: bookmark(id, { sourceUrl: `https://tides.example/${id}`, metadata: siteName ? { openGraph: { siteName } } : {} } as Partial<Bookmark>) });
-    serve([named("named", "The Tide Desk"), named("bare")], []);
+    serve([named("named", "Harbour News"), named("bare")], []);
     home(); await shelf();
-    const colour = (id: string) => within(card(id)).getByTestId("home-hero-fallback").props.style.backgroundColor;
+    const colour = (id: string) => within(card(id)).getByTestId("source-cover", { includeHiddenElements: true }).props.style.backgroundColor;
     expect(colour("named")).toBe(colour("bare"));
+    // The letter is the domain's too: "Harbour News" lives at tides.example, and so does the bare link.
+    expect(within(card("named")).getByText("T", { includeHiddenElements: true })).toBeTruthy();
   });
 
   it("opens a save in progress in the reader", async () => {
