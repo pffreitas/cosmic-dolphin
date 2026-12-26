@@ -20,15 +20,15 @@ it.each([
   ["capture-failed", "Couldn't save this link", ["recent_saves", "ai memory", "software engineering"]],
   ["fallback", "The Bottleneck Was Never Retrieval", ["recent_saves", "ai memory", "software engineering"]],
   ["failures", "Cosmic couldn't read this page.", ["recent_saves", "ai memory"]],
-  ["few", "That's everything for now.", ["recent_saves"]],
+  ["few", "That’s everything for now.", ["recent_saves"]],
   ["muted", "Take away the cars. What happens to the shops?", ["recent_saves", "software engineering"]],
   ["sections", "How an AI found a shortcut it had never taken", []],
-  ["caught-up", "You're caught up for now.", ["recent_saves"]],
+  ["caught-up", "You’re caught up for now.", ["recent_saves"]],
   ["first", "Save your first link.", []],
   ["first-error", /could not be loaded/, []],
   ["error", "The next reading lists could not be loaded. Try again.", ["recent_saves", "ai memory", "software engineering"]],
-  ["offline", /You're offline/, ["recent_saves", "ai memory", "software engineering"]],
-  ["account", "That's everything for now.", ["recent_saves"]],
+  ["offline", /You’re offline/, ["recent_saves", "ai memory", "software engineering"]],
+  ["account", "That’s everything for now.", ["recent_saves"]],
   ["library", "All saves", []],
 ])("opens %s", async (state, text, want) => {
   open(`/dev/home?state=${state}`);
@@ -38,7 +38,7 @@ it.each([
 
 it("opens loading with rows and no shelves", async () => {
   open("/dev/home?state=loading");
-  expect(await screen.findByLabelText("Loading your feed")).toBeTruthy();
+  expect(await screen.findByLabelText("Loading")).toBeTruthy();
   expect(shelves()).toEqual([]);
 });
 

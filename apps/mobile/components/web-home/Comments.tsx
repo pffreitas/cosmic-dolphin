@@ -1,63 +1,68 @@
-import React, { useEffect, useState } from "react";
-import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, TextInput, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { X } from "lucide-react-native";
+import React, { useEffect, useRef, useState } from "react";
+import { View } from "react-native";
 import type { Comment, FeedItem } from "@cosmic-dolphin/api-client";
-import { radius } from "@/constants/theme";
+import { space } from "@/constants/theme";
 import { useAuth } from "@/contexts/AuthContext";
 import { MobileAPI } from "@/lib/mobile-api";
-import { Action, Copy } from "./Primitives";
-import { useWebTheme, webText } from "./theme";
+import { Avatar } from "@/components/ui/Avatar";
+import { Button } from "@/components/ui/Button";
+import { Copy } from "@/components/ui/Copy";
+import { Notice } from "@/components/ui/Notice";
+import { Sheet } from "@/components/ui/Sheet";
+import { Skeleton } from "@/components/ui/Skeleton";
+import { TextField } from "@/components/ui/TextField";
+import { useTheme } from "@/components/ui/theme";
 import { relativeTime } from "./data";
 
-/** Mounted only when requested. The owning Home is keyed by account. */
-export function HomeComments({ item, onClose, offline }: { item: FeedItem; onClose: () => void; offline: boolean }) {
+/** The conversation about one story, read when it opens. The owning Home is keyed by account. */
+export function HomeComments({ item, visible, onClose, offline, anchor }: { item: FeedItem; visible: boolean; onClose: () => void; offline: boolean; anchor?: React.RefObject<View | null> }) {
   const { user } = useAuth();
-  const { colors } = useWebTheme();
-  const [comments, setComments] = useState<Comment[]>([]);
+  const { colors } = useTheme();
+  const [comments, setComments] = useState<Comment[]>();
   const [body, setBody] = useState("");
-  const [loading, setLoading] = useState(true);
   const [posting, setPosting] = useState(false);
-  const [error, setError] = useState<string>();
+  const [failed, setFailed] = useState(false);
+  const [postError, setPostError] = useState<string>();
   const [revision, setRevision] = useState(0);
   const id = item.bookmark!.id;
-  const count = loading ? item.bookmark?.commentCount ?? 0 : comments.filter(comment => !comment.isDeleted).length;
-  const heading = count === 0 ? "Comments" : `${count} ${count === 1 ? "comment" : "comments"}`;
+  const count = comments ? comments.filter(comment => !comment.isDeleted).length : item.bookmark?.commentCount ?? 0;
   useEffect(() => {
+    if (!visible) return;
     let active = true;
-    setLoading(true); setError(undefined);
-    void MobileAPI.comments(id, user?.id).then(result => { if (active) setComments(result.comments); })
-      .catch(() => { if (active) setError("Comments couldn't load."); }).finally(() => { if (active) setLoading(false); });
+    setFailed(false);
+    void MobileAPI.comments(id, user?.id).then(result => { if (active) setComments(result.comments); }, () => { if (active) setFailed(true); });
     return () => { active = false; };
-  }, [id, user?.id, revision]);
+  }, [id, user?.id, revision, visible]);
   // A separate leaf fences posting completions after close/unmount, too.
-  const alive = React.useRef(true);
+  const alive = useRef(true);
   useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
   const post = async () => {
     if (!body.trim() || posting || offline || !user) return;
-    setPosting(true);
+    setPosting(true); setPostError(undefined);
     try { await MobileAPI.comment(id, body.trim(), user.id); if (alive.current) { setBody(""); setRevision(n => n + 1); } }
-    catch { if (alive.current) setError("Couldn't post that comment. Try again."); }
+    catch { if (alive.current) setPostError("Couldn't post that comment. Try again."); }
     finally { if (alive.current) setPosting(false); }
   };
-  return <Modal visible transparent animationType="none" onRequestClose={onClose}>
-    <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1, justifyContent: "flex-end" }}>
-      <Pressable onPress={onClose} accessibilityLabel="Close comments" style={{ position: "absolute", height: "100%", width: "100%", backgroundColor: colors.overlay }} />
-      <SafeAreaView edges={["bottom"]} style={{ maxHeight: "90%", padding: 24, gap: 16, backgroundColor: colors.bgPanel, borderWidth: 1, borderColor: colors.border, borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg }}>
-        <View style={{ flexDirection: "row", gap: 8, alignItems: "center" }}><Copy role="title2" style={{ flex: 1, color: colors.fg }}>{heading}</Copy><Action label="Close comments" icon={X} onPress={onClose} /></View>
-        <Copy lines={2}>{item.bookmark?.title}</Copy>
-        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 0 }}>
-          {loading ? <Copy>Loading comments…</Copy> : !error && !comments.length ? <Copy>No comments yet.</Copy> : null}
-          {comments.map(comment => <View key={comment.id} style={{ paddingVertical: 14, marginLeft: comment.parentId ? 44 : 0, gap: 6, borderBottomWidth: 1, borderColor: colors.border }}>
-            {comment.isDeleted ? <Copy style={{ fontStyle: "italic", color: colors.fgTertiary }}>Comment deleted</Copy> : <><View style={{ flexDirection: "row", gap: 8 }}><Copy style={{ fontFamily: "InterMedium", color: colors.fg }}>{comment.author?.name ?? comment.author?.handle}</Copy><Copy role="meta">{relativeTime(comment.createdAt)}{comment.isEdited ? " · edited" : ""}</Copy></View><Copy>{comment.body}</Copy></>}
-          </View>)}
-        </ScrollView>
-        {error ? <View style={{ gap: 8 }}><Copy style={{ color: colors.danger }}>{error}</Copy><Action label="Retry comments" onPress={() => setRevision(n => n + 1)}>Retry</Action></View> : null}
-        {offline ? <Copy>{"You're offline. Connect to post a comment."}</Copy> : <>
-          <TextInput accessibilityLabel="Your comment" placeholder="Add a comment" placeholderTextColor={colors.fgTertiary} multiline value={body} onChangeText={setBody} style={[webText("bodySm"), { minHeight: 72, paddingHorizontal: 12, paddingVertical: 10, color: colors.fg, backgroundColor: colors.bgPanel, borderWidth: 1, borderColor: colors.borderStrong, borderRadius: radius.md }]} />
-          <Action label="Post comment" primary disabled={posting || !body.trim()} onPress={() => { void post(); }}>Post comment</Action>
+  return <Sheet title={count === 0 ? "Comments" : `${count} ${count === 1 ? "comment" : "comments"}`} visible={visible} onClose={onClose} busy={posting} anchor={anchor}
+    footer={offline ? <Copy tone="secondary">{"You're offline. Connect to post a comment."}</Copy> : <>
+      <TextField label="Your comment" placeholder="Add a comment" multiline value={body} error={postError} onChangeText={text => { setBody(text); setPostError(undefined); }} />
+      <Button variant="primary" loading={posting} disabled={!body.trim()} onPress={() => { void post(); }}>Post comment</Button>
+    </>}>
+    <Copy tone="secondary" lines={2}>{item.bookmark?.title}</Copy>
+    {failed ? <Notice tone="error" action="Try again" onAction={() => setRevision(n => n + 1)}>{"Comments couldn't load."}</Notice>
+      : !comments ? <Skeleton kind="text" count={3} />
+        : !comments.length ? <Copy tone="tertiary">No comments yet.</Copy> : null}
+    {comments?.length ? <View>
+      {comments.map((comment, index) => <View key={comment.id} style={{ flexDirection: "row", gap: space.s3, paddingVertical: 14, marginLeft: comment.parentId ? 40 : 0, borderBottomWidth: index === comments.length - 1 ? 0 : 1, borderColor: colors.border }}>
+        {comment.isDeleted ? <Copy tone="tertiary">Comment deleted</Copy> : <>
+          <Avatar name={author(comment)} uri={comment.author?.pictureUrl} />
+          <View style={{ flex: 1, gap: 2 }}>
+            <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "baseline", columnGap: space.s2 }}><Copy strong>{author(comment)}</Copy><Copy role="meta" tone="tertiary">{relativeTime(comment.createdAt)}{comment.isEdited ? " · edited" : ""}</Copy></View>
+            <Copy tone="secondary">{comment.body}</Copy>
+          </View>
         </>}
-      </SafeAreaView>
-    </KeyboardAvoidingView>
-  </Modal>;
+      </View>)}
+    </View> : null}
+  </Sheet>;
 }
+const author = (comment: Comment) => comment.author?.name || (comment.author?.handle ? `@${comment.author.handle}` : "Someone");

@@ -1,5 +1,5 @@
 import { useMemo, useSyncExternalStore, useCallback, useEffect } from "react";
-import { AppState, AccessibilityInfo } from "react-native";
+import { AppState, AccessibilityInfo, type View } from "react-native";
 import { useFocusEffect } from "expo-router";
 import type { Bookmark, FeedItem } from "@cosmic-dolphin/api-client";
 import { MobileAPI } from "./mobile-api";
@@ -12,7 +12,15 @@ interface ActionState {
   pendingRemoval?: boolean;
   changes: Record<string, Partial<Bookmark>>;
   hidden: Record<string, boolean>;
-  toast?: { message: string; undo?: () => void };
+  toast?: { message: string; undo?: () => void; failed?: boolean };
+}
+/** What a story on Home, or a save on its way there, can offer. */
+export interface StoryActions {
+  done?: () => void;
+  later?: () => void;
+  tonight?: () => void;
+  /** Receives the button, so the menu can open from it. */
+  more?: (anchor?: React.RefObject<View | null>) => void;
 }
 /** In-memory intentions; the server owns the pick snapshot. Shared with the reader. */
 export class BookmarkActions {
@@ -70,7 +78,7 @@ export class BookmarkActions {
     }).catch(() => {
       this.changedSequence.set(bookmarkId, nextReadingSequence());
       if (this.versions.get(key) !== version) return;
-      const latest = id === this.requestId; rollback(); if (removed) this.record(removed); if (latest) this.showToast("Change was not saved. Check your connection.");
+      const latest = id === this.requestId; rollback(); if (removed) this.record(removed); if (latest) this.showToast("Change was not saved. Check your connection.", undefined, true);
     });
     this.pending.set(bookmarkId, job);
     void job.finally(() => {
@@ -81,7 +89,7 @@ export class BookmarkActions {
       }
     });
   }
-  private showToast(message: string, undo?: () => void) {
+  private showToast(message: string, undo?: () => void, failed = false) {
     if (!this.active) return;
     this.closeToast();
     const id = ++this.toastId;
@@ -90,11 +98,10 @@ export class BookmarkActions {
       if (id !== this.toastId || Date.now() >= deadline) return;
       clearTimeout(this.timer); this.deferred = undefined; ++this.toastId; undo();
     } : undefined;
-    this.publish({ ...this.state, toast: { message, undo: guardedUndo } });
+    this.publish({ ...this.state, toast: { message, undo: guardedUndo, failed } });
     this.timer = setTimeout(() => { if (id === this.toastId) {
-      const message = this.state.toast?.message;
       this.closeToast();
-      if (this.screenReader && message) this.publish({ ...this.state, toast: { message } });
+      if (this.screenReader) this.publish({ ...this.state, toast: { message, failed } });
     } }, 8000);
   }
   setScreenReader = (enabled: boolean) => { this.screenReader = enabled; };

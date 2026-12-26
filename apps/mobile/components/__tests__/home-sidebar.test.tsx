@@ -96,21 +96,17 @@ it("hides A's open account popup and fences A's held collections when B arrives"
 it("uses the existing preferences and sign-out boundaries from the account menu", async () => {
   const ui = render(<HomeSidebar {...props} />, { wrapper });
   await waitFor(() =>
-    expect(ui.queryByText("Loading collections…")).toBeNull(),
+    expect(ui.queryByLabelText("Loading")).toBeNull(),
   );
   fireEvent.press(
     ui.getByRole("button", { name: "Alice Reader Account menu" }),
   );
   expect(
-    ui.getByRole("radio", { name: "Match system" }).props.accessibilityState
+    ui.getByRole("radio", { name: "System" }).props.accessibilityState
       .checked,
   ).toBe(true);
   fireEvent.press(ui.getByRole("radio", { name: "Dark" }));
   expect(mockUpdate).toHaveBeenCalledWith({ appearance: "dark" });
-  expect(ui.queryByRole("radio", { name: "Dark" })).toBeNull();
-  fireEvent.press(
-    ui.getByRole("button", { name: "Alice Reader Account menu" }),
-  );
   fireEvent.press(ui.getByRole("button", { name: "Sign out" }));
   expect(mockSignOut).toHaveBeenCalledTimes(1);
 });
@@ -148,7 +144,7 @@ it("retries a failed collection load without inventing an empty collection state
     .mockRejectedValueOnce(new Error("offline"))
     .mockResolvedValueOnce([collection("design", "Design")]);
   const ui = render(<HomeSidebar {...props} />, { wrapper });
-  fireEvent.press(await ui.findByRole("button", { name: "Retry collections" }));
+  fireEvent.press(await ui.findByRole("button", { name: "Try again" }));
   expect(await ui.findByRole("button", { name: "Design" })).toBeTruthy();
   expect(ui.queryByText("Collections couldn’t load.")).toBeNull();
 });

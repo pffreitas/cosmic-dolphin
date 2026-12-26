@@ -1,10 +1,10 @@
 # One component set for the mobile app
 
-> Context: **active** — Plan in progress. Steps 1 to 5 are merged, with some checks still owed. Steps 6 to 11 are open.
+> Context: **active** — Plan in progress. Steps 1 to 6 are done, with some checks still owed. Steps 7 to 11 are open.
 
-**State on 2026-12-25.** The parts, the parts screen, the list and its check exist. Settings, Topics, Library, Profile and the Topic page use the parts. They merged in [#289](https://github.com/pffreitas/cosmic-dolphin/pull/289). [Checks still owed](#checks-still-owed) lists what nobody has looked at yet.
+**State on 2026-12-25.** The parts, the parts screen, the list and its check exist. Home, Settings, Topics, Library, Profile and the Topic page use the parts. [Checks still owed](#checks-still-owed) lists what nobody has looked at yet.
 
-The accent and design guide change is merged with these parts: `ui/Button.tsx` fills with `colors.accentFill`, and the guide's [mobile page](../../design-system/guide/native.html) describes this set. Do the first two [checks still owed](#checks-still-owed) before step 6.
+The accent and design guide change is merged with these parts: `ui/Button.tsx` fills with `colors.accentFill`, and the guide's [mobile page](../../design-system/guide/native.html) describes this set.
 
 Open the [prototype](2026-12-25-mobile-component-set/prototype.html) first. It shows every part in light and dark, on iPhone and Android, at three text sizes. Library, Topics and Settings are rebuilt from those parts alone.
 
@@ -110,7 +110,7 @@ The release build's Xcode version was not checked. It decides whether the store 
 
 Each step ships alone and moves whole screens. When two screens share a component, the first step adds the new version beside the old one, and the last user's step deletes the old one. No view mixes sets on the way.
 
-Steps 1 to 5 are merged. Start next at step 6.
+Steps 1 to 6 are done. Start next at step 7. To see a screen without an account, run `bun run sample:mobile`. It serves made-up saves, and can also show an empty account, a slow connection or a failure.
 
 | Step | Moves | Watch for | Tests today | Add first |
 |---|---|---|---|---|
@@ -128,27 +128,29 @@ Steps 1 to 5 are merged. Start next at step 6.
 
 Settings goes first because it has no list and no sheet. Library follows Topics because it needs the proven sheet. The saved page waits until every part has shipped elsewhere.
 
-Every step is checked on iPhone and Android, light and dark, default and largest text, and with VoiceOver on the parts it uses for the first time. Steps 1 to 5 merged without all of this.
+Every step is checked on iPhone and Android, light and dark, default and largest text, and with VoiceOver on the parts it uses for the first time. The finished steps were checked on an iPhone simulator only.
 
 ### Checks still owed
 
-Steps 1 to 5 were checked on an iPhone 17 Pro simulator with iOS 26.5 and made-up data. All five screens were seen in light mode. Settings, Topics and Library were also seen in dark mode and at the largest text size. The items below have no owner yet. Do the first two before step 6, because later steps repeat any fault in a part.
+Every finished screen was checked on an iPhone 17 Pro simulator with iOS 26.5 and made-up data. Home, Settings, Topics and Library were seen in light and dark, and at the largest text size. The items below have no owner yet. Do the first two soon, because later steps repeat any fault in a part.
 
 | Not checked | What could be wrong | Done when |
 |---|---|---|
-| Android | `ActionMenu` and `Sheet` have their own Android code. Nobody has run it, and the part tests run as iPhone only | On an emulator, menus, sheets and `confirm` open, work and close with Back wherever the five screens use them. Tests cover the Android menu and sheet |
+| Android | `ActionMenu` and `Sheet` have their own Android code. Nobody has run it, and the part tests run as iPhone only | On an emulator, menus, sheets and `confirm` open, work and close with Back wherever the finished screens use them. Tests cover the Android menu and sheet |
 | VoiceOver | Focus can get lost after a sheet or menu closes. A notice or toast can go unread | Focus returns to the button that opened it, and each message is read once |
-| A real iPhone, and iOS before 26 | System sheets look and move differently there | The five screens are seen on both |
+| A real iPhone, and iOS before 26 | System sheets look and move differently there | The finished screens are seen on both |
 | Dark mode and largest text on Profile and Topic | Text can be cut or hard to read | Both are seen |
 | Sign out, to the end | Only its failure message was seen on a device. Tests cover the rest | A signed-in test account signs out and lands on sign-in |
 | Web, in a browser | Sign-in and sign-up share a new password field, and the text selection menu is slightly taller | Both pages and the menu are seen on a phone and a desktop width |
 
-`/dev/parts` needs no account, so start there. The five screens need a test account or a local stand-in for sign-in and the API.
+`/dev/parts` needs no account, so start there. For the screens, run `bun run sample:mobile`.
 
 ### What readers will notice
 
 - Page titles are 24, not 29, as on the web on a phone.
 - Library: the sort button shows the order; archive answers with a toast; an empty filter offers "Show all".
+- Home: the menu on a story is the system menu; comments, Later and Move are system sheets; a failed page load says "Try again" where the list ends.
+- Drawer: rows are taller, so no two share a tap; the account opens in a sheet, with one control for the theme.
 - Topics: Inbox and Archive have their own icons; the name field has a label and shows its own error.
 - Settings: one control for each choice; restoring topics says how many and confirms.
 - Saved page: Delete asks first, if you agree.

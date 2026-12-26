@@ -2,19 +2,16 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { FlatList, RefreshControl, View } from "react-native";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { Archive, ArrowDownUp, BookmarkCheck, Circle, CircleCheck, Clock, Folder, Inbox, WifiOff } from "lucide-react-native";
-import type { Collection } from "@cosmic-dolphin/api-client";
 import { BookmarkCard } from "@/components/BookmarkCard";
 import { CaptureStatus } from "@/components/CaptureStatus";
 import { AppShell } from "@/components/AppShell";
+import { TopicPicker } from "@/components/TopicPicker";
 import { ActionMenu } from "@/components/ui/ActionMenu";
 import { Button } from "@/components/ui/Button";
-import { Copy } from "@/components/ui/Copy";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { ListRow } from "@/components/ui/ListRow";
 import { Notice } from "@/components/ui/Notice";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Segmented } from "@/components/ui/Segmented";
-import { Sheet } from "@/components/ui/Sheet";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { Toast } from "@/components/ui/Toast";
 import { GUTTER, NAV_CLEARANCE, useTheme } from "@/components/ui/theme";
@@ -48,8 +45,6 @@ export default function LibraryScreen() {
   const [chosen, setChosen] = useState<Chosen>();
   const [step, setStep] = useState<"menu" | "move">();
   const [moveError, setMoveError] = useState(false);
-  const [collections, setCollections] = useState<Collection[]>();
-  const [collectionError, setCollectionError] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<Message>();
   const { revision } = useCaptures();
@@ -99,14 +94,6 @@ export default function LibraryScreen() {
       text: before ? "Save restored" : "Save archived",
       undo: () => void change(() => setArchived(bookmark.id, before)),
     });
-  };
-  const loadCollections = async () => {
-    setCollectionError(false);
-    try {
-      setCollections(await MobileAPI.collections());
-    } catch {
-      setCollectionError(true);
-    }
   };
   const move = async (collectionId?: string) => {
     if (!chosen) return;
@@ -162,21 +149,12 @@ export default function LibraryScreen() {
         options={(["newest", "oldest"] as const).map((value) => ({ label: SORT[value], selected: sort === value, onPress: () => setSort(value) }))} />
       <ActionMenu title="Save actions" message={chosen?.bookmark.title} visible={step === "menu"} anchor={chosen?.anchor} onClose={() => setStep(undefined)}
         options={chosen ? [
-          { label: "Move to topic…", icon: Folder, disabled: busy, onPress: () => { setMoveError(false); setStep("move"); void loadCollections(); } },
+          { label: "Move to topic…", icon: Folder, disabled: busy, onPress: () => { setMoveError(false); setStep("move"); } },
           { label: read ? "Mark unread" : "Mark as read", icon: read ? Circle : CircleCheck, disabled: busy, onPress: () => void change(() => data.toggleRead(chosen.bookmark)) },
           { label: chosen.bookmark.isArchived ? "Restore save" : "Archive save", icon: Archive, disabled: busy, onPress: () => archive(chosen.bookmark) },
         ] : []} />
-      <Sheet title="Move to topic" visible={step === "move"} busy={busy} anchor={chosen?.anchor} onClose={() => setStep(undefined)}>
-        <Copy tone="secondary">Your placement stays. Cosmic won’t move this save again.</Copy>
-        {moveError ? <Notice tone="error">Change was not saved. Check your connection and try again.</Notice> : null}
-        {collectionError ? <Notice tone="error" action="Try again" onAction={loadCollections}>Topics could not be loaded.</Notice> : null}
-        <View>
-          <ListRow title="Inbox" icon={Inbox} selected={!topicId} disabled={busy} onPress={() => void move()} />
-          {collections?.map((collection, index) => <ListRow key={collection.id} icon={Folder} indent={Boolean(collection.parentId)} selected={topicId === collection.id} disabled={busy} last={index === collections.length - 1}
-            title={collection.parentId ? `${collections.find((parent) => parent.id === collection.parentId)?.name || "Topic"} / ${collection.name}` : collection.name} onPress={() => void move(collection.id)} />)}
-        </View>
-        {!collections && !collectionError ? <Skeleton kind="rows" count={3} /> : null}
-      </Sheet>
+      <TopicPicker visible={step === "move"} current={topicId ?? null} busy={busy} anchor={chosen?.anchor} onClose={() => setStep(undefined)} onPick={(id) => void move(id)}
+        error={moveError ? "Change was not saved. Check your connection and try again." : undefined} />
       {message?.undo
         ? <Toast message={message.text} action="Undo" onAction={message.undo} onClose={() => setMessage(undefined)} />
         : <Toast message={message?.text} tone={message?.tone} onClose={() => setMessage(undefined)} />}

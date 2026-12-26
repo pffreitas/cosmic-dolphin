@@ -34,7 +34,7 @@ it("opens on the Stream with no greeting, date, scope copy or tabs", async () =>
   expect(screen.queryByRole("header", { name: /Good / })).toBeNull();
   expect(screen.queryAllByRole("radio")).toHaveLength(0);
   expect(screen.queryByText(/Ranked for what/)).toBeNull();
-  expect(screen.getByText("That's everything for now.")).toBeTruthy();
+  expect(screen.getByText("That’s everything for now.")).toBeTruthy();
   expect(screen.queryByText(/Back to top/)).toBeNull();
   expect(MobileAPI.picks).not.toHaveBeenCalled();
 });
@@ -110,7 +110,7 @@ it("retries only a failed later page, and keeps what is shown", async () => {
   await act(async () => { fireEvent(screen.UNSAFE_getByType(FlatList), "endReached"); });
   await screen.findByText("The next reading lists could not be loaded. Try again.");
   expect(screen.getByText("Article lead")).toBeTruthy();
-  fireEvent.press(screen.getByRole("button", { name: "Retry" }));
+  fireEvent.press(screen.getByRole("button", { name: "Try again" }));
   expect(await screen.findByText("Article next")).toBeTruthy();
   expect(screen.getByText("Article lead")).toBeTruthy();
   expect(MobileAPI.feed).toHaveBeenLastCalledWith("for_you", "2");
@@ -120,7 +120,7 @@ it("retries a failed first load", async () => {
   (MobileAPI.feed as jest.Mock).mockRejectedValueOnce(new Error("first")).mockResolvedValue({ items: [item("lead")] });
   home();
   await screen.findByText(/could not be loaded/);
-  fireEvent.press(screen.getByRole("button", { name: "Retry" }));
+  fireEvent.press(screen.getByRole("button", { name: "Try again" }));
   expect(await screen.findByText("Article lead")).toBeTruthy();
   expect(screen.queryByText(/could not be loaded/)).toBeNull();
 });
@@ -244,7 +244,7 @@ it("validates the first-save field, then submits the URL through the real captur
   (MobileAPI.counts as jest.Mock).mockResolvedValue({ all: 0, archived: 0 });
   home(); await screen.findByText("Save your first link.");
   fireEvent.press(screen.getByRole("button", { name: "Save link" }));
-  expect(screen.getByText(/That doesn't look like a link/)).toBeTruthy();
+  expect(screen.getByText(/That doesn’t look like a link/)).toBeTruthy();
   expect(mockSave).not.toHaveBeenCalled();
   fireEvent.changeText(screen.getByLabelText("Link to save"), "example.com/article");
   fireEvent.press(screen.getByRole("button", { name: "Save link" }));
@@ -253,10 +253,10 @@ it("validates the first-save field, then submits the URL through the real captur
 it("says Home is caught up under the recent shelf, with the compact save form", async () => {
   (MobileAPI.feed as jest.Mock).mockResolvedValue({ items: [] });
   (MobileAPI.sections as jest.Mock).mockResolvedValue([{ kind: "recent_saves", title: "Your last saves", items: [item("lead")] }]);
-  home(); await screen.findByText("You're caught up for now.");
+  home(); await screen.findByText("You’re caught up for now.");
   expect(screen.getByText("Article lead")).toBeTruthy();
   expect(screen.getByRole("button", { name: "Save link" })).toBeTruthy();
-  expect(screen.queryByText("That's everything for now.")).toBeNull();
+  expect(screen.queryByText("That’s everything for now.")).toBeNull();
 });
 it("saves a followed story in place", async () => {
   (MobileAPI.feed as jest.Mock).mockResolvedValue({ items: [item("shared", { type: "followed_save", bookmark: bookmark("shared", { userId: "stranger", shareSlug: "slug" }) })] });
@@ -272,7 +272,7 @@ it("retains cached feed on refresh failure and disables network social actions",
   home(); await screen.findByText("Article lead");
   (MobileAPI.feed as jest.Mock).mockRejectedValue(new Error("offline"));
   fireEvent(screen.UNSAFE_getByType(RefreshControl), "refresh");
-  await screen.findByText(/You're offline/);
+  await screen.findByText(/You’re offline/);
   expect(screen.getByText("Article lead")).toBeTruthy();
   expect(within(screen.getByTestId("feed-card-lead")).getByRole("button", { name: "Like on Article lead" }).props.accessibilityState.disabled).toBe(true);
 });
@@ -299,7 +299,7 @@ it("opens comments over the feed on request, posts as the owner and closes in pl
   await waitFor(() => expect(MobileAPI.comment).toHaveBeenCalledWith("lead", "Reply", "reader"));
   await waitFor(() => expect(MobileAPI.comments).toHaveBeenCalledTimes(2));
   expect(screen.getByLabelText("Your comment").props.value).toBe("");
-  fireEvent.press(screen.getAllByRole("button", { name: "Close comments" })[0]);
+  fireEvent.press(screen.getByRole("button", { name: "Close" }));
   await waitFor(() => expect(screen.queryByText("First thought")).toBeNull());
   expect(screen.queryByText("Bookmark destination")).toBeNull();
 });

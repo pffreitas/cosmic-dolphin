@@ -3,7 +3,6 @@ import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
 import { AccessibilityInfo } from "react-native";
 import BookmarkDetailScreen from "../bookmark/[id]";
 import { CaptureStatus } from "@/components/CaptureStatus";
-import { FeedCard } from "@/components/FeedCard";
 import { MobileAPI } from "@/lib/mobile-api";
 import { openBrowserAsync } from "expo-web-browser";
 
@@ -171,21 +170,8 @@ it.each(reasons)(
       expect(openBrowserAsync).toHaveBeenCalledWith(article.sourceUrl),
     );
     view.unmount();
-    const card = render(
-      <FeedCard
-        item={
-          {
-            type: "own_save",
-            bookmark: {
-              ...failed,
-              createdAt: new Date(failed.createdAt),
-              updatedAt: new Date(failed.updatedAt),
-            },
-          } as any
-        }
-        actions={{ done: jest.fn(), later: jest.fn(), more: jest.fn() }}
-      />,
-    );
+    mockCaptures = [{ id: "capture", status: "saved", bookmark: failed, entry: { id: "capture", url: article.sourceUrl, userId: "owner", queuedAt: article.createdAt, attempts: 1, captureSource: "save_sheet", capturePlatform: "ios" } }];
+    const card = render(<CaptureStatus failedActions={() => ({ done: jest.fn(), later: jest.fn() })} />);
     expect(card.getByText(copy)).toBeTruthy();
     expect(card.queryByText("Paste the text") !== null).toBe(
       code !== "provider",

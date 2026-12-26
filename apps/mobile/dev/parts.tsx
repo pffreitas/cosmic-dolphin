@@ -21,7 +21,7 @@ import { Toast } from "@/components/ui/Toast";
 
 const nothing = () => {};
 const Across = ({ children }: { children: React.ReactNode }) => <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 12 }}>{children}</View>;
-const ROLES: [CopyRole, string][] = [["page", "Page title"], ["title2", "A save’s title in a list"], ["title3", "A title inside a part"], ["reader", "The article itself, in the reading face."], ["body", "Rows and form text"], ["bodySm", "Supporting text"], ["meta", "sive.rs · 2 min read"], ["section", "Section heading"], ["label", "Group label"]];
+const ROLES: [CopyRole, string][] = [["display", "One large line"], ["page", "Page title"], ["lead", "A story’s title on Home"], ["title2", "A save’s title in a list"], ["title3", "A title inside a part"], ["reader", "The article itself, in the reading face."], ["brief", "The brief, and the line under a story."], ["body", "Rows and form text"], ["bodySm", "Supporting text"], ["meta", "sive.rs · 2 min read"], ["section", "Section heading"], ["label", "Group label"]];
 
 function TagStates() {
   const [filters, setFilters] = useState(["AI", "Unread"]);
@@ -32,7 +32,7 @@ function IconButtonStates() {
   const [kept, setKept] = useState(false);
   return <Across>
     <IconButton icon={Ellipsis} label="More" onPress={nothing} /><IconButton icon={CopyIcon} label="Copy link" disabled onPress={nothing} />
-    <IconButton icon={Heart} label="Like" tone="like" selected={liked} onPress={() => setLiked(!liked)} /><IconButton icon={BookmarkCheck} label="Keep" selected={kept} onPress={() => setKept(!kept)} />
+    <IconButton icon={Heart} label="Like" tone="like" selected={liked} onPress={() => setLiked(!liked)} /><IconButton icon={Heart} label="Like Tide tables" text="48" onPress={nothing} /><IconButton icon={BookmarkCheck} label="Keep" selected={kept} onPress={() => setKept(!kept)} />
   </Across>;
 }
 function SegmentedStates() {
@@ -96,7 +96,7 @@ export const PARTS: Record<string, () => React.ReactNode> = {
   Copy: () => <>{ROLES.map(([role, text]) => <Copy key={role} role={role} heading={false}>{text}</Copy>)}<Across>{(["primary", "secondary", "tertiary", "accent", "danger"] as const).map(tone => <Copy key={tone} tone={tone}>{tone}</Copy>)}</Across></>,
   Button: () => <>
     <Across><Button variant="primary" onPress={nothing}>Save link</Button><Button icon={Plus} onPress={nothing}>New topic</Button><Button variant="ghost" onPress={nothing}>Reset filters</Button></Across>
-    <Across><Button size="small" variant="primary" onPress={nothing}>Save</Button><Button size="small" icon={Folder} onPress={nothing}>Topics</Button><Button size="small" variant="ghost" onPress={nothing}>Undo</Button></Across>
+    <Across><Button size="small" variant="primary" onPress={nothing}>Save</Button><Button size="small" icon={Folder} onPress={nothing}>Topics</Button><Button size="small" variant="ghost" onPress={nothing}>Undo</Button><Button size="small" variant="ghost" about="Tide tables" expanded={false} onPress={nothing}>Brief</Button></Across>
     <Across><Button variant="primary" loading onPress={nothing}>Saving</Button><Button variant="primary" disabled onPress={nothing}>Create topic</Button><Button disabled onPress={nothing}>Sign out</Button></Across>
   </>,
   IconButton: () => <IconButtonStates />,

@@ -1,11 +1,12 @@
 import React from "react";
-import { Alert, Text, View } from "react-native";
+import { Alert, View } from "react-native";
+import { ClipboardPaste, ExternalLink } from "lucide-react-native";
 import { openBrowserAsync } from "expo-web-browser";
 import type { ProcessingFailureCode } from "@cosmic-dolphin/api-client";
 import { space } from "@/constants/theme";
-import { textStyle } from "@/constants/fonts";
-import { useTheme } from "@/hooks/useTheme";
-import { Button, layout, Notice } from "./ui/Signal";
+import { Button } from "./ui/Button";
+import { Copy } from "./ui/Copy";
+import { Notice } from "./ui/Notice";
 
 const reasons: Record<ProcessingFailureCode, string> = {
   paywall: "it needs a subscription",
@@ -23,19 +24,21 @@ export function openOriginal(url: string) {
     void openBrowserAsync(url).catch(() => Alert.alert("Could not open original", "Please try again."));
   } catch { Alert.alert("Could not open original", "Please try again."); }
 }
+/** Why Cosmic has no brief for a save, and the ways to get one. */
 export function BookmarkFailure({ code, url, page, privateLink, onPaste, onRetry }: {
   code?: ProcessingFailureCode | null; url: string; page?: boolean; privateLink?: boolean;
   onPaste: () => void; onRetry: () => void;
 }) {
-  const { colors } = useTheme();
   const reason = code && reasons[code];
-  if (!reason) return <Notice message="The brief could not be prepared. Your original link is still available." error action="Retry" onAction={onRetry} />;
-  return <View style={{ gap: space.s2 }} accessibilityLiveRegion="polite">
-    <Text style={[textStyle("bodySm"), { color: colors.fgSecondary }]}>{`Cosmic couldn't read this page because ${reason}. Your link is safe.`}</Text>
-    {page ? <Text style={[textStyle("bodySm"), { color: colors.fgSecondary }]}>Nothing is guessed from the headline.</Text> : null}
-    <View style={layout.row}>
-      <Button title="Open original" icon="open-outline" primary={page && code !== "provider"} onPress={() => openOriginal(url)} />
-      {code === "provider" ? <Button title="Try again" primary={page} onPress={onRetry} /> : !privateLink ? <Button title="Paste the text" icon="clipboard-outline" onPress={onPaste} /> : null}
+  if (!reason) return <Notice tone="error" action="Retry" onAction={onRetry}>The brief could not be prepared. Your original link is still available.</Notice>;
+  const size = page ? "normal" : "small";
+  const main = page ? "primary" : "secondary";
+  return <View style={{ gap: space.s3 }} accessibilityLiveRegion="polite">
+    <Copy tone="secondary">{`Cosmic couldn't read this page because ${reason}. Your link is safe.`}</Copy>
+    {page ? <Copy tone="secondary">Nothing is guessed from the headline.</Copy> : null}
+    <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space.s3 }}>
+      <Button size={size} icon={ExternalLink} variant={code === "provider" ? "secondary" : main} onPress={() => openOriginal(url)}>Open original</Button>
+      {code === "provider" ? <Button size={size} variant={main} onPress={onRetry}>Try again</Button> : !privateLink ? <Button size={size} icon={ClipboardPaste} onPress={onPaste}>Paste the text</Button> : null}
     </View>
   </View>;
 }

@@ -65,7 +65,7 @@
 <li>Icons are <code>lucide-react-native</code>, stroke 1.7.</li>
 </ul>
 <h3 id="moving">Screens that have not moved yet</h3>
-<p>Settings, Topics, Library, Profile and Topic use the parts. The rest still use two older sets, <code>components/ui/Signal.tsx</code> and <code>components/web-home/Primitives.tsx</code>, or controls of their own. Those files are listed under <code>exceptions</code> in <code>docs/design-system/components.json</code>, each with the step that moves it.</p>
+<p>Home, Settings, Topics, Library, Profile and Topic use the parts. The rest still use two older sets, <code>components/ui/Signal.tsx</code> and <code>components/web-home/Primitives.tsx</code>, or controls of their own. Those files are listed under <code>exceptions</code> in <code>docs/design-system/components.json</code>, each with the step that moves it.</p>
 <ul>
 <li>Never import an older set in a file that does not already use it. <code>bun run components:check</code> fails if you do.</li>
 <li>A small fix to an older screen stays with the set it has. Do not mix two sets in one view.</li>
@@ -86,9 +86,9 @@ import { space } from "@/constants/theme";
 <div class="scroll wrap"><table>
 <thead><tr><th scope="col">Part</th><th scope="col">Use for</th><th scope="col">Know this</th><th scope="col">On the web</th></tr></thead>
 <tbody>
-<tr><td><code data-source="apps/mobile/components/ui/Copy.tsx" data-exports="Copy">Copy</code></td><td>All text</td><td><code>role</code> sets font and size, <code>tone</code> the colour. Titles ignore <code>lines</code> above 1.3×, so large text hides none</td><td>Type roles</td></tr>
-<tr><td><code data-source="apps/mobile/components/ui/Button.tsx" data-exports="Button">Button</code></td><td>A command in words</td><td><code>primary</code>, <code>secondary</code>, <code>ghost</code>; <code>size="small"</code>; <code>loading</code>. The label is the child, and is what VoiceOver says</td><td><code>Button</code></td></tr>
-<tr><td><code data-source="apps/mobile/components/ui/IconButton.tsx" data-exports="IconButton">IconButton</code></td><td>A command as an icon</td><td><code>label</code> is required. <code>selected</code> is spoken too. <code>tone="like"</code> is only for the heart</td><td><code>Button size="icon"</code></td></tr>
+<tr><td><code data-source="apps/mobile/components/ui/Copy.tsx" data-exports="Copy">Copy</code></td><td>All text</td><td><code>role</code> sets font and size, <code>tone</code> the colour, <code>strong</code> marks a name or fact. Titles ignore <code>lines</code> above 1.3×, so large text hides none</td><td>Type roles</td></tr>
+<tr><td><code data-source="apps/mobile/components/ui/Button.tsx" data-exports="Button">Button</code></td><td>A command in words</td><td><code>primary</code>, <code>secondary</code>, <code>ghost</code>; <code>size="small"</code>; <code>loading</code>. The label is the child, and is what VoiceOver says. In a list add <code>about</code>, so each one says what it acts on. <code>expanded</code> adds the arrow</td><td><code>Button</code></td></tr>
+<tr><td><code data-source="apps/mobile/components/ui/IconButton.tsx" data-exports="IconButton">IconButton</code></td><td>A command as an icon</td><td><code>label</code> is required. <code>selected</code> is spoken too. <code>text</code> puts a count or one word beside the icon. <code>tone="like"</code> is only for the heart</td><td><code>Button size="icon"</code></td></tr>
 <tr><td><code data-source="apps/mobile/components/ui/Tag.tsx" data-exports="Tag">Tag</code></td><td>A fact, or a filter that is on</td><td><code>topic</code>, <code>neutral</code>, <code>accent</code> with <code>onRemove</code>. Only the cross can be pressed</td><td><code>Tag</code></td></tr>
 <tr><td><code data-source="apps/mobile/components/ui/Segmented.tsx" data-exports="Segmented">Segmented</code></td><td>Pick one of 2 to 4</td><td>Needs a <code>label</code>. It stacks by itself before a word would be cut</td><td><code>Segmented</code></td></tr>
 <tr><td><code data-source="apps/mobile/components/ui/TextField.tsx" data-exports="TextField">TextField</code></td><td>Any text entry</td><td>Brings its label, hint, error, count and password button. Pass <code>error</code>, not a message of your own</td><td><code>Input</code>, <code>Textarea</code>, <code>Label</code></td></tr>
@@ -113,9 +113,11 @@ import { space } from "@/constants/theme";
 <tr><td><code data-source="apps/mobile/components/AppShell.tsx" data-exports="AppShell">AppShell</code></td><td>The frame of every screen: header, navigation, safe areas</td><td><code>AppShell</code></td></tr>
 <tr><td><code data-source="apps/mobile/components/AppHeader.tsx" data-exports="AppHeader, HeaderFrame">AppHeader</code></td><td>The star-field header</td><td>None</td></tr>
 <tr><td><code data-source="apps/mobile/components/web-home/FloatingNavigation.tsx" data-exports="FloatingNavigation">FloatingNavigation</code></td><td>The round menu button, with a Home half away from Home</td><td>The phone menu button</td></tr>
-<tr><td><code data-source="apps/mobile/components/web-home/Sidebar.tsx" data-exports="HomeSidebar">HomeSidebar</code></td><td>Places and collections</td><td><code>Sidebar</code></td></tr>
+<tr><td><code data-source="apps/mobile/components/web-home/Sidebar.tsx" data-exports="HomeSidebar">HomeSidebar</code></td><td>Places, collections and the account sheet</td><td><code>Sidebar</code></td></tr>
 <tr><td><code data-source="apps/mobile/components/web-home/FeedItem.tsx" data-exports="NativeFeedItem">NativeFeedItem</code></td><td>A story or digest on Home</td><td><code>HomeBookmarkRow</code>, <code>HomeDigestRow</code></td></tr>
 <tr><td><code data-source="apps/mobile/components/web-home/HomeShelf.tsx" data-exports="HomeShelf">HomeShelf</code></td><td>Recent saves, sideways</td><td><code>HomeShelf</code></td></tr>
+<tr><td><code data-source="apps/mobile/components/BookmarkActionSheets.tsx" data-exports="BookmarkActionSheets">BookmarkActionSheets</code></td><td>What you can do with a story: its menu, Later, and Move</td><td>The menu on a story</td></tr>
+<tr><td><code data-source="apps/mobile/components/TopicPicker.tsx" data-exports="TopicPicker">TopicPicker</code></td><td>The sheet that moves a save to a topic</td><td>The topic menu in the Library</td></tr>
 <tr><td><code data-source="apps/mobile/components/BookmarkCard.tsx" data-exports="BookmarkCard">BookmarkCard</code></td><td>A save in the Library, a topic or a profile</td><td><code>LibraryRow</code></td></tr>
 <tr><td><code data-source="apps/mobile/components/Recommendation.tsx" data-exports="Recommendation">Recommendation</code></td><td>A save suggested to the reader</td><td><code>FeedItem</code></td></tr>
 <tr><td><code data-source="apps/mobile/components/web-save/SaveSheet.tsx" data-exports="SaveSheet">SaveSheet</code></td><td>Saving a link</td><td><code>NewBookmarkButton</code></td></tr>
