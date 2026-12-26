@@ -18,6 +18,11 @@ export function tailRoom(size: number, line: number, scale = 1): TextStyle {
   const tail = Math.ceil(size * 0.08 * scale);
   return { paddingBottom: tail, marginBottom: -tail };
 }
+/**
+ * iOS can round a text far down a scroll view a pixel short, and then draws it without its last line.
+ * Half a pixel of padding makes the layout round up.
+ */
+export const wholeLines: TextStyle = Platform.OS === "ios" ? { paddingBottom: 0.5 / PixelRatio.get() } : {};
 /** A role from the type scale, as a React Native style. */
 export function textStyle(role: TypeRole): TextStyle {
   const { family, fontWeight, ...style } = type[role];

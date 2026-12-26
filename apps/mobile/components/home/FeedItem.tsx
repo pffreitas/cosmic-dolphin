@@ -193,7 +193,7 @@ function NativeDigest({ item, heart, onLike, onOpen, offline, onMore, openRef }:
 function DigestSource({ source }: { source: NonNullable<FeedEntry["digest"]>["sources"][number] }) {
   const router = useRouter();
   const { focusStyle, ...focusEvents } = useControlFocus();
-  return <Pressable {...focusEvents} accessibilityRole="link" accessibilityLabel={`Open digest source: ${source.title}`} onPress={() => router.push(`/bookmark/${source.bookmarkId}`)} style={[{ flexDirection: "row", alignItems: "center", gap: 7, minHeight: TARGET }, focusStyle]}>
-    <SourceMark domain={source.domain} uri={source.faviconUrl} /><Copy role="meta" strong>{source.domain}</Copy>
+  return <Pressable {...focusEvents} accessibilityRole="link" accessibilityLabel={`Open digest source: ${source.title}`} onPress={() => router.push(`/bookmark/${source.bookmarkId}`)} style={[{ flexDirection: "row", alignItems: "center", gap: 7, maxWidth: "100%", minHeight: TARGET }, focusStyle]}>
+    <SourceMark domain={source.domain} uri={source.faviconUrl} /><Copy role="meta" strong style={{ flexShrink: 1 }}>{source.domain}</Copy>
   </Pressable>;
 }

@@ -1,5 +1,5 @@
 import React, { useRef } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Platform, Pressable, Text, View } from "react-native";
 import { Eye } from "lucide-react-native";
 import type {
   SearchCoverageV2,
@@ -188,6 +188,8 @@ export function HighlightedText({
 
 /** The line above a match. The eye button is centred on it. */
 export const SOURCE_LINE = 28;
+/** VoiceOver goes by where things start, so the match starts as high as its eye button and is read before it. */
+const BEFORE_PREVIEW = Platform.OS === "ios" ? { marginTop: (SOURCE_LINE - TARGET) / 2, paddingTop: (TARGET - SOURCE_LINE) / 2 } : undefined;
 
 /** A match: open the save, or look at the passage that matched. */
 export function SearchRow({ hit, open, preview }: {
@@ -217,7 +219,7 @@ export function SearchRow({ hit, open, preview }: {
   ].filter(Boolean).join(" · ");
   return <View style={{ gap: space.s3, paddingVertical: space.s4, borderBottomWidth: 1, borderColor: colors.border }}>
     <Pressable {...focusEvents} accessibilityRole="button" accessibilityLabel={`Open save, ${hit.title}`} onPress={open}
-      style={({ pressed }) => [{ gap: space.s1, borderRadius: radius.sm, opacity: pressed ? 0.7 : 1 }, focusStyle]}>
+      style={({ pressed }) => [{ gap: space.s1, borderRadius: radius.sm, opacity: pressed ? 0.7 : 1 }, BEFORE_PREVIEW, focusStyle]}>
       <View style={{ minHeight: SOURCE_LINE, justifyContent: "center", paddingRight: TARGET }}><Copy role="meta" tone="tertiary">{source}</Copy></View>
       <Copy role="title2" heading lines={4}>
         {inTitle && !rejected ? <HighlightedText segments={evidenceSegments(hit.title, evidence.text === hit.title ? evidence.ranges : undefined, query)} /> : hit.title}

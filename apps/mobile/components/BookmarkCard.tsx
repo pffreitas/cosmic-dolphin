@@ -1,5 +1,5 @@
 import React, { useRef } from "react";
-import { Pressable, View } from "react-native";
+import { Platform, Pressable, View } from "react-native";
 import { Ellipsis } from "lucide-react-native";
 import { Bookmark } from "@/lib/api";
 import { radius, space } from "@/constants/theme";
@@ -23,9 +23,11 @@ export function BookmarkCard({ bookmark, onPress, showReadStatus = false, onActi
   const summary = bookmark.cosmicBriefSummary || bookmark.metadata?.openGraph?.description;
   const place = bookmark.collectionPath?.map(part => part.name).join(" / ") || "Inbox";
   const progress = bookmark.processingStatus === "processing" ? " · Cosmic is reading it…" : bookmark.processingStatus === "failed" ? " · Processing needs a retry" : "";
+  // VoiceOver goes by where things start, so the card starts as high as the dots beside it and is read before them.
+  const first = onActions && Platform.OS === "ios" ? { marginTop: -8, paddingTop: 8 } : undefined;
   return <View style={{ flexDirection: "row", alignItems: "flex-start", gap: space.s2, paddingVertical: space.s4, borderBottomWidth: 1, borderColor: colors.border }}>
     <Pressable {...focusEvents} accessibilityRole="button" onPress={() => onPress?.(bookmark)}
-      style={({ pressed }) => [{ flex: 1, flexDirection: "row", gap: space.s2, minHeight: TARGET, borderRadius: radius.sm, opacity: pressed ? 0.7 : 1 }, focusStyle]}>
+      style={({ pressed }) => [{ flex: 1, flexDirection: "row", gap: space.s2, minHeight: TARGET, borderRadius: radius.sm, opacity: pressed ? 0.7 : 1 }, first, focusStyle]}>
       {showReadStatus ? <View accessibilityLabel={read ? "Read" : "Unread"} style={{ width: 6, height: 6, marginTop: 11, borderRadius: radius.pill, backgroundColor: read ? "transparent" : colors.accent }} /> : null}
       <View style={{ flex: 1, gap: 6 }}>
         <Copy role="title2" lines={3}>{bookmark.title || site}</Copy>
@@ -35,6 +37,6 @@ export function BookmarkCard({ bookmark, onPress, showReadStatus = false, onActi
       </View>
     </Pressable>
     {/* Lines the dots up with the title and the page margin. The target keeps its size. */}
-    {onActions ? <IconButton style={{ marginTop: -8, marginRight: -12 }} ref={actions} icon={Ellipsis} label={`Actions for ${bookmark.title || "save"}`} onPress={() => onActions(bookmark, actions)} /> : null}
+    {onActions ? <IconButton style={{ marginTop: -8, marginRight: -12 }} ref={actions} icon={Ellipsis} label={`Actions for ${bookmark.title || (Platform.OS === "ios" ? site : "save")}`} onPress={() => onActions(bookmark, actions)} /> : null}
   </View>;
 }
