@@ -121,8 +121,8 @@ test('web classes and the guide stylesheet come from the same roles', async () =
   assert.equal(readFileSync(WEB_TYPE_OUT, 'utf8'), outputs.get(WEB_TYPE_OUT));
   assert.equal(readFileSync(GUIDE_TYPE_OUT, 'utf8'), outputs.get(GUIDE_TYPE_OUT));
   const tokens = source();
-  tokens.typography.scale.meta.size = '99px';
-  assert.match(renderTypeClasses(tokens), /\.type-meta[^}]*99px/);
+  tokens.typography.scale.meta.size = '80px';
+  assert.match(renderTypeClasses(tokens), /\.type-meta[^}]*5rem/);
   assert.doesNotMatch(outputs.get(GUIDE_TYPE_OUT), /type-(display|edition|feed-row|saving|brief)/);
   tokens.typography.scale.meta.retired = 'nothing';
   assert.throws(() => renderTypeClasses(tokens), /nothing/);

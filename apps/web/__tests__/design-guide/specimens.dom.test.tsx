@@ -10,7 +10,7 @@ import { Provider } from "react-redux";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import tailwindConfig from "../../tailwind.config";
-import { TYPE_CLASSES } from "@/lib/type-roles";
+import { TYPE_CLASSES } from "@/lib/type-roles.mjs";
 import { ToastProvider } from "@/components/ui/toast";
 import { makeStore } from "@/lib/store";
 import { SPECIMENS, type Specimen } from "./specimens";

@@ -99,8 +99,8 @@ cd cosmic-dolphin
 # Install dependencies; explicitly build/generate the API client when needed
 bun install
 
-# Optional full local Supabase for app auth/RPC (tests use a separate Postgres)
-bunx supabase@2.122.1 start
+# Start the local database and sign-in; prints a sample account
+bun run db:up
 
 # Start development (see scenarios below)
 bun run dev:fullstack
@@ -219,7 +219,10 @@ bun run apispec
 
 | Command | Description |
 |---------|-------------|
-| `bun run db:migrate` | Push migrations to the linked production Supabase project |
+| `bun run db:up` | Start the local development database and sign-in, with a sample account |
+| `bun run db:down` | Stop them and keep the data; `--delete` discards it |
+| `bun run db:reset` | Discard the development data and start again |
+| `bun run db:migrate` | Apply new migrations to the development database |
 | `bun run db:test:up` | Start the disposable local test Postgres (port 5433; own port in a worktree) |
 | `bun run db:test:reset` | Reapply all migrations to the local test database |
 | `bun run db:test:down` | Stop and discard the local test database |
@@ -287,32 +290,9 @@ cosmic-dolphin/
 │   └── mobile/.env           # EXPO_PUBLIC_API_URL and public Supabase config
 ```
 
-### Example Configurations
-
-**Shared `.env`:**
-```env
-DATABASE_URL=postgresql://postgres:postgres@localhost:54322/postgres
-SUPABASE_URL=http://localhost:54321
-SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
-```
-
-**`apps/api/.env`:**
-```env
-PORT=3000
-JWT_SECRET=your-jwt-secret
-```
-
-**`apps/web/.env.local`:**
-```env
-NEXT_PUBLIC_API_URL=http://localhost:3000
-NEXT_PUBLIC_SUPABASE_URL=http://localhost:54321
-NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
-```
-
-**`apps/worker/.env`:**
-```env
-OPENROUTER_API_KEY=your-openrouter-key
-```
+`bun run db:up` creates these files when they are missing and fills in the local database and sign-in
+values. Add your own `OPENROUTER_API_KEY` to the root `.env`; saving works without it, summaries do not.
+The common settings are listed in [.env.example](.env.example).
 
 ### Using Staging/Production APIs
 
@@ -361,17 +341,15 @@ EXPO_PUBLIC_API_URL=https://api.cosmic-dolphin.com
 
 ### Local Development
 
-Automated tests use the separate disposable Postgres described in [Testing](#-testing). They do not need the full Supabase stack. For app development requiring local Supabase auth/RPC, configure the environment for that local stack and use a CLI compatible with `supabase/config.toml`. Inventory the Docker context/resources before starting services.
-
 ```bash
-# Optional full local Supabase stack; run from the repository root.
-bunx supabase@2.122.1 start
-
-# Apply pending migrations explicitly to that local stack.
-bunx supabase@2.122.1 db push --local
+bun run db:up
 ```
 
-A local reset discards development data. For automated tests, use the documented `db:test:reset` flow with explicit local environment values instead.
+This starts Postgres and Supabase Auth in containers for this checkout, applies the migrations and adds
+a sample account. No Supabase account or project is needed; only production uses one. See
+[the development database](docs/agents/worktrees.md#development-database-and-sign-in).
+
+Tests use another, disposable Postgres, described in [Testing](#-testing).
 
 ### Migrations
 
@@ -381,7 +359,7 @@ Migrations are in `supabase/migrations/`. Update the Kysely schema, repositories
 bunx supabase@2.122.1 migration new my_migration_name
 ```
 
-Production migration application belongs to the authorized backend workflow and its tested CLI pin. Do not infer a local target from plain `db push`: CLI versions changed its defaults. See the [release runbook](docs/runbooks/backend-and-testflight-release.md) before a CLI upgrade or production migration.
+Apply it locally with `bun run db:migrate`. Production migration application belongs to the authorized backend workflow and its tested CLI pin. Do not infer a local target from plain `db push`: CLI versions changed its defaults. See the [release runbook](docs/runbooks/backend-and-testflight-release.md) before a CLI upgrade or production migration.
 
 ---
 
@@ -419,7 +397,7 @@ GitHub Actions handles deployment with path-based filtering:
 | `deploy-web.yml` | `apps/web/**`, `packages/api-client/**` | Web app |
 | `deploy-mobile.yml` | Mobile/client/contract paths; manual `destination` input | Nothing on push, only mobile checks. Builds are [local](docs/runbooks/backend-and-testflight-release.md#build-ios-locally-and-submit-it-once); EAS cloud builds start only by hand |
 
-The workflow files are the source of truth for complete path filters. PR quality/accessibility checks are separate from deployment and can pass without exercising migrations or Docker image builds.
+The workflow files are the source of truth for complete path filters. A pull request that touches the backend runs `backend-tests.yml`: migrations on a disposable database, then every backend suite. Its "Backend gate" check is required to merge into `main`; other pull requests pass it at once. The backend deploy runs the same file again. Neither builds the backend Docker images before a merge.
 
 Follow the [backend and TestFlight release runbook](docs/runbooks/backend-and-testflight-release.md). It covers fresh generated inputs, serial local tests, image workspaces, the compatible migration CLI, exact-head release evidence and Apple processing/group assignment. A green scheduling job is not TestFlight availability.
 
@@ -459,7 +437,7 @@ commands and safety details.
 |-------|----------|
 | Port already in use | Check for running processes: `lsof -i :3000` |
 | API client outdated | Regenerate: `bun run apispec` |
-| Database connection failed | Check the configured SQL/Supabase endpoints and the appropriate local stack; tests use `bun run db:test:up` |
+| Database connection failed | Start it with `bun run db:up`; tests use `bun run db:test:up` |
 | Build fails | Clean and rebuild: `bun run clean && bun run build` |
 | Type errors after API change | Regenerate client and fix imports |
 

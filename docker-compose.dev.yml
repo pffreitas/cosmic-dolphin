@@ -1,0 +1,88 @@
+# Local development database and sign-in. No Supabase account or project.
+#
+# Start it with `bun run db:up`, which also passes the ports and keys, applies the
+# migrations and adds a sample account. See docs/agents/worktrees.md.
+#
+# It runs the same Postgres image as docker-compose.test.yml, but separately: the
+# data here is kept between runs, and tests truncate every table in theirs.
+services:
+  db:
+    image: supabase/postgres:15.19.0.004
+    environment:
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "127.0.0.1:${DEV_DB_PORT:?run bun run db:up}:5432"
+    # The image listens on its own localhost only, so a published port needs this.
+    command: postgres -c listen_addresses=*
+    volumes:
+      - data:/var/lib/postgresql/data
+    configs:
+      - source: roles
+        target: /docker-entrypoint-initdb.d/init-scripts/99-roles.sql
+    healthcheck:
+      # Over TCP: the server that runs the init scripts listens on a socket only.
+      test: ["CMD-SHELL", "pg_isready -U postgres -h 127.0.0.1"]
+      interval: 1s
+      timeout: 5s
+      retries: 120
+
+  # Supabase Auth, the server that production sign-in uses.
+  auth:
+    image: supabase/gotrue:v2.200.0
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      GOTRUE_API_HOST: 0.0.0.0
+      GOTRUE_API_PORT: 9999
+      API_EXTERNAL_URL: http://127.0.0.1:${DEV_AUTH_PORT}/auth/v1
+      GOTRUE_DB_DRIVER: postgres
+      GOTRUE_DB_DATABASE_URL: postgres://supabase_auth_admin:postgres@db:5432/postgres
+      GOTRUE_SITE_URL: http://localhost:${DEV_WEB_PORT}
+      GOTRUE_URI_ALLOW_LIST: http://localhost:*/**
+      GOTRUE_CORS_ALLOWED_HEADERS: apikey
+      GOTRUE_JWT_SECRET: ${DEV_JWT_SECRET}
+      GOTRUE_JWT_AUD: authenticated
+      GOTRUE_JWT_DEFAULT_GROUP_NAME: authenticated
+      GOTRUE_JWT_ADMIN_ROLES: service_role
+      GOTRUE_JWT_EXP: 3600
+      GOTRUE_EXTERNAL_EMAIL_ENABLED: "true"
+      # No mail is sent, so a new account works at once.
+      GOTRUE_MAILER_AUTOCONFIRM: "true"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:9999/health"]
+      interval: 1s
+      timeout: 5s
+      retries: 60
+
+  # Supabase clients call /auth/v1, as on the hosted service. Auth serves at /.
+  gateway:
+    image: nginx:1.29-alpine
+    depends_on:
+      auth: { condition: service_healthy }
+    ports:
+      - "127.0.0.1:${DEV_AUTH_PORT}:80"
+    configs:
+      - source: gateway
+        target: /etc/nginx/conf.d/default.conf
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1/auth/v1/health"]
+      interval: 1s
+      timeout: 5s
+      retries: 30
+
+configs:
+  roles:
+    content: ALTER ROLE supabase_auth_admin WITH PASSWORD 'postgres';
+  gateway:
+    content: |
+      server {
+        listen 80;
+        access_log off;
+        location /auth/v1/ {
+          proxy_pass http://auth:9999/;
+          proxy_set_header Host $$http_host;
+        }
+      }
+
+volumes:
+  data:
