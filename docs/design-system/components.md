@@ -170,7 +170,9 @@ gap 16; max-height 90dvh with internal vertical scroll. Below 640: full-width bo
 corners lg. From 640: centered panel, md radius, default max-width 520; editor callers use 720.
 Close: 32px visual button, top/right 16, 16px X. Title serif 20px/600 at 1.3; description sans
 13.5px/1.55 secondary. Footer stacks in reverse below 640 and aligns right in a row above.
-Focus trap, labelled title, Escape/outside dismissal and focus restoration come from Radix.
+Focus trap, labelled title and Escape/outside dismissal come from Radix. On close, `ui/dialog.tsx`
+returns focus to the control that opened it, or to the menu button when a menu item did. Do not put
+`autoFocus` on a field inside: the dialog focuses its first field, and `autoFocus` hides the opener.
 
 Generic Sheet is a separate side-based primitive, not the responsive Dialog: top/bottom/left/right,
 24px padding; side sheets default to 75vw, max 384px from 640. Open duration 300ms, close 200ms

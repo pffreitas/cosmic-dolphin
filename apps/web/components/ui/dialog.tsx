@@ -43,51 +43,74 @@ const DialogOverlay = React.forwardRef<
 ));
 DialogOverlay.displayName = DialogPrimitive.Overlay.displayName;
 
+/** What the reader was on: a control, or for a menu's item the button that opened the menu. */
+function currentControl(): HTMLElement | null {
+  const active = document.activeElement as HTMLElement | null;
+  const menu = active?.closest("[role=menu]")?.getAttribute("aria-labelledby");
+  return menu ? document.getElementById(menu) : active;
+}
+
 const DialogContent = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content>
->(({ className, children, ...props }, ref) => (
-  <DialogPortal>
-    <DialogOverlay />
-    <DialogPrimitive.Content
-      ref={ref}
-      className={cn(
-        "fixed z-50 grid gap-4 border border-line bg-bg-panel p-6 text-fg",
-        "shadow-[var(--cd-shadow-dialog)]",
-        "duration-cd ease-cd",
-        "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
-        // Bottom sheet below 640px: full width, top corners only.
-        "inset-x-0 bottom-0 w-full max-h-[90dvh] overflow-y-auto rounded-t-lg",
-        "max-sm:max-w-none",
-        "data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom",
-        // Centred panel from 640px up. Confirmations cap at 520px; editors
-        // pass `sm:max-w-[720px]`. The cap is unprefixed so a caller's own
-        // `max-w-*` merges it away cleanly.
-        "max-w-[520px]",
-        "sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2",
-        "sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-md",
-        "sm:data-[state=closed]:slide-out-to-top-[48%] sm:data-[state=open]:slide-in-from-top-[48%]",
-        "sm:data-[state=closed]:zoom-out-95 sm:data-[state=open]:zoom-in-95",
-        "motion-reduce:animate-none",
-        className,
-      )}
-      {...props}
-    >
-      {children}
-      <DialogPrimitive.Close
+>(({ className, children, onOpenAutoFocus, onCloseAutoFocus, ...props }, ref) => {
+  // Radix returns focus to its own trigger only, and most dialogs are opened
+  // from state. Without this the keyboard lands back at the top of the page.
+  const opener = React.useRef<HTMLElement | null>(null);
+
+  return (
+    <DialogPortal>
+      <DialogOverlay />
+      <DialogPrimitive.Content
+        ref={ref}
+        onOpenAutoFocus={(event) => {
+          opener.current = currentControl();
+          onOpenAutoFocus?.(event);
+        }}
+        onCloseAutoFocus={(event) => {
+          onCloseAutoFocus?.(event);
+          if (event.defaultPrevented || !opener.current?.isConnected) return;
+          event.preventDefault();
+          opener.current.focus();
+        }}
         className={cn(
-          "absolute right-4 top-4 grid size-8 place-items-center rounded-sm",
-          "text-fg-tertiary transition-colors hover:bg-bg-inset hover:text-fg",
-          "disabled:pointer-events-none",
-          focusRing,
+          "fixed z-50 grid gap-4 border border-line bg-bg-panel p-6 text-fg",
+          "shadow-[var(--cd-shadow-dialog)]",
+          "duration-cd ease-cd",
+          "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
+          // Bottom sheet below 640px: full width, top corners only.
+          "inset-x-0 bottom-0 w-full max-h-[90dvh] overflow-y-auto rounded-t-lg",
+          "max-sm:max-w-none",
+          "data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom",
+          // Centred panel from 640px up. Confirmations cap at 520px; editors
+          // pass `sm:max-w-[720px]`. The cap is unprefixed so a caller's own
+          // `max-w-*` merges it away cleanly.
+          "max-w-[520px]",
+          "sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2",
+          "sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-md",
+          "sm:data-[state=closed]:slide-out-to-top-[48%] sm:data-[state=open]:slide-in-from-top-[48%]",
+          "sm:data-[state=closed]:zoom-out-95 sm:data-[state=open]:zoom-in-95",
+          "motion-reduce:animate-none",
+          className,
         )}
+        {...props}
       >
-        <X aria-hidden="true" className="size-4 [stroke-width:1.7]" />
-        <span className="sr-only">Close</span>
-      </DialogPrimitive.Close>
-    </DialogPrimitive.Content>
-  </DialogPortal>
-));
+        {children}
+        <DialogPrimitive.Close
+          className={cn(
+            "touch-target absolute right-4 top-4 grid size-8 place-items-center rounded-sm",
+            "text-fg-tertiary transition-colors hover:bg-bg-inset hover:text-fg",
+            "disabled:pointer-events-none",
+            focusRing,
+          )}
+        >
+          <X aria-hidden="true" className="size-4 [stroke-width:1.7]" />
+          <span className="sr-only">Close</span>
+        </DialogPrimitive.Close>
+      </DialogPrimitive.Content>
+    </DialogPortal>
+  );
+});
 DialogContent.displayName = DialogPrimitive.Content.displayName;
 
 const DialogHeader = ({

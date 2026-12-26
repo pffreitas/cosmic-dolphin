@@ -7,7 +7,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { EmptyState } from "@/components/ui/empty-state";
 import { LibraryRow } from "@/components/bookmark/library-row";
 import { focusRing } from "@/components/ui/focus-ring";
-import { touchTarget } from "@/components/ui/touch-target";
+import { touchTarget } from "@/lib/touch-target";
 import type { LibraryItem } from "@/components/bookmark/library/row-data";
 
 import {

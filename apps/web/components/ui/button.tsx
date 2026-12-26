@@ -5,7 +5,7 @@ import { Loader2 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { focusRing } from "./focus-ring";
-import { touchTarget } from "./touch-target";
+import { touchTarget } from "@/lib/touch-target";
 
 /**
  * Signal button — see docs/design-system/components.md#button.

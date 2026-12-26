@@ -475,8 +475,9 @@ export function BookmarkDetail({
             {owner ? (
             // `-mr-2` hangs the ghost buttons' padding past the edge so the
             // glyphs, not the hit areas, line up with it — the action row's
-            // `-ml-2` on the other side, for the same reason.
-            <div className="-mr-2 ml-auto flex items-center gap-0.5">
+            // `-ml-2` on the other side, for the same reason. On a touch
+            // screen both are 44px wide, so neither takes the other's touch.
+            <div className="-mr-2 ml-auto [@media(pointer:coarse)]:-mr-3 [@media(pointer:coarse)]:[&>button]:min-w-11 flex items-center gap-0.5">
               {/* Icon-only below 640px, where its label is what pushes the
                   row onto a second line. The name stays for screen readers. */}
               <Button

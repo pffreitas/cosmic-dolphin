@@ -57,7 +57,8 @@ export function DeleteSavesDialog({
           <Button size="sm" onClick={onClose}>
             Cancel
           </Button>
-          <Button size="sm" variant="dangerSolid" onClick={onDelete}>
+          {/* Still on screen while it fades out: a second press must not delete again. */}
+          <Button size="sm" variant="dangerSolid" onClick={() => titles && onDelete()}>
             Delete
           </Button>
         </DialogFooter>

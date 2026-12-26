@@ -6,7 +6,7 @@ import { Check } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { focusRing } from "@/components/ui/focus-ring";
-import { touchTarget } from "@/components/ui/touch-target";
+import { touchTarget } from "@/lib/touch-target";
 
 export interface CheckboxProps
   extends React.ComponentPropsWithoutRef<typeof CheckboxPrimitive.Root> {

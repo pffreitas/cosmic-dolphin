@@ -691,7 +691,6 @@ export function LibraryView({
             </DialogDescription>
           </DialogHeader>
           <Input
-            autoFocus
             value={tagDraft}
             placeholder="typography"
             aria-label="Tag"

@@ -172,7 +172,7 @@
 }
 
 @layer components {
-  /* 44px for a finger. See components/ui/touch-target.ts. */
+  /* 44px for a finger. See lib/touch-target.ts. */
   @media (pointer: coarse) {
     .touch-target::after {
       content: "";
