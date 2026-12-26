@@ -9,6 +9,15 @@ const serifCuts = serifInstances.instances.map((instance) => instance.opticalSiz
 /** Inter, by weight. Each weight is a font file of its own. */
 export const sansFont = (weight: 400 | 500 | 600 = 400) =>
   weight === 600 ? "InterSemibold" : weight === 500 ? "InterMedium" : "Inter";
+/**
+ * Android cuts the tails off a last line of serif set tighter than the font.
+ * The room is taken back as margin, so nothing moves.
+ */
+export function tailRoom(size: number, line: number, scale = 1): TextStyle {
+  if (Platform.OS !== "android" || line >= size * 1.24) return {};
+  const tail = Math.ceil(size * 0.08 * scale);
+  return { paddingBottom: tail, marginBottom: -tail };
+}
 /** A role from the type scale, as a React Native style. */
 export function textStyle(role: TypeRole): TextStyle {
   const { family, fontWeight, ...style } = type[role];
@@ -24,6 +33,9 @@ export function textStyle(role: TypeRole): TextStyle {
   );
   return {
     ...style,
+    ...(family === "serif" ? tailRoom(style.fontSize, style.lineHeight, fontScale) : {}),
+    // Android draws a section heading's tails too low for a box as tight as its letters.
+    ...(Platform.OS === "android" && role === "section" ? { lineHeight: 17 } : {}),
     includeFontPadding: false,
     // iOS scales size and line height by itself, but tracking stays in points.
     ...("letterSpacing" in style && Platform.OS === "ios"

@@ -1,5 +1,5 @@
 import React, { useCallback, useContext, useEffect, useRef, useState } from "react";
-import { AccessibilityInfo, findNodeHandle, Keyboard, Modal, Pressable, View } from "react-native";
+import { AccessibilityInfo, findNodeHandle, Keyboard, Modal, Platform, Pressable, View } from "react-native";
 import { BlurView } from "expo-blur";
 import { Menu } from "lucide-react-native";
 import Animated, { Easing, ReduceMotion, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
@@ -14,6 +14,7 @@ import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { NavigationMark } from "@/components/BrandMark";
 import { MobileAPI } from "@/lib/mobile-api";
 import { HomeSidebar } from "./Sidebar";
+import { useKeyboardOpen } from "@/components/ui/theme";
 import { useTheme } from "@/hooks/useTheme";
 
 type Props = { counts?: BookmarkLibraryCounts | null; homeActive?: boolean; /** On Home, choosing Home again goes to the top. */ onHome?: () => void; /** Distance from the parent's bottom edge, where the parent already clears the OS insets. */ bottom?: number };
@@ -42,6 +43,9 @@ function NavigationControl({ counts, homeActive = true, onHome, bottom }: Props)
     opacity: homeProgress.value,
   }));
   const [menu, setMenu] = useState(false);
+  // Android's screens shrink to sit above the keyboard, which would bring the button up over the field in use.
+  // A screen that sets `bottom` has already made a place for it.
+  const typing = useKeyboardOpen() && Platform.OS === "android" && bottom === undefined;
   const [loadedCounts, setLoadedCounts] = useState<BookmarkLibraryCounts | null>(null);
   useFocusEffect(useCallback(() => () => setMenu(false), []));
   useEffect(() => {
@@ -75,7 +79,7 @@ function NavigationControl({ counts, homeActive = true, onHome, bottom }: Props)
     else router.push(href);
   };
   return <>
-    <View style={[{ position: "absolute", left: insets.left + space.s4, bottom: bottom ?? insets.bottom + space.s4, zIndex: 40, borderRadius: radius.pill, boxShadow: effects[scheme].shadowFloatingNav }, ring, { outlineColor: colors.focus }]}>
+    {typing ? null : <View style={[{ position: "absolute", left: insets.left + space.s4, bottom: bottom ?? insets.bottom + space.s4, zIndex: 40, borderRadius: radius.pill, boxShadow: effects[scheme].shadowFloatingNav }, ring, { outlineColor: colors.focus }]}>
       <BlurView intensity={20} tint={scheme === "dark" ? "dark" : "light"} style={{ borderRadius: radius.pill, overflow: "hidden" }}>
         <View style={{ flexDirection: "row", alignItems: "center", backgroundColor: colors.navSurface }}>
           <Pressable ref={navButton} {...navFocusEvents} accessibilityRole="button" accessibilityLabel="Open navigation" accessibilityState={{ expanded: menu }}
@@ -95,7 +99,7 @@ function NavigationControl({ counts, homeActive = true, onHome, bottom }: Props)
           ) : null}
         </View>
       </BlurView>
-    </View>
+    </View>}
     <Modal visible={menu} transparent animationType="none" onRequestClose={closeMenu}>
       <View style={{ flex: 1, flexDirection: "row" }}>
         <Pressable accessibilityLabel="Close navigation" onPress={closeMenu} style={{ position: "absolute", width: "100%", height: "100%", backgroundColor: colors.overlay }} />

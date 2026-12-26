@@ -134,6 +134,7 @@ import { space } from "@/constants/theme";
 <li>The star field is the header and only the header. It is dark in both themes, and controls on it get their colours from the header theme by themselves.</li>
 <li>There is no tab bar. The floating button opens the navigation. End every scroll view with <code>NAV_CLEARANCE</code> (112), so it never covers the last row.</li>
 <li>Respect safe areas on all four sides, including landscape.</li>
+<li>On Android the window reaches behind the keyboard. The root layout and <code>Sheet</code> make room for it, and the floating button leaves until it closes, so a screen adds no <code>KeyboardAvoidingView</code> of its own for Android.</li>
 <li>The swipe back works on every pushed screen. Never put a sideways gesture on the left edge.</li>
 <li>Side margins are <code>GUTTER</code> (16pt).</li>
 </ul>

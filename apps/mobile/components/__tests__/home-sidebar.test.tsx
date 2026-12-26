@@ -1,4 +1,6 @@
 import React from "react";
+import { Platform, StatusBar, StyleSheet } from "react-native";
+import { colors } from "@/constants/theme";
 import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
 import type { Collection } from "@cosmic-dolphin/api-client";
 import { SafeAreaProvider } from "react-native-safe-area-context";
@@ -147,4 +149,13 @@ it("retries a failed collection load without inventing an empty collection state
   fireEvent.press(await ui.findByRole("button", { name: "Try again" }));
   expect(await ui.findByRole("button", { name: "Design" })).toBeTruthy();
   expect(ui.queryByText("Collections couldn’t load.")).toBeNull();
+});
+
+it("keeps the night sky behind Android's status bar, whose icons stay white", () => {
+  jest.replaceProperty(Platform, "OS", "android");
+  const push = jest.spyOn(StatusBar, "pushStackEntry");
+  const ui = render(<HomeSidebar {...props} />, { wrapper });
+  expect(StyleSheet.flatten(ui.getByTestId("drawer-status-sky", { includeHiddenElements: true }).props.style)).toMatchObject({ height: 62, backgroundColor: colors.light.skyBg });
+  expect(push).not.toHaveBeenCalled();
+  jest.restoreAllMocks();
 });
