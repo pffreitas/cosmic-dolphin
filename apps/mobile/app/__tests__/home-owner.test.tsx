@@ -116,7 +116,7 @@ it("ignores held old-owner action and Move-list completions without changing B o
   }), { preconnect: originalFetch.preconnect });
   // The real owner-bound controller keeps the optimistic write through navigation.
   fireEvent.press(within(screen.getByTestId("feed-card-a")).getByRole("button", { name: "More actions for Article a" }));
-  menu.choose("Mark done");
+  menu.choose("Mark as read");
   await waitFor(() => expect(finishRead).toBeDefined());
   fireEvent.press(screen.getByRole("button", { name: "Undo" }));
   // Undo is queued behind the acknowledged owner write, not rebound to B.
@@ -131,7 +131,7 @@ it("ignores held old-owner action and Move-list completions without changing B o
   });
   expect(screen.queryByText("Private A collection")).toBeNull();
   expect(screen.queryByText("Article a")).toBeNull();
-  expect(screen.queryByText("Marked done")).toBeNull();
+  expect(screen.queryByText("Marked as read")).toBeNull();
   expect(screen.getByText("Article b")).toBeTruthy();
   expect(writes).toEqual(["Bearer fixture-a"]);
 });
@@ -165,7 +165,7 @@ it("fences an acknowledged last-card refill at A to B through the real API and a
   await screen.findByText("Article b");
   await act(async () => finishRefill(response({ items: [{ type: "own_save", bookmark: bookmark("a-refill", "a", "Private A") }] })));
   expect(screen.queryByText("Article a-refill")).toBeNull();
-  expect(screen.queryByText("Marked done")).toBeNull();
+  expect(screen.queryByText("Marked as read")).toBeNull();
   expect(screen.getByText("Article b")).toBeTruthy();
   expect(refillCount).toBe(1);
 });
