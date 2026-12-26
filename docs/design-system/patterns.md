@@ -142,6 +142,13 @@ dot shows at rest, the box on row hover or keyboard focus, and every box shows w
 selected. From 1340px the gutter hangs into the page margin, so row titles align with the page title
 above them. Below that the margin is narrower than the 52px gutter, so it stays inside the page.
 
+A selected row sits on `--cd-accent-soft`, where `--cd-border` has no contrast. The row sets
+`--cd-border` to `--cd-border-strong`, so its tags keep their outline.
+
+**The selection bar** floats 16px above the foot of the content area, centred on it, and never covers
+the sidebar. Every action keeps its words. The icons show only where the content area is at least
+860px wide. The last row can always scroll clear of the bar.
+
 **Don't:** auto-move a row the user has manually filed. Hide the chronological order behind the
 tree. Use a badge for unread.
 

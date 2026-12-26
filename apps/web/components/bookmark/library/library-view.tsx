@@ -89,6 +89,13 @@ const DRAG_MIME = "application/x-cosmic-bookmarks";
  */
 const HANGING_GUTTER = "min-[1340px]:-ml-[52px]";
 
+/**
+ * On the accent tint the ordinary hairline has no contrast, so a tag loses its
+ * outline. Inside a selected row every hairline uses the stronger line.
+ */
+const SELECTED_ROW =
+  "bg-accent-soft hover:bg-accent-soft [--cd-border:var(--cd-border-strong)]";
+
 export interface LibraryViewProps {
   view: LibraryViewParams;
   items: LibraryItem[];
@@ -594,7 +601,7 @@ export function LibraryView({
                   <LibraryRow
                     className={cn(
                       "border-b-0 pl-1",
-                      selected.has(item.id) && "bg-accent-soft hover:bg-accent-soft",
+                      selected.has(item.id) && SELECTED_ROW,
                     )}
                     leading={
                       <SelectionToggle
@@ -648,6 +655,11 @@ export function LibraryView({
           </>
         )}
       </section>
+
+      {/* On a phone the bar takes three lines, more than the page's own foot. */}
+      {selectedItems.length > 0 ? (
+        <div aria-hidden="true" className="h-12 sm:hidden" />
+      ) : null}
 
       {selectedItems.length > 0 ? (
         <BulkBar
@@ -851,10 +863,17 @@ function RowActions({
   );
 }
 
+/** Shown where the content area fits the whole bar on one line with icons. */
+const BULK_ICON = "hidden [@container(min-width:860px)]:block";
+
 /**
  * The bulk bar. Sticky at the foot of the viewport while a selection stands,
  * because scrolling to find the thing you selected should not lose the actions
  * that apply to it.
+ *
+ * It is centred on the content, so from 1024px it starts after the 256px
+ * sidebar. When the content is too narrow for one line with icons, the icons go
+ * and the words stay.
  */
 function BulkBar({
   count,
@@ -881,77 +900,77 @@ function BulkBar({
     <div
       role="region"
       aria-label="Selection actions"
-      className={cn(
-        "pointer-events-none fixed inset-x-0 bottom-0 z-50 flex justify-center p-4",
-      )}
+      className="pointer-events-none fixed inset-x-0 bottom-0 z-50 [container-type:inline-size] lg:left-64"
     >
-      <div
-        className={cn(
-          "pointer-events-auto flex flex-wrap items-center gap-2",
-          "rounded-lg border border-line bg-bg-panel px-3 py-2",
-          "shadow-[var(--cd-shadow-popover)]",
-        )}
-      >
-        <span className="px-1 font-sans text-[12.5px] font-medium leading-none text-fg">
-          {countLabel(count)} selected
-        </span>
+      <div className="flex justify-center p-4">
+        <div
+          className={cn(
+            "pointer-events-auto flex flex-wrap items-center gap-2",
+            "rounded-lg border border-line bg-bg-panel px-3 py-2",
+            "shadow-[var(--cd-shadow-popover)]",
+          )}
+        >
+          <span className="px-1 font-sans text-[12.5px] font-medium leading-none text-fg">
+            {countLabel(count)} selected
+          </span>
 
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button size="sm" icon={<Inbox aria-hidden="true" />}>
-              Move to
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="start">
-            <DropdownMenuItem onSelect={() => onRefile(null)}>
-              Inbox
-            </DropdownMenuItem>
-            {collections.map((collection) => (
-              <DropdownMenuItem
-                key={collection.id}
-                onSelect={() => onRefile(collection.id)}
-              >
-                <span className={collection.depth > 0 ? "pl-3" : undefined}>
-                  {collection.name}
-                </span>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button size="sm" icon={<Inbox aria-hidden="true" className={BULK_ICON} />}>
+                Move to
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start">
+              <DropdownMenuItem onSelect={() => onRefile(null)}>
+                Inbox
               </DropdownMenuItem>
-            ))}
-          </DropdownMenuContent>
-        </DropdownMenu>
+              {collections.map((collection) => (
+                <DropdownMenuItem
+                  key={collection.id}
+                  onSelect={() => onRefile(collection.id)}
+                >
+                  <span className={collection.depth > 0 ? "pl-3" : undefined}>
+                    {collection.name}
+                  </span>
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
 
-        <Button size="sm" onClick={() => onSetRead(true)}>
-          Mark read
-        </Button>
-        <Button size="sm" onClick={() => onSetRead(false)}>
-          Mark unread
-        </Button>
-        <Button size="sm" icon={<TagIcon aria-hidden="true" />} onClick={onAddTag}>
-          Add tag
-        </Button>
-        <Button
-          size="sm"
-          icon={
-            inArchive ? (
-              <ArchiveRestore aria-hidden="true" />
-            ) : (
-              <Archive aria-hidden="true" />
-            )
-          }
-          onClick={onArchive}
-        >
-          {inArchive ? "Restore" : "Archive"}
-        </Button>
-        <Button
-          size="sm"
-          variant="danger"
-          icon={<Trash2 aria-hidden="true" />}
-          onClick={onDelete}
-        >
-          Delete
-        </Button>
-        <Button size="sm" variant="ghost" onClick={onClear}>
-          Clear
-        </Button>
+          <Button size="sm" onClick={() => onSetRead(true)}>
+            Mark read
+          </Button>
+          <Button size="sm" onClick={() => onSetRead(false)}>
+            Mark unread
+          </Button>
+          <Button size="sm" icon={<TagIcon aria-hidden="true" className={BULK_ICON} />} onClick={onAddTag}>
+            Add tag
+          </Button>
+          <Button
+            size="sm"
+            icon={
+              inArchive ? (
+                <ArchiveRestore aria-hidden="true" className={BULK_ICON} />
+              ) : (
+                <Archive aria-hidden="true" className={BULK_ICON} />
+              )
+            }
+            onClick={onArchive}
+          >
+            {inArchive ? "Restore" : "Archive"}
+          </Button>
+          <Button
+            size="sm"
+            variant="danger"
+            icon={<Trash2 aria-hidden="true" className={BULK_ICON} />}
+            onClick={onDelete}
+          >
+            Delete
+          </Button>
+          <Button size="sm" variant="ghost" onClick={onClear}>
+            Clear
+          </Button>
+        </div>
       </div>
     </div>
   );
