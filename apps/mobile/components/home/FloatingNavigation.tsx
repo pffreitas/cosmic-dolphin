@@ -102,7 +102,8 @@ function NavigationControl({ counts, homeActive = true, onHome, bottom }: Props)
     </View>}
     <Modal visible={menu} transparent animationType="none" onRequestClose={closeMenu}>
       <View style={{ flex: 1, flexDirection: "row" }}>
-        <Pressable accessibilityLabel="Close navigation" onPress={closeMenu} style={{ position: "absolute", width: "100%", height: "100%", backgroundColor: colors.overlay }} />
+        {/* The scrim is for a finger. VoiceOver has the drawer's own Close button, so it is told of one. */}
+        <Pressable accessible={Platform.OS !== "ios"} accessibilityLabel="Close navigation" onPress={closeMenu} style={{ position: "absolute", width: "100%", height: "100%", backgroundColor: colors.overlay }} />
         {menu ? <HomeSidebar homeActive={homeActive} counts={counts ?? fixture?.counts ?? loadedCounts} reducedMotion={reducedMotion} onClose={closeMenu} onDestination={go}
           onLibrary={query => { setMenu(false); router.push({ pathname: "/library", params: query }); }} /> : null}
       </View>

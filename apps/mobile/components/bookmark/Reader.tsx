@@ -12,7 +12,7 @@ import type { BookmarkContent } from "@cosmic-dolphin/api-client";
 import { radius, type, type TypeRole } from "@/constants/theme";
 import { sansFont, textStyle, useTheme } from "@/components/ui/theme";
 import { READING_SIZE } from "@/lib/reading-size";
-import { monoFont, serifFont } from "@/constants/fonts";
+import { monoFont, serifFont, wholeLines } from "@/constants/fonts";
 
 const READER_LINE = type.reader.lineHeight / type.reader.fontSize;
 
@@ -25,6 +25,7 @@ export function readerText(size: number, italic = false): TextStyle {
     fontSize: size,
     lineHeight: size * (italic ? type.quote.lineHeight / type.quote.fontSize : READER_LINE),
     includeFontPadding: false,
+    ...wholeLines,
   };
 }
 /** A role, grown with the article. `leading` is the line at the default size. */
@@ -32,7 +33,7 @@ function grownText(role: TypeRole, size: number, leading?: number): TextStyle {
   const style = textStyle(role);
   const grown = size / READING_SIZE.default;
   // cd-type-allow: reader zoom, from the role's own size
-  return { ...style, fontSize: style.fontSize! * grown, lineHeight: (leading ?? style.lineHeight!) * grown };
+  return { ...style, ...wholeLines, fontSize: style.fontSize! * grown, lineHeight: (leading ?? style.lineHeight!) * grown };
 }
 function headingText(role: "page" | "title2", size: number): TextStyle {
   const style = grownText(role, size);
