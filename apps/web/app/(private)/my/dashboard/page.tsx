@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { FeedScope } from "@cosmic-dolphin/api-client";
 
@@ -21,6 +22,7 @@ import { createClient } from "@/utils/supabase/server";
  * the page still screenshots perfectly.
  */
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = { title: "Home" };
 
 export default async function HomePage() {
   const supabase = await createClient();

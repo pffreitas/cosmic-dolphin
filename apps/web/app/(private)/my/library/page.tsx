@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import { BookmarksAPI, CollectionsAPI } from "@/lib/api/bookmarks";
@@ -24,6 +25,7 @@ import { toLibraryItem } from "@/components/bookmark/library/row-data";
  * refresh and can be sent to someone.
  */
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = { title: "Library" };
 
 type SearchParams = {
   collection_id?: string;

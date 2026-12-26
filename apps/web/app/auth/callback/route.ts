@@ -2,16 +2,19 @@ import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 
+import { RETURN_COOKIE, safeReturnPath, SIGNED_IN_HOME } from "@/lib/auth-return";
+
 export async function GET(request: Request) {
   const requestUrl = new URL(request.url);
   const code = requestUrl.searchParams.get("code");
   const origin = process.env.NEXT_PUBLIC_BASE_URL || requestUrl.origin;
-  const redirectTo = requestUrl.searchParams.get("redirect_to")?.toString();
-  const destination = redirectTo ? `${origin}${redirectTo}` : `${origin}`;
+  const redirectTo = safeReturnPath(requestUrl.searchParams.get("redirect_to"));
 
   if (code) {
     const cookieStore = await cookies();
-    const response = NextResponse.redirect(destination);
+    const returnTo = redirectTo ?? safeReturnPath(cookieStore.get(RETURN_COOKIE)?.value);
+    const response = NextResponse.redirect(`${origin}${returnTo ?? SIGNED_IN_HOME}`);
+    response.cookies.delete(RETURN_COOKIE);
 
     const supabase = createServerClient(
       process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -47,5 +50,5 @@ export async function GET(request: Request) {
     return response;
   }
 
-  return NextResponse.redirect(destination);
+  return NextResponse.redirect(`${origin}${redirectTo ?? ""}`);
 }

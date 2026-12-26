@@ -1,9 +1,13 @@
+import type { Metadata } from "next";
+
 import { Brandmark } from "@/components/brand/logo";
 import { resetPasswordAction } from "@/app/actions";
 import { FormMessage, Message } from "@/components/form-message";
 import { AuthField, AuthShell } from "@/app/(auth-pages)/auth-shell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+
+export const metadata: Metadata = { title: "Set a new password" };
 
 /**
  * Set a new password.

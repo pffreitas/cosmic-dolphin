@@ -1,6 +1,14 @@
 import { createServerClient } from "@supabase/ssr";
 import { type NextRequest, NextResponse } from "next/server";
 
+import {
+  needsAccount,
+  RETURN_COOKIE,
+  RETURN_COOKIE_SECONDS,
+  safeReturnPath,
+  SIGNED_IN_HOME,
+} from "@/lib/auth-return";
+
 export const updateSession = async (request: NextRequest) => {
   // This `try/catch` block is only here for the interactive tutorial.
   // Feel free to remove once you have Supabase connected.
@@ -39,13 +47,46 @@ export const updateSession = async (request: NextRequest) => {
     // https://supabase.com/docs/guides/auth/server-side/nextjs
     const user = await supabase.auth.getUser();
 
-    // protected routes
-    if (request.nextUrl.pathname.startsWith("/protected") && user.error) {
-      return NextResponse.redirect(new URL("/sign-in", request.url));
+    const { pathname, search, searchParams } = request.nextUrl;
+    // A failed request to the auth server is not a signed-out reader.
+    const status = user.error?.status ?? 0;
+    const signedOut =
+      !user.data.user &&
+      (!user.error || user.error.name === "AuthSessionMissingError" ||
+        (status >= 400 && status < 500 && status !== 429));
+
+    // Rotated session cookies live on `response`; a redirect has to carry them
+    // or the next request arrives with a token that has already been spent.
+    const redirectTo = (path: string) => {
+      const redirect = NextResponse.redirect(new URL(path, request.url));
+      response.cookies.getAll().forEach((cookie) => redirect.cookies.set(cookie));
+      return redirect;
+    };
+
+    if (pathname.startsWith("/protected") && user.error) {
+      return redirectTo("/sign-in");
     }
 
-    if (request.nextUrl.pathname === "/" && !user.error) {
-      return NextResponse.redirect(new URL("/my/dashboard", request.url));
+    if (needsAccount(pathname) && signedOut) {
+      return redirectTo(`/sign-in?redirect_to=${encodeURIComponent(pathname + search)}`);
+    }
+
+    if (pathname === "/" && !user.error) {
+      return redirectTo(SIGNED_IN_HOME);
+    }
+
+    const returnTo =
+      pathname === "/sign-in" || pathname === "/sign-up"
+        ? safeReturnPath(searchParams.get("redirect_to"))
+        : undefined;
+    if (returnTo) {
+      response.cookies.set(RETURN_COOKIE, returnTo, {
+        httpOnly: true,
+        maxAge: RETURN_COOKIE_SECONDS,
+        path: "/",
+        sameSite: "lax",
+        secure: request.nextUrl.protocol === "https:",
+      });
     }
 
     return response;

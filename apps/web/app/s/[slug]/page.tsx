@@ -83,7 +83,7 @@ export async function generateMetadata({
 
   if (!bookmark) {
     return {
-      title: "Bookmark not found · Cosmic Dolphin",
+      title: "Save not found",
       robots: { index: false, follow: false },
     };
   }
@@ -100,7 +100,7 @@ export async function generateMetadata({
 
   return {
     metadataBase: new URL(siteUrl()),
-    title: `${title} · Cosmic Dolphin`,
+    title,
     description,
     alternates: { canonical: url },
     openGraph: {
