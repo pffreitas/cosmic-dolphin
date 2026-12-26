@@ -1,18 +1,16 @@
 import React, { useEffect, useState } from "react";
-import { Platform, Text, View, useWindowDimensions } from "react-native";
+import { Platform, useWindowDimensions, View } from "react-native";
 import { requireOptionalNativeModule } from "expo-modules-core";
 import * as Clipboard from "expo-clipboard";
-import { useTheme } from "@/hooks/useTheme";
-import { textStyle } from "@/constants/fonts";
 import { space } from "@/constants/theme";
-import { Button, layout } from "./ui/Signal";
-import { useWebTheme, webText } from "./web-home/theme";
-import { Action, Copy } from "./web-home/Primitives";
-export function CopiedLink({ onPaste, appearance }: { onPaste: (value: string) => void; appearance?: "web" }) {
+import { Button } from "./ui/Button";
+import { Copy } from "./ui/Copy";
+import { TARGET, useTheme } from "./ui/theme";
+
+/** Offers the link on the clipboard. Asks only whether there is one, and reads it only when you tap Paste. */
+export function CopiedLink({ onPaste }: { onPaste: (value: string) => void }) {
   const [available, setAvailable] = useState(false);
   const { colors } = useTheme();
-  const web = useWebTheme();
-  const palette = appearance === "web" ? web.colors : colors;
   const { fontScale } = useWindowDimensions();
   useEffect(() => {
     if (Platform.OS === "ios" && !Clipboard.isPasteButtonAvailable) return;
@@ -26,8 +24,12 @@ export function CopiedLink({ onPaste, appearance }: { onPaste: (value: string) =
     return () => { active = false; subscription?.remove(); };
   }, []);
   if (!available) return null;
-  return <View style={[layout.row, { flexWrap: "wrap" }]}>
-    <Text style={[appearance === "web" ? webText("bodySm") : textStyle("bodySm"), { color: palette.fgSecondary, flexShrink: 1 }]}>Paste copied link</Text>
-    {Platform.OS === "ios" ? <Clipboard.ClipboardPasteButton accessibilityLabel="Paste" acceptedContentTypes={["url"]} foregroundColor={palette.accentFg} backgroundColor={palette.accentFill} style={{ width: space.s7 * 3 * fontScale, height: space.s6 * 2 * fontScale }} onPress={event => { if (event.type === "text") onPaste(event.text); }} /> : appearance === "web" ? <Action label="Paste" primary onPress={() => { void Clipboard.getStringAsync().then(onPaste).catch(() => {}); }} style={{ minHeight: 36, paddingHorizontal: 18 }}><Copy maxFontSizeMultiplier={1.3} style={{ fontSize: 13.5, lineHeight: 13.5, color: palette.accentFg }}>Paste</Copy></Action> : <Button title="Paste" onPress={() => { void Clipboard.getStringAsync().then(onPaste).catch(() => {}); }} />}
+  return <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: space.s3 }}>
+    <Copy tone="secondary" style={{ flexShrink: 1 }}>Paste copied link</Copy>
+    {Platform.OS === "ios"
+      // Apple's own button: with it, iOS does not ask whether the app may read the clipboard.
+      ? <Clipboard.ClipboardPasteButton accessibilityLabel="Paste" acceptedContentTypes={["url"]} foregroundColor={colors.accentFg} backgroundColor={colors.accentFill}
+        style={{ width: 112 * Math.max(1, fontScale), height: TARGET * Math.max(1, fontScale) }} onPress={event => { if (event.type === "text") onPaste(event.text); }} />
+      : <Button onPress={() => { void Clipboard.getStringAsync().then(onPaste).catch(() => {}); }}>Paste</Button>}
   </View>;
 }

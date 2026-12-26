@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-require-imports -- Jest native module factories run before imports. */
 import React from "react";
+import { AccessibilityInfo } from "react-native";
 import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import RootLayout from "../_layout";
@@ -132,7 +133,8 @@ it("cold root Save writes durably, shows Home pending, and replays a lost acknow
   const persisted = JSON.parse((await AsyncStorage.getItem("save-queue:v1"))!);
   expect(persisted).toEqual([expect.objectContaining({ url: "https://example.com/idea", userId: "reader" })]);
   fireEvent.press(await app.findByRole("button", { name: "Done" }));
-  expect(await app.findByText("https://example.com/idea")).toBeTruthy();
+  await waitFor(() => expect(mockPath).toBe("/(tabs)"));
+  expect(await app.findByText("example.com/idea")).toBeTruthy();
   expect(requests[0].authorization).toBe("Bearer fixture-jwt");
   app.unmount();
   await act(async () => killRequest());
@@ -157,8 +159,8 @@ it("keeps private description and optional note/timing separate on an offline sa
   fireEvent.press(app.getByRole("button", { name: "Behind a login" }));
   fireEvent.changeText(app.getByLabelText("Brief description"), "The description used to organise this link");
   fireEvent.press(app.getByRole("button", { name: "Save" }));
-  fireEvent.changeText(await app.findByLabelText("Note (optional)"), "Why I saved this");
-  fireEvent.press(app.getByRole("button", { name: "Tonight" }));
+  fireEvent.changeText(await app.findByLabelText("Note, optional"), "Why I saved this");
+  fireEvent.press(app.getByRole("radio", { name: "Tonight" }));
   fireEvent.press(app.getByRole("button", { name: "Done" }));
   await waitFor(() => expect(mockPath).toBe("/(tabs)"));
   const [entry] = JSON.parse((await AsyncStorage.getItem("save-queue:v1"))!);
@@ -192,16 +194,16 @@ it("after acceptance confirmation uses one generated owner PATCH and a failed ch
   fireEvent.changeText(await app.findByLabelText("Link"), "https://example.com/idea");
   fireEvent.press(app.getByRole("button", { name: "Save" }));
   await app.findByText("Saved. Cosmic is reading it.");
-  fireEvent.changeText(app.getByLabelText("Note (optional)"), "Remember this");
-  fireEvent.press(app.getByRole("button", { name: "This weekend" }));
+  fireEvent.changeText(app.getByLabelText("Note, optional"), "Remember this");
+  fireEvent.press(app.getByRole("radio", { name: "This weekend" }));
   fireEvent.press(app.getByRole("button", { name: "Done" }));
   expect(await app.findByText("Change was not saved. Check your connection.")).toBeTruthy();
-  expect(app.getByRole("alert")).toBeTruthy();
+  expect(AccessibilityInfo.announceForAccessibility).toHaveBeenCalledWith("Change was not saved. Check your connection.");
   expect(mockPath).toBe("/save");
   expect(patches).toEqual([{ userNote: "Remember this", laterUntil: expect.any(String) }]);
   expect(JSON.parse((await AsyncStorage.getItem("save-queue:v1"))!)).toEqual([]);
   fail = false;
-  fireEvent.press(app.getByRole("button", { name: "No rush" }));
+  fireEvent.press(app.getByRole("radio", { name: "No rush" }));
   fireEvent.press(app.getByRole("button", { name: "Done" }));
   await waitFor(() => expect(mockPath).toBe("/(tabs)"));
   expect(patches[1]).toEqual({ userNote: "Remember this", laterUntil: null });
@@ -221,8 +223,8 @@ it("confirmation written during a create is durable before acceptance and atomic
   fireEvent.changeText(await app.findByLabelText("Link"), "https://example.com/idea");
   fireEvent.press(app.getByRole("button", { name: "Save" }));
   await waitFor(() => expect(requests).toHaveLength(1));
-  fireEvent.changeText(app.getByLabelText("Note (optional)"), "Written before acceptance");
-  fireEvent.press(app.getByRole("button", { name: "Tonight" }));
+  fireEvent.changeText(app.getByLabelText("Note, optional"), "Written before acceptance");
+  fireEvent.press(app.getByRole("radio", { name: "Tonight" }));
   fireEvent.press(app.getByRole("button", { name: "Done" }));
   await waitFor(() => expect(mockPath).toBe("/(tabs)"));
   expect(JSON.parse((await AsyncStorage.getItem("save-queue:v1"))!)[0].note).toBe("Written before acceptance");
@@ -254,8 +256,8 @@ it("create ACK cannot discard confirmed note/timing while PATCH is held across p
     fireEvent.changeText(await app.findByLabelText("Link"), "https://example.com/confirmation-kill");
     fireEvent.press(app.getByRole("button", { name: "Save" }));
     await waitFor(() => expect(requests).toHaveLength(1));
-    fireEvent.changeText(app.getByLabelText("Note (optional)"), "Durable edited note");
-    fireEvent.press(app.getByRole("button", { name: "Tonight" }));
+    fireEvent.changeText(app.getByLabelText("Note, optional"), "Durable edited note");
+    fireEvent.press(app.getByRole("radio", { name: "Tonight" }));
     fireEvent.press(app.getByRole("button", { name: "Done" }));
     await waitFor(() => expect(mockPath).toBe("/(tabs)"));
     const [confirmed] = JSON.parse((await AsyncStorage.getItem("save-queue:v1"))!);
@@ -304,8 +306,8 @@ it("edits and explicit clears made during a held confirmation PATCH remain durab
     fireEvent.changeText(await app.findByLabelText("Link"), "https://example.com/newer-confirmation");
     fireEvent.press(app.getByRole("button", { name: "Save" }));
     await waitFor(() => expect(requests).toHaveLength(1));
-    fireEvent.changeText(app.getByLabelText("Note (optional)"), "First confirmed note");
-    fireEvent.press(app.getByRole("button", { name: "Tonight" }));
+    fireEvent.changeText(app.getByLabelText("Note, optional"), "First confirmed note");
+    fireEvent.press(app.getByRole("radio", { name: "Tonight" }));
     fireEvent.press(app.getByRole("button", { name: "Done" }));
     await waitFor(() => expect(mockPath).toBe("/(tabs)"));
     const [entry] = await saveQueue.list();
@@ -348,7 +350,7 @@ it("account switch aborts reconciliation, hides the private capture and replays 
     fireEvent.changeText(await app.findByLabelText("Link"), "https://example.com/private-account-intent");
     fireEvent.press(app.getByRole("button", { name: "Save" }));
     await waitFor(() => expect(requests).toHaveLength(1));
-    fireEvent.changeText(app.getByLabelText("Note (optional)"), "Owner private intent");
+    fireEvent.changeText(app.getByLabelText("Note, optional"), "Owner private intent");
     fireEvent.press(app.getByRole("button", { name: "Done" }));
     await waitFor(() => expect(mockPath).toBe("/(tabs)"));
     const [entry] = await saveQueue.list();
@@ -513,6 +515,7 @@ it("empty, invalid and incomplete private Saves keep the form usable without iss
   expect(app.queryByText("Paste copied link")).toBeNull();
   fireEvent.press(app.getByRole("button", { name: "Save" }));
   expect(await app.findByText("That does not look like a link. Check the address and try again.")).toBeTruthy();
+  expect(AccessibilityInfo.announceForAccessibility).toHaveBeenCalledWith("That does not look like a link. Check the address and try again.");
   fireEvent.changeText(app.getByLabelText("Link"), "ftp://example.com/invalid");
   fireEvent.press(app.getByRole("button", { name: "Save" }));
   expect(requests).toHaveLength(0);
@@ -542,16 +545,17 @@ it.each(["pending", "accepted private"])("scopes the %s Save confirmation and pr
     }
     fireEvent.press(app.getByRole("button", { name: "Save" }));
     await waitFor(() => expect(requests).toHaveLength(1));
-    fireEvent.changeText(await app.findByLabelText("Note (optional)"), "A PRIVATE SAVE NOTE");
+    fireEvent.changeText(await app.findByLabelText("Note, optional"), "A PRIVATE SAVE NOTE");
     if (variant === "accepted private") {
       expect(requests[0].body).toMatchObject({ is_private_link: true, description: "A PRIVATE DESCRIPTION" });
       await act(async () => completeRequest());
       await waitFor(() => expect(mockCaptures.captures[0].status).toBe("saved"));
+      expect(app.getByText("Private link saved")).toBeTruthy();
     }
     mockSession = { access_token: "other-jwt", user: { id: "other" } };
     await act(async () => mockAuthChange("SIGNED_IN", mockSession));
     expect(app.queryByText("https://private.example/account-a")).toBeNull();
-    expect(app.queryByLabelText("Note (optional)")).toBeNull();
+    expect(app.queryByLabelText("Note, optional")).toBeNull();
     expect(app.getByLabelText("Link").props.value).toBe("");
     expect(app.queryByLabelText("Your title")).toBeNull();
     expect(mockCaptures.captures).toEqual([]);
@@ -573,7 +577,7 @@ it("a completed confirmation from the prior account cannot navigate the new acco
     fireEvent.changeText(await app.findByLabelText("Link"), "https://example.com/a-stale-confirmation");
     fireEvent.press(app.getByRole("button", { name: "Save" }));
     await waitFor(() => expect(requests).toHaveLength(1));
-    fireEvent.changeText(await app.findByLabelText("Note (optional)"), "A DURABLE PRIVATE NOTE");
+    fireEvent.changeText(await app.findByLabelText("Note, optional"), "A DURABLE PRIVATE NOTE");
     fireEvent.press(app.getByRole("button", { name: "Done" }));
     await waitFor(() => expect(confirmed).toBe(true));
     mockSession = { access_token: "other-jwt", user: { id: "other" } };
@@ -616,7 +620,7 @@ it("a late enqueue result cannot restore the prior account's Save confirmation",
     fireEvent.changeText(app.getByLabelText("Link"), "https://example.com/b-active-draft");
     await act(async () => release());
     expect(app.getByLabelText("Link").props.value).toBe("https://example.com/b-active-draft");
-    expect(app.queryByLabelText("Note (optional)")).toBeNull();
+    expect(app.queryByLabelText("Note, optional")).toBeNull();
     expect(mockPath).toBe("/save");
     expect(await saveQueue.list()).toEqual([expect.objectContaining({ userId: "reader", url: "https://example.com/a-late-enqueue" })]);
     expect(requests).toEqual([]);
@@ -682,7 +686,7 @@ it("never waits for a private preview and ignores its late title after an accoun
     await waitFor(() => expect(previews).toBe(1));
     fireEvent.changeText(app.getByLabelText("Brief description"), "Durable private description");
     fireEvent.press(app.getByRole("button", { name: "Save" }));
-    await app.findByLabelText("Note (optional)");
+    await app.findByLabelText("Note, optional");
     await waitFor(() => expect(requests).toHaveLength(1));
     expect(requests[0].body).toMatchObject({ is_private_link: true, description: "Durable private description" });
     expect(requests[0].body.title).toBeUndefined();

@@ -119,6 +119,16 @@ it("TextField names itself, speaks its error, and hides a password until asked",
   expect(screen.getByLabelText("Password").props.secureTextEntry).toBe(false);
 });
 
+it("a new step in a Sheet starts clean, so a field does not look like it is being typed in", () => {
+  const ring = (label: string) => styleOf(screen.getByLabelText(label).parent!.parent!).outlineWidth;
+  const at = (step: string, label: string) => <Sheet title="Save a link" step={step} visible onClose={() => {}}><TextField label={label} /></Sheet>;
+  render(at("link", "Link"));
+  fireEvent(screen.getByLabelText("Link"), "focus");
+  expect(ring("Link")).toBe(2);
+  screen.rerender(at("note", "Note"));
+  expect(ring("Note")).toBe(0);
+});
+
 it("Sheet cannot be closed while it is saving", () => {
   const close = jest.fn();
   render(<Sheet title="New topic" visible busy onClose={close}><Copy>Name</Copy></Sheet>);

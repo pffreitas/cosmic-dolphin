@@ -20,6 +20,7 @@ const mockCaptureActions = {
   updateBookmark: jest.fn(),
   acknowledge: jest.fn(),
 };
+jest.mock("react-native-safe-area-context", () => jest.requireActual("react-native-safe-area-context/jest/mock").default);
 jest.mock("@/contexts/CaptureContext", () => ({
   useCaptures: () => ({
     ...mockCaptureActions,

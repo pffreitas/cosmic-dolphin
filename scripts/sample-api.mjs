@@ -28,6 +28,7 @@ const HOST = "127.0.0.1";
 const PROCESSING_MS = 6_000;
 
 class NotFound extends Error {}
+class BadRequest extends Error {}
 const orMissing = (value) => {
   if (value === undefined || value === null) throw new NotFound();
   return value;
@@ -70,8 +71,10 @@ function views(db) {
     Object.assign(b, {
       processingStatus: "completed", processingCompletedAt: now(), processingFailureCode: undefined,
       title: b.title ?? `A page from ${domainOf(b.sourceUrl)}`,
-      cosmicBriefSummary: b.cosmicBriefSummary ?? "The sample server made up this summary. It did not read the page.",
-      cosmicKeyPoints: b.cosmicKeyPoints ?? ["This save came from you.", "Its text came from the sample server."],
+      ...(!b.isPrivateLink && {
+        cosmicBriefSummary: b.cosmicBriefSummary ?? "The sample server made up this summary. It did not read the page.",
+        cosmicKeyPoints: b.cosmicKeyPoints ?? ["This save came from you.", "Its text came from the sample server."],
+      }),
     });
   };
   const mine = () => db.saves.filter((s) => s.bookmark.userId === READER.id);
@@ -206,13 +209,16 @@ const dropFrom = (list, id) => {
   list.splice(at, 1);
   return { message: "Deleted" };
 };
+/** A new save is the one request whose field names are in snake case. */
 const createSave = (db, view, body) => {
-  const existing = view.mine().find((s) => s.bookmark.sourceUrl === body.sourceUrl);
+  const sourceUrl = body.source_url;
+  if (!sourceUrl) throw new BadRequest("source_url is required");
+  const existing = view.mine().find((s) => s.bookmark.sourceUrl === sourceUrl);
   if (existing) return { bookmark: view.wire(existing), message: "Already saved", alreadySaved: true };
   const s = {
     bookmark: {
-      id: newId("s"), userId: READER.id, sourceUrl: body.sourceUrl, title: body.title, createdAt: now(), updatedAt: now(),
-      collectionId: body.collectionId, userNote: body.userNote, laterUntil: body.laterUntil, isPrivateLink: body.isPrivateLink ?? false,
+      id: newId("s"), userId: READER.id, sourceUrl, title: body.title, createdAt: now(), updatedAt: now(),
+      collectionId: body.collection_id, userNote: body.user_note, laterUntil: body.later_until, isPrivateLink: body.is_private_link ?? false,
       cosmicTags: body.tags ?? [], isArchived: false, isRead: false, isPublic: false, likeCount: 0, commentCount: 0, isLikedByCurrentUser: false,
       metadata: {}, processingStatus: "processing", processingStartedAt: now(), settlesAt: Date.now() + PROCESSING_MS,
     },
@@ -335,7 +341,7 @@ const ROUTES = [
   }, 202],
   ["POST /bookmarks/:id/reshare", ({ db, view, params }) => {
     const { sourceUrl, title } = view.save(params.id).bookmark;
-    return createSave(db, view, { sourceUrl, title });
+    return createSave(db, view, { source_url: sourceUrl, title });
   }],
   ["PUT /bookmarks/:id/share", ({ view, params, web }) => {
     const { bookmark } = view.save(params.id);
@@ -551,6 +557,7 @@ export function createSampleApi({ web = "http://127.0.0.1:3001", log = () => {} 
         return response.end();
       } catch (error) {
         if (error instanceof NotFound) return send(404, { error: "Not found" });
+        if (error instanceof BadRequest) return send(400, { error: error.message });
         log(error.stack);
         return send(500, { error: error.message });
       }

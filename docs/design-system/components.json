@@ -74,8 +74,6 @@
       "components/web-home/Sidebar.tsx": { "uses": ["Pressable"], "why": "A place in the drawer shows where you are and how much is there, like the web sidebar. ListRow is taller, has lines, and does neither." },
       "components/web-home/FloatingNavigation.tsx": { "uses": ["Modal", "Pressable"], "why": "The floating menu and its drawer have a shape and motion that no other part shares." },
       "components/Toast.tsx": { "uses": ["Signal"], "step": 9 },
-      "components/CopiedLink.tsx": { "uses": ["Primitives", "Signal"], "step": 7 },
-      "components/web-save/SaveSheet.tsx": { "uses": ["ActivityIndicator", "Modal", "Pressable", "Primitives", "TextInput"], "step": 7 },
       "app/search.tsx": { "uses": ["TextInput"], "step": 8 },
       "components/search/SearchAnswer.tsx": { "uses": ["Pressable"], "step": 8 },
       "components/search/SearchHeader.tsx": { "uses": ["@expo/vector-icons", "Pressable", "TextInput"], "step": 8 },
