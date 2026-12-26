@@ -6,6 +6,7 @@
  *   bun run sample:web      the server and the web app, pointed at it
  *   bun run sample:mobile   the server and Expo, pointed at it
  *
+ * Both apps can run at once; the second one joins the server the first started.
  * Any email and password sign in. Writes change the copy in memory and are gone
  * when the server stops. To see an error, a wait or an empty library, send
  *   curl -X POST http://127.0.0.1:9780/__sample -d '{"state":"empty"}'
@@ -574,12 +575,7 @@ if (process.argv[1] === import.meta.filename) {
   }
   const port = Number(process.env.SAMPLE_API_PORT ?? 9780);
   const address = `http://${HOST}:${port}`;
-  const server = createSampleApi({ log: console.log });
-  server.on("error", (error) => {
-    console.error(error.code === "EADDRINUSE" ? `Port ${port} is taken. Set SAMPLE_API_PORT to another one.` : error.message);
-    process.exit(1);
-  });
-  server.listen(port, HOST, () => {
+  const start = () => {
     console.log(`Sample API on ${address}. Any email and password sign in.`);
     if (!app) return;
     const [command, ...args] = app.command;
@@ -588,5 +584,14 @@ if (process.argv[1] === import.meta.filename) {
       env: { ...process.env, [`${app.prefix}_API_URL`]: address, [`${app.prefix}_SUPABASE_URL`]: address, [`${app.prefix}_SUPABASE_ANON_KEY`]: "sample" },
     });
     child.on("exit", (code) => process.exit(code ?? 0));
+  };
+  const server = createSampleApi({ log: console.log });
+  server.on("error", async (error) => {
+    if (error.code !== "EADDRINUSE") throw error;
+    const running = await fetch(`${address}/__sample`).then((r) => r.ok, () => false);
+    if (running && app) return start();
+    console.error(running ? `A sample API is already running on ${address}.` : `Port ${port} is taken. Set SAMPLE_API_PORT to another one.`);
+    process.exit(1);
   });
+  server.listen(port, HOST, start);
 }
