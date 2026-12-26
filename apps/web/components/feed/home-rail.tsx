@@ -44,7 +44,7 @@ export interface HomeRailProps {
 
 function SectionLabel({ children }: { children: React.ReactNode }) {
   return (
-    <h2 className="m-0 pb-2.5 font-sans text-[13px] font-semibold leading-none tracking-[-.005em] text-fg">
+    <h2 className="type-section m-0 pb-2.5 text-fg">
       {children}
     </h2>
   );
@@ -66,7 +66,7 @@ function Section({
 }
 
 const EMPTY_NOTE =
-  "m-0 font-sans text-[12.5px] leading-[1.5] text-fg-tertiary";
+  "type-meta m-0 text-fg-tertiary";
 
 export function HomeRail({ topics, people }: HomeRailProps) {
   return (
@@ -92,13 +92,13 @@ export function HomeRail({ topics, people }: HomeRailProps) {
                   href={topic.href}
                   className={cn(
                     "flex items-baseline justify-between gap-3 rounded-sm px-2 py-[7px]",
-                    "font-sans text-[13.5px] leading-[1.3] text-fg",
+                    "type-body-sm leading-[1.3] text-fg",
                     "transition-colors duration-cd-fast ease-cd hover:bg-bg-subtle",
                     focusRing
                   )}
                 >
                   <span className="min-w-0 truncate">{topic.topic}</span>
-                  <span className="shrink-0 font-sans text-[12.5px] text-fg-tertiary">
+                  <span className="type-meta shrink-0 text-fg-tertiary">
                     {topic.count === 1 ? "1 save" : `${topic.count} saves`}
                   </span>
                 </Link>
@@ -142,10 +142,10 @@ export function HomeRail({ topics, people }: HomeRailProps) {
                     <AvatarFallback name={person.name} />
                   </Avatar>
                   <span className="flex min-w-0 flex-col">
-                    <span className="truncate font-sans text-[13px] font-medium leading-[1.3] text-fg">
+                    <span className="type-body-sm truncate font-medium leading-[1.3] text-fg">
                       {person.name}
                     </span>
-                    <span className="truncate font-sans text-[11.5px] leading-[1.3] text-fg-tertiary">
+                    <span className="type-label truncate font-normal text-fg-tertiary">
                       {person.savesThisWeek === 0
                         ? "nothing shared this week"
                         : `${person.savesThisWeek} shared this week`}

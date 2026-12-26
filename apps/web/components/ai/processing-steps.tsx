@@ -62,7 +62,7 @@ export interface ProcessingStepsProps
   announceLabel?: string;
   /**
    * `stack` — one line per phase, the default inside feed and library items.
-   * `inline` — the phases side by side at 12.5px, for Home's *Saving now*
+   * `inline` — the phases side by side in meta text, for Home's *Saving now*
    * strip, where a save is one row among several and four stacked lines would
    * push the edition below the fold. Below 640px only the line that matters
    * (the active or failed one) stays visible.
@@ -179,9 +179,8 @@ const ProcessingSteps = React.forwardRef<HTMLDivElement, ProcessingStepsProps>(
               className={cn(
                 "flex min-w-0 flex-wrap items-center",
                 layout === "inline"
-                  ? "gap-[7px] text-[12.5px]"
-                  : "gap-[9px] text-[13px]",
-                "font-sans leading-[1.4]",
+                  ? "type-meta gap-[7px]"
+                  : "type-body-sm gap-[9px] leading-[1.4]",
                 STATE_TEXT[step.state],
                 layout === "inline" &&
                   steps.length > 1 &&

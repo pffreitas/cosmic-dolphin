@@ -41,7 +41,7 @@ const ROW = "flex flex-col gap-1.5 border-b border-line pb-3 pt-6 first:pt-0 max
 
 function SourceLine({ entry }: { entry: HomeBookmarkEntry }) {
   const label = entry.source.label;
-  const text = "font-sans text-[12.5px] font-medium leading-6 text-fg-secondary [overflow-wrap:anywhere]";
+  const text = "type-meta font-medium leading-6 text-fg-secondary [overflow-wrap:anywhere]";
   return (
     <div className="flex min-h-6 min-w-0 items-center gap-2">
       <SourceInitial entry={entry} className="size-[22px]" />
@@ -68,7 +68,7 @@ function SourceLine({ entry }: { entry: HomeBookmarkEntry }) {
       {entry.savedAt ? (
         <>
           <SourceDot />
-          <span className="shrink-0 whitespace-nowrap font-sans text-[12.5px] leading-6 text-fg-tertiary">
+          <span className="type-meta shrink-0 whitespace-nowrap leading-6 text-fg-tertiary">
             {entry.savedAt}
           </span>
         </>
@@ -79,8 +79,8 @@ function SourceLine({ entry }: { entry: HomeBookmarkEntry }) {
 
 function Headline({ entry, id }: { entry: HomeBookmarkEntry; id: string }) {
   const type = cn(
-    "font-serif text-[2.25rem] font-semibold leading-[1.12] tracking-[-.022em] text-fg [overflow-wrap:anywhere] [text-wrap:balance]",
-    "[@container_(max-width:36rem)]:text-[1.75rem]",
+    "type-lead text-fg [overflow-wrap:anywhere] [text-wrap:balance]",
+    "[@container_(max-width:36rem)]:type-lead-narrow",
   );
   return (
     <h3 id={id} className="m-0 min-w-0">
@@ -103,7 +103,7 @@ function Headline({ entry, id }: { entry: HomeBookmarkEntry; id: string }) {
   );
 }
 
-const COPY = "m-0 max-w-[66ch] font-sans text-[1.0625rem] leading-[1.53] text-fg-secondary [text-wrap:pretty] [overflow-wrap:anywhere] [@container_(max-width:36rem)]:text-base";
+const COPY = "type-body m-0 max-w-[66ch] text-fg-secondary [text-wrap:pretty] [overflow-wrap:anywhere]";
 
 /** What stands under the headline while the original text is closed. */
 function Opener({ entry, id }: { entry: HomeBookmarkEntry; id: string }) {
@@ -129,7 +129,7 @@ function Opener({ entry, id }: { entry: HomeBookmarkEntry; id: string }) {
     case "failed":
       return (
         <div role="note" className="flex flex-col items-start gap-2 rounded-md border border-line bg-bg-subtle px-3 py-2.5">
-          <p className="m-0 font-sans text-[13px] leading-[1.5] text-fg-secondary">
+          <p className="type-body-sm m-0 text-fg-secondary">
             <span className="font-medium text-fg">Cosmic couldn&apos;t read this page.</span> Your link is safe. Open the
             original, or open the bookmark to paste its text.
           </p>
@@ -151,8 +151,8 @@ function Opener({ entry, id }: { entry: HomeBookmarkEntry; id: string }) {
 function OriginalText({ label, full, id }: { label: string; full: string; id: string }) {
   return (
     <div className="col-span-full mt-1 flex flex-col gap-1 rounded-md bg-bg-subtle px-4 py-3.5">
-      <span className="font-sans text-[12.5px] font-semibold leading-[1.4] text-fg-secondary">{label}</span>
-      <p id={id} className="m-0 max-w-[66ch] font-serif text-[1.0625rem] leading-[1.6] text-fg [text-wrap:pretty] [overflow-wrap:anywhere]">
+      <span className="type-meta font-semibold text-fg-secondary">{label}</span>
+      <p id={id} className="type-reader m-0 max-w-[66ch] text-fg [text-wrap:pretty] [overflow-wrap:anywhere]">
         {full}
       </p>
     </div>
@@ -161,7 +161,7 @@ function OriginalText({ label, full, id }: { label: string; full: string; id: st
 
 function Attribution({ actor }: { actor: NonNullable<HomeBookmarkEntry["actor"]> }) {
   return (
-    <p className="m-0 flex min-w-0 flex-wrap items-center gap-x-[7px] font-sans text-[12.5px] leading-6 text-fg-secondary">
+    <p className="m-0 flex min-w-0 flex-wrap items-center gap-x-[7px] type-meta leading-6 text-fg-secondary">
       <Avatar size="inline" aria-hidden="true">
         {actor.avatarUrl ? <AvatarImage src={actor.avatarUrl} alt="" /> : null}
         <AvatarFallback name={actor.name} />
@@ -349,11 +349,11 @@ export function HomeDigestRow({ entry, heart, offline, onLike }: { entry: HomeDi
           </div>
         }
       >
-        <h3 className="m-0 mb-2 font-serif text-xl font-semibold leading-[1.3] tracking-[-.01em] text-fg [overflow-wrap:anywhere]">
+        <h3 className="type-title-2 m-0 mb-2 text-fg [overflow-wrap:anywhere]">
           {entry.title}
         </h3>
         {entry.summary ? (
-          <p className="m-0 font-sans text-sm leading-[1.6] text-fg-secondary">{entry.summary}</p>
+          <p className="type-body m-0 text-fg-secondary">{entry.summary}</p>
         ) : null}
         {entry.keyPoints.length > 0 ? (
           <AiKeyPoints className="mt-3">

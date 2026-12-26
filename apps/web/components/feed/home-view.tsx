@@ -324,7 +324,7 @@ function NewUserHero({ offline, ownerId, compact = false }: { offline: boolean; 
         {invalid ? (
           <p
             id="home-hero-url-error"
-            className="m-0 font-sans text-[12.5px] leading-[1.4] text-[color:var(--cd-danger)]"
+            className="type-meta m-0 text-[color:var(--cd-danger)]"
           >
             That doesn&apos;t look like a link. It needs a domain, like
             example.com/article.
@@ -338,10 +338,10 @@ function NewUserHero({ offline, ownerId, compact = false }: { offline: boolean; 
     <div className="grid items-center gap-12 py-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,400px)] lg:py-16">
       <div className="flex flex-col items-start gap-6">
         <div className="flex max-w-[40ch] flex-col gap-3">
-          <h1 className="m-0 font-serif text-[44px] font-semibold leading-[1.06] tracking-[-.028em] text-fg max-[640px]:text-[34px]">
+          <h1 className="type-title-1 m-0 text-fg">
             Save your first link.
           </h1>
-          <p className="m-0 font-sans text-[15px] leading-[1.6] text-fg-secondary">
+          <p className="type-body m-0 text-fg-secondary">
             Paste a URL and it is yours in a second — summarised, tagged and
             filed while you carry on. Home fills in as you save.
           </p>
@@ -350,7 +350,7 @@ function NewUserHero({ offline, ownerId, compact = false }: { offline: boolean; 
         {saveForm}
 
         <div className="flex flex-wrap items-center gap-2">
-          <span className="font-sans text-[12.5px] leading-[1.4] text-fg-tertiary">
+          <span className="type-meta text-fg-tertiary">
             Try one of these
           </span>
           {SUGGESTED_SOURCES.map((source) => (
@@ -360,7 +360,7 @@ function NewUserHero({ offline, ownerId, compact = false }: { offline: boolean; 
               onClick={() => setUrl(source.url)}
               className={cn(
                 "inline-flex min-h-8 items-center rounded-pill border border-line bg-bg-subtle px-3",
-                "font-sans text-[12.5px] leading-none text-fg-secondary",
+                "type-meta leading-none text-fg-secondary",
                 "transition-colors duration-cd-fast ease-cd hover:bg-bg-inset hover:text-fg",
                 focusRing,
               )}
@@ -384,11 +384,11 @@ function NewUserHero({ offline, ownerId, compact = false }: { offline: boolean; 
               <Icon aria-hidden="true" className="size-4 [stroke-width:1.7]" />
             </span>
             <span className="flex min-w-0 flex-col gap-0.5">
-              <span className="font-sans text-[13.5px] font-semibold text-fg">
+              <span className="type-body-sm font-semibold text-fg">
                 <span className="nums text-fg-tertiary">{index + 1}.</span>{" "}
                 {title}
               </span>
-              <span className="font-sans text-[13px] leading-[1.5] text-fg-secondary">
+              <span className="type-body-sm text-fg-secondary">
                 {body}
               </span>
             </span>
@@ -683,7 +683,7 @@ function HomeStream({
               aria-hidden="true"
               className="mt-px size-3.5 shrink-0 text-[color:var(--cd-warning)] [stroke-width:1.7]"
             />
-            <p className="m-0 font-sans text-[12.5px] leading-[1.5] text-fg-secondary">
+            <p className="type-meta m-0 text-fg-secondary">
               <b className="font-medium text-fg">You&apos;re offline.</b> These
               are the items already loaded. Nothing new arrives, and likes and
               saves wait until you&apos;re back.
@@ -726,9 +726,9 @@ function HomeStream({
 
             {problem ? (
               <div className="mt-4 rounded-md border border-line bg-bg-subtle p-5 first:mt-0">
-                <p className="m-0 font-sans text-[13.5px] leading-[1.55] text-fg">{problem}</p>
+                <p className="type-body-sm m-0 text-fg">{problem}</p>
                 {blocks.length > 0 ? (
-                  <p className="m-0 pt-1 font-sans text-[12.5px] leading-[1.5] text-fg-secondary">
+                  <p className="type-meta m-0 pt-1 text-fg-secondary">
                     Nothing is lost — everything above is still here.
                   </p>
                 ) : null}
@@ -755,7 +755,7 @@ function HomeStream({
             ) : null}
 
             {!cursor && !problem && !empty && !recovering ? (
-              <p className="m-0 pt-6 font-sans text-[12.5px] leading-[1.5] text-fg-tertiary">
+              <p className="type-meta m-0 pt-6 text-fg-tertiary">
                 That&apos;s everything for now.
               </p>
             ) : null}
