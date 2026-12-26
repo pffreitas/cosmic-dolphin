@@ -9,7 +9,7 @@
 - Scope correction: “bookmark save page” means **saved bookmark detail**, not the create form. Correct web order is hero/breadcrumb/provenance/actions → Cosmic brief → rich reader/images/tags → social row → inline comments. Topic button, Brief/Read/Original tabs and the persistent Later/Mark done footer are not the reference composition.
 - Preserve native genuine full-text access, highlights, note/filing/reading actions and account fences. Keep known reply/edit/delete/report controls out of scope. Semantic web tokens only; maintain the native project in place.
 
-Integration/cleanup status is owned by [the wrap-up record](../native-parity-wrap-up.md).
+Integration/cleanup status is owned by [the history](../history.md#native-web-parity).
 Implementation is merged into `main` through [PR #266](https://github.com/pffreitas/cosmic-dolphin/pull/266),
 merge `0eb3f751`, final head `859da863`; both PR CI gates passed. This does not close the
 final rendered/device acceptance gate.

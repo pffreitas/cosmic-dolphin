@@ -33,6 +33,7 @@
 <li><a href="#empty-state">EmptyState</a></li>
 <li><a href="#toast">Toast</a></li>
 <li><a href="#dialog">Dialog</a></li>
+<li><a href="#notice">Notice</a></li>
 <li><a href="#sheet">Sheet</a></li>
 <li><a href="#dropdown-menu">DropdownMenu</a></li>
 <li><a href="#tooltip">Tooltip</a></li>
@@ -180,8 +181,13 @@ toast({ title: "Moved to Archive", undo: { onUndo: restore } });</code></pre>
 <li>In the footer, cancel is <code>ghost</code> and comes first in the code. The action repeats the title's verb: "Delete 3 saves", not "Yes".</li>
 <li>Width is 520px. An editor may pass <code>sm:max-w-[720px]</code>.</li>
 <li>Keep it open while working, with <code>loading</code> on the button. If it fails, show the error inside and keep what was typed.</li>
+<li>Do not put <code>autoFocus</code> on a field inside. The dialog focuses its first field by itself, and <code>autoFocus</code> stops focus going back to the button that opened it.</li>
 <li>Never open a dialog from a dialog, and never open one the reader did not ask for.</li>
 </ul>
+
+<h2 id="notice">Notice</h2>
+<p><code data-source="apps/web/components/form-message.tsx">form-message.tsx</code> on the web, for one field. <code>Notice</code> on the phone, for a screen or a sheet. It is a message that stays beside the problem, in one of three tones: information, error or success. Each tone has its own icon, so colour is not the only sign. Errors and successes are read out once when they appear. It has at most one action, such as "Try again".</p>
+<p>Use it when something failed, or when the reader must know something to go on. Say what happened, then what to do. Use a toast for something that worked, an empty state for a list with nothing in it, and plain text for general information. Never use a system alert to report a result.</p>
 
 <h2 id="sheet">Sheet</h2>
 <figure class="specimen"><iframe src="specimens/sheet.html" title="Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription specimen" height="320" loading="lazy"></iframe>

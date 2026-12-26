@@ -59,7 +59,7 @@ attention; the Library shows filing context and asks for retrieval.
 ## Principles
 
 Every feature decision is judged against these. They come from the design interview recorded in
-[`docs/design-system/decisions.md`](../design-system/decisions.md).
+[`docs/design-system/history.md`](../design-system/history.md#decisions).
 
 **Usefulness over engagement.** Ranking rewards what the user will actually read, not what will keep
 them scrolling. Likes are an input, never the objective.

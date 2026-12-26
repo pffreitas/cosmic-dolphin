@@ -47,7 +47,7 @@
 <li><b>768 to 1023px:</b> the sidebar becomes a sheet, opened from the top bar.</li>
 <li><b>Below 768px:</b> a 72px top bar, and a 48px round menu button floating 16px from the bottom left. There is no bottom tab bar.</li>
 </ul>
-<p><code>main</code> already has 16, 24 or 40px at the sides, and enough room at the bottom to scroll past the floating button. Do not add page padding, a second <code>main</code>, or actions in the top bar.</p>
+<p><code>main</code> already has 16, 24 or 40px at the sides, and enough room at the bottom to scroll past the floating button. Each frame also has a skip link to <code>main</code> as its first tab stop. Do not add page padding, a second <code>main</code>, or actions in the top bar.</p>
 
 <h2 id="widths">Page widths</h2>
 <div class="scroll"><table>
@@ -112,9 +112,9 @@
 <h2 id="images">Images</h2>
 <ul>
 <li>Images come from the saved page and help recognise it. No stock pictures, no drawn illustrations.</li>
-<li>Home shows an image only when the API sends one. A story without one has no box. A shelf card without one shows the source's initial on its own colour.</li>
-<li>Library rows and Explore items keep the box and show a neutral wash when an image is missing, so titles stay lined up.</li>
-<li>Sizes: story image 16:9 beside or above the text, Library 96 by 64px (72 by 56 on phones), Explore 132 by 88px.</li>
+<li>Home shows an image only when the API sends one. A story without one has no box. A shelf card without one shows the source's cover: its first letter on its identity colour.</li>
+<li>Library rows and Explore items keep the box and show the source's cover when an image is missing or broken, so titles stay lined up.</li>
+<li>Sizes: story image 16:9 beside or above the text, Library 96 by 64px (72 by 56 on phones), Explore 132 by 88px, and an Explore video the full width by 210px.</li>
 <li>The title already names the item, so the image has an empty <code>alt</code>. In articles, keep the author's description.</li>
 <li>Always reserve the size. Text must not move when an image arrives.</li>
 </ul>
