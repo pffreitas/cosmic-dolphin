@@ -4,7 +4,7 @@
 
 Next.js App Router lives in `apps/web/app`; primitives and patterns in `apps/web/components`.
 Use workspace manifests for versions (currently Next.js 16), not old planning documents.
-Dev runs on port `3001`; public configuration is in `apps/web/.env.local`.
+Dev runs on port `3001`, or `WEB_PORT` in [a worktree](worktrees.md); public configuration is in `apps/web/.env.local`.
 
 For any interface work read [the design guide](../design-system/guide/index.html) first, then its
 section for the part you are changing. [Design overview](../design-system/README.md) maps deeper records. Read the matching [functional chapter](../functional-spec/README.md) for behavior.

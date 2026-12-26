@@ -4,7 +4,7 @@ import * as React from "react";
 import { Copy, Highlighter, MessageCircle } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { focusRing } from "@/components/ui/focus-ring";
+import { Button } from "@/components/ui/button";
 
 /**
  * The three things a reader can do with a span of text: **Highlight**, **Copy**
@@ -31,14 +31,6 @@ export interface SelectionPopoverProps {
   /** The Highlight action is the owner's; a stranger's reader hides it. */
   canHighlight?: boolean;
 }
-
-const ITEM = cn(
-  "inline-flex items-center gap-1.5 rounded-xs px-2 py-1.5",
-  "font-sans text-[12.5px] font-medium leading-none text-fg-secondary",
-  "transition-colors duration-cd-fast ease-cd hover:bg-bg-inset hover:text-fg",
-  "[&_svg]:size-[14px] [&_svg]:shrink-0 [&_svg]:[stroke-width:1.7]",
-  focusRing,
-);
 
 export function SelectionPopover({
   anchor,
@@ -76,20 +68,20 @@ export function SelectionPopover({
       onMouseDown={(event) => event.preventDefault()}
     >
       {canHighlight ? (
-        <button type="button" className={ITEM} onClick={onHighlight}>
+        <Button type="button" variant="ghost" size="sm" onClick={onHighlight}>
           <Highlighter aria-hidden="true" />
           Highlight
-        </button>
+        </Button>
       ) : null}
-      <button type="button" className={ITEM} onClick={onCopy}>
+      <Button type="button" variant="ghost" size="sm" onClick={onCopy}>
         <Copy aria-hidden="true" />
         Copy
-      </button>
+      </Button>
       {onComment ? (
-        <button type="button" className={ITEM} onClick={onComment}>
+        <Button type="button" variant="ghost" size="sm" onClick={onComment}>
           <MessageCircle aria-hidden="true" />
           Comment
-        </button>
+        </Button>
       ) : null}
     </div>
   );

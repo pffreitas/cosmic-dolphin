@@ -156,9 +156,9 @@ export function checkRepository(root) {
   const errors = checkContext({root, files, manifest});
   const coverage = checkWorkspaceCoverage(root, files, manifest.typecheckExceptions);
   errors.push(...coverage.errors);
-  const backend = read('docs/agents/backend.md'); const source = read('apps/api/src/index.ts');
-  const port = source.match(/\bPORT:\s*\{[^}]*default:\s*['"](\d+)['"]/s)?.[1];
-  if (!port || !backend.includes("`PORT` (default `" + port + "`)")) errors.push('API port guidance differs from server schema');
+  const backend = read('docs/agents/backend.md'); const source = read('apps/api/src/config/environment.ts');
+  const port = source.match(/\bprocess\.env\.API_PORT\s*\|\|\s*['"](\d+)['"]/)?.[1];
+  if (!port || !backend.includes("`API_PORT` (default `" + port + "`)")) errors.push('API port guidance differs from server config');
   if (!read('apps/mobile/lib/api.ts').includes('process.env.EXPO_PUBLIC_API_URL') || !read('apps/mobile/README.md').includes('`EXPO_PUBLIC_API_URL`')) errors.push('Mobile API environment guidance differs from adapter');
   const template = read('packages/apispec/templates/README.mustache');
   if (/npm (install|publish|run)/.test(template)) errors.push('Generated README template contains npm setup/publish instructions');

@@ -1,13 +1,14 @@
+import { LogOut } from "lucide-react-native";
 import { useAuth } from "@/contexts/AuthContext";
-import { Button, Notice } from "./ui/Signal";
+import { Button } from "./ui/Button";
+import { Copy } from "./ui/Copy";
+import { Notice } from "./ui/Notice";
 
-/** The same revocation state is visible in Profile and the existing Settings route. */
+/** The same revocation state is visible in Profile and Settings. */
 export function SignOutControl() {
   const { user, signOut, signOutBusy, signOutError } = useAuth();
-  if (!user) return <Notice message="You’re signed out." />;
-  return signOutError ? (
-    <Notice message={signOutError} error action="Retry" onAction={() => { void signOut(); }} />
-  ) : (
-    <Button title={signOutBusy ? "Finishing sign out…" : "Sign out"} busy={signOutBusy} onPress={() => { void signOut(); }} />
-  );
+  if (!user) return <Copy tone="secondary">You’re signed out.</Copy>;
+  return signOutError
+    ? <Notice tone="error" action="Try again" onAction={() => { void signOut(); }}>{signOutError}</Notice>
+    : <Button icon={LogOut} loading={signOutBusy} onPress={() => { void signOut(); }}>{signOutBusy ? "Finishing sign out…" : "Sign out"}</Button>;
 }

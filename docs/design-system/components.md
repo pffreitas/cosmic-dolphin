@@ -7,6 +7,8 @@ Source baseline: current web at `4c8d362`. Paths below are relative to
 Caller overrides are part of a pattern's contract and take precedence over a primitive default.
 For when to use each one, with live examples, read [the guide](./guide/components.html).
 Read [patterns](./patterns.md), [inventory](./inventory.md) and [parity](./parity.md) with this file.
+[components.json](./components.json) lists every part with its file on web and on mobile. A check in
+CI keeps that list, this file and the code in step.
 
 All dimensions are CSS px at a 16px root; native adapters start with the same logical dimensions
 at default text scale. Border widths count inside the box (`border-box` on web). Token names refer
@@ -122,6 +124,8 @@ Source: `ui/segmented.tsx`. Pill trough bg-inset, padding 3, gap 2. Segments: he
 64, horizontal padding 12; sans 12.5px/500 line 1. Secondary text → fg on hover. Selected:
 panel/fg, small Tailwind shadow in light; dark uses inset 1px border-strong. Disabled opacity .45.
 Radiogroup semantics, selected state, roving tab stop; arrows wrap and select, Home/End select ends.
+Mobile only: the mark slides to the choice in 220ms with the shared easing. It moves at once when
+Reduce Motion is on, and when the choices are stacked.
 
 Default guidance is 2–4 mutually exclusive choices. **Existing Explore exception:** Everything +
 up to four leading topics, with an out-of-window selected topic appended (up to six segments).
@@ -198,9 +202,61 @@ disabled opacity .45. Inset items pad left 32. Radio/checkbox items reserve 32px
 14px indicator slot at left 8 with 16px accent check. Caller owns destructive item text and menu
 alignment/width. Native adapter preserves check/disabled/submenu states and keyboard semantics.
 
+## Checkbox
+
+Source: `ui/checkbox.tsx`. A 32px target, sm radius, outward focus ring; an 18px box in its centre,
+xs radius, 1px border-strong on panel. Checked fills border and ground with accent and draws a 12px
+accent-fg check at stroke 2.4. Disabled opacity .5. Always give it an accessible name.
+`boxClassName` reveals or hides the box without changing the target. `children` sit under the box in
+the same centre: the Library puts its 7px unread dot there and swaps it for the box on row hover,
+keyboard focus, or while anything is selected.
+
+## Notice
+
+A message that stays beside the problem. Sources: `form-message.tsx` on web, for one field;
+`ui/Notice.tsx` on mobile, for a screen or a sheet. A field on mobile shows its own error.
+
+Three tones: information, error, success. Each has its own icon, so colour is never the only sign.
+Error and success are spoken once when they appear. One action at most, such as “Try again”.
+Mobile: subtle ground, 1px border, radius md, padding 12, 16px icon, 13.5px text.
+
+Use it when something failed, or when the reader must know something to go on. Say what happened,
+then what to do. For something that worked, use a toast. For a list with nothing in it, use an empty
+state. For general information on a page, use plain text. Never use a system alert to report a result.
+
+## List row
+
+One line that opens or chooses something. Source: `ui/ListRow.tsx` on mobile. The web uses menu
+items and sidebar links for the same job.
+
+Order: 20px icon, title, count, tick, chevron. A detail line sits under the title. Minimum height 52,
+1px line below, none under the last row. Pressed: inset ground, 8px past the text on each side.
+The spoken name is the title, the detail and the count. A chosen row has a tick and is spoken as
+selected. A chevron means that the row opens a screen. A nested row is indented 32 and also names its
+parent.
+
+Not for a save: a save has several lines of text and its own row.
+
+## Copy
+
+All text on mobile. Source: `ui/Copy.tsx`. A role sets font, size and line height. A tone sets the
+colour. The web sets the same roles with classes. Content text has no upper size limit. Above 1.3×
+a title ignores its line limit, so large text never hides one.
+
+## Icon button
+
+A command as an icon. Sources: `ui/button.tsx` with `size="icon"` on web, `ui/IconButton.tsx` on
+mobile. The spoken label is required. On and off is spoken as well as coloured. The target is 44pt on
+iPhone and 48dp on Android, also when the visible part is 32.
+
+## Confirm
+
+One question before something that cannot be undone. Sources: `ui/dialog.tsx` on web, `ui/confirm.ts`
+on mobile, which asks with the system's own alert. The button names the act, such as “Delete save”.
+If the act can be undone, do it at once and offer Undo in a toast instead.
+
 ## Remaining primitives
 
-Dropdown menu, checkbox, separator, label, scroll area, breadcrumb, card, progress, collapsible,
-hover card and carousel are indexed in [inventory](./inventory.md). Use their source for adapter
+Label is indexed in [inventory](./inventory.md). Use its source for adapter
 semantics and uncommon variants; do not manufacture a second primitive on each screen. The inventory
 also distinguishes production components from historical/vendored experiments.

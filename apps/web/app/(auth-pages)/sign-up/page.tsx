@@ -2,13 +2,13 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Suspense, useState } from "react";
-import { Eye, EyeOff } from "lucide-react";
+import { Suspense } from "react";
 
 import { signUpAction } from "@/app/actions";
 import { FormMessage, fieldForAuthError } from "@/components/form-message";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { focusRing } from "@/components/ui/focus-ring";
 import { cn } from "@/lib/utils";
 import { AuthField, AuthShell } from "../auth-shell";
@@ -31,7 +31,6 @@ export default function Signup() {
 
 function SignUpForm() {
   const searchParams = useSearchParams();
-  const [showPassword, setShowPassword] = useState(false);
 
   const error = searchParams.get("error");
   const success = searchParams.get("success");
@@ -100,39 +99,18 @@ function SignUpForm() {
             )
           }
         >
-          <div className="relative">
-            <Input
-              id="sign-up-password"
-              name="password"
-              type={showPassword ? "text" : "password"}
-              autoComplete="new-password"
-              placeholder="Choose a password"
-              minLength={6}
-              required
-              className="pr-10"
-              aria-invalid={errorField === "password"}
-              aria-describedby={
-                errorField === "password" ? "sign-up-password-message" : undefined
-              }
-            />
-            <button
-              type="button"
-              onClick={() => setShowPassword((shown) => !shown)}
-              aria-label={showPassword ? "Hide password" : "Show password"}
-              aria-pressed={showPassword}
-              className={cn(
-                "absolute right-1 top-1/2 flex size-8 -translate-y-1/2 items-center justify-center rounded-sm",
-                "text-fg-tertiary transition-colors duration-cd-fast ease-cd hover:text-fg-secondary",
-                focusRing,
-              )}
-            >
-              {showPassword ? (
-                <EyeOff aria-hidden="true" className="size-4" />
-              ) : (
-                <Eye aria-hidden="true" className="size-4" />
-              )}
-            </button>
-          </div>
+          <PasswordInput
+            id="sign-up-password"
+            name="password"
+            autoComplete="new-password"
+            placeholder="Choose a password"
+            minLength={6}
+            required
+            aria-invalid={errorField === "password"}
+            aria-describedby={
+              errorField === "password" ? "sign-up-password-message" : undefined
+            }
+          />
         </AuthField>
 
         {success ? <FormMessage message={{ success }} /> : null}

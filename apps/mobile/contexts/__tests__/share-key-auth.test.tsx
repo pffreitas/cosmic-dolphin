@@ -76,7 +76,7 @@ it("shows S-15 busy and exact offline Retry copy in Profile, then signs out", as
   await act(async () => { fail(); });
   expect(view.getByText("Connect to finish signing out")).toBeTruthy();
   expect(auth.user?.id).toBe("reader");
-  fireEvent.press(view.getByRole("button", { name: "Retry" }));
+  fireEvent.press(view.getByRole("button", { name: "Try again" }));
   await waitFor(() => expect(auth.user).toBeNull());
   expect(view.getByText("You’re signed out.")).toBeTruthy();
 });

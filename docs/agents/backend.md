@@ -3,7 +3,7 @@
 > Context: **active** — Maintained task entry or operational guidance; scope via the documentation router.
 
 Read this for API, shared services, workers and database changes; then inspect the relevant code.
-API listens on `PORT` (default `3000`) in `apps/api/src/index.ts`, not `API_PORT`.
+API listens on `API_PORT` (default `3001`), read in `apps/api/src/config/environment.ts`, not `PORT`.
 The API and worker dev scripts load root `.env`. Never print its secrets.
 
 ## Contract and generation
@@ -37,14 +37,16 @@ Coordinate ownership before starting/resetting; do not overlap shared/API/worker
 
 ```bash
 bun run apispec:compile
-COMPOSE_PROJECT_NAME=cosmic-dolphin bun run db:test:up
-DATABASE_URL=postgres://postgres:postgres@127.0.0.1:5433/postgres NODE_ENV=test COMPOSE_PROJECT_NAME=cosmic-dolphin bun run db:test:reset
-DATABASE_URL=postgres://postgres:postgres@127.0.0.1:5433/postgres NODE_ENV=test COMPOSE_PROJECT_NAME=cosmic-dolphin bun run test:backend -- --env-mode=loose --concurrency=1
+bun run db:test:up
+bun run db:test:reset
+node scripts/with-test-db.mjs bun run test:backend --concurrency=1
 ```
 
-Ensure workspace dependencies are built first ([verification](verification.md)). `test:db` is a
-convenience wrapper without this explicit environment/serialization. Tear down only your unused
-owned database with `COMPOSE_PROJECT_NAME=cosmic-dolphin bun run db:test:down`; this discards it.
+Ensure workspace dependencies are built first ([verification](verification.md)). `bun run test:db`
+runs up, reset and the serial suites in one command. These commands pick this checkout's own database
+and never use the hosted `DATABASE_URL` in `.env`: port 5433 in the main checkout, an assigned port in
+[a worktree](worktrees.md). Tear down only your unused
+owned database with `bun run db:test:down`; this discards it.
 For a single API/worker suite use `bun test <file>` from that app; shared uses
 `bun run test -- --runInBand --testPathPatterns=<pattern>` from `packages/shared`, with the same local environment.
 

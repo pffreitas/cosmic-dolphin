@@ -52,8 +52,9 @@ Bun/Turborepo monorepo: `apps/api` (Fastify), `apps/worker` (NestJS), `apps/web`
 | Documentation consistency | `bun run docs:check` |
 | All build / test / lint tasks | `bun run build` / `bun run test` / `bun run lint` (not a substitute for scoped setup) |
 | Exact verification coverage and side effects | [Verification guide](docs/agents/verification.md) |
-| API port and environment | `apps/api/src/index.ts`: `PORT`, default `3000`; root `.env` |
-| Web dev port / environment | `apps/web/package.json`: `3001`; `apps/web/.env.local` |
+| API port and environment | `apps/api/src/config/environment.ts`: `API_PORT`, default `3001`; root `.env` |
+| Set up a git worktree | `bun run worktree`: env files, own ports and test database, install. [Worktrees](docs/agents/worktrees.md) |
+| Web dev port / environment | `apps/web/package.json`: `WEB_PORT`, default `3001`; `apps/web/.env.local` |
 | Mobile public environment | [Mobile README](apps/mobile/README.md) |
 
 For release work, read the release runbook, preserve one bounded review ledger and verify live

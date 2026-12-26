@@ -5,24 +5,49 @@ import * as CheckboxPrimitive from "@radix-ui/react-checkbox";
 import { Check } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { focusRing } from "@/components/ui/focus-ring";
 
+export interface CheckboxProps
+  extends React.ComponentPropsWithoutRef<typeof CheckboxPrimitive.Root> {
+  /** Reveals or hides the drawn box. The 32px target stays either way. */
+  boxClassName?: string;
+}
+
+/**
+ * Checkbox — see docs/design-system/components.md#checkbox.
+ *
+ * The control is a 32px target with an 18px box drawn in its centre, so the
+ * hit area and the focus ring do not depend on what the box looks like.
+ * `children` share that centre and sit under the box: the Library puts its
+ * unread dot there and shows the box on hover.
+ */
 const Checkbox = React.forwardRef<
   React.ElementRef<typeof CheckboxPrimitive.Root>,
-  React.ComponentPropsWithoutRef<typeof CheckboxPrimitive.Root>
->(({ className, ...props }, ref) => (
+  CheckboxProps
+>(({ className, boxClassName, children, ...props }, ref) => (
   <CheckboxPrimitive.Root
     ref={ref}
     className={cn(
-      "peer h-4 w-4 shrink-0 rounded-sm border border-primary ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground",
+      "group/checkbox peer relative flex size-8 shrink-0 items-center justify-center rounded-sm",
+      "disabled:cursor-not-allowed disabled:opacity-50",
+      focusRing,
       className,
     )}
     {...props}
   >
-    <CheckboxPrimitive.Indicator
-      className={cn("flex items-center justify-center text-current")}
+    {children}
+    <span
+      aria-hidden="true"
+      className={cn(
+        "flex size-[18px] items-center justify-center rounded-xs border border-line-strong bg-bg-panel",
+        "group-data-[state=checked]/checkbox:border-accent-fill group-data-[state=checked]/checkbox:bg-accent-fill group-data-[state=checked]/checkbox:text-accent-fg",
+        boxClassName,
+      )}
     >
-      <Check className="h-4 w-4" />
-    </CheckboxPrimitive.Indicator>
+      <CheckboxPrimitive.Indicator>
+        <Check className="size-3 [stroke-width:2.4]" />
+      </CheckboxPrimitive.Indicator>
+    </span>
   </CheckboxPrimitive.Root>
 ));
 Checkbox.displayName = CheckboxPrimitive.Root.displayName;

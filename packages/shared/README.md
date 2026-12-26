@@ -21,21 +21,21 @@ This package contains shared utilities, types, database schemas, repositories, a
 ### Running Tests
 
 ```bash
-# From the project root: start a disposable Postgres on port 5433, apply migrations,
+# From the project root: start a disposable Postgres (port 5433, or a worktree's own), apply migrations,
 # then run the API, worker, and shared suites.
 bun run apispec:compile
-COMPOSE_PROJECT_NAME=cosmic-dolphin bun run db:test:up
-DATABASE_URL=postgres://postgres:postgres@127.0.0.1:5433/postgres NODE_ENV=test COMPOSE_PROJECT_NAME=cosmic-dolphin bun run db:test:reset
-DATABASE_URL=postgres://postgres:postgres@127.0.0.1:5433/postgres NODE_ENV=test COMPOSE_PROJECT_NAME=cosmic-dolphin bun run test:backend -- --env-mode=loose --concurrency=1
+bun run db:test:up
+bun run db:test:reset
+node scripts/with-test-db.mjs bun run test:backend --concurrency=1
 
 # On subsequent runs, while the container and schema are still in place:
-DATABASE_URL=postgres://postgres:postgres@127.0.0.1:5433/postgres NODE_ENV=test COMPOSE_PROJECT_NAME=cosmic-dolphin bun run test:backend -- --env-mode=loose --concurrency=1
+node scripts/with-test-db.mjs bun run test:backend --concurrency=1
 
 # Apply new migrations or rebuild the schema after changing migrations:
-DATABASE_URL=postgres://postgres:postgres@127.0.0.1:5433/postgres NODE_ENV=test COMPOSE_PROJECT_NAME=cosmic-dolphin bun run db:test:reset
+bun run db:test:reset
 
 # Only when no other task owns this disposable database:
-COMPOSE_PROJECT_NAME=cosmic-dolphin bun run db:test:down
+bun run db:test:down
 ```
 
 `docker-compose.test.yml` uses `supabase/postgres:15.19.0.004` because the migrations
@@ -43,8 +43,9 @@ require pgvector, pgroonga, and the `auth` schema shipped in that image. This is
 one Postgres container, **not** the full Supabase CLI stack. The reset script
 applies `supabase/migrations/*.sql` directly, without linking a hosted project.
 
-The test URL defaults to `postgres://postgres:postgres@127.0.0.1:5433/postgres`.
-You do not need `.env.test`; copy `.env.test.example` only if overriding the
+The test URL defaults to `postgres://postgres:postgres@127.0.0.1:5433/postgres`;
+[worktree setup](../../docs/agents/worktrees.md) writes a `.env.test` with its own port.
+Otherwise you do not need `.env.test`; copy `.env.test.example` only if overriding the
 local connection. Tests truncate **all** tables in `public` before each test.
 The harness refuses a nonlocal host (unless explicitly overridden) and a
 database without the reset script's `__test_database_marker` table. Never point
