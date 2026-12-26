@@ -18,12 +18,15 @@ COPY packages/api-client/package.json ./packages/api-client/
 COPY packages/apispec/package.json ./packages/apispec/
 COPY packages/shared/package.json ./packages/shared/
 
-# Copy pre-built API client (generated in CI before Docker build)
+# Copy the API client source (generated in CI before Docker build)
 COPY packages/api-client/ ./packages/api-client/
 
 # Install the exact dependency graph from bun.lock without running postinstall
 # (the API client is pre-generated in CI).
 RUN bun install --frozen-lockfile --ignore-scripts
+
+# .dockerignore keeps every dist out, so the client is built here, as in the API image.
+RUN bun run --cwd packages/api-client build
 
 # Rebuild the source code only when needed
 FROM base AS builder
