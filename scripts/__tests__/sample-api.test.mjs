@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { after, before, beforeEach, test } from "node:test";
-import { createSampleApi } from "../sample-api.mjs";
+import { createSampleApi, overrideExpoEnv } from "../sample-api.mjs";
 
 const server = createSampleApi();
 let base;
@@ -110,4 +113,24 @@ test("an address it does not have says so", async () => {
   const { status, body } = await call("GET", "/nothing-here");
   assert.equal(status, 404);
   assert.match(body.error, /no GET \/nothing-here/);
+});
+
+test("the mobile app is kept off hosted data by the env file Expo ranks highest", () => {
+  const directory = mkdtempSync(join(tmpdir(), "sample-env-"));
+  const path = join(directory, ".env.development.local");
+  try {
+    const restore = overrideExpoEnv(directory, { EXPO_PUBLIC_API_URL: "http://127.0.0.1:1" });
+    assert.match(readFileSync(path, "utf8"), /^EXPO_PUBLIC_API_URL=http:\/\/127\.0\.0\.1:1$/m);
+    // A run that was killed leaves the file. The next one replaces it.
+    overrideExpoEnv(directory, { EXPO_PUBLIC_API_URL: "http://127.0.0.1:2" });
+    assert.match(readFileSync(path, "utf8"), /127\.0\.0\.1:2/);
+    restore();
+    assert.equal(existsSync(path), false);
+
+    writeFileSync(path, "EXPO_PUBLIC_API_URL=https://mine.example\n");
+    assert.throws(() => overrideExpoEnv(directory, {}), /Move it away/);
+    assert.match(readFileSync(path, "utf8"), /mine\.example/);
+  } finally {
+    rmSync(directory, { recursive: true });
+  }
 });
