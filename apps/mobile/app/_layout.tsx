@@ -12,7 +12,7 @@ import { StatusBar } from "expo-status-bar";
 import { useCallback, useEffect, useRef, useState } from "react";
 import "react-native-reanimated";
 import { ShareIntentProvider, useShareIntentContext } from "expo-share-intent";
-import { View, ActivityIndicator, Platform } from "react-native";
+import { View, Platform } from "react-native";
 
 import { LaunchSplash } from "@/components/LaunchSplash";
 import { radius } from "@/constants/theme";
@@ -156,30 +156,8 @@ function RootLayoutNav({ onReady, launchVisible }: { onReady: () => void; launch
     }
   }, [error]);
 
-  // Show loading screen while checking auth state
-  if (isLoading && !devGallery) {
-    return (
-      <>
-        {!launchVisible && (
-          <StatusBar
-            style={statusBarStyle}
-            backgroundColor={colors.bg}
-            translucent={false}
-          />
-        )}
-        <View
-          style={{
-            flex: 1,
-            justifyContent: "center",
-            alignItems: "center",
-            backgroundColor: colors.bg,
-          }}
-        >
-          <ActivityIndicator size="large" color={colors.accent} animating={!reduceMotion} />
-        </View>
-      </>
-    );
-  }
+  // The launch splash covers this until the session is known.
+  if (isLoading && !devGallery) return <View style={{ flex: 1, backgroundColor: colors.bg }} />;
 
   return (
     <ThemeProvider value={navigationTheme}>

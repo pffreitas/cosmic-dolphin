@@ -6,7 +6,6 @@ import type { PreviewState, SearchState } from "@/lib/search-controller";
 import type { SearchScopeV2, SearchHitV2 } from "@cosmic-dolphin/api-client";
 import { SearchSheets } from "../SearchSheets";
 import { globalSearchScope } from "@/lib/search-history";
-import { colors as mockColors } from "@/constants/theme";
 
 const mockController = {
   apply: jest.fn(),
@@ -58,8 +57,8 @@ jest.mock("@/contexts/SearchContext", () => ({
   useNativeSearch: () => ({ state: mockState, controller: mockController }),
 }));
 jest.mock("react-native-safe-area-context", () => jest.requireActual("react-native-safe-area-context/jest/mock").default);
-jest.mock("@/hooks/useTheme", () => ({
-  useTheme: () => ({ colors: mockColors.light, scheme: "light" }),
+jest.mock("@/contexts/PreferencesContext", () => ({
+  usePreferences: () => ({ appearance: "light" }),
 }));
 beforeEach(() => {
   jest.clearAllMocks();

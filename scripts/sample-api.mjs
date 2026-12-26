@@ -238,6 +238,7 @@ const createSave = (db, view, body) => {
 const ROUTES = [
   ["POST /auth/v1/token", () => signIn()],
   ["POST /auth/v1/signup", () => signIn()],
+  ["POST /auth/v1/otp", () => ({})],
   ["GET /auth/v1/user", () => signIn().user],
   ["PUT /auth/v1/user", () => signIn().user],
   ["POST /auth/v1/logout", () => ({})],

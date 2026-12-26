@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-require-imports -- Native Jest factories precede imports. */
 import React from "react";
 import { act, render, waitFor } from "@testing-library/react-native";
-import { AccessibilityInfo, ActivityIndicator, BackHandler, Platform } from "react-native";
+import { AccessibilityInfo, BackHandler, Platform } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import RootLayout from "../_layout";
 import { saveQueue } from "@/lib/save-queue";
@@ -164,7 +164,7 @@ it("keeps a rejected capture visible with Remove and no misleading success or re
   const app = render(<RootLayout />);
   await finishAuth(mockReader);
   expect(await app.findByText("Couldn't save this link")).toBeTruthy();
-  expect(app.queryByRole("button", { name: "Retry" })).toBeNull();
+  expect(app.queryByRole("button", { name: "Try again" })).toBeNull();
   require("@testing-library/react-native").fireEvent.press(app.getByRole("button", { name: "Remove" }));
   await waitFor(async () => expect(await saveQueue.list()).toEqual([]));
   expect(BackHandler.exitApp).not.toHaveBeenCalled();
@@ -181,7 +181,7 @@ it("lets TalkBack retry a retained network failure and accepts an already-saved 
   const app = render(<RootLayout />);
   await finishAuth(mockReader);
   expect(await app.findByText("Saved on this phone. Cosmic reads it when you open the app.")).toBeTruthy();
-  require("@testing-library/react-native").fireEvent.press(app.getByRole("button", { name: "Retry" }));
+  require("@testing-library/react-native").fireEvent.press(app.getByRole("button", { name: "Try again" }));
   expect(await app.findByText("Saved to Cosmic Dolphin")).toBeTruthy();
   expect(await saveQueue.list()).toEqual([]);
   app.unmount();
@@ -259,13 +259,5 @@ it("does not replace a pending offline result navigation with sign-in before Exp
   await act(async () => { mockDeferredRoutes = null; mockCommitRoute(route); });
   expect(await app.findByText("Saved on this phone. Cosmic reads it when you open the app.")).toBeTruthy();
   expect(await saveQueue.list()).toHaveLength(1);
-  app.unmount();
-});
-
-it("keeps cold-start auth loading still when reduced motion is enabled", async () => {
-  mockHasIntent = false;
-  jest.spyOn(AccessibilityInfo, "isReduceMotionEnabled").mockResolvedValue(true);
-  const app = render(<RootLayout />);
-  await waitFor(() => expect(app.UNSAFE_getByType(ActivityIndicator).props.animating).toBe(false));
   app.unmount();
 });

@@ -5,7 +5,7 @@ import { useColorScheme } from "@/hooks/useColorScheme";
 import {
   colors,
   type ColorSchemeName,
-  type ThemeColors,
+  type ColorToken,
 } from "@/constants/theme";
 
 /**
@@ -16,21 +16,38 @@ import {
  * surface.
  */
 export const ThemePaletteScope = createContext<"native" | "web">("native");
+/** Set by the header. The parts on it then draw in the night sky's colours, in both themes. */
+export const StarfieldHeaderTheme = createContext(false);
 
-export function useTheme(): {
-  scheme: ColorSchemeName;
-  colors: ThemeColors | (typeof webColors)[ColorSchemeName];
-} {
+type Palette = Record<ColorToken, string>;
+const skyColors = (base: Palette): Palette => ({
+  ...base,
+  bg: base.skyBg,
+  bgSubtle: base.skyFieldBg,
+  bgPanel: base.skyFieldActiveBg,
+  bgInset: base.skyFieldActiveBg,
+  fg: base.skyFg,
+  fgSecondary: base.skyMuted,
+  fgTertiary: base.skyMuted,
+  border: base.skyFieldBorder,
+  borderStrong: base.skyFieldBorderActive,
+  focus: base.skyFg,
+  accent: base.skyFg,
+  accentFill: base.skyFg,
+  accentFg: base.skyBg,
+  accentHover: base.skyMuted,
+});
+
+export function useTheme(): { scheme: ColorSchemeName; colors: Palette } {
   const palette = useContext(ThemePaletteScope);
   const system = useColorScheme() ?? "light";
   const { appearance } = usePreferences();
   const scheme = (
     appearance === "system" ? system : appearance
   ) as ColorSchemeName;
-  return {
-    scheme,
-    colors: palette === "web" ? webColors[scheme] : colors[scheme],
-  };
+  const inHeader = useContext(StarfieldHeaderTheme);
+  const base = palette === "web" ? webColors[scheme] : colors[scheme];
+  return { scheme, colors: inHeader ? skyColors(base) : base };
 }
 
 /**

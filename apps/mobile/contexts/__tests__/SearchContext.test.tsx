@@ -11,7 +11,6 @@ import { useAuth } from "../AuthContext";
 import { SearchProvider, useNativeSearch } from "../SearchContext";
 import { searchClient, streamAsk } from "@/lib/search-v2";
 import SearchScreen from "@/app/search";
-import { colors as mockColors } from "@/constants/theme";
 import { globalSearchScope } from "@/lib/search-history";
 jest.mock(
   "react-native-safe-area-context",
@@ -36,8 +35,8 @@ jest.mock("@/lib/search-v2", () => ({
     }
   },
 }));
-jest.mock("@/hooks/useTheme", () => ({
-  useTheme: () => ({ colors: mockColors.light, scheme: "light" }),
+jest.mock("@/contexts/PreferencesContext", () => ({
+  usePreferences: () => ({ appearance: "light" }),
 }));
 jest.mock("@/hooks/useReducedMotion", () => ({ useReducedMotion: () => true }));
 jest.mock("@/components/web-home/FloatingNavigation", () => ({

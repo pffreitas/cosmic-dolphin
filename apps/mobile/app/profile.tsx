@@ -1,16 +1,16 @@
 import React, { useCallback, useRef, useState } from "react";
 import { ScrollView, View } from "react-native";
 import { useFocusEffect, useRouter } from "expo-router";
-import { Lock } from "lucide-react-native";
+import { Lock, Settings } from "lucide-react-native";
 import type { Profile } from "@cosmic-dolphin/api-client";
 import { SignOutControl } from "@/components/SignOutControl";
 import { BookmarkCard } from "@/components/BookmarkCard";
 import { AppShell } from "@/components/AppShell";
-import { TopBarAction } from "@/components/TopBar";
 import { Avatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
 import { Copy } from "@/components/ui/Copy";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { IconButton } from "@/components/ui/IconButton";
 import { ListRow } from "@/components/ui/ListRow";
 import { Notice } from "@/components/ui/Notice";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -93,7 +93,7 @@ export default function ProfileScreen() {
     }
   };
   return (
-    <AppShell contained trailing={<TopBarAction appearance="starfield" icon="settings-outline" label="Settings" onPress={() => router.push("/settings")} />}>
+    <AppShell contained trailing={<IconButton icon={Settings} label="Settings" onPress={() => router.push("/settings")} />}>
       <ScrollView contentContainerStyle={{ gap: space.s5, padding: GUTTER, paddingTop: space.s5, paddingBottom: NAV_CLEARANCE }}>
         {loading ? <Skeleton /> : <>
           <View style={{ gap: space.s3 }}>

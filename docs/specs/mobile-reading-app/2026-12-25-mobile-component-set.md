@@ -1,8 +1,8 @@
 # One component set for the mobile app
 
-> Context: **active** — Plan in progress. Steps 1 to 9 are done, with some checks still owed. Steps 10 and 11 are open.
+> Context: **active** — Plan in progress. Steps 1 to 10 are done, with some checks still owed. Step 11 is open.
 
-**State on 2026-12-26.** The parts, the parts screen, the list and its check exist. Every screen after sign-in uses the parts. [Checks still owed](#checks-still-owed) lists what nobody has looked at yet.
+**State on 2026-12-26.** The parts, the parts screen, the list and its check exist. Every screen uses the parts. [Checks still owed](#checks-still-owed) lists what nobody has looked at yet.
 
 The accent and design guide change is merged with these parts: `ui/Button.tsx` fills with `colors.accentFill`, and the guide's [mobile page](../../design-system/guide/native.html) describes this set.
 
@@ -110,21 +110,21 @@ The release build's Xcode version was not checked. It decides whether the store 
 
 Each step ships alone and moves whole screens. When two screens share a component, the first step adds the new version beside the old one, and the last user's step deletes the old one. No view mixes sets on the way.
 
-Steps 1 to 9 are done. Start next at step 10. To see a screen without an account, run `bun run sample:mobile`. It serves made-up saves, and can also show an empty account, a slow connection or a failure.
+Steps 1 to 10 are done. Start next at step 11. To see a screen without an account, run `bun run sample:mobile`. It serves made-up saves, and can also show an empty account, a slow connection or a failure.
 
-| Step | Moves | Watch for | Tests today | Add first |
-|---|---|---|---|---|
-| 1 | Nothing. Build the parts, the parts screen and the lint rule. Do the two device checks | Changing a screen by accident | `Signal`, `contrast` | One test file per part |
-| 2 | Settings, sign-out control | Sign-out failure | None: Settings is stubbed | The whole screen |
-| 3 | Topics (`collections.tsx`) | First real sheet; keyboard | Part of `home-navigation` | Load failure, create failure |
-| 4 | Library, save row, waiting saves | Undo after archive; changes made elsewhere | `home-navigation`, `library-removals` | Empty filter, offline, last row clear of the menu |
-| 5 | Profile, Topic page | Shares the save row | `topic-state`, part of `home-navigation` | Profile load and save failure |
-| 6 | Home, its menus, comments, toasts | Menu tests expect exactly five actions; return position | `bookmark-actions`, `home-*`, `Toast` | Focus returns to the row |
-| 7 | Save, copied link | Losing a link while saving; clipboard timing | `save-durable`, `save-clipboard` | Field error is announced |
-| 8 | Search and its sheets | Header focus; filters | Five search suites, `back-and-dolphin` | Largest text |
-| 9 | **Saved page**, reading tools, failed state | Riskiest: 1,600 lines, five sheets, and checks that stop one account's late reply reaching another | `bookmark-reading`, `bookmark-failure`, `[id]` | Delete asks first; each sheet; reading tools |
-| 10 | Sign-in, sign-up, Share on Android, not-found, header icons, dev screens | Password managers; sign-in return | `android-share`, `AppShell` | Both sign-in screens |
-| 11 | Delete `Signal.tsx`, `Primitives.tsx`, `TopBar`, the old scale, `layout`, Ionicons and the unused files. Rename the `web-*` folders | Nothing visible | Everything above | None |
+| Step | Moves | Watch for |
+|---|---|---|
+| 1 | Nothing. Build the parts, the parts screen and the lint rule. Do the two device checks | Changing a screen by accident |
+| 2 | Settings, sign-out control | Sign-out failure |
+| 3 | Topics (`collections.tsx`) | First real sheet; keyboard |
+| 4 | Library, save row, waiting saves | Undo after archive; changes made elsewhere |
+| 5 | Profile, Topic page | Shares the save row |
+| 6 | Home, its menus, comments, toasts | Menu tests expect exactly five actions; return position |
+| 7 | Save, copied link | Losing a link while saving; clipboard timing |
+| 8 | Search and its sheets | Header focus; filters |
+| 9 | **Saved page**, reading tools, failed state | Riskiest: 1,600 lines, five sheets, and checks that stop one account's late reply reaching another |
+| 10 | Sign-in, sign-up, Share on Android, not-found, header icons, dev screens | Password managers; sign-in return |
+| 11 | Delete `Signal.tsx`, `Primitives.tsx`, `TopBar`, the old scale, `layout`, Ionicons and the unused files. Rename the `web-*` folders | Nothing visible |
 
 Settings goes first because it has no list and no sheet. Library follows Topics because it needs the proven sheet. The saved page waits until every part has shipped elsewhere.
 
@@ -132,7 +132,7 @@ Every step is checked on iPhone and Android, light and dark, default and largest
 
 ### Checks still owed
 
-Every finished screen was checked on an iPhone 17 Pro simulator with iOS 26.5 and made-up data. Home, Search, Save, Settings, Topics, Library and the saved page were seen in light and dark, and at the largest text size. The row that offers a copied link was seen only in tests: the simulator's clipboard holds text, not a link. The items below have no owner yet. Do the first two soon, because later steps repeat any fault in a part.
+Every finished screen was checked on an iPhone 17 Pro simulator with iOS 26.5 and made-up data. Home, Search, Save, Settings, Topics, Library, the saved page and sign-in were seen in light and dark, and at the largest text size. The row that offers a copied link was seen only in tests: the simulator's clipboard holds text, not a link. The items below have no owner yet. Do the first two soon, because later steps repeat any fault in a part.
 
 | Not checked | What could be wrong | Done when |
 |---|---|---|
@@ -140,7 +140,8 @@ Every finished screen was checked on an iPhone 17 Pro simulator with iOS 26.5 an
 | VoiceOver | Focus can get lost after a sheet or menu closes. A notice or toast can go unread | Focus returns to the button that opened it, and each message is read once |
 | A real iPhone, and iOS before 26 | System sheets look and move differently there | The finished screens are seen on both |
 | Dark mode and largest text on Profile and Topic | Text can be cut or hard to read | Both are seen |
-| Sign out, to the end | Only its failure message was seen on a device. Tests cover the rest | A signed-in test account signs out and lands on sign-in |
+| Google sign-in, and the link by email | Both leave the app. The made-up server has no Google and sends no email | A real account signs in both ways on a phone |
+| Share on Android | Only its message for something that is not a link was seen, on an iPhone | A link shared from Chrome saves, offline and online |
 | Web, in a browser | Sign-in and sign-up share a new password field, and the text selection menu is slightly taller | Both pages and the menu are seen on a phone and a desktop width |
 
 `/dev/parts` needs no account, so start there. For the screens, run `bun run sample:mobile`.
@@ -157,6 +158,7 @@ Every finished screen was checked on an iPhone 17 Pro simulator with iOS 26.5 an
 - Topics: Inbox and Archive have their own icons; the name field has a label and shows its own error.
 - Settings: one control for each choice; restoring topics says how many and confirms.
 - Saved page: Delete asks first. Share, Text size, the note and your highlights open in system sheets. A share that fails says so in the sheet. A save that is gone, that you may not see, or that could not load each has its own message. List marks sit beside their words. The article follows the text size chosen in Settings.
+- Sign-in and sign-up: every field has a label and its own error, Apple and Facebook are gone, and password managers can fill in and save. Sign-up asks for the password once, because it can be shown.
 - Failures appear beside what failed instead of in an alert.
 
 ## 5. Keeping it that way
@@ -172,7 +174,7 @@ Every finished screen was checked on an iPhone 17 Pro simulator with iOS 26.5 an
 | Question | Recommendation | If not |
 |---|---|---|
 | Should Delete ask first? | Yes: "Delete this save?", with the web's words. Built this way in step 9, still yours to change | It goes back to instant and permanent |
-| Hide the Apple and Facebook buttons until they work? | Yes. Show Google and email only | They stay, and look broken |
+| Hide the Apple and Facebook buttons until they work? | Yes. Show Google and email only. Built this way in step 10, as on the web | They stay, and look broken |
 
 Until you decide, steps 9 and 10 follow the recommendations.
 

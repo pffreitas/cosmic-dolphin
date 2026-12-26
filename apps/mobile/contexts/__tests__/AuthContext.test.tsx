@@ -27,10 +27,6 @@ jest.mock("expo-auth-session", () => ({
   makeRedirectUri: jest.fn(() => "cosmicdolphin://auth/callback"),
 }));
 
-jest.mock("expo-auth-session/build/QueryParams", () => ({
-  getQueryParams: jest.fn(() => ({ params: {}, errorCode: null })),
-}));
-
 jest.mock("expo-web-browser", () => ({
   maybeCompleteAuthSession: jest.fn(),
   openAuthSessionAsync: jest.fn(),
@@ -185,5 +181,25 @@ describe("AuthProvider cache cleanup", () => {
     expect(await searchHistory.load(userId)).toEqual([]);
     expect(authValue!.ownerEpoch).toBeGreaterThan(generation);
     expect(authValue!.isReauthenticating).toBe(false);
+  });
+
+  it("hands a failure to the screen that asked, treats a closed browser as no failure, and logs nothing about the reader", async () => {
+    const { openAuthSessionAsync } = jest.requireMock("expo-web-browser");
+    const auth = supabase.auth as unknown as Record<string, jest.Mock>;
+    auth.signInWithOAuth = jest.fn(async () => ({ data: { url: "https://accounts.example" }, error: null }));
+    auth.signInWithPassword.mockResolvedValueOnce({ error: { code: "invalid_credentials" } });
+    let value!: ReturnType<typeof useAuth>;
+    render(<AuthProvider><CaptureAuth onValue={next => { value = next; }} /></AuthProvider>);
+    await waitFor(() => expect(value.isLoading).toBe(false));
+    await expect(value.signInWithEmail("reader@example.com", "wrong")).rejects.toEqual({ code: "invalid_credentials" });
+    openAuthSessionAsync.mockResolvedValueOnce({ type: "cancel" });
+    await expect(value.signInWithGoogle()).resolves.toBeUndefined();
+    openAuthSessionAsync.mockResolvedValueOnce({ type: "success", url: "cosmicdolphin://auth/callback?error=access_denied" });
+    await expect(value.signInWithGoogle()).rejects.toThrow("Google returned no session");
+    auth.setSession = jest.fn(async () => ({ data: { session: { user: { id: userId } } }, error: null }));
+    openAuthSessionAsync.mockResolvedValueOnce({ type: "success", url: "cosmicdolphin://auth/callback#access_token=a&refresh_token=r" });
+    await expect(value.signInWithGoogle()).resolves.toBeUndefined();
+    expect(auth.setSession).toHaveBeenCalledWith({ access_token: "a", refresh_token: "r" });
+    expect(console.log).not.toHaveBeenCalled();
   });
 });

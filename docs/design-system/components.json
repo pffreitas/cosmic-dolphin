@@ -76,12 +76,7 @@
       "components/AppHeader.tsx": { "uses": ["Pressable"], "why": "The header is a night sky in both themes, with its own colours. No part draws on it." },
       "components/search/SearchHeader.tsx": { "uses": ["Pressable", "TextInput"], "why": "The field in the night sky header, with the header's own colours." },
       "components/web-home/FloatingNavigation.tsx": { "uses": ["Modal", "Pressable"], "why": "The floating menu and its drawer have a shape and motion that no other part shares." },
-      "app/(auth)/sign-in.tsx": { "uses": ["@expo/vector-icons", "ActivityIndicator", "TextInput", "TouchableOpacity"], "step": 10 },
-      "app/(auth)/sign-up.tsx": { "uses": ["@expo/vector-icons", "ActivityIndicator", "TextInput", "TouchableOpacity"], "step": 10 },
-      "app/_layout.tsx": { "uses": ["ActivityIndicator"], "step": 10 },
-      "app/share.tsx": { "uses": ["Signal"], "step": 10 },
-      "components/TopBar.tsx": { "uses": ["@expo/vector-icons", "Pressable"], "step": 10 },
-      "contexts/AuthContext.tsx": { "uses": ["Alert"], "step": 10 },
+      "components/TopBar.tsx": { "uses": ["@expo/vector-icons", "Pressable"], "step": 11 },
       "components/navigation/TabBarIcon.tsx": { "uses": ["@expo/vector-icons"], "step": 11 },
       "components/web-home/Primitives.tsx": { "uses": ["Pressable"], "step": 11 }
     }
