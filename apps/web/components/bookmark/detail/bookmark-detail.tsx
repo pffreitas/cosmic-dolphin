@@ -19,11 +19,13 @@ import { Bookmark, Highlight } from "@cosmic-dolphin/api-client";
 
 import { cn } from "@/lib/utils";
 import { Tag } from "@/components/ui/badge";
+import { DeleteSavesDialog } from "@/components/bookmark/delete-saves-dialog";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { focusRing } from "@/components/ui/focus-ring";
@@ -346,11 +348,14 @@ export function BookmarkDetail({
     }
   }, [model.shareUrl, model.sourceUrl, router, toast]);
 
+  const [confirmDelete, setConfirmDelete] = React.useState(false);
   const remove = React.useCallback(async () => {
+    setConfirmDelete(false);
     const home = beginHomeWrite();
     try {
       await BookmarksClientAPI.remove(model.id);
       home.remove(model.id, "everywhere");
+      toast({ title: "Deleted 1 save" });
       router.push("/my/library");
     } catch {
       toast({ title: "Couldn't delete this save", variant: "danger" });
@@ -499,15 +504,21 @@ export function BookmarkDetail({
                       <RotateCw aria-hidden="true" />
                       Regenerate brief
                     </DropdownMenuItem>
-                    <DropdownMenuItem onSelect={() => void remove()}>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem danger onSelect={() => setConfirmDelete(true)}>
                       <Trash2 aria-hidden="true" />
-                      Delete
+                      Delete…
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
             </div>
             ) : null}
           </div>
+          <DeleteSavesDialog
+            titles={confirmDelete ? [model.title] : null}
+            onClose={() => setConfirmDelete(false)}
+            onDelete={() => void remove()}
+          />
         </header>
 
         {/* 2 · The brief's position, whatever is in it ------------------- */}
@@ -729,7 +740,12 @@ function ReaderImages({
   images: { url: string; title?: string; description?: string }[];
 }) {
   return (
-    <ul className="m-0 grid list-none grid-cols-1 gap-4 p-0 sm:grid-cols-2">
+    <ul
+      className={cn(
+        "m-0 grid list-none grid-cols-1 gap-4 p-0",
+        images.length > 1 && "sm:grid-cols-2",
+      )}
+    >
       {images.map((image) => (
         <li key={image.url} className="flex flex-col gap-1.5">
           {/* eslint-disable-next-line @next/next/no-img-element */}

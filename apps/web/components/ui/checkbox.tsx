@@ -6,6 +6,7 @@ import { Check } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { focusRing } from "@/components/ui/focus-ring";
+import { touchTarget } from "@/components/ui/touch-target";
 
 export interface CheckboxProps
   extends React.ComponentPropsWithoutRef<typeof CheckboxPrimitive.Root> {
@@ -28,9 +29,10 @@ const Checkbox = React.forwardRef<
   <CheckboxPrimitive.Root
     ref={ref}
     className={cn(
-      "group/checkbox peer relative flex size-8 shrink-0 items-center justify-center rounded-sm",
+      "group/checkbox peer flex size-8 shrink-0 items-center justify-center rounded-sm",
       "disabled:cursor-not-allowed disabled:opacity-50",
       focusRing,
+      touchTarget,
       className,
     )}
     {...props}

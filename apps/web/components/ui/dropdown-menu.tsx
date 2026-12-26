@@ -93,15 +93,18 @@ const DropdownMenuItem = React.forwardRef<
   React.ElementRef<typeof DropdownMenuPrimitive.Item>,
   React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Item> & {
     inset?: boolean;
+    /** For an action that cannot be taken back. Last, after a separator. */
+    danger?: boolean;
   }
->(({ className, inset, ...props }, ref) => (
+>(({ className, inset, danger, ...props }, ref) => (
   <DropdownMenuPrimitive.Item
     ref={ref}
     className={cn(
-      "relative flex min-h-8 cursor-default select-none items-center gap-2.5 rounded-sm px-2 py-1.5 font-sans text-[13.5px] text-fg outline-none",
+      "relative flex min-h-8 cursor-default [@media(pointer:coarse)]:min-h-11 select-none items-center gap-2.5 rounded-sm px-2 py-1.5 font-sans text-[13.5px] text-fg outline-none",
       "transition-colors duration-cd-fast ease-cd",
       "focus:bg-bg-inset focus:text-fg data-[disabled]:pointer-events-none data-[disabled]:opacity-45",
       "[&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:[stroke-width:1.7]",
+      danger && "text-[color:var(--cd-danger)] focus:text-[color:var(--cd-danger)]",
       inset && "pl-8",
       className,
     )}
@@ -117,7 +120,7 @@ const DropdownMenuCheckboxItem = React.forwardRef<
   <DropdownMenuPrimitive.CheckboxItem
     ref={ref}
     className={cn(
-      "relative flex min-h-8 cursor-default select-none items-center rounded-sm py-1.5 pl-8 pr-2 font-sans text-[13.5px] text-fg outline-none",
+      "relative flex min-h-8 cursor-default [@media(pointer:coarse)]:min-h-11 select-none items-center rounded-sm py-1.5 pl-8 pr-2 font-sans text-[13.5px] text-fg outline-none",
       "transition-colors duration-cd-fast ease-cd",
       "focus:bg-bg-inset focus:text-fg data-[disabled]:pointer-events-none data-[disabled]:opacity-45",
       className,
@@ -143,7 +146,7 @@ const DropdownMenuRadioItem = React.forwardRef<
   <DropdownMenuPrimitive.RadioItem
     ref={ref}
     className={cn(
-      "relative flex min-h-8 cursor-default select-none items-center rounded-sm py-1.5 pl-8 pr-2 font-sans text-[13.5px] text-fg outline-none",
+      "relative flex min-h-8 cursor-default [@media(pointer:coarse)]:min-h-11 select-none items-center rounded-sm py-1.5 pl-8 pr-2 font-sans text-[13.5px] text-fg outline-none",
       "transition-colors duration-cd-fast ease-cd",
       "focus:bg-bg-inset focus:text-fg data-[disabled]:pointer-events-none data-[disabled]:opacity-45",
       className,

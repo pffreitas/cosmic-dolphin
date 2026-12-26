@@ -81,7 +81,9 @@ describe("toLibraryItem", () => {
     expect(item.summary).toBe("The brief.");
   });
 
-  it("never renders an empty title", () => {
-    expect(toLibraryItem(bookmark({ title: "   " }), NOW).title).toBe("Untitled");
+  it("calls a save without a title by its site", () => {
+    const untitled = { title: "   ", sourceUrl: "https://www.slowpress.example/a" };
+    expect(toLibraryItem(bookmark(untitled), NOW).title).toBe("slowpress.example");
+    expect(toLibraryItem(bookmark({ title: "", sourceUrl: "" }), NOW).title).toBe("Untitled");
   });
 });

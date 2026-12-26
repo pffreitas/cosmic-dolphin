@@ -8,6 +8,7 @@ import type { Comment } from "@cosmic-dolphin/api-client";
 
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { focusRing } from "@/components/ui/focus-ring";
@@ -257,7 +258,7 @@ export function CommentThread({
           than no input. The sign-in link above is the affordance. */}
       {needsSignIn ? null : (
         <CommentComposer
-          placeholder="Add a comment"
+          label="Add a comment"
           submitLabel="Comment"
           disabled={offline}
           onSubmit={(body) => submit(body)}
@@ -325,7 +326,7 @@ function CommentRow({
         {comment.author?.pictureUrl ? (
           <AvatarImage src={comment.author.pictureUrl} alt="" />
         ) : null}
-        <AvatarFallback>{name.slice(0, 1)}</AvatarFallback>
+        <AvatarFallback name={name} />
       </Avatar>
 
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
@@ -345,6 +346,7 @@ function CommentRow({
 
         {editing ? (
           <CommentComposer
+            label="Edit your comment"
             initialValue={comment.body ?? ""}
             submitLabel="Save"
             autoFocus
@@ -418,7 +420,7 @@ function CommentRow({
 
         {replying ? (
           <CommentComposer
-            placeholder={`Reply to ${name}`}
+            label={`Reply to ${name}`}
             submitLabel="Reply"
             autoFocus
             onCancel={onCancelReply}
@@ -434,8 +436,9 @@ function CommentRow({
 export const MAX_COMMENT_LENGTH = 2000;
 
 interface CommentComposerProps {
+  /** Written above the field, so it is still there while the reader types. */
+  label: string;
   initialValue?: string;
-  placeholder?: string;
   submitLabel: string;
   autoFocus?: boolean;
   disabled?: boolean;
@@ -452,14 +455,15 @@ interface CommentComposerProps {
  * corner of the screen that disappears on a timer.
  */
 function CommentComposer({
+  label,
   initialValue = "",
-  placeholder,
   submitLabel,
   autoFocus = false,
   disabled = false,
   onCancel,
   onSubmit,
 }: CommentComposerProps) {
+  const fieldId = React.useId();
   const [value, setValue] = React.useState(initialValue);
   const [submitting, setSubmitting] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
@@ -490,12 +494,12 @@ function CommentComposer({
 
   return (
     <form className="flex flex-col gap-2" onSubmit={submit}>
+      <Label htmlFor={fieldId}>{label}</Label>
       <Textarea
+        id={fieldId}
         value={value}
         autoFocus={autoFocus}
-        placeholder={placeholder}
         disabled={disabled || submitting}
-        aria-label={placeholder ?? submitLabel}
         aria-invalid={tooLong || undefined}
         onChange={(event) => setValue(event.target.value)}
         className="min-h-[72px]"

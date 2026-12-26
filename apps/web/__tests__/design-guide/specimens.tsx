@@ -370,9 +370,9 @@ export const SPECIMENS: Specimen[] = [
     render: () => (
       <Stack>
         <Case label="Avatar: inline 22, default 26, lg 36" className={ROW}>
-          <Avatar size="inline"><AvatarFallback seed="Maya Rodrigues">MR</AvatarFallback></Avatar>
-          <Avatar><AvatarFallback seed="tom">TO</AvatarFallback></Avatar>
-          <Avatar size="lg"><AvatarFallback seed="Ines Laurent">IL</AvatarFallback></Avatar>
+          <Avatar size="inline"><AvatarFallback name="Maya Rodrigues" /></Avatar>
+          <Avatar><AvatarFallback name="Tom" /></Avatar>
+          <Avatar size="lg"><AvatarFallback name="Ines Laurent" /></Avatar>
         </Case>
         <Case label="FaviconChip, always beside its domain" className={ROW}>
           {["every.to", "arxiv.org", "youtube.com", "linear.app"].map((domain) => (

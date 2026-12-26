@@ -21,7 +21,7 @@ import { focusRing } from "./focus-ring";
  */
 const tagVariants = cva(
   cn(
-    "inline-flex items-center gap-1 rounded-pill border-0",
+    "inline-flex max-w-full items-center gap-1 rounded-pill border-0",
     "px-2.5 py-[5px] font-sans text-xs font-medium leading-none",
     "transition-colors duration-cd-fast ease-cd",
   ),
@@ -68,7 +68,12 @@ function Tag({
 }: TagProps) {
   return (
     <div className={cn(tagVariants({ variant }), className)} {...props}>
-      {children}
+      {typeof children === "string" ? (
+        // The padding keeps descenders inside the box that cuts a long tag.
+        <span className="-my-1 min-w-0 truncate py-1">{children}</span>
+      ) : (
+        children
+      )}
       {onRemove ? (
         <button
           type="button"

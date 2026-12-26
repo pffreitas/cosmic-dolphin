@@ -1,6 +1,6 @@
 import { Bookmark } from "@cosmic-dolphin/api-client";
 
-import { extractDomain, formatSavedAt } from "@/components/bookmark/library/row-data";
+import { extractDomain, saveTitle, formatSavedAt } from "@/components/bookmark/library/row-data";
 import { libraryHref } from "@/components/bookmark/library/params";
 
 /**
@@ -123,7 +123,7 @@ export function toDetailModel(
     mode,
     state: detailState(bookmark),
 
-    title: bookmark.title?.trim() || "Untitled",
+    title: saveTitle(bookmark),
     sourceUrl: bookmark.sourceUrl,
     domain: extractDomain(bookmark.sourceUrl ?? ""),
     faviconUrl: og?.favicon || undefined,

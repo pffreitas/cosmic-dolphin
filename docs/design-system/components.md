@@ -81,8 +81,8 @@ bottom border and 20px bottom padding. Heading defaults to h1, configurable h2 i
 
 Source: `ui/avatar.tsx`. Circular image, cover crop. Sizes: inline 22 (9px initials), default 26
 (10px initials), lg 36 (13px initials). Fallback: sans 600 uppercase initials on the stable
-identity foreground/background pair, **not** accent. `seed` is preferred; otherwise string initials.
-Fallback slot is a presentation prop, not an account lookup.
+identity foreground/background pair, **not** accent. `AvatarFallback` takes the full `name` and makes both
+the letters and the colour from it.
 
 Identity algorithm in `lib/identity.ts`: trim → lowercase → strip leading `www.`; FNV-1a starting
 at `0x811c9dc5`, XOR each Unicode code point, multiply by `0x01000193` with 32-bit overflow;

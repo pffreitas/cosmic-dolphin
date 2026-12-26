@@ -111,7 +111,7 @@ describe("actual Search controls", () => {
     );
     expect(api.ask).not.toHaveBeenCalled();
     expect(document.querySelector("mark")?.textContent).toBe("café");
-    expect(screen.getByText("Literal match · Note")).toBeTruthy();
+    expect(screen.getByText("Note")).toBeTruthy();
     act(() =>
       fireEvent.click(screen.getByRole("button", { name: "Preview match" })),
     );

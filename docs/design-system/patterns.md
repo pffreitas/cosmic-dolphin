@@ -131,7 +131,10 @@ holding the collection breadcrumb, a `meta` run of `domain · relative time · r
 topic tags, and the row's overflow menu (revealed on hover or focus from 768px) · 96×64 thumbnail, sm radius (72×56 below 640px). The row has 12px horizontal padding and 16px gaps; its title-to-summary gap is 4px, footer top padding 4px and minimum height 32px.
 There is no "Read" tag: the absent dot already says it.
 
-The breadcrumb comes from `collectionPath` and is clickable at every level. When the pipeline is
+Below 640px the overflow menu sits under the thumbnail, so it never takes a line of its own.
+
+The breadcrumb comes from `collectionPath` and is clickable at every level. A long name is cut, never the
+page. Leave `collectionPath` out on a public row: the filing belongs to the owner. When the pipeline is
 still filing, it reads `Inbox` followed by an AI *Filing…* marker.
 
 **In the Library** the dot's gutter is shared with the selection checkbox (`leading` slot): the
@@ -156,8 +159,8 @@ in `--cd-fg-secondary`, wrapping gracefully.
 
 Implementation slots: optional lead; actor (avatar/name/link) and action; ordered sources;
 moreCount; attribution; action without actor; timestamp; duration; optional right-aligned trailing.
-The row wraps with 7px gaps; each dot travels with the segment after it, so it never dangles at
-end of line. Actor/source names are 500/fg; timestamps/duration don't wrap internally. Disclosure
+The row wraps, with 7px on each side of a dot. A dot only shows between two things on the same
+line, so no line starts or ends with one. Actor/source names are 500/fg; timestamps/duration don't wrap internally. Disclosure
 panel: 8px top margin, md/subtle/border, padding 11 vertical / 13 horizontal, sans 13px/1.55.
 Absent ranking reason → no disclosure. Reason text comes from API, never fabricated locally.
 
@@ -313,9 +316,10 @@ must be tested explicitly, not inferred from color tokens.
 Sources: `components/search/search-v2-row.tsx`, `search-v2-answer.tsx`, `search-view.tsx`. Search
 redesign requirements live in [its spec](../specs/2026-11-28-search-redesign.md).
 
-SearchV2Row is its own separator row: domain, saved date and length; collection path; serif title;
-the kind of match and where it was found; the matching passage with hl-bg on the matched words; then
-status, tags and **Preview match**. The passage is evidence from the save, never written for the row.
+SearchV2Row is its own separator row: one line with domain, saved date, length and collection path;
+the serif title; where the match was found and the passage, with hl-bg on the matched words; then
+status, tags and **Preview match**. A match in the title is marked in the title and not repeated.
+The passage is evidence from the save, never written for the row.
 
 SearchV2Answer is a subtle bordered panel above the results. It names its scope, writes the answer
 in the serif with a numbered control per citation, and lists every numbered source with a preview.

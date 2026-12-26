@@ -3,6 +3,7 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import { SlidersHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { PageHeader } from "@/components/ui/page-header";
 import { Input } from "@/components/ui/input";
 import { useSearchSession } from "@/components/providers/search-provider";
 import { intentKey, normalizeQuery, scopeLabel } from "@/lib/search/intent";
@@ -121,7 +122,7 @@ export function SearchView() {
   if (state.auth !== "signed-in")
     return (
       <div className="mx-auto max-w-xl py-12">
-        <h1 className="font-serif text-3xl font-semibold">
+        <h1 className="font-serif text-[28px] font-semibold leading-[1.15] tracking-[-.018em] max-sm:text-[24px]">
           Search your saved ideas
         </h1>
         <p className="my-4 text-fg-secondary">
@@ -168,18 +169,13 @@ export function SearchView() {
   const limited = state.page?.coverage.status === "limited";
   return (
     <div className="mx-auto w-full max-w-6xl pb-8">
-      <div className="mb-7 flex items-start gap-4">
-        <div className="min-w-0 flex-1">
-          <h1 className="font-serif text-4xl font-semibold tracking-tight">
-            Search
-          </h1>
-          {!state.intent ? (
-            <p className="mt-3 max-w-lg text-sm leading-relaxed text-fg-secondary">
-              Find a phrase, title or link in your saves.
-            </p>
-          ) : null}
-        </div>
-      </div>
+      <PageHeader
+        title="Search"
+        description={
+          state.intent ? undefined : "Find a phrase, title or link in your saves."
+        }
+        className="mb-6"
+      />
       <form
         role="search"
         onSubmit={(event) => {
@@ -327,16 +323,18 @@ export function SearchView() {
       {!state.intent ? (
         <section aria-label="Recent searches" className="max-w-2xl pt-5">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-            <h2 className="font-serif text-2xl font-semibold">
+            <h2 className="font-serif text-[20px] font-semibold leading-[1.3] tracking-[-.01em]">
               Recent searches
             </h2>
-            <Button
-              variant="ghost"
-              className="min-h-11"
-              onClick={() => void session.deleteHistory("clear")}
-            >
-              Clear recent searches
-            </Button>
+            {state.history.length ? (
+              <Button
+                variant="ghost"
+                className="min-h-11"
+                onClick={() => void session.deleteHistory("clear")}
+              >
+                Clear recent searches
+              </Button>
+            ) : null}
           </div>
           {state.historyError ? (
             <div role="status">
@@ -404,7 +402,7 @@ export function SearchView() {
           >
             <p className="mb-2 text-sm text-fg-secondary" role="status">
               {state.phase === "loading" ? "Finding matches… " : ""}
-              {state.rows.length} saves loaded
+              {state.rows.length} {state.rows.length === 1 ? "save" : "saves"} loaded
             </p>
             {limited ? (
               <div role="status" className="my-4 border-l-2 border-accent pl-4">
@@ -431,7 +429,7 @@ export function SearchView() {
                 role="status"
                 className="my-4 rounded-md border border-line p-4"
               >
-                <h2 className="font-serif text-xl font-semibold">
+                <h2 className="font-serif text-[20px] font-semibold leading-[1.3] tracking-[-.01em]">
                   {state.changed
                     ? "Your results need a refresh"
                     : "Search is unavailable"}
@@ -491,7 +489,7 @@ export function SearchView() {
               </ul>
             ) : state.phase === "ready" && !limited ? (
               <div className="py-10">
-                <h2 className="font-serif text-2xl font-semibold">
+                <h2 className="font-serif text-[20px] font-semibold leading-[1.3] tracking-[-.01em]">
                   No matches in this scope
                 </h2>
                 <p className="my-3 text-sm text-fg-secondary">
