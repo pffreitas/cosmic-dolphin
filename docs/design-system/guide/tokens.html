@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Colour and tokens · Cosmic Dolphin design system</title>
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="assets/guide.css">
+<script src="assets/guide.js"></script>
+</head>
+<body>
+<nav class="guide-nav" aria-label="Design system">
+<p>Cosmic Dolphin design system</p>
+<!-- generated:navigation -->
+<ul>
+<li><a href="index.html">Start here</a></li>
+<li><a href="principles.html">Principles and guidelines</a></li>
+<li><a href="tokens.html" aria-current="page">Colour and tokens</a>
+<ul>
+<li><a href="#use">Using a colour</a></li>
+<li><a href="#accent">Plum, and its fill</a></li>
+<li><a href="#neutrals">Surfaces, text and lines</a></li>
+<li><a href="#state">State</a></li>
+<li><a href="#identity">People and sources</a></li>
+<li><a href="#contrast">Contrast</a></li>
+<li><a href="#shape">Corners</a></li>
+<li><a href="#space">Space</a></li>
+<li><a href="#elevation">Shadows</a></li>
+<li><a href="#motion">Motion</a></li>
+<li><a href="#reserved">Reserved colours</a></li>
+<li><a href="#change">Adding or changing a token</a></li>
+</ul></li>
+<li><a href="typography.html">Typography</a></li>
+<li><a href="layout.html">Layout</a></li>
+<li><a href="motion.html">Motion</a></li>
+<li><a href="components.html">Base components</a></li>
+<li><a href="patterns.html">Domain components</a></li>
+<li><a href="native.html">Mobile app</a></li>
+</ul>
+<!-- /generated -->
+</nav>
+<main>
+<h1>Colour and tokens</h1>
+<p class="intro">A token is a named value with a job. Components use the name. The value can change, or differ between light and dark, without touching a component.</p>
+<p>All values live in <code>docs/design-system/tokens.json</code>. <code>bun run tokens</code> turns them into <code>apps/web/app/tokens.css</code>, <code>apps/mobile/constants/theme.ts</code> and the tables on this page. Never edit those outputs.</p>
+
+<h2 id="use">Using a colour</h2>
+<pre><code>// Web: Tailwind classes that read the token
+&lt;p className="text-fg-secondary"&gt;
+&lt;div className="border border-line bg-bg-panel"&gt;
+&lt;span className="text-[color:var(--cd-danger)]"&gt;   // tokens without a short class
+
+// Mobile: from the theme hook, never imported directly
+const { colors } = useTheme();
+&lt;Text style={{ color: colors.fgSecondary }} /&gt;</code></pre>
+<ul>
+<li>Choose by job, not by how it looks. If two tokens have the same value today, still pick the one whose use matches.</li>
+<li>Do not write <code>dark:</code> variants for colour. Each token already has both values.</li>
+<li>Do not change a token's opacity to get a new tint. Tested contrast no longer applies.</li>
+<li>Older files use shadcn names such as <code>bg-primary</code>, <code>text-muted-foreground</code> and <code>bg-popover</code>. They resolve to these tokens, but do not write new ones. In that layer <code>--accent</code> means a grey hover, not plum.</li>
+</ul>
+
+<h2 id="accent">Plum, and its fill</h2>
+<p>Plum has two tokens because dark mode needs two. On a dark page, plum text has to be light to be readable. A button that light would glare, and would need dark text. So text and shapes part ways:</p>
+<ul>
+<li><code>accent</code> is plum as ink: links, selected icons, dots, thin progress lines, focus.</li>
+<li><code>accent-fill</code> is plum as a surface: anything with a label or icon on top. It always carries <code>accent-fg</code>, which is light in both modes, and hovers to <code>accent-hover</code>.</li>
+</ul>
+<p>In light mode the two are the same value, so a mistake only shows in dark. Test: is there something written on it? Then it is <code>accent-fill</code>.</p>
+<!-- generated:colours accent -->
+<div class="scroll"><table class="tokens">
+<thead><tr><th scope="col">Token</th><th scope="col">Light</th><th scope="col">Dark</th><th scope="col">Use</th><th scope="col">Web class, then native</th></tr></thead>
+<tbody>
+<tr><td><code>--cd-accent</code></td><td><span class="swatch" style="background:#702562"></span><code>#702562</code></td><td><span class="swatch" style="background:#DFB0D2"></span><code>#DFB0D2</code></td><td>Links, the current nav icon, a selected icon, unread dot, reading progress. Text and marks, never a fill under text.</td><td><code>text-accent</code><br><code>colors.accent</code></td></tr>
+<tr><td><code>--cd-accent-fill</code></td><td><span class="swatch" style="background:#702562"></span><code>#702562</code></td><td><span class="swatch" style="background:#A15290"></span><code>#A15290</code></td><td>A solid plum shape with a label or icon on it: primary button, checked box, selected native chip.</td><td><code>bg-accent-fill</code><br><code>colors.accentFill</code></td></tr>
+<tr><td><code>--cd-accent-hover</code></td><td><span class="swatch" style="background:#863976"></span><code>#863976</code></td><td><span class="swatch" style="background:#8F427F"></span><code>#8F427F</code></td><td>Hover and pressed state of accent-fill.</td><td><code>hover:bg-accent-hover</code><br><code>colors.accentHover</code></td></tr>
+<tr><td><code>--cd-accent-fg</code></td><td><span class="swatch" style="background:#FEF8FC"></span><code>#FEF8FC</code></td><td><span class="swatch" style="background:#FEF8FC"></span><code>#FEF8FC</code></td><td>Text and icons on accent-fill and nav-surface. Nowhere else.</td><td><code>text-accent-fg</code><br><code>colors.accentFg</code></td></tr>
+<tr><td><code>--cd-accent-soft</code></td><td><span class="swatch" style="background:#F4E6F0"></span><code>#F4E6F0</code></td><td><span class="swatch" style="background:#372532"></span><code>#372532</code></td><td>Tinted ground for an active filter or selected tree row. Text on it is accent or fg.</td><td><code>bg-accent-soft</code><br><code>colors.accentSoft</code></td></tr>
+<tr><td><code>--cd-accent-border</code></td><td><span class="swatch" style="background:#DAB8D1"></span><code>#DAB8D1</code></td><td><span class="swatch" style="background:#68465F"></span><code>#68465F</code></td><td>Hairline on accent-soft, the rule beside a quote, underline of a reader link.</td><td><code>border-accent-border</code><br><code>colors.accentBorder</code></td></tr>
+</tbody></table></div>
+<!-- /generated -->
+
+<h2 id="neutrals">Surfaces, text and lines</h2>
+<h3>Surfaces</h3>
+<!-- generated:colours surfaces -->
+<div class="scroll"><table class="tokens">
+<thead><tr><th scope="col">Token</th><th scope="col">Light</th><th scope="col">Dark</th><th scope="col">Use</th><th scope="col">Web class, then native</th></tr></thead>
+<tbody>
+<tr><td><code>--cd-bg</code></td><td><span class="swatch" style="background:#FFFFFF"></span><code>#FFFFFF</code></td><td><span class="swatch" style="background:#12100E"></span><code>#12100E</code></td><td>Page ground. Every route sits on it.</td><td><code>bg-bg</code><br><code>colors.bg</code></td></tr>
+<tr><td><code>--cd-bg-subtle</code></td><td><span class="swatch" style="background:#F8F6F3"></span><code>#F8F6F3</code></td><td><span class="swatch" style="background:#171513"></span><code>#171513</code></td><td>Sidebar, row hover, recessed areas, empty-state ground.</td><td><code>bg-bg-subtle</code><br><code>colors.bgSubtle</code></td></tr>
+<tr><td><code>--cd-bg-panel</code></td><td><span class="swatch" style="background:#FFFFFF"></span><code>#FFFFFF</code></td><td><span class="swatch" style="background:#1A1816"></span><code>#1A1816</code></td><td>Anything with a border around it: panels, fields, dialogs, menus. Same as bg in light mode; the border separates.</td><td><code>bg-bg-panel</code><br><code>colors.bgPanel</code></td></tr>
+<tr><td><code>--cd-bg-inset</code></td><td><span class="swatch" style="background:#F2EFEC"></span><code>#F2EFEC</code></td><td><span class="swatch" style="background:#252220"></span><code>#252220</code></td><td>Controls that sit into the page: segmented troughs, ghost hover, neutral tags, skeleton base.</td><td><code>bg-bg-inset</code><br><code>colors.bgInset</code></td></tr>
+</tbody></table></div>
+<!-- /generated -->
+<p>In dark mode a surface gets lighter as it comes forward. Do not add a shadow to say the same thing.</p>
+<h3>Text</h3>
+<!-- generated:colours text -->
+<div class="scroll"><table class="tokens">
+<thead><tr><th scope="col">Token</th><th scope="col">Light</th><th scope="col">Dark</th><th scope="col">Use</th><th scope="col">Web class, then native</th></tr></thead>
+<tbody>
+<tr><td><code>--cd-fg</code></td><td><span class="swatch" style="background:#191714"></span><code>#191714</code></td><td><span class="swatch" style="background:#F2F0ED"></span><code>#F2F0ED</code></td><td>Titles, body the reader came for, the current nav row.</td><td><code>text-fg</code><br><code>colors.fg</code></td></tr>
+<tr><td><code>--cd-fg-secondary</code></td><td><span class="swatch" style="background:#53514E"></span><code>#53514E</code></td><td><span class="swatch" style="background:#BDBAB6"></span><code>#BDBAB6</code></td><td>Summaries, descriptions, comment bodies, idle nav.</td><td><code>text-fg-secondary</code><br><code>colors.fgSecondary</code></td></tr>
+<tr><td><code>--cd-fg-tertiary</code></td><td><span class="swatch" style="background:#6A6764"></span><code>#6A6764</code></td><td><span class="swatch" style="background:#9B9894"></span><code>#9B9894</code></td><td>Time, counts, group labels, placeholders. The quietest text allowed.</td><td><code>text-fg-tertiary</code><br><code>colors.fgTertiary</code></td></tr>
+</tbody></table></div>
+<!-- /generated -->
+<h3>Lines</h3>
+<!-- generated:colours lines -->
+<div class="scroll"><table class="tokens">
+<thead><tr><th scope="col">Token</th><th scope="col">Light</th><th scope="col">Dark</th><th scope="col">Use</th><th scope="col">Web class, then native</th></tr></thead>
+<tbody>
+<tr><td><code>--cd-border</code></td><td><span class="swatch" style="background:#E6E3E0"></span><code>#E6E3E0</code></td><td><span class="swatch" style="background:#2E2B29"></span><code>#2E2B29</code></td><td>Default 1px hairline: separators, panels, tables.</td><td><code>border-line</code><br><code>colors.border</code></td></tr>
+<tr><td><code>--cd-border-strong</code></td><td><span class="swatch" style="background:#D3D0CC"></span><code>#D3D0CC</code></td><td><span class="swatch" style="background:#423F3C"></span><code>#423F3C</code></td><td>Outline of a control: secondary buttons, fields, kbd.</td><td><code>border-line-strong</code><br><code>colors.borderStrong</code></td></tr>
+</tbody></table></div>
+<!-- /generated -->
+
+<h2 id="state">State</h2>
+<!-- generated:colours state -->
+<div class="scroll"><table class="tokens">
+<thead><tr><th scope="col">Token</th><th scope="col">Light</th><th scope="col">Dark</th><th scope="col">Use</th><th scope="col">Web class, then native</th></tr></thead>
+<tbody>
+<tr><td><code>--cd-like</code></td><td><span class="swatch" style="background:#C4255E"></span><code>#C4255E</code></td><td><span class="swatch" style="background:#F472A0"></span><code>#F472A0</code></td><td>A liked heart and its count. Nothing else is pink.</td><td><code>text-like</code><br><code>colors.like</code></td></tr>
+<tr><td><code>--cd-success</code></td><td><span class="swatch" style="background:#13793A"></span><code>#13793A</code></td><td><span class="swatch" style="background:#4ADE80"></span><code>#4ADE80</code></td><td>A finished processing phase, a success toast icon.</td><td><code>text-[color:var(--cd-success)]</code><br><code>colors.success</code></td></tr>
+<tr><td><code>--cd-warning</code></td><td><span class="swatch" style="background:#AA4D08"></span><code>#AA4D08</code></td><td><span class="swatch" style="background:#FBBF24"></span><code>#FBBF24</code></td><td>A page Cosmic could not read, a quota notice.</td><td><code>text-[color:var(--cd-warning)]</code><br><code>colors.warning</code></td></tr>
+<tr><td><code>--cd-danger</code></td><td><span class="swatch" style="background:#CC2121"></span><code>#CC2121</code></td><td><span class="swatch" style="background:#F87171"></span><code>#F87171</code></td><td>A failed phase, a destructive action, a form error.</td><td><code>text-[color:var(--cd-danger)]</code><br><code>colors.danger</code></td></tr>
+<tr><td><code>--cd-hl-bg</code></td><td><span class="swatch" style="background:#FAECC4"></span><code>#FAECC4</code></td><td><span class="swatch" style="background:#413315"></span><code>#413315</code></td><td>The reader's highlight, a search match, text selection.</td><td><code>bg-[color:var(--cd-hl-bg)]</code><br><code>colors.hlBg</code></td></tr>
+<tr><td><code>--cd-hl-line</code></td><td><span class="swatch" style="background:#DEB866"></span><code>#DEB866</code></td><td><span class="swatch" style="background:#9C7B31"></span><code>#9C7B31</code></td><td>Edge of a highlight-coloured pill.</td><td><code>border-[color:var(--cd-hl-line)]</code><br><code>colors.hlLine</code></td></tr>
+<tr><td><code>--cd-focus</code></td><td><span class="swatch" style="background:#702562"></span><code>#702562</code></td><td><span class="swatch" style="background:#DFB0D2"></span><code>#DFB0D2</code></td><td>Focus ring. Always through focusRing, never drawn by hand.</td><td><code>text-[color:var(--cd-focus)]</code><br><code>colors.focus</code></td></tr>
+<tr><td><code>--cd-overlay</code></td><td><span class="swatch" style="background:rgba(24,20,16,.45)"></span><code>rgba(24,20,16,.45)</code></td><td><span class="swatch" style="background:rgba(0,0,0,.55)"></span><code>rgba(0,0,0,.55)</code></td><td>Scrim behind a dialog or sheet.</td><td><code>bg-[color:var(--cd-overlay)]</code><br><code>colors.overlay</code></td></tr>
+</tbody></table></div>
+<!-- /generated -->
+
+<h2 id="identity">People and sources</h2>
+<p>A person or website keeps one of five earth colours for life, picked from its name by <code>identityClass()</code> in <code>lib/identity.ts</code>. Never choose a slot by hand, and never use these for topics or states.</p>
+<!-- generated:colours identity -->
+<div class="scroll"><table class="tokens">
+<thead><tr><th scope="col">Token</th><th scope="col">Light</th><th scope="col">Dark</th><th scope="col">Use</th><th scope="col">Web class, then native</th></tr></thead>
+<tbody>
+<tr><td><code>--cd-id-1</code></td><td><span class="swatch" style="background:#88452A"></span><code>#88452A</code></td><td><span class="swatch" style="background:#F8B69C"></span><code>#F8B69C</code></td><td>Initial of a person or source in slot 1. Pick the slot with lib/identity.ts.</td><td><code>text-[color:var(--cd-id-1)]</code><br><code>colors.id1</code></td></tr>
+<tr><td><code>--cd-id-1-bg</code></td><td><span class="swatch" style="background:#FFE3D8"></span><code>#FFE3D8</code></td><td><span class="swatch" style="background:#462B20"></span><code>#462B20</code></td><td>Ground for id-1. The pair never splits.</td><td><code>bg-[color:var(--cd-id-1-bg)]</code><br><code>colors.id1Bg</code></td></tr>
+<tr><td><code>--cd-id-2</code></td><td><span class="swatch" style="background:#785307"></span><code>#785307</code></td><td><span class="swatch" style="background:#E6C188"></span><code>#E6C188</code></td><td>Initial of a person or source in slot 2. Pick the slot with lib/identity.ts.</td><td><code>text-[color:var(--cd-id-2)]</code><br><code>colors.id2</code></td></tr>
+<tr><td><code>--cd-id-2-bg</code></td><td><span class="swatch" style="background:#F6E7D1"></span><code>#F6E7D1</code></td><td><span class="swatch" style="background:#3F3017"></span><code>#3F3017</code></td><td>Ground for id-2. The pair never splits.</td><td><code>bg-[color:var(--cd-id-2-bg)]</code><br><code>colors.id2Bg</code></td></tr>
+<tr><td><code>--cd-id-3</code></td><td><span class="swatch" style="background:#5D600A"></span><code>#5D600A</code></td><td><span class="swatch" style="background:#C8CD8D"></span><code>#C8CD8D</code></td><td>Initial of a person or source in slot 3. Pick the slot with lib/identity.ts.</td><td><code>text-[color:var(--cd-id-3)]</code><br><code>colors.id3</code></td></tr>
+<tr><td><code>--cd-id-3-bg</code></td><td><span class="swatch" style="background:#EAECD3"></span><code>#EAECD3</code></td><td><span class="swatch" style="background:#333519"></span><code>#333519</code></td><td>Ground for id-3. The pair never splits.</td><td><code>bg-[color:var(--cd-id-3-bg)]</code><br><code>colors.id3Bg</code></td></tr>
+<tr><td><code>--cd-id-4</code></td><td><span class="swatch" style="background:#296A3B"></span><code>#296A3B</code></td><td><span class="swatch" style="background:#A0D7AA"></span><code>#A0D7AA</code></td><td>Initial of a person or source in slot 4. Pick the slot with lib/identity.ts.</td><td><code>text-[color:var(--cd-id-4)]</code><br><code>colors.id4</code></td></tr>
+<tr><td><code>--cd-id-4-bg</code></td><td><span class="swatch" style="background:#DAF0DE"></span><code>#DAF0DE</code></td><td><span class="swatch" style="background:#213926"></span><code>#213926</code></td><td>Ground for id-4. The pair never splits.</td><td><code>bg-[color:var(--cd-id-4-bg)]</code><br><code>colors.id4Bg</code></td></tr>
+<tr><td><code>--cd-id-5</code></td><td><span class="swatch" style="background:#0D6866"></span><code>#0D6866</code></td><td><span class="swatch" style="background:#82D9D5"></span><code>#82D9D5</code></td><td>Initial of a person or source in slot 5. Pick the slot with lib/identity.ts.</td><td><code>text-[color:var(--cd-id-5)]</code><br><code>colors.id5</code></td></tr>
+<tr><td><code>--cd-id-5-bg</code></td><td><span class="swatch" style="background:#D1F1EF"></span><code>#D1F1EF</code></td><td><span class="swatch" style="background:#113A39"></span><code>#113A39</code></td><td>Ground for id-5. The pair never splits.</td><td><code>bg-[color:var(--cd-id-5-bg)]</code><br><code>colors.id5Bg</code></td></tr>
+</tbody></table></div>
+<!-- /generated -->
+
+<h2 id="contrast">Contrast</h2>
+<p>These ratios are calculated from the token values. The web tests check every pair the product uses, in both modes.</p>
+<!-- generated:ratios -->
+<div class="scroll"><table>
+<thead><tr><th scope="col">Pair</th><th scope="col">Needs</th><th scope="col">Light</th><th scope="col">Dark</th></tr></thead>
+<tbody>
+<tr><td><code>fg</code> on <code>bg</code></td><td>4.5:1</td><td>17.9:1</td><td>16.7:1</td></tr>
+<tr><td><code>fg-secondary</code> on <code>bg</code></td><td>4.5:1</td><td>7.9:1</td><td>9.8:1</td></tr>
+<tr><td><code>fg-tertiary</code> on <code>bg</code></td><td>4.5:1</td><td>5.6:1</td><td>6.6:1</td></tr>
+<tr><td><code>fg-tertiary</code> on <code>bg-inset</code></td><td>4.5:1</td><td>4.9:1</td><td>5.5:1</td></tr>
+<tr><td><code>accent</code> on <code>bg</code></td><td>4.5:1</td><td>9.9:1</td><td>10.2:1</td></tr>
+<tr><td><code>accent</code> on <code>accent-soft</code></td><td>4.5:1</td><td>8.2:1</td><td>7.7:1</td></tr>
+<tr><td><code>accent-fg</code> on <code>accent-fill</code></td><td>4.5:1</td><td>9.4:1</td><td>4.9:1</td></tr>
+<tr><td><code>accent-fg</code> on <code>accent-hover</code></td><td>4.5:1</td><td>7.0:1</td><td>6.2:1</td></tr>
+<tr><td><code>danger</code> on <code>bg-inset</code></td><td>4.5:1</td><td>4.8:1</td><td>5.7:1</td></tr>
+<tr><td><code>accent-fill</code> on <code>bg</code></td><td>3:1</td><td>9.9:1</td><td>3.7:1</td></tr>
+<tr><td><code>accent-fill</code> on <code>bg-panel</code></td><td>3:1</td><td>9.9:1</td><td>3.5:1</td></tr>
+<tr><td><code>focus</code> on <code>bg-inset</code></td><td>3:1</td><td>8.6:1</td><td>8.5:1</td></tr>
+</tbody></table></div>
+<!-- /generated -->
+<p><code>border-strong</code> is below 3:1 on purpose. It outlines controls that their label already identifies. Do not use it as the only sign of anything.</p>
+
+<h2 id="shape">Corners</h2>
+<!-- generated:radius -->
+<div class="scroll"><table>
+<thead><tr><th scope="col">Token</th><th scope="col">Value</th><th scope="col">Web class</th><th scope="col">Native</th><th scope="col">Use</th></tr></thead>
+<tbody>
+<tr><td><code>--cd-radius-xs</code></td><td><span class="corner" style="border-radius:4px"></span>4px</td><td><code>rounded-xs</code></td><td><code>radius.xs</code></td><td>Kbd, favicon chip, highlight, the box around a focused text link</td></tr>
+<tr><td><code>--cd-radius-sm</code></td><td><span class="corner" style="border-radius:6px"></span>6px</td><td><code>rounded-sm</code></td><td><code>radius.sm</code></td><td>Every button but the primary, menu items, Library thumbnails</td></tr>
+<tr><td><code>--cd-radius-md</code></td><td><span class="corner" style="border-radius:8px"></span>8px</td><td><code>rounded-md</code></td><td><code>radius.md</code></td><td>Fields, panels, callouts, dialogs, menus, story images</td></tr>
+<tr><td><code>--cd-radius-lg</code></td><td><span class="corner" style="border-radius:12px"></span>12px</td><td><code>rounded-lg</code></td><td><code>radius.lg</code></td><td>Shelf cards, the answer panel, top corners of a phone sheet</td></tr>
+<tr><td><code>--cd-radius-brand</code></td><td><span class="corner" style="border-radius:7px"></span>7px</td><td>none</td><td><code>radius.brand</code></td><td>The landing logo lockup. Nothing else</td></tr>
+<tr><td><code>--cd-radius-pill</code></td><td><span class="corner" style="border-radius:999px"></span>999px</td><td><code>rounded-pill</code></td><td><code>radius.pill</code></td><td>Primary button, tags, avatars, segmented controls, the capture field</td></tr>
+<tr><td><code>--cd-radius-masthead</code></td><td><span class="corner" style="border-radius:24px"></span>24px</td><td>none</td><td><code>radius.masthead</code></td><td>Bottom corners of the native star-field header</td></tr>
+</tbody></table></div>
+<!-- /generated -->
+
+<h2 id="space">Space</h2>
+<!-- generated:space -->
+<div class="scroll"><table>
+<thead><tr><th scope="col">Token</th><th scope="col">Value</th><th scope="col">Tailwind step</th><th scope="col">Native</th></tr></thead>
+<tbody>
+<tr><td><code>--cd-space-1</code></td><td><span class="bar" style="width:4px"></span>4px</td><td><code>1</code></td><td><code>space.s1</code></td></tr>
+<tr><td><code>--cd-space-2</code></td><td><span class="bar" style="width:8px"></span>8px</td><td><code>2</code></td><td><code>space.s2</code></td></tr>
+<tr><td><code>--cd-space-3</code></td><td><span class="bar" style="width:12px"></span>12px</td><td><code>3</code></td><td><code>space.s3</code></td></tr>
+<tr><td><code>--cd-space-4</code></td><td><span class="bar" style="width:16px"></span>16px</td><td><code>4</code></td><td><code>space.s4</code></td></tr>
+<tr><td><code>--cd-space-5</code></td><td><span class="bar" style="width:24px"></span>24px</td><td><code>6</code></td><td><code>space.s5</code></td></tr>
+<tr><td><code>--cd-space-6</code></td><td><span class="bar" style="width:32px"></span>32px</td><td><code>8</code></td><td><code>space.s6</code></td></tr>
+<tr><td><code>--cd-space-7</code></td><td><span class="bar" style="width:48px"></span>48px</td><td><code>12</code></td><td><code>space.s7</code></td></tr>
+<tr><td><code>--cd-space-8</code></td><td><span class="bar" style="width:64px"></span>64px</td><td><code>16</code></td><td><code>space.s8</code></td></tr>
+</tbody></table></div>
+<!-- /generated -->
+<p>On the web use Tailwind steps (<code>gap-3</code>, <code>p-4</code>). They fall on the same scale. <a href="layout.html#space">Layout</a> says which step goes where. <code>--cd-measure</code> is 68ch, the longest line of running text.</p>
+
+<h2 id="elevation">Shadows</h2>
+<!-- generated:elevation -->
+<div class="scroll"><table class="shadows">
+<thead><tr><th scope="col">Token</th><th scope="col">Looks like</th><th scope="col">Use</th><th scope="col">Light value</th><th scope="col">Dark value</th></tr></thead>
+<tbody>
+<tr><td><code>--cd-shadow-popover</code></td><td><span class="lift" style="box-shadow:var(--cd-shadow-popover)"></span></td><td>Menus, select lists, tooltips, toasts</td><td><code>0 12px 32px -12px rgba(28, 22, 16, 0.2), 0 2px 6px -3px rgba(28, 22, 16, 0.1)</code></td><td><code>0 12px 32px -12px rgba(0, 0, 0, 0.7), 0 2px 6px -3px rgba(0, 0, 0, 0.5)</code></td></tr>
+<tr><td><code>--cd-shadow-dialog</code></td><td><span class="lift" style="box-shadow:var(--cd-shadow-dialog)"></span></td><td>Dialogs, sheets, the command palette</td><td><code>0 24px 60px -20px rgba(28, 22, 16, 0.32)</code></td><td><code>0 24px 60px -20px rgba(0, 0, 0, 0.8)</code></td></tr>
+<tr><td><code>--cd-shadow-floating-nav</code></td><td><span class="lift" style="box-shadow:var(--cd-shadow-floating-nav)"></span></td><td>The floating menu button on phones</td><td><code>0 4px 14px -2px rgba(28, 22, 16, 0.16), 0 1px 4px 0 rgba(28, 22, 16, 0.06)</code></td><td><code>0 4px 14px -2px rgba(0, 0, 0, 0.4), 0 1px 4px 0 rgba(0, 0, 0, 0.2)</code></td></tr>
+<tr><td><code>--cd-shadow-segment</code></td><td><span class="lift" style="box-shadow:var(--cd-shadow-segment)"></span></td><td>The selected segment</td><td><code>0 1px 2px 0 rgba(0,0,0,.05)</code></td><td><code>inset 0 0 0 1px var(--cd-border-strong)</code></td></tr>
+</tbody></table></div>
+<!-- /generated -->
+<p>Shared components apply these. You should not need to write one. <code>--cd-shadow-capsule</code> is retired.</p>
+
+<h2 id="motion">Motion</h2>
+<!-- generated:motion -->
+<div class="scroll"><table>
+<thead><tr><th scope="col">Token</th><th scope="col">Value</th><th scope="col">Web class</th><th scope="col">Native</th><th scope="col">Use</th></tr></thead>
+<tbody>
+<tr><td><code>--cd-duration-fast</code></td><td>150ms</td><td><code>duration-cd-fast</code></td><td><code>motion.durationFast</code></td><td>Colour, background, opacity</td></tr>
+<tr><td><code>--cd-duration</code></td><td>220ms</td><td><code>duration-cd</code></td><td><code>motion.duration</code></td><td>Position and size</td></tr>
+<tr><td><code>--cd-ease</code></td><td><code>cubic-bezier(0.2, 0.6, 0.3, 1)</code></td><td><code>ease-cd</code></td><td><code>motion.easing</code></td><td>Every transition above</td></tr>
+</tbody></table></div>
+<!-- /generated -->
+<p><a href="motion.html">Motion</a> says what may move.</p>
+
+<h2 id="reserved">Reserved colours</h2>
+<h3>Navigation and the native header</h3>
+<p>The star-field header belongs to the mobile app. The web uses only <code>nav-surface</code>.</p>
+<!-- generated:colours chrome -->
+<div class="scroll"><table class="tokens">
+<thead><tr><th scope="col">Token</th><th scope="col">Light</th><th scope="col">Dark</th><th scope="col">Use</th><th scope="col">Web class, then native</th></tr></thead>
+<tbody>
+<tr><td><code>--cd-nav-surface</code></td><td><span class="swatch" style="background:rgba(112,37,98,.95)"></span><code>rgba(112,37,98,.95)</code></td><td><span class="swatch" style="background:rgba(161,82,144,.98)"></span><code>rgba(161,82,144,.98)</code></td><td>Ground of the floating menu button on phones.</td><td><code>bg-[color:var(--cd-nav-surface)]</code><br><code>colors.navSurface</code></td></tr>
+<tr><td><code>--cd-nav-sheen</code></td><td><span class="swatch" style="background:rgba(255,255,255,.85)"></span><code>rgba(255,255,255,.85)</code></td><td><span class="swatch" style="background:rgba(255,255,255,.15)"></span><code>rgba(255,255,255,.15)</code></td><td>Pressed control on the native star-field header.</td><td><code>bg-[color:var(--cd-nav-sheen)]</code><br><code>colors.navSheen</code></td></tr>
+<tr><td><code>--cd-nav-pill</code></td><td><span class="swatch" style="background:rgba(255,255,255,.96)"></span><code>rgba(255,255,255,.96)</code></td><td><span class="swatch" style="background:rgba(255,255,255,.11)"></span><code>rgba(255,255,255,.11)</code></td><td>Avatar ground on the native star-field header.</td><td><code>bg-[color:var(--cd-nav-pill)]</code><br><code>colors.navPill</code></td></tr>
+<tr><td><code>--cd-sky-bg</code></td><td><span class="swatch" style="background:#080710"></span><code>#080710</code></td><td><span class="swatch" style="background:#080710"></span><code>#080710</code></td><td>Native star-field header ground.</td><td><code>bg-[color:var(--cd-sky-bg)]</code><br><code>colors.skyBg</code></td></tr>
+<tr><td><code>--cd-sky-fg</code></td><td><span class="swatch" style="background:#F5F3FA"></span><code>#F5F3FA</code></td><td><span class="swatch" style="background:#F5F3FA"></span><code>#F5F3FA</code></td><td>Text, icons and focus on the star-field header.</td><td><code>text-[color:var(--cd-sky-fg)]</code><br><code>colors.skyFg</code></td></tr>
+<tr><td><code>--cd-sky-muted</code></td><td><span class="swatch" style="background:#C4C0D0"></span><code>#C4C0D0</code></td><td><span class="swatch" style="background:#C4C0D0"></span><code>#C4C0D0</code></td><td>Placeholder and secondary text on the star-field header.</td><td><code>text-[color:var(--cd-sky-muted)]</code><br><code>colors.skyMuted</code></td></tr>
+<tr><td><code>--cd-sky-field-bg</code></td><td><span class="swatch" style="background:rgba(18,16,27,.86)"></span><code>rgba(18,16,27,.86)</code></td><td><span class="swatch" style="background:rgba(18,16,27,.86)"></span><code>rgba(18,16,27,.86)</code></td><td>Resting search field on the star-field header.</td><td><code>bg-[color:var(--cd-sky-field-bg)]</code><br><code>colors.skyFieldBg</code></td></tr>
+<tr><td><code>--cd-sky-field-active-bg</code></td><td><span class="swatch" style="background:#201D2A"></span><code>#201D2A</code></td><td><span class="swatch" style="background:#201D2A"></span><code>#201D2A</code></td><td>Focused search field on the star-field header.</td><td><code>bg-[color:var(--cd-sky-field-active-bg)]</code><br><code>colors.skyFieldActiveBg</code></td></tr>
+<tr><td><code>--cd-sky-field-border</code></td><td><span class="swatch" style="background:#625B75"></span><code>#625B75</code></td><td><span class="swatch" style="background:#625B75"></span><code>#625B75</code></td><td>Resting field edge on the star-field header.</td><td><code>border-[color:var(--cd-sky-field-border)]</code><br><code>colors.skyFieldBorder</code></td></tr>
+<tr><td><code>--cd-sky-field-border-active</code></td><td><span class="swatch" style="background:#C4C0D0"></span><code>#C4C0D0</code></td><td><span class="swatch" style="background:#C4C0D0"></span><code>#C4C0D0</code></td><td>Focused field edge on the star-field header.</td><td><code>border-[color:var(--cd-sky-field-border-active)]</code><br><code>colors.skyFieldBorderActive</code></td></tr>
+</tbody></table></div>
+<!-- /generated -->
+<h3>Brand artwork</h3>
+<p>For launch screens, the landing page and brand assets. Never inside the signed-in app.</p>
+<!-- generated:colours brand -->
+<div class="scroll"><table class="tokens">
+<thead><tr><th scope="col">Token</th><th scope="col">Light</th><th scope="col">Dark</th><th scope="col">Use</th><th scope="col">Web class, then native</th></tr></thead>
+<tbody>
+<tr><td><code>--cd-brand-ground</code></td><td><span class="swatch" style="background:#010317"></span><code>#010317</code></td><td><span class="swatch" style="background:#010317"></span><code>#010317</code></td><td>Landing header, footer and closing lockup. Never inside the app.</td><td><code>bg-[color:var(--cd-brand-ground)]</code><br><code>colors.brandGround</code></td></tr>
+<tr><td><code>--cd-brand-plum</code></td><td><span class="swatch" style="background:#34162F"></span><code>#34162F</code></td><td><span class="swatch" style="background:#34162F"></span><code>#34162F</code></td><td>First stop of the launch artwork gradient.</td><td><code>text-[color:var(--cd-brand-plum)]</code><br><code>colors.brandPlum</code></td></tr>
+<tr><td><code>--cd-brand-mid</code></td><td><span class="swatch" style="background:#160D1B"></span><code>#160D1B</code></td><td><span class="swatch" style="background:#160D1B"></span><code>#160D1B</code></td><td>Middle stop of the launch artwork, and the native splash ground.</td><td><code>text-[color:var(--cd-brand-mid)]</code><br><code>colors.brandMid</code></td></tr>
+<tr><td><code>--cd-brand-black</code></td><td><span class="swatch" style="background:#050509"></span><code>#050509</code></td><td><span class="swatch" style="background:#050509"></span><code>#050509</code></td><td>Last stop of the launch artwork, and the landing page ground.</td><td><code>text-[color:var(--cd-brand-black)]</code><br><code>colors.brandBlack</code></td></tr>
+<tr><td><code>--cd-brand-edge</code></td><td><span class="swatch" style="background:#49273E"></span><code>#49273E</code></td><td><span class="swatch" style="background:#49273E"></span><code>#49273E</code></td><td>Outline of the launch artwork plaque.</td><td><code>text-[color:var(--cd-brand-edge)]</code><br><code>colors.brandEdge</code></td></tr>
+<tr><td><code>--cd-brand-fg</code></td><td><span class="swatch" style="background:#F4F3FC"></span><code>#F4F3FC</code></td><td><span class="swatch" style="background:#F4F3FC"></span><code>#F4F3FC</code></td><td>Text on the launch artwork and the landing page ground.</td><td><code>text-[color:var(--cd-brand-fg)]</code><br><code>colors.brandFg</code></td></tr>
+</tbody></table></div>
+<!-- /generated -->
+<h3>Do not use</h3>
+<p>These remain in the file for older code and will go.</p>
+<!-- generated:legacy -->
+<p><code>--cd-home-header-bg</code>, <code>--cd-home-header-fg</code>, <code>--cd-home-header-focus</code>, <code>--cd-home-header-border</code>, <code>--cd-home-header-pressed</code>, <code>--cd-nav-glass</code>, <code>--cd-nav-edge</code>, <code>--cd-nav-shadow</code>, <code>--cd-brand-gradient</code></p>
+<!-- /generated -->
+
+<h2 id="change">Adding or changing a token</h2>
+<ol>
+<li>Check that no existing token has the job. A new shade for one screen is not a token.</li>
+<li>Get agreement. A token changes the web and the mobile app at once.</li>
+<li>In <code>tokens.json</code>, add the light and dark value and its line under <code>color.usage</code>. In <code>scripts/generate-tokens.mjs</code>, place it in <code>COLOR_SECTIONS</code>. In <code>scripts/design-guide.mjs</code>, place it in <code>COLOUR_GROUPS</code>. The generator stops if any is missing.</li>
+<li>Add its pairs to <code>apps/web/__tests__/accessibility/contrast.test.ts</code>.</li>
+<li>If the web needs a class, add it to <code>apps/web/tailwind.config.ts</code>.</li>
+<li>Run <code>bun run design:guide</code>, <code>bun run tokens:test</code>, and the web and mobile tests.</li>
+</ol>
+</main>
+</body>
+</html>

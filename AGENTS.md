@@ -31,8 +31,11 @@ Bun/Turborepo monorepo: `apps/api` (Fastify), `apps/worker` (NestJS), `apps/web`
   SQL and Supabase transport configuration are separate. [Backend checks](docs/agents/backend.md).
 - Maintain committed native projects in place. Never run `expo prebuild --clean`.
   Preserve extensions, entitlements, fonts and test targets. [Mobile guidance](docs/agents/mobile.md).
-- UI values come from `docs/design-system/tokens.json`. Run `bun run tokens` after changes and
-  `bun run tokens:check`; never hand-edit generated themes. Mobile Plum overrides preserve web colors.
+- **Any UI work, web or mobile: read [the design guide](docs/design-system/guide/index.html) before
+  writing code.** Use its tokens, type roles and shared components, cover every state, and check the
+  result against its "What gets a change sent back" and "Done means" lists. A new part joins the guide in the same change.
+- UI values come from `docs/design-system/tokens.json`, shared by web and mobile. After changing a token
+  or documented component run `bun run design:guide`; never hand-edit generated themes or examples.
 - Reproduce failures before changing timeouts/assertions. Run relevant checks after changes;
   broaden only for required gates, new failures or unresolved concerns. [Regression triggers](docs/agents/regressions.md).
 - Never stop, resize or reset shared infrastructure to optimize a build. Inventory Docker resources

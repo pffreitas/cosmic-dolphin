@@ -35,6 +35,7 @@ export function useWebTheme() {
     borderStrong: base.skyFieldBorderActive,
     focus: base.skyFg,
     accent: base.skyFg,
+    accentFill: base.skyFg,
     accentFg: base.skyBg,
     accentHover: base.skyMuted,
   } : base;

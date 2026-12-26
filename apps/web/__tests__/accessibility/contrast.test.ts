@@ -106,7 +106,7 @@ const TEXT: Pairs = {
   // Links, active nav, accent Tag label (`accent-soft`).
   accent: ["bg", "bg-subtle", "bg-panel", "bg-inset", "accent-soft"],
   // The label on a filled accent button, at rest and on hover.
-  "accent-fg": ["accent", "accent-hover"],
+  "accent-fg": ["accent-fill", "accent-hover"],
   // Like count, beside the heart.
   like: ["bg", "bg-subtle", "bg-panel", "bg-inset"],
   // Pipeline phase text, private-link notice, form errors, danger Tag
@@ -143,7 +143,9 @@ const NON_TEXT: Pairs = {
   // The focus ring must be visible against every ground a control can sit on.
   // This is the pair that fails loudest if anyone "tones down" the accent.
   focus: ["bg", "bg-subtle", "bg-panel", "bg-inset"],
-  // Filled primary button, unread dot, selected tree row marker.
+  // Primary button, checked checkbox and other fills that carry a label.
+  "accent-fill": ["bg", "bg-subtle", "bg-panel", "bg-inset"],
+  // Unread dot, reading progress, selected tree row marker.
   accent: ["bg", "bg-subtle", "bg-panel", "bg-inset"],
   // Heart glyph, filled when liked.
   like: ["bg", "bg-subtle", "bg-panel", "bg-inset"],
@@ -329,7 +331,7 @@ describe("landing chrome on the brand ground", () => {
   });
 
   // The filled Get started pill and the focus ring.
-  it.each(["accent", "focus"])("--cd-%s (dark) clears 3:1", (token) => {
+  it.each(["accent", "accent-fill", "focus"])("--cd-%s (dark) clears 3:1", (token) => {
     expect(contrast(dark[token], ground)).toBeGreaterThanOrEqual(3);
   });
 });

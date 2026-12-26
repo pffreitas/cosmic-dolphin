@@ -40,7 +40,7 @@ const Checkbox = React.forwardRef<
       aria-hidden="true"
       className={cn(
         "flex size-[18px] items-center justify-center rounded-xs border border-line-strong bg-bg-panel",
-        "group-data-[state=checked]/checkbox:border-accent group-data-[state=checked]/checkbox:bg-accent group-data-[state=checked]/checkbox:text-accent-fg",
+        "group-data-[state=checked]/checkbox:border-accent-fill group-data-[state=checked]/checkbox:bg-accent-fill group-data-[state=checked]/checkbox:text-accent-fg",
         boxClassName,
       )}
     >

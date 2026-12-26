@@ -43,7 +43,7 @@ named adapter, not a duplicate visual system.
 | `webColors` | Canonical web palette; excludes CSS-valued effects |
 | `webType` | Desktop web type roles, numeric line heights and tracking |
 | `webTypeCompact` | Same roles with compact overrides; caller chooses exact breakpoint |
-| `colors` | Existing shipped native palette, including Plum overrides |
+| `colors` | Same palette as `webColors` since revision R7 |
 | `type` | Existing shipped native compatibility type scale |
 | `radius`, `space`, `motion` | Common generated values |
 
@@ -55,7 +55,7 @@ while Home display uses ≤640 and Home `lead` follows its column (≤36rem). Pr
 Native generation leaves CSS gradients and shadows out; reproduce them deliberately from canonical
 JSON/source with native effects or shared assets. Brand gradient, thumbnail fallback, translucent
 navigation blur, popup shadows and segmented selection shadow are part of web appearance.
-Existing native Home's black header and Plum palette are intentional differences, not web parity.
+The native star-field header is an intentional difference, not web parity. Plum is shared.
 
 ## Font fidelity
 

@@ -26,7 +26,7 @@ export default defineConfig({
           environment: "jsdom",
           include: ["**/*.dom.test.tsx"],
           setupFiles: ["./vitest.dom-setup.ts"],
-          server: { deps: { inline: [/react-redux/, /@radix-ui/, /@floating-ui/] } },
+          server: { deps: { inline: [/react-redux/, /@radix-ui/, /@floating-ui/, /cmdk/, /react-markdown/, /hast-util-to-jsx-runtime/] } },
         },
         resolve: { alias: { react: own("react"), "react-dom": own("react-dom") } },
       },

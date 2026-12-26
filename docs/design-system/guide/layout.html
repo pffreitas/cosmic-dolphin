@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Layout · Cosmic Dolphin design system</title>
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="assets/guide.css">
+<script src="assets/guide.js"></script>
+</head>
+<body>
+<nav class="guide-nav" aria-label="Design system">
+<p>Cosmic Dolphin design system</p>
+<!-- generated:navigation -->
+<ul>
+<li><a href="index.html">Start here</a></li>
+<li><a href="principles.html">Principles and guidelines</a></li>
+<li><a href="tokens.html">Colour and tokens</a></li>
+<li><a href="typography.html">Typography</a></li>
+<li><a href="layout.html" aria-current="page">Layout</a>
+<ul>
+<li><a href="#shell">The frame</a></li>
+<li><a href="#widths">Page widths</a></li>
+<li><a href="#breakpoints">Breakpoints</a></li>
+<li><a href="#space">Spacing</a></li>
+<li><a href="#containers">Line, panel or card</a></li>
+<li><a href="#layers">What sits above what</a></li>
+<li><a href="#icons">Icons</a></li>
+<li><a href="#images">Images</a></li>
+</ul></li>
+<li><a href="motion.html">Motion</a></li>
+<li><a href="components.html">Base components</a></li>
+<li><a href="patterns.html">Domain components</a></li>
+<li><a href="native.html">Mobile app</a></li>
+</ul>
+<!-- /generated -->
+</nav>
+<main>
+<h1>Layout</h1>
+<p class="intro">One column of content, wide enough to read and no wider. Space and thin lines do the grouping.</p>
+
+<h2 id="shell">The frame</h2>
+<p><code>AppChrome</code> picks the frame for each route. A page returns only its content.</p>
+<ul>
+<li><b>From 1024px:</b> a 256px sidebar on <code>bg-subtle</code> with a hairline, and a 56px top bar holding only search.</li>
+<li><b>768 to 1023px:</b> the sidebar becomes a sheet, opened from the top bar.</li>
+<li><b>Below 768px:</b> a 72px top bar, and a 48px round menu button floating 16px from the bottom left. There is no bottom tab bar.</li>
+</ul>
+<p><code>main</code> already has 16, 24 or 40px at the sides, and enough room at the bottom to scroll past the floating button. Do not add page padding, a second <code>main</code>, or actions in the top bar.</p>
+
+<h2 id="widths">Page widths</h2>
+<div class="scroll"><table>
+<thead><tr><th scope="col">Page</th><th scope="col">Width</th><th scope="col">Inside</th></tr></thead>
+<tbody>
+<tr><td>Home</td><td><code>max-w-[1100px]</code></td><td>Stream up to 720px, rail 260px from 900px</td></tr>
+<tr><td>Explore</td><td><code>max-w-[1100px]</code></td><td>Feed up to 680px and a rail</td></tr>
+<tr><td>Library</td><td><code>max-w-[960px]</code></td><td>One list</td></tr>
+<tr><td>Profile</td><td><code>max-w-[720px]</code></td><td>One list</td></tr>
+<tr><td>A save</td><td><code>max-w-[680px]</code></td><td>Title, brief, article, comments</td></tr>
+<tr><td>Sign in</td><td><code>max-w-[380px]</code></td><td>One form</td></tr>
+</tbody></table></div>
+<p>Centre with <code>mx-auto w-full</code>. A new page takes the width of the page it is most like. A rail may only repeat things that can be reached elsewhere, because it disappears on narrow screens.</p>
+
+<h2 id="breakpoints">Breakpoints</h2>
+<ul>
+<li><code>sm</code> 640px: dialogs centre, titles reach full size. <code>md</code> 768px: the top bar gets its own menu button. <code>lg</code> 1024px: the sidebar appears.</li>
+<li><code>max-sm</code> stops just below 640px. <code>max-[640px]</code> includes 640. Shipped code uses both, so follow the component you are in.</li>
+<li>A part that lives in columns of different width measures its column. Home stories and shelves use container queries (<code>[container-type:inline-size]</code> on the column).</li>
+<li>For touch size, ask for the pointer as well as the width: <code>[@media(pointer:coarse)]:min-h-11</code>.</li>
+</ul>
+
+<h2 id="space">Spacing</h2>
+<div class="scroll wrap"><table>
+<thead><tr><th scope="col">Between</th><th scope="col">Step</th></tr></thead>
+<tbody>
+<tr><td>Icon and its label, a title and its facts</td><td>4 to 8px: <code>gap-1</code>, <code>gap-1.5</code>, <code>gap-2</code></td></tr>
+<tr><td>Fields in a group, chips, buttons in a row</td><td>8 to 12px: <code>gap-2</code>, <code>gap-3</code></td></tr>
+<tr><td>Inside a panel, around a list row</td><td>16px: <code>p-4</code>, <code>py-4</code></td></tr>
+<tr><td>Inside a callout or dialog</td><td>20px, 24px: <code>p-5</code>, <code>p-6</code></td></tr>
+<tr><td>Blocks on a page</td><td>24 to 28px: <code>gap-6</code>, <code>gap-7</code></td></tr>
+<tr><td>A change of subject</td><td>32, 48 or 64px: <code>gap-8</code>, <code>gap-12</code>, <code>gap-16</code></td></tr>
+</tbody></table></div>
+<ul>
+<li>Put the space on the parent with <code>gap</code>. Margins on children add up in ways nobody planned.</li>
+<li>Let distance grow with the change of subject. On a saved article: 12px inside the title block, 24px to its actions, 32px to the brief, 64px to the comments.</li>
+<li>Line up left edges. When a ghost button starts a row, pull it out by its own padding (<code>-ml-2</code>) so its text sits on the edge.</li>
+</ul>
+
+<h2 id="containers">Line, panel or card</h2>
+<div class="scroll wrap"><table>
+<thead><tr><th scope="col">Use</th><th scope="col">When</th><th scope="col">How</th></tr></thead>
+<tbody>
+<tr><td><b>Nothing</b></td><td>Space already groups it</td><td><code>gap</code></td></tr>
+<tr><td><b>Rows with hairlines</b></td><td>A list to scan: Home, Library, search, comments</td><td><code>border-b border-line</code></td></tr>
+<tr><td><b>Panel</b></td><td>Something set apart from the flow: a brief, a suggestion, Explore items</td><td><code>rounded-md border border-line bg-bg-panel</code></td></tr>
+<tr><td><b>Card</b></td><td>A thing in a sideways shelf that opens as a whole</td><td><code>rounded-lg border border-line</code></td></tr>
+</tbody></table></div>
+<p>Never a panel in a panel. Never a panel round a whole page section to make it look complete.</p>
+
+<h2 id="layers">What sits above what</h2>
+<p>Top bar <code>z-30</code>. Floating menu button and reading progress <code>z-40</code>. Dialogs, sheets and menus <code>z-50</code>. Skip link <code>z-[60]</code>. Toasts <code>z-[100]</code>. Use these levels only.</p>
+
+<h2 id="icons">Icons</h2>
+<ul>
+<li><code>lucide-react</code> on the web, <code>lucide-react-native</code> in new mobile code. Stroke 1.7.</li>
+<li>15px in action rows, 16px in buttons and navigation, 20px in empty states.</li>
+<li>An icon takes the colour of its text. It is decoration to a screen reader (<code>aria-hidden="true"</code>) unless it stands alone.</li>
+<li>Keep these pairs: heart for like, speech bubble for comments, bookmark for save, share arrow for share, three dots for more, folder for collection, lock for a private link.</li>
+</ul>
+
+<h2 id="images">Images</h2>
+<ul>
+<li>Images come from the saved page and help recognise it. No stock pictures, no drawn illustrations.</li>
+<li>Home shows an image only when the API sends one. A story without one has no box. A shelf card without one shows the source's initial on its own colour.</li>
+<li>Library rows and Explore items keep the box and show a neutral wash when an image is missing, so titles stay lined up.</li>
+<li>Sizes: story image 16:9 beside or above the text, Library 96 by 64px (72 by 56 on phones), Explore 132 by 88px.</li>
+<li>The title already names the item, so the image has an empty <code>alt</code>. In articles, keep the author's description.</li>
+<li>Always reserve the size. Text must not move when an image arrives.</li>
+</ul>
+</main>
+</body>
+</html>

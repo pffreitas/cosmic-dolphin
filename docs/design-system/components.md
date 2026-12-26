@@ -5,6 +5,7 @@
 Source baseline: current web at `4c8d362`. Paths below are relative to
 `apps/web/components/`. These are **observed defaults**, including exceptions to earlier guidance.
 Caller overrides are part of a pattern's contract and take precedence over a primitive default.
+For when to use each one, with live examples, read [the guide](./guide/components.html).
 Read [patterns](./patterns.md), [inventory](./inventory.md) and [parity](./parity.md) with this file.
 [components.json](./components.json) lists every part with its file on web and on mobile. A check in
 CI keeps that list, this file and the code in step.
@@ -20,7 +21,7 @@ Source: `ui/button.tsx`. Shared slots: leading icon/spinner, label; 8px gap; san
 
 | Variant | Fill / text / border | Shape |
 | --- | --- | --- |
-| primary | accent / accent-fg / transparent 1px border; hover accent-hover | pill |
+| primary | accent-fill / accent-fg / transparent 1px border; hover accent-hover | pill |
 | secondary | bg-panel / fg / border-strong; hover bg-subtle | sm |
 | ghost | transparent / fg-secondary / transparent border; hover bg-inset and fg | sm |
 | danger | transparent / danger / border-strong; hover bg-inset | sm |
@@ -204,7 +205,7 @@ alignment/width. Native adapter preserves check/disabled/submenu states and keyb
 ## Checkbox
 
 Source: `ui/checkbox.tsx`. A 32px target, sm radius, outward focus ring; an 18px box in its centre,
-xs radius, 1px border-strong on panel. Checked fills border and ground with accent and draws a 12px
+xs radius, 1px border-strong on panel. Checked fills border and ground with accent-fill and draws a 12px
 accent-fg check at stroke 2.4. Disabled opacity .5. Always give it an accessible name.
 `boxClassName` reveals or hides the box without changing the target. `children` sit under the box in
 the same centre: the Library puts its 7px unread dot there and swaps it for the box on row hover,

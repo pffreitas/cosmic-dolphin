@@ -12,9 +12,9 @@ Use generated `@cosmic-dolphin/api-client` for current contracts; existing bookm
 remain compatibility boundaries. [Architecture](../../apps/mobile/IMPLEMENTATION.md) describes
 capture, owner isolation, restricted share keys and native scene lifetime.
 
-- UI values come from `docs/design-system/tokens.json` → `color.mobile` → generated theme.
-  Preserve web tokens. Compatibility renderers use Plum overrides; migrated parity renderers use
-  explicit web exports. Follow current component contracts, serif content titles and sans controls.
+- For interface work read [the design guide](../design-system/guide/index.html) and its
+  [mobile page](../design-system/guide/native.html), which lists the shared parts in `components/ui`.
+  Values come from `docs/design-system/tokens.json` through the generated theme, shared with web.
 - Every async list/surface needs loading, empty, error and processing states. Preserve accessibility,
   reduced motion, text scaling and source attribution. [Design overview](../design-system/README.md).
 - Maintain committed iOS/Android projects; never `expo prebuild --clean`. Preserve share extension,

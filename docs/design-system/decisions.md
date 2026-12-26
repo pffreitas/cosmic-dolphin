@@ -49,6 +49,7 @@ why.
 | R4 | 12 | **Sentence case replaces uppercase micro-labels**, and the type scale gains presence: a 44px detail title, an 18px reader, a 28px page title, Source Serif's optical sizes, Inter's character variants. Hierarchy from weight, size and colour rather than letter-spacing. |
 | R6 | 13, Foundations · Colour | **Ink on stone; the AI layer is retired.** Neutrals move from blue-tinted slate to warm stone greys, and the accent from blue-cyan to warm ink. The violet AI material, sparkle icons, glows and "AI filed" badges are removed: machine-made content should not announce itself as AI. Provenance (rule 8) still names every source. Colour is kept for identity (earth hues on initials and source letters) and state. |
 | R5 | Pages · Auth, `/` | **The signed-out surfaces are designed, not placeholders**: a four-beat landing page illustrated with the product's own components, and a split-screen auth layout. They are how the product is first met. |
+| R7 | R6 (accent), Mobile plum override | **Plum is the one accent, on every client.** Web used ink and mobile used plum, so the product had two identities, and an ink link or button barely differed from text. Chosen 2026-12-25 after comparing ink, plum and a third option on real screens. Fills get their own token, `accent-fill`: the dark-mode button becomes a deeper plum with light text instead of a pale one with dark text. Neutrals, identity hues and the retired AI layer stay as in R6. |
 
 ## Inspiration set
 

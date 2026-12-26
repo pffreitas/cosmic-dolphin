@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Typography · Cosmic Dolphin design system</title>
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="assets/guide.css">
+<script src="assets/guide.js"></script>
+</head>
+<body>
+<nav class="guide-nav" aria-label="Design system">
+<p>Cosmic Dolphin design system</p>
+<!-- generated:navigation -->
+<ul>
+<li><a href="index.html">Start here</a></li>
+<li><a href="principles.html">Principles and guidelines</a></li>
+<li><a href="tokens.html">Colour and tokens</a></li>
+<li><a href="typography.html" aria-current="page">Typography</a>
+<ul>
+<li><a href="#voices">Which voice</a></li>
+<li><a href="#roles">Roles</a></li>
+<li><a href="#choose">Choosing a size</a></li>
+<li><a href="#setting">Setting text</a></li>
+<li><a href="#native-type">On mobile</a></li>
+</ul></li>
+<li><a href="layout.html">Layout</a></li>
+<li><a href="motion.html">Motion</a></li>
+<li><a href="components.html">Base components</a></li>
+<li><a href="patterns.html">Domain components</a></li>
+<li><a href="native.html">Mobile app</a></li>
+</ul>
+<!-- /generated -->
+</nav>
+<main>
+<h1>Typography</h1>
+<p class="intro">Two voices. Source Serif 4 is for what the reader came to read. Inter is for everything they use to get there.</p>
+
+<h2 id="voices">Which voice</h2>
+<div class="scroll"><table>
+<thead><tr><th scope="col">Voice</th><th scope="col">Class</th><th scope="col">For</th></tr></thead>
+<tbody>
+<tr><td>Serif</td><td><code>font-serif</code></td><td>Titles of saves, digests and comments headings, page and dialog titles, article text, quotes, empty-state titles</td></tr>
+<tr><td>Sans</td><td><code>font-sans</code></td><td>Buttons, navigation, fields, tags, counts, times, descriptions, summaries, comments, errors</td></tr>
+<tr><td>Mono</td><td><code>font-mono</code></td><td>Keyboard shortcuts and code. Not for numbers or dates</td></tr>
+</tbody></table></div>
+<p>Test: is the reader judging it, or operating it? A saved title is judged, so it is serif in the feed, in the Library, in search and on its own page. A save's brief explains it, so it is sans. Two exceptions, both because the text itself is the reading: a brief opened inside a Home story, and a search answer.</p>
+
+<h2 id="roles">Roles</h2>
+<p>Every piece of text has one role. Copy the class string as it is. The strings are generated from the tokens, so they match the shipped components. Text colour is separate.</p>
+<h3>Serif</h3>
+<!-- generated:type serif -->
+<article class="role" id="type-display">
+<p class="sample" style='font:normal 600 44px/1.06 var(--cd-font-serif);letter-spacing:-0.028em'>What the reader came for</p>
+<p><b>display</b> · 44px (34px when narrow) · line 1.06 · weight 600 · tracking -0.028em</p>
+<p>The one sentence on an empty first-run Home.</p>
+<p><code>font-serif text-[44px] font-semibold leading-[1.06] tracking-[-.028em] max-[640px]:text-[34px]</code></p>
+</article>
+<article class="role" id="type-lead">
+<p class="sample" style='font:normal 600 36px/1.12 var(--cd-font-serif);letter-spacing:-0.022em'>What the reader came for</p>
+<p><b>lead</b> · 36px (28px when narrow) · line 1.12 · weight 600 · tracking -0.022em</p>
+<p>Home story headline.</p>
+<p><code>font-serif text-[36px] font-semibold leading-[1.12] tracking-[-.022em] [@container_(max-width:36rem)]:text-[28px]</code></p>
+</article>
+<article class="role" id="type-title-1">
+<p class="sample" style='font:normal 600 44px/1.1 var(--cd-font-serif);letter-spacing:-0.022em'>What the reader came for</p>
+<p><b>title-1</b> · 44px (32px when narrow) · line 1.1 · weight 600 · tracking -0.022em</p>
+<p>Title of the save being read. One per page.</p>
+<p><code>font-serif text-[44px] font-semibold leading-[1.1] tracking-[-.022em] max-sm:text-[32px]</code></p>
+</article>
+<article class="role" id="type-page">
+<p class="sample" style='font:normal 600 28px/1.15 var(--cd-font-serif);letter-spacing:-0.018em'>What the reader came for</p>
+<p><b>page</b> · 28px (24px when narrow) · line 1.15 · weight 600 · tracking -0.018em</p>
+<p>Page title, through PageHeader.</p>
+<p><code>font-serif text-[28px] font-semibold leading-[1.15] tracking-[-.018em] max-sm:text-[24px]</code></p>
+</article>
+<article class="role" id="type-title-2">
+<p class="sample" style='font:normal 600 20px/1.3 var(--cd-font-serif);letter-spacing:-0.01em'>What the reader came for</p>
+<p><b>title-2</b> · 20px · line 1.3 · weight 600 · tracking -0.01em</p>
+<p>Panel, dialog and digest titles.</p>
+<p><code>font-serif text-[20px] font-semibold leading-[1.3] tracking-[-.01em]</code></p>
+</article>
+<article class="role" id="type-feed-row">
+<p class="sample" style='font:normal 600 19px/1.3 var(--cd-font-serif);letter-spacing:-0.008em'>What the reader came for</p>
+<p><b>feed-row</b> · 19px · line 1.3 · weight 600 · tracking -0.008em</p>
+<p>Explore feed title.</p>
+<p><code>font-serif text-[19px] font-semibold leading-[1.3] tracking-[-.008em]</code></p>
+</article>
+<article class="role" id="type-title-3">
+<p class="sample" style='font:normal 600 17px/1.35 var(--cd-font-serif);letter-spacing:-0.006em'>What the reader came for</p>
+<p><b>title-3</b> · 17px · line 1.35 · weight 600 · tracking -0.006em</p>
+<p>Library row title, empty-state title, comment heading.</p>
+<p><code>font-serif text-[17px] font-semibold leading-[1.35] tracking-[-.006em]</code></p>
+</article>
+<article class="role" id="type-reader">
+<p class="sample" style='font:normal 400 18px/1.72 var(--cd-font-serif);letter-spacing:-0.006em'>What the reader came for</p>
+<p><b>reader</b> · 18px (17px when narrow) · line 1.72 · weight 400 · tracking -0.006em</p>
+<p>The article itself.</p>
+<p><code>font-serif text-[18px] leading-[1.72] tracking-[-.006em] max-sm:text-[17px]</code></p>
+</article>
+<article class="role" id="type-quote">
+<p class="sample" style='font:italic 400 21px/1.55 var(--cd-font-serif);letter-spacing:-0.006em'>What the reader came for</p>
+<p><b>quote</b> · 21px · line 1.55 · weight 400 · tracking -0.006em</p>
+<p>Pull quote inside an article.</p>
+<p><code>font-serif text-[21px] italic leading-[1.55] tracking-[-.006em]</code></p>
+</article>
+<article class="role" id="type-saving">
+<p class="sample" style='font:normal 600 16px/1.35 var(--cd-font-serif);letter-spacing:-0.006em'>What the reader came for</p>
+<p><b>saving</b> · 16px · line 1.35 · weight 600 · tracking -0.006em</p>
+<p>Title of a save still being processed.</p>
+<p><code>font-serif text-[16px] font-semibold leading-[1.35] tracking-[-.006em]</code></p>
+</article>
+<article class="role" id="type-reader-heading">
+<p class="sample" style='font:normal 600 26px/1.25 var(--cd-font-serif);letter-spacing:-0.015em'>What the reader came for</p>
+<p><b>reader-heading</b> · 26px · line 1.25 · weight 600 · tracking -0.015em</p>
+<p>Second-level heading inside an article.</p>
+<p><code>font-serif text-[26px] font-semibold leading-[1.25] tracking-[-.015em]</code></p>
+</article>
+<article class="role" id="type-reader-subheading">
+<p class="sample" style='font:normal 600 20px/1.35 var(--cd-font-serif);letter-spacing:-0.01em'>What the reader came for</p>
+<p><b>reader-subheading</b> · 20px · line 1.35 · weight 600 · tracking -0.01em</p>
+<p>Third-level heading inside an article.</p>
+<p><code>font-serif text-[20px] font-semibold leading-[1.35] tracking-[-.01em]</code></p>
+</article>
+<!-- /generated -->
+<h3>Sans</h3>
+<!-- generated:type sans -->
+<article class="role" id="type-body">
+<p class="sample" style='font:normal 400 15px/1.65 var(--cd-font-sans);letter-spacing:normal'>What the reader works with</p>
+<p><b>body</b> · 15px · line 1.65 · weight 400</p>
+<p>Descriptions and introductions.</p>
+<p><code>font-sans text-[15px] leading-[1.65]</code></p>
+</article>
+<article class="role" id="type-body-sm">
+<p class="sample" style='font:normal 400 13.5px/1.55 var(--cd-font-sans);letter-spacing:normal'>What the reader works with</p>
+<p><b>body-sm</b> · 13.5px · line 1.55 · weight 400</p>
+<p>Comments, help text, sidebar rows, dialog text.</p>
+<p><code>font-sans text-[13.5px] leading-[1.55]</code></p>
+</article>
+<article class="role" id="type-meta">
+<p class="sample" style='font:normal 400 12.5px/1.4 var(--cd-font-sans);letter-spacing:normal'>What the reader works with</p>
+<p><b>meta</b> · 12.5px · line 1.4 · weight 400</p>
+<p>Domain, time, reading time, counts.</p>
+<p><code>font-sans text-[12.5px] leading-[1.4]</code></p>
+</article>
+<article class="role" id="type-section">
+<p class="sample" style='font:normal 600 13px/1 var(--cd-font-sans);letter-spacing:normal'>What the reader works with</p>
+<p><b>section</b> · 13px · line 1 · weight 600</p>
+<p>Heading of a rail or a small block.</p>
+<p><code>font-sans text-[13px] font-semibold leading-[1]</code></p>
+</article>
+<article class="role" id="type-label">
+<p class="sample" style='font:normal 600 11.5px/1.3 var(--cd-font-sans);letter-spacing:normal'>What the reader works with</p>
+<p><b>label</b> · 11.5px · line 1.3 · weight 600</p>
+<p>Group label in the sidebar and in menus.</p>
+<p><code>font-sans text-[11.5px] font-semibold leading-[1.3]</code></p>
+</article>
+<article class="role" id="type-brief-summary">
+<p class="sample" style='font:normal 400 14.5px/1.6 var(--cd-font-sans);letter-spacing:normal'>What the reader works with</p>
+<p><b>brief-summary</b> · 14.5px · line 1.6 · weight 400</p>
+<p>Summary paragraph of a Cosmic brief.</p>
+<p><code>font-sans text-[14.5px] leading-[1.6]</code></p>
+</article>
+<article class="role" id="type-brief-key-point">
+<p class="sample" style='font:normal 400 14px/1.55 var(--cd-font-sans);letter-spacing:normal'>What the reader works with</p>
+<p><b>brief-key-point</b> · 14px · line 1.55 · weight 400</p>
+<p>One key point.</p>
+<p><code>font-sans text-[14px] leading-[1.55]</code></p>
+</article>
+<!-- /generated -->
+
+<h2 id="choose">Choosing a size</h2>
+<ul>
+<li>Use three roles on a normal screen, four at most. Title, support and fact is usually enough.</li>
+<li>Use a role from the list. If a design seems to need 15.5px or 22px, it needs the nearest role and better spacing.</li>
+<li>Weights are 400, 500 and 600. Use 500 for names and controls, 600 for titles and headings. Nothing is 700.</li>
+<li>Do not use <code>text-sm</code>, <code>text-lg</code> or <code>leading-relaxed</code> in new code. They are close to a role without being one.</li>
+<li>Some shipped screens still carry other sizes, such as search results. Match the role when you change them, and do not copy the odd size elsewhere.</li>
+</ul>
+
+<h2 id="setting">Setting text</h2>
+<ul>
+<li><b>Case:</b> sentence case, including buttons and headings. No capitals with letter spacing.</li>
+<li><b>Line length:</b> <code>max-w-[68ch]</code> for running text. The article column is 680px.</li>
+<li><b>Line breaks:</b> headings balance and paragraphs avoid a lone last word. <code>globals.css</code> does this already.</li>
+<li><b>Numbers that change or line up:</b> add <code>nums</code>. On native, <code>fontVariant: ["tabular-nums"]</code>.</li>
+<li><b>Long titles:</b> <code>line-clamp-2</code> in lists. The page of the save shows the whole title. Add <code>[overflow-wrap:anywhere]</code> where a title may be a bare link.</li>
+<li><b>Italic:</b> quotes and withdrawn comments only.</li>
+<li><b>Links in text:</b> plum, underlined on hover at least. Inside running text, always underlined.</li>
+<li><b>Text beside an icon:</b> icon 15 or 16px, 6 to 8px gap, centred.</li>
+</ul>
+
+<h2 id="native-type">On mobile</h2>
+<p>The app has two sets of roles. Home, saved detail and Save use the web's roles through <code>webText("title2")</code>. Library, Search, Profile and Settings use <code>textStyle("title2")</code>, an older scale with some different sizes. Stay with the set the screen already uses. <a href="native.html#text">Mobile app</a> has the details.</p>
+<p>Both follow the reader's text size setting. Never set <code>allowFontScaling={false}</code>. A control label may cap at <code>maxFontSizeMultiplier={1.3}</code>; content has no cap.</p>
+</main>
+</body>
+</html>

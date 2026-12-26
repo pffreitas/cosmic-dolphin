@@ -157,7 +157,7 @@ export function LibraryVignette({ className }: { className?: string }) {
             <div className="flex h-8 w-full max-w-[420px] items-center gap-2 rounded-md border border-[color:var(--cd-accent)] bg-bg-panel px-2.5 font-sans text-[12.5px] text-fg">
               <Link2 aria-hidden="true" className="size-3.5 text-accent [stroke-width:1.8]" />
               <span className="truncate">every.to/chain-of-thought/the-memory-problem</span>
-              <span className="ml-auto rounded-sm bg-accent px-2 py-1 text-[11.5px] font-medium leading-none text-accent-fg">
+              <span className="ml-auto rounded-sm bg-accent-fill px-2 py-1 text-[11.5px] font-medium leading-none text-accent-fg">
                 Save
               </span>
             </div>
@@ -280,7 +280,7 @@ export function FilingVignette({ className }: { className?: string }) {
             <b className="font-medium text-fg">Reading interfaces</b>
           </p>
           <div className="mt-3 flex items-center gap-2">
-            <span className="rounded-pill bg-accent px-3 py-1.5 font-sans text-[12px] font-medium leading-none text-accent-fg">
+            <span className="rounded-pill bg-accent-fill px-3 py-1.5 font-sans text-[12px] font-medium leading-none text-accent-fg">
               Create collection
             </span>
             <span className="px-2 font-sans text-[12px] font-medium text-fg-secondary">Not now</span>

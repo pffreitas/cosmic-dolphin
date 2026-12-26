@@ -174,7 +174,7 @@ export function SearchControl({
       style={({ pressed }) => [
         searchStyles.control,
         {
-          backgroundColor: primary ? colors.accent : colors.bgPanel,
+          backgroundColor: primary ? colors.accentFill : colors.bgPanel,
           borderColor: colors.borderStrong,
           opacity: disabled ? 0.5 : pressed ? 0.7 : 1,
           outlineWidth: focused ? 2 : 0,

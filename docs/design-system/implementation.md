@@ -34,8 +34,8 @@ Next, DOM, React Native or backend dependency. Do not create duplicate helper co
 `bun run tokens:check` checks all three. Never hand-edit a generated file. The JSON's canonical
 `typography.scale` describes current web; `typography.compact.scale` records compact overrides.
 The generator exports `webType` and `webTypeCompact` with numeric line heights/tracking; `webColors`
-holds canonical web colors. Existing `type` and `colors` retain native compatibility typography and
-Plum overrides. A future parity component must opt into web exports explicitly. See parity.md for
+holds canonical web colors, which `colors` now matches. Existing `type` retains native compatibility
+typography. A future parity component must opt into web exports explicitly. See parity.md for
 font loading and exact breakpoint boundaries. Token checks do not read rendered component styles.
 
 Native gradients/shadows need an explicit adapter: the theme omits CSS-valued gradients and

@@ -1,0 +1,4 @@
+/* Frame for one specimen. Everything inside it is product markup and product CSS. */
+body { margin: 0; font-family: var(--cd-font-sans); }
+body.flow { padding: 24px; }
+[data-radix-popper-content-wrapper] { position: static !important; transform: none !important; padding: 24px; width: fit-content; visibility: visible !important; }

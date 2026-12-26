@@ -92,11 +92,12 @@
   --cd-border-strong: #D3D0CC;
 
   /* Accent */
-  --cd-accent: #25221F;
-  --cd-accent-hover: #3E3B37;
-  --cd-accent-fg: #FDFBFA;
-  --cd-accent-soft: #EEEAE6;
-  --cd-accent-border: #CBC6C1;
+  --cd-accent: #702562;
+  --cd-accent-fill: #702562;
+  --cd-accent-hover: #863976;
+  --cd-accent-fg: #FEF8FC;
+  --cd-accent-soft: #F4E6F0;
+  --cd-accent-border: #DAB8D1;
 
   /* State */
   --cd-like: #C4255E;
@@ -105,7 +106,7 @@
   --cd-danger: #CC2121;
   --cd-hl-bg: #FAECC4;
   --cd-hl-line: #DEB866;
-  --cd-focus: #25221F;
+  --cd-focus: #702562;
   --cd-overlay: rgba(24,20,16,.45);
 
   /* Identity */
@@ -125,7 +126,7 @@
   --cd-nav-edge: rgba(255,255,255,.9);
   --cd-nav-sheen: rgba(255,255,255,.85);
   --cd-nav-pill: rgba(255,255,255,.96);
-  --cd-nav-surface: rgba(37,34,31,.95);
+  --cd-nav-surface: rgba(112,37,98,.95);
   --cd-nav-shadow: 0 10px 26px -14px rgba(28,22,16,.32), 0 2px 6px -3px rgba(28,22,16,.12);
 
   /* Brand artwork */
@@ -181,11 +182,12 @@
   --cd-border-strong: #423F3C;
 
   /* Accent */
-  --cd-accent: #EAE7E4;
-  --cd-accent-hover: #D4D0CC;
-  --cd-accent-fg: #181613;
-  --cd-accent-soft: #302D29;
-  --cd-accent-border: #514C47;
+  --cd-accent: #DFB0D2;
+  --cd-accent-fill: #A15290;
+  --cd-accent-hover: #8F427F;
+  --cd-accent-fg: #FEF8FC;
+  --cd-accent-soft: #372532;
+  --cd-accent-border: #68465F;
 
   /* State */
   --cd-like: #F472A0;
@@ -194,7 +196,7 @@
   --cd-danger: #F87171;
   --cd-hl-bg: #413315;
   --cd-hl-line: #9C7B31;
-  --cd-focus: #EAE7E4;
+  --cd-focus: #DFB0D2;
   --cd-overlay: rgba(0,0,0,.55);
 
   /* Identity */
@@ -214,7 +216,7 @@
   --cd-nav-edge: rgba(255,255,255,.13);
   --cd-nav-sheen: rgba(255,255,255,.15);
   --cd-nav-pill: rgba(255,255,255,.11);
-  --cd-nav-surface: rgba(234,231,228,.95);
+  --cd-nav-surface: rgba(161,82,144,.98);
   --cd-nav-shadow: 0 12px 30px -16px rgba(0,0,0,.85);
 
   /* Brand artwork */
@@ -244,8 +246,8 @@
   --card-foreground: 36.0 11.1% 8.8%;
   --popover: 0.0 0.0% 100.0%;
   --popover-foreground: 36.0 11.1% 8.8%;
-  --primary: 30.0 8.8% 13.3%;
-  --primary-foreground: 20.0 42.9% 98.6%;
+  --primary: 311.2 50.3% 29.2%;
+  --primary-foreground: 320.0 75.0% 98.4%;
   --secondary: 30.0 18.7% 93.7%;
   --secondary-foreground: 36.0 11.1% 8.8%;
   --muted: 36.0 26.3% 96.3%;
@@ -253,10 +255,10 @@
   --accent: 30.0 18.7% 93.7%;
   --accent-foreground: 36.0 11.1% 8.8%;
   --destructive: 0.0 72.2% 46.5%;
-  --destructive-foreground: 20.0 42.9% 98.6%;
+  --destructive-foreground: 0.0 0.0% 100.0%;
   --border: 30.0 10.7% 89.0%;
   --input: 34.3 7.4% 81.4%;
-  --ring: 30.0 8.8% 13.3%;
+  --ring: 311.2 50.3% 29.2%;
   --radius: 8px;
 }
 
@@ -267,8 +269,8 @@
   --card-foreground: 36.0 16.1% 93.9%;
   --popover: 30.0 8.3% 9.4%;
   --popover-foreground: 36.0 16.1% 93.9%;
-  --primary: 30.0 12.5% 90.6%;
-  --primary-foreground: 36.0 11.6% 8.4%;
+  --primary: 312.9 32.5% 47.6%;
+  --primary-foreground: 320.0 75.0% 98.4%;
   --secondary: 24.0 7.2% 13.5%;
   --secondary-foreground: 36.0 16.1% 93.9%;
   --muted: 30.0 9.5% 8.2%;
@@ -276,9 +278,9 @@
   --accent: 24.0 7.2% 13.5%;
   --accent-foreground: 36.0 16.1% 93.9%;
   --destructive: 0.0 90.6% 70.8%;
-  --destructive-foreground: 36.0 11.6% 8.4%;
+  --destructive-foreground: 30.0 12.5% 6.3%;
   --border: 24.0 5.7% 17.1%;
   --input: 30.0 4.8% 24.7%;
-  --ring: 30.0 12.5% 90.6%;
+  --ring: 316.6 42.3% 78.2%;
   --radius: 8px;
 }

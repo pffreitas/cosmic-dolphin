@@ -620,8 +620,8 @@ final class NativeShareTests: XCTestCase {
     XCTAssertEqual(completions, 1)
   }
 
-  func testMobilePlumColorsResolveInBothAppearances() {
-    for (style, expected) in [(UIUserInterfaceStyle.light, (90.0, 41.0, 80.0)), (.dark, (227.0, 185.0, 218.0))] {
+  func testPlumColorsResolveInBothAppearances() {
+    for (style, expected) in [(UIUserInterfaceStyle.light, (112.0, 37.0, 98.0)), (.dark, (223.0, 176.0, 210.0))] {
       let traits = UITraitCollection(userInterfaceStyle: style)
       for name in ["accent", "focus"] {
         let color = ShareTheme.color(name).resolvedColor(with: traits)

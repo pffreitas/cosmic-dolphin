@@ -92,7 +92,7 @@ final class ShareViewController: UIViewController {
     close.titleLabel?.adjustsFontForContentSizeCategory = true
     close.titleLabel?.numberOfLines = 0
     close.setTitleColor(ShareTheme.color("accent-fg"), for: .normal)
-    close.backgroundColor = ShareTheme.color("accent")
+    close.backgroundColor = ShareTheme.color("accent-fill")
     close.layer.cornerRadius = ShareTheme.panelRadius
     close.addTarget(self, action: #selector(closePanel), for: .touchUpInside)
     close.heightAnchor.constraint(greaterThanOrEqualToConstant: ShareTheme.touchTarget).isActive = true

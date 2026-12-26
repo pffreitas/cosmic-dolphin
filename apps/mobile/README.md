@@ -2,7 +2,7 @@
 
 > Context: **active** — Maintained task entry or operational guidance; scope via the documentation router.
 
-Expo 54 / React Native client using generated design tokens, the approved mobile Plum palette and Supabase authentication. [Save + Today's 5](../../docs/specs/mobile-reading-app/2026-11-09-save-and-todays-5.md) defines capture and reading behavior; [the feature map](../../docs/README.md#mobile-feature-map) identifies later Home, navigation and parity amendments. [IMPLEMENTATION.md](./IMPLEMENTATION.md) describes connected behavior and proof limits; older prototypes remain exploration records.
+Expo 54 / React Native client using generated design tokens, the shared Plum palette and Supabase authentication. [Save + Today's 5](../../docs/specs/mobile-reading-app/2026-11-09-save-and-todays-5.md) defines capture and reading behavior; [the feature map](../../docs/README.md#mobile-feature-map) identifies later Home, navigation and parity amendments. [IMPLEMENTATION.md](./IMPLEMENTATION.md) describes connected behavior and proof limits; older prototypes remain exploration records.
 
 ## Development
 
@@ -32,7 +32,7 @@ bun run lint
 bun run test -- --runInBand
 ```
 
-Both clients consume `docs/design-system/tokens.json`; `color.mobile` supplies the approved mobile overrides. Run `bun run tokens` from the root after changing canonical tokens, and `bun run tokens:check` to verify generated files. Never hand-edit the generated theme or change web colors as a side effect of mobile work.
+Both clients consume `docs/design-system/tokens.json`; they share one palette. Run `bun run tokens` from the root after changing canonical tokens, and `bun run tokens:check` to verify generated files. Never hand-edit the generated theme. A color change reaches the web too. Interface rules are in [the design guide](../../docs/design-system/guide/native.html).
 
 The mobile UI uses the generated `@cosmic-dolphin/api-client` for feed/discovery, digest, collection, reading, profile and conversation services. Existing bookmark/auth adapters remain compatible with offline caching and incoming share intents. API changes start in TypeSpec; generated client files are never hand edited.
 

@@ -458,7 +458,7 @@
   height: 40px;
   transform: translate(-50%, -50%);
   border-radius: var(--cd-radius-md);
-  background: var(--cd-accent);
+  background: var(--cd-accent-fill);
   color: var(--cd-accent-fg);
 }
 .saved-link-caption {

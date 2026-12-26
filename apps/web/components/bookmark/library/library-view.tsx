@@ -81,8 +81,12 @@ import { buildLibraryTree, flattenCollections } from "./tree";
 
 const DRAG_MIME = "application/x-cosmic-bookmarks";
 
-/** pl-1 + the 32px toggle + the 16px gap — the distance from row edge to title. */
-const HANGING_GUTTER = "md:-ml-[52px]";
+/**
+ * pl-1 + the 32px toggle + the 16px gap — the distance from row edge to title.
+ * It hangs only where the page margin is that wide: 256 sidebar + 960 page + 2 × 52,
+ * and a scrollbar. Any narrower and the toggle sits under the sidebar or off screen.
+ */
+const HANGING_GUTTER = "min-[1340px]:-ml-[52px]";
 
 export interface LibraryViewProps {
   view: LibraryViewParams;
@@ -566,8 +570,8 @@ export function LibraryView({
         ) : (
           <>
             {/*
-              The gutter hangs: the toggle column sits in the page margin, so
-              titles align with the page title above them.
+              On a wide screen the gutter hangs: the toggle column sits in the
+              page margin, so titles align with the page title above them.
             */}
             <LibraryList className={HANGING_GUTTER}>
               {items.map((item, index) => (

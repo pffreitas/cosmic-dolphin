@@ -7,6 +7,8 @@ in `apps/web/components/` and is reused verbatim — a page never re-implements 
 
 A page composes the existing patterns; do not rebuild them from historical prototypes. Component contracts live in [components.md](./components.md); platform boundaries in [parity.md](./parity.md).
 
+[The guide](./guide/patterns.html) shows each pattern rendered and says when to use it.
+
 ---
 
 ## App shell
@@ -60,23 +62,11 @@ The web toolbar carries exactly one thing: the
 omnibox, on the content's centre axis (`grid-cols-[1fr_minmax(0,600px)_1fr]`). Page-level controls
 belong to the page's own header, never here.
 
-**The omnibox** — `components/header-omnibox.tsx`. A real text input, full width of its 600px
-slot, 36px tall, `--cd-radius-md`, `--cd-bg-subtle` with a 1px `--cd-border` hairline; on focus it
-takes `--cd-bg-panel`, an `--cd-accent` border and the focus ring.
+**The omnibox** — `components/header-omnibox.tsx`. A secondary button drawn as a field, 44px tall,
+full width of its 600px slot, with a search glyph and a `⌘K` hint from 768px. It opens the command
+palette from 768px and goes to `/search` below; on `/search` it focuses that page's own field. It
+does not take text or save links itself.
 
-- **A URL saves.** When the value parses as a capture URL (`lib/capture.ts`), the leading glyph
-  becomes a link, the `⌘K` hint is replaced by a small primary **Save** button, and Enter hands the
-  URL to `saveCapture`. The field clears at once and the optimistic row appears under Home's
-  *Saving now* (or above the page on any other route). Saving never blocks.
-- **Words search.** Anything else goes to `/search?q=` on Enter.
-- **It says what Enter will do before you press it.** A popover under the field, open while it has
-  focus, carries one sentence: the default instruction, "Press Enter to save every.to", or "Press
-  Enter to search your library for …". A rate-limit answer lands here too, with the URL left in the
-  field.
-- **Behind a login** — for a URL, the popover offers the private-link save, which opens the Save a
-  link dialog with the URL already in it.
-- **`⌘K` focuses the omnibox.** Pressing it again while the omnibox has focus opens the command
-  palette with the typed text carried over.
 
 **Responsive** — below 1024px the sidebar becomes a left sheet (288px, capped at 85vw below 640px) behind a menu button at the
 top bar's left edge; any navigation closes it. Below 768px the menu trigger moves to a floating
@@ -99,7 +89,7 @@ sidebar rows current. Give the sidebar a shadow — it is separated by its hairl
 `components/feed/feed-item.tsx`
 
 A bordered panel — `--cd-bg-panel`, 1px `--cd-border`, `--cd-radius-md`, 16px padding, 12px between
-siblings. Article/video/digest/pending plus Home lead/row variants share reusable parts.
+siblings. Article, video, digest and pending variants share reusable parts. Used on Explore.
 
 **Anatomy, in fixed order — four lines, not six:**
 
@@ -122,11 +112,9 @@ Thumbnail (132×88, `--cd-radius-md`) sits right of blocks 2–3, in the same fl
 | `video` | Thumbnail leads at full width × 210 above the title, with the shared sans/tabular panel duration badge bottom-right. A **Watch with summary** secondary button joins the action row. |
 | `digest` | The panel border and padding are dropped (`.feed-item--ai`); the AI callout *is* the frame. See below. |
 | `pending` | Title plus staged AI progress in place of the summary, and a skeleton thumbnail. Appears the instant a link is saved. |
-| `lead` | Home's top-ranked item. No panel: the thumbnail leads at full width × 300 (`--cd-radius-md`), then the provenance row, a 36px `display`-scale serif title (clamp 3), the summary at `body` 15px within 62ch, clamp 4, and the footer. At ≤640px the image is 180px tall and the title 28px; if no image URL is provided the lead omits the image. One per page, never a digest or a pending save. |
-| `row` | The rest of Home's feed, as `divide-y` separator rows rather than panels: provenance line, a 19px serif title (clamp 2) and `body-sm` summary (clamp 2) beside a 108×72 thumbnail, then the footer with at most 2 tags. Row thumbnails hide at ≤640px. Same anatomy order as the base; only the scale drops. |
 
 **Don't:** render a comment thread inline. Show a "trending" badge. Animate items in. Stack two
-digests within one screenful. Render more than one `lead`.
+digests within one screenful. Use the leftover `lead` and `row` variants in the source: Home renders [`HomeBookmarkRow`](./home-rows/README.md) instead.
 
 ---
 
@@ -148,8 +136,8 @@ still filing, it reads `Inbox` followed by an AI *Filing…* marker.
 
 **In the Library** the dot's gutter is shared with the selection checkbox (`leading` slot): the
 dot shows at rest, the box on row hover or keyboard focus, and every box shows while anything is
-selected. The gutter hangs into the page margin (`md:-ml-[52px]`) so row titles align with the page
-title above them.
+selected. From 1340px the gutter hangs into the page margin, so row titles align with the page title
+above them. Below that the margin is narrower than the 52px gutter, so it stays inside the page.
 
 **Don't:** auto-move a row the user has manually filed. Hide the chronological order behind the
 tree. Use a badge for unread.
@@ -275,8 +263,7 @@ changes announce once through `aria-live="polite"`.
 Source: `components/shell/app-shell.tsx` and native `components/web-home/FloatingNavigation.tsx`.
 Below 768px on web, and on native Home, Library, Explore and saved detail, a 48 × 48 circular
 hamburger control floats 16px from the left and bottom safe-area edges. It uses the previous
-navigation bar's 95% opacity with a contrasting `nav-surface` (ink in light mode, light stone
-in dark), 10px web backdrop blur / native BlurView, 20px icon at stroke 1.8, `accent-fg` and
+navigation bar's translucency with a contrasting `nav-surface` (deep plum in both modes), 10px web backdrop blur / native BlurView, 20px icon at stroke 1.8, `accent-fg` and
 `shadow-floating-nav`. Hover/press uses `accent-hover` with the same icon ink. The focus ring stays
 outside the circular clip. Content remains scrollable behind it; existing trailing padding keeps
 last-row actions reachable. Tablets retain the top menu and desktop retains the sidebar.
@@ -323,18 +310,16 @@ must be tested explicitly, not inferred from color tokens.
 
 ## Search result and sourced answer
 
-Sources: `components/search/search-row.tsx`, `search-answer.tsx`, `search-view.tsx`.
-SearchRow composes ProvenanceRow (22px left inset, 16px top), then LibraryRow (6px top, no internal
-bottom border); wrapper owns separator. Omit duplicated domain/time in the LibraryRow footer.
-Literal matches use hl-bg/fg, xs radius and cloned decoration; semantic-only matches add neutral
-Related. Same SearchRow is used by the route and desktop palette.
+Sources: `components/search/search-v2-row.tsx`, `search-v2-answer.tsx`, `search-view.tsx`. Search
+redesign requirements live in [its spec](../specs/2026-11-28-search-redesign.md).
 
-Answer composes AiCallout labelled “Answer” with linked source provenance (“Built from”). No
-sources → render nothing; empty nonstreaming answer → render nothing. Show its own skeleton while
-sources are pending. Text: sans 14px/1.6 secondary, preserve line breaks; streaming cursor 2px×1em,
-tertiary, offset down 2px. Every source remains named and linked; no +n hiding citations. Result
-filters affect the result list; answer uses the whole library. Answer failure does not discard
-successful rows. Sources arrive before text. These are separate lifecycles, not a full-page spinner.
+SearchV2Row is its own separator row: domain, saved date and length; collection path; serif title;
+the kind of match and where it was found; the matching passage with hl-bg on the matched words; then
+status, tags and **Preview match**. The passage is evidence from the save, never written for the row.
+
+SearchV2Answer is a subtle bordered panel above the results. It names its scope, writes the answer
+in the serif with a numbered control per citation, and lists every numbered source with a preview.
+It can be stopped, retried and removed. Its failure does not discard the results.
 
 ## Comments and drawer
 

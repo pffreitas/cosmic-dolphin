@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Principles and guidelines · Cosmic Dolphin design system</title>
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="assets/guide.css">
+<script src="assets/guide.js"></script>
+</head>
+<body>
+<nav class="guide-nav" aria-label="Design system">
+<p>Cosmic Dolphin design system</p>
+<!-- generated:navigation -->
+<ul>
+<li><a href="index.html">Start here</a></li>
+<li><a href="principles.html" aria-current="page">Principles and guidelines</a>
+<ul>
+<li><a href="#principles">Principles</a></li>
+<li><a href="#hierarchy">Hierarchy</a></li>
+<li><a href="#colour">Spending colour</a></li>
+<li><a href="#states">States</a></li>
+<li><a href="#writing">Writing</a></li>
+<li><a href="#made-by-cosmic">Content Cosmic writes</a></li>
+<li><a href="#social">Social, in second place</a></li>
+<li><a href="#forms">Forms</a></li>
+<li><a href="#destructive">Destructive actions</a></li>
+<li><a href="#accessibility">Accessibility</a></li>
+</ul></li>
+<li><a href="tokens.html">Colour and tokens</a></li>
+<li><a href="typography.html">Typography</a></li>
+<li><a href="layout.html">Layout</a></li>
+<li><a href="motion.html">Motion</a></li>
+<li><a href="components.html">Base components</a></li>
+<li><a href="patterns.html">Domain components</a></li>
+<li><a href="native.html">Mobile app</a></li>
+</ul>
+<!-- /generated -->
+</nav>
+<main>
+<h1>Principles and guidelines</h1>
+<p class="intro">The principles settle arguments. The guidelines say what they mean on a screen.</p>
+
+<h2 id="principles">Principles</h2>
+<h3>Reading is the point</h3>
+<p>Success is a save that got read. Each screen should bring the reader closer to an article, not to more interface. When a control and a title compete for attention, the title wins.</p>
+<h3>Show where it came from</h3>
+<p>People trust a summary they can check. Every recommendation, brief, digest and answer names its source and links to it. If the source is unknown, do not show the claim.</p>
+<h3>The reader's choice stands</h3>
+<p>Cosmic suggests, files and ranks. It never undoes something a person did by hand. Suggestions can be declined in one press, and declining is remembered.</p>
+<h3>Never in the way</h3>
+<p>Saving, liking and archiving happen at once and fix themselves later if they fail. A dialog is for a decision only the reader can make.</p>
+<h3>Quiet, then clear</h3>
+<p>Most of the page is black text on white. That is what lets one plum button, one unread dot or one error be seen. Each extra emphasis weakens the others.</p>
+<h3>One thing, one look</h3>
+<p>A person, a source, a save and an action look the same wherever they appear. Learning one screen teaches the rest.</p>
+
+<h2 id="hierarchy">Hierarchy</h2>
+<ul>
+<li>Decide what is read first, second and last. If two things tie, one of them should be smaller, lighter or gone.</li>
+<li>Use size, then weight, then grey level. Use colour last.</li>
+<li>One page title. One primary button per surface. One current row in the navigation.</li>
+<li>Three greys are enough: <code>fg</code> for what they came for, <code>fg-secondary</code> for support, <code>fg-tertiary</code> for facts such as time and counts.</li>
+<li>Put related things 4 to 8px apart and unrelated things 24px or more apart. If you need a box to show grouping, first try more space.</li>
+</ul>
+
+<h2 id="colour">Spending colour</h2>
+<div class="pair"><div><h4>Plum is for</h4><ul><li>The one primary action</li><li>Links and disclosure controls in text</li><li>The current place, the selected item, the unread dot</li><li>Focus and reading progress</li></ul></div>
+<div><h4>Plum is not for</h4><ul><li>Headings, icons for decoration, illustrations</li><li>Backgrounds of sections or cards</li><li>Topics, categories, charts</li><li>Making something look finished</li></ul></div></div>
+<p>Pink is a like. Green, amber and red are states. The five earth colours belong to people and sources, chosen by <code>identityClass()</code> so they never change. A colour is never the only sign of a state: pair it with a word, an icon or a fill.</p>
+
+<h2 id="states">States</h2>
+<div class="scroll wrap"><table>
+<thead><tr><th scope="col">State</th><th scope="col">What to show</th><th scope="col">Not</th></tr></thead>
+<tbody>
+<tr><td><b>Loading</b></td><td>Real headings at once, <code>Skeleton</code> shapes where the content will land, same height as the content</td><td>A centred spinner. A skeleton for something already known</td></tr>
+<tr><td><b>Empty, first time</b></td><td>What will appear here, and the one action that makes it happen</td><td>An illustration with a joke</td></tr>
+<tr><td><b>Empty, filtered</b></td><td>That the filter is the reason, and a way to clear it</td><td>The first-time message</td></tr>
+<tr><td><b>Error</b></td><td>What failed, that their saves are safe, a retry</td><td>A code, an apology, a dead end</td></tr>
+<tr><td><b>Partial</b></td><td>What arrived, with the failed part marked in place</td><td>Replacing good content with an error</td></tr>
+<tr><td><b>Processing</b></td><td>The item itself, with <code>ProcessingSteps</code> inside</td><td>A made-up percentage</td></tr>
+<tr><td><b>Offline</b></td><td>The last content, a short notice, and actions that need the network disabled</td><td>An empty page</td></tr>
+<tr><td><b>Unreadable link</b></td><td><code>PrivateLinkNote</code>, in amber, with a way to add their own text</td><td>Red, or Retry. Nothing failed</td></tr>
+<tr><td><b>Signed out</b></td><td>The public content, and sign in where an action needs it</td><td>A form that can only fail</td></tr>
+</tbody></table></div>
+
+<h2 id="writing">Writing</h2>
+<p>Write like a helpful person who knows the product. Short sentences, common words, sentence case everywhere.</p>
+<div class="scroll wrap"><table>
+<thead><tr><th scope="col">Write</th><th scope="col">Instead of</th><th scope="col">Why</th></tr></thead>
+<tbody>
+<tr><td>Save link</td><td>Submit</td><td>A button says what happens</td></tr>
+<tr><td>Delete 3 saves</td><td>Confirm, Yes, OK</td><td>The answer makes sense without the question</td></tr>
+<tr><td>Couldn't load your library. Your saves are safe.</td><td>An error occurred</td><td>Says what broke and what did not</td></tr>
+<tr><td>No unread links in Research</td><td>No data</td><td>Names the place</td></tr>
+<tr><td>Summarised from the full article</td><td>AI-powered insights</td><td>States what was done</td></tr>
+<tr><td>Cosmic couldn't read this page</td><td>Extraction failed (403)</td><td>The reader's view, not the system's</td></tr>
+<tr><td>Set aside for 30 days</td><td>Suggestion dismissed</td><td>Says what happens next</td></tr>
+</tbody></table></div>
+<ul>
+<li><b>Words we use:</b> save (noun and verb), collection, Library, Home, Explore, Inbox, Read later, Archive, Cosmic brief, key points, digest, highlight, reshare. "Bookmark" is for code.</li>
+<li><b>The same word from button to result:</b> <i>Save</i> leads to <i>Saved</i>, <i>Mark as read</i> to <i>Read</i>.</li>
+<li><b>Cosmic reads, summarises, files and suggests.</b> It does not think, love, or get excited.</li>
+<li><b>Time</b> is short in feeds (<i>2d</i>) and fuller in lists (<i>2d ago</i>). Search shows the date (<i>2 Dec 2026</i>).</li>
+<li><b>Counts</b> show nothing at zero and shorten from 1,000 (<i>2.1k</i>), through <code>formatSocialCount()</code>. Handle one and many: <i>1 save</i>, <i>9 saves</i>.</li>
+<li>No exclamation marks, no emoji, no "please" or "successfully".</li>
+</ul>
+
+<h2 id="made-by-cosmic">Content Cosmic writes</h2>
+<ul>
+<li>It sits in the same plain panel as everything else, with a label that says what it is.</li>
+<li>The footer names every source. An answer numbers them and links each claim.</li>
+<li>With no sources and no text, render nothing. An empty brief claims that work was done.</li>
+<li>Show the publisher's own words as <i>Page description</i>, never as a brief.</li>
+<li>Ranking reasons come from the API. Never write one in the client.</li>
+<li>Filing is a suggestion: show the collection as a path the reader can change.</li>
+</ul>
+
+<h2 id="social">Social, in second place</h2>
+<ul>
+<li>One action row per item, always in the order like, comment, save, share.</li>
+<li>Comments open when asked for. No thread is shown inside a feed.</li>
+<li>No "trending", no popularity badges, no counts in the Library. The Library is private.</li>
+</ul>
+
+<h2 id="forms">Forms</h2>
+<ul>
+<li>One column. A visible <code>Label</code> above each field. A placeholder is an example, not a label.</li>
+<li>Mark the optional fields, not the required ones.</li>
+<li>Check when the reader leaves the field or submits, not on each key.</li>
+<li>Put the message under its field in <code>danger</code>, link it with <code>aria-describedby</code>, set <code>aria-invalid</code>, and keep what they typed.</li>
+<li>The button keeps its label while it works (<code>loading</code>). After a failure it can be pressed again.</li>
+</ul>
+
+<h2 id="destructive">Destructive actions</h2>
+<ul>
+<li>If it can be undone, do it at once and offer Undo in a toast.</li>
+<li>If it cannot, ask in a <code>Dialog</code> that names what will be lost. The safe answer is ghost, the destructive one is <code>dangerSolid</code> and says the verb and the amount.</li>
+<li>In menus, put it last, after a separator, in <code>danger</code>.</li>
+</ul>
+
+<h2 id="accessibility">Accessibility</h2>
+<ul>
+<li><b>Contrast:</b> 4.5:1 for text, 3:1 for icons and shapes that carry meaning. Token pairs are tested; an opacity on text is not, so do not use one.</li>
+<li><b>Focus:</b> put <code>focusRing</code>, <code>focusRingInset</code> (fields) or <code>focusRingWithin</code> (composites) from <code>components/ui/focus-ring</code> on anything you make focusable.</li>
+<li><b>Targets:</b> 32px with a pointer, 44px for touch. A small icon keeps its size and gets padding.</li>
+<li><b>Names:</b> an icon button needs an <code>aria-label</code>. In a list, include the item: <i>More for The bottleneck was never retrieval</i>.</li>
+<li><b>Structure:</b> one <code>h1</code>, headings in order, items as <code>article</code>, lists as lists. The shell owns <code>main</code>; a page never adds another.</li>
+<li><b>State:</b> <code>aria-pressed</code> on toggles, <code>aria-expanded</code> on disclosures, <code>aria-current="page"</code> in navigation.</li>
+<li><b>Updates:</b> announce a change once, politely. Do not announce each word of a streamed answer.</li>
+<li><b>Hover is a bonus.</b> Anything shown on hover must also appear on focus, and always be visible on touch.</li>
+</ul>
+</main>
+</body>
+</html>

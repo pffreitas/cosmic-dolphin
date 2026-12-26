@@ -91,7 +91,7 @@ Parent" inside a nested collection), the collection name, a count line, and on t
 read-status segmented control and a **Sort** menu (a ghost button opening radio items — sort is a
 preference, not a filter). Below it, when there is one, the collection-suggestion AI callout as a
 one-line `banner` with **Create collection** / **Not now** and its sources. Then library rows in a
-`divide-y` list whose selection gutter hangs into the margin.
+`divide-y` list whose selection gutter hangs into the margin from 1340px.
 
 **Interactions** — clicking a breadcrumb navigates to that collection. Dragging a row onto a
 collection or Inbox in the sidebar refiles it and pins the placement against further AI moves. Bulk selection (shift-click)

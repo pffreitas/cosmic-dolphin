@@ -6,18 +6,18 @@ Next.js App Router lives in `apps/web/app`; primitives and patterns in `apps/web
 Use workspace manifests for versions (currently Next.js 16), not old planning documents.
 Dev runs on port `3001`, or `WEB_PORT` in [a worktree](worktrees.md); public configuration is in `apps/web/.env.local`.
 
-Read [design overview](../design-system/README.md), then only the affected component, pattern or
-page sections. Read the matching [functional chapter](../functional-spec/README.md) for behavior.
+For any interface work read [the design guide](../design-system/guide/index.html) first, then its
+section for the part you are changing. [Design overview](../design-system/README.md) maps deeper records. Read the matching [functional chapter](../functional-spec/README.md) for behavior.
 For marketing, read [product positioning](../../PRODUCT.md) and the Landing section of
 [pages](../design-system/pages.md). Read decisions/history only when changing an established decision.
 
 Use existing Radix primitives and semantic tokens, not screen-specific replacements. Change
 `docs/design-system/tokens.json`, then `bun run tokens` and `bun run tokens:check`.
-The retired migration recipe is not a current setup procedure. Signal is the web direction;
-mobile compatibility Plum overrides are scoped separately. Parity renderers can use explicit web
-exports. Unoverridden base tokens still flow into mobile compatibility colors:
-follow [the cross-platform token procedure](../design-system/README.md#mobile-scope-and-token-overrides)
-and inspect both generated diffs for a web-only change. Serif for content; sans for controls.
+Web and mobile share one palette, so a color change reaches both: follow
+[the cross-platform token procedure](../design-system/README.md#mobile-scope-and-token-overrides) and
+inspect both generated diffs. After changing a documented component or token run
+`bun run design:guide` from the root; Vitest fails while the guide's examples are stale.
+Serif for content; sans for controls.
 
 Lists/async surfaces require loading, empty, error and processing states. Keep keyboard focus,
 contrast, touch targets and reduced motion. Public cards use public-slug contracts, never owner caches.
