@@ -5,6 +5,8 @@
 Read this for API, shared services, workers and database changes; then inspect the relevant code.
 API listens on `API_PORT` (default `3001`), read in `apps/api/src/config/environment.ts`, not `PORT`.
 The API and worker dev scripts load root `.env`. Never print its secrets.
+For a database and sign-in to develop against run `bun run db:up`; it uses
+[local containers](worktrees.md#development-database-and-sign-in), never a hosted project.
 
 ## Contract and generation
 
@@ -44,11 +46,11 @@ node scripts/with-test-db.mjs bun run test:backend --concurrency=1
 
 Ensure workspace dependencies are built first ([verification](verification.md)). `bun run test:db`
 runs up, reset and the serial suites in one command. These commands pick this checkout's own database
-and never use the hosted `DATABASE_URL` in `.env`: port 5433 in the main checkout, an assigned port in
+and never use the `DATABASE_URL` in `.env`: port 5433 in the main checkout, an assigned port in
 [a worktree](worktrees.md). Tear down only your unused
 owned database with `bun run db:test:down`; this discards it.
 For a single API/worker suite use `bun test <file>` from that app; shared uses
 `bun run test -- --runInBand --testPathPatterns=<pattern>` from `packages/shared`, with the same local environment.
 
-Production `db:migrate` is unpinned and targets the linked project. Use the authorized workflow's
-tested pin and [release runbook](../runbooks/backend-and-testflight-release.md) for production.
+`bun run db:migrate` changes only this checkout's development database. Production migrations are
+applied by the backend workflow alone; see the [release runbook](../runbooks/backend-and-testflight-release.md).

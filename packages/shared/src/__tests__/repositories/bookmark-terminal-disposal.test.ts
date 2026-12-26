@@ -42,8 +42,10 @@ describe("terminal write and message disposal share one transaction", () => {
   const status = async (id: string) =>
     (await repository.findByIdAndUser(id, userId))?.processing_status;
 
-  beforeEach(() => {
+  beforeEach(async () => {
     userId = TestDataFactory.generateUserId();
+    // Other suites leave jobs here, and `seed` reads only the first 100.
+    await sql`DELETE FROM pgmq.q_bookmarks`.execute(db);
   });
 
   afterAll(async () => {

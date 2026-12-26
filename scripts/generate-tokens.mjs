@@ -6,7 +6,7 @@
  * compiles it into what actually gets imported:
  *
  *   apps/web/app/tokens.css       CSS custom properties + the shadcn HSL bridge
- *   apps/web/lib/type-roles.ts    the `type-<role>` classes
+ *   apps/web/lib/type-roles.mjs   the `type-<role>` classes
  *   apps/mobile/constants/theme.ts  a typed theme object for React Native
  *
  * and refreshes the token tables and type classes inside docs/design-system/guide.
@@ -35,7 +35,7 @@ export const TOKENS = resolve(REPO_ROOT, "docs/design-system/tokens.json");
 export const WEB_OUT = resolve(REPO_ROOT, "apps/web/app/tokens.css");
 export const REFERENCE_OUT = resolve(REPO_ROOT, "docs/design-system/tokens.css");
 export const MOBILE_OUT = resolve(REPO_ROOT, "apps/mobile/constants/theme.ts");
-export const WEB_TYPE_OUT = resolve(REPO_ROOT, "apps/web/lib/type-roles.ts");
+export const WEB_TYPE_OUT = resolve(REPO_ROOT, "apps/web/lib/type-roles.mjs");
 export const GUIDE_TYPE_OUT = resolve(REPO_ROOT, "docs/design-system/guide/assets/type.css");
 
 /** Tailwind's `max-sm`: the narrow sizes apply below this width. */
@@ -311,6 +311,8 @@ function renderShadcn(tokens, mode, push) {
  * behind a query it sorts after plain utilities, and must not undo one.
  */
 function typeRules(tokens) {
+  // In rem, so text follows the size a reader sets in the browser.
+  const rem = (size) => `${Number.parseFloat(size) / 16}rem`;
   const { families, scale, compact } = tokens.typography;
   const current = Object.keys(scale).filter((role) => !scale[role].retired);
   for (const [role, { retired }] of Object.entries(scale)) {
@@ -322,11 +324,11 @@ function typeRules(tokens) {
   const rules = {};
   for (const role of current) {
     const spec = scale[role];
-    const narrow = compact?.scale[role]?.size;
+    const narrow = compact?.scale[role] && rem(compact.scale[role].size);
     const [, ...fallbacks] = families[spec.family].split(",");
     const rule = {
       "font-family": [`var(--cd-font-${spec.family})`, ...fallbacks].join(","),
-      "font-size": spec.size,
+      "font-size": rem(spec.size),
       "line-height": spec.line,
       "font-weight": String(spec.weight),
       "letter-spacing": spec.tracking ?? "normal",

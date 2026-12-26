@@ -1,6 +1,6 @@
 import { clsx, type ClassValue } from "clsx"
 import { extendTailwindMerge } from "tailwind-merge"
-import { TYPE_CLASSES } from "./type-roles"
+import { TYPE_CLASSES } from "./type-roles.mjs"
 
 // A role is one class, so two of them conflict and the later one stays. Weight,
 // leading and colour beside a role are left alone. `type-lead-narrow` is only a
