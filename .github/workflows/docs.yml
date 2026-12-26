@@ -17,6 +17,9 @@ on:
       - 'scripts/__tests__/check-components.test.mjs'
       - 'scripts/configure-worktree.mjs'
       - 'scripts/__tests__/configure-worktree.test.mjs'
+      - 'scripts/sample-api.mjs'
+      - 'scripts/fixtures/sample-api.mjs'
+      - 'scripts/__tests__/sample-api.test.mjs'
       - 'scripts/wait-for-backend.mjs'
       - 'scripts/__tests__/wait-for-backend.test.mjs'
       - '.github/workflows/deploy-backend.yml'
@@ -40,3 +43,4 @@ jobs:
       - run: node --test scripts/__tests__/check-components.test.mjs
       - run: node --test scripts/__tests__/configure-worktree.test.mjs
       - run: node --test scripts/__tests__/wait-for-backend.test.mjs
+      - run: node --test scripts/__tests__/sample-api.test.mjs

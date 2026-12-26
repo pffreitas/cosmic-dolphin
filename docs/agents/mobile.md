@@ -8,6 +8,8 @@ behavior; later Home-row and For you amendments supersede older Home composition
 repair defines native startup. For web-parity work read the parity/handoff path in the map.
 Read only the affected requirements and prototype states, not the whole historical task ledger.
 
+To look at a signed-in screen in a simulator without an account, run `bun run sample:mobile`.
+
 Use generated `@cosmic-dolphin/api-client` for current contracts; existing bookmark/auth adapters
 remain compatibility boundaries. [Architecture](../../apps/mobile/IMPLEMENTATION.md) describes
 capture, owner isolation, restricted share keys and native scene lifetime.
