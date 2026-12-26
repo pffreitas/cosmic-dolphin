@@ -57,9 +57,9 @@ From `packages/shared`, run `bun run test` for the package suite, or
 `bun run test -- --testPathPatterns=<pattern>` for one Jest suite. The container
 must be running and migrated for the database-backed tests.
 
-Production migrations remain separate: `bun run db:migrate` still uses the
-Supabase CLI against the linked production project. CI starts a disposable
-container for tests; only the deployment migration job needs a Supabase token.
+CI starts a disposable container for tests too. Only the deployment migration job
+uses the Supabase CLI and a token; `bun run db:migrate` changes the local
+[development database](../../docs/agents/worktrees.md#development-database-and-sign-in).
 
 ### Test Structure
 

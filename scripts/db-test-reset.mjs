@@ -9,13 +9,10 @@
  *
  *   bun run db:test:up && bun run db:test:reset
  *
- * Connects as `supabase_admin`: `postgres` is not a superuser in this image, so
- * the unguarded `CREATE EXTENSION vector` in
- * `20260303000002_add_vector_search.sql` fails as any other role.
+ * The development database is separate: see scripts/local-db.mjs.
  */
 import { Client } from "pg";
-import { readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { applyMigrations } from "./apply-migrations.mjs";
 
 /** 5433, or the port worktree setup assigned. */
 const TEST_PORT = process.env.TEST_DB_ALLOWED_PORT || "5433";
@@ -23,8 +20,6 @@ const TEST_PORT = process.env.TEST_DB_ALLOWED_PORT || "5433";
 const ADMIN_URL =
   process.env.TEST_DB_ADMIN_URL ??
   `postgres://supabase_admin:postgres@127.0.0.1:${TEST_PORT}/postgres`;
-
-const MIGRATIONS_DIR = join(import.meta.dirname, "..", "supabase", "migrations");
 
 /**
  * The sentinel `packages/shared/src/test-utils/database.ts` looks for before it
@@ -61,14 +56,6 @@ function assertTestTarget(url) {
 async function main() {
   assertTestTarget(ADMIN_URL);
 
-  const files = readdirSync(MIGRATIONS_DIR)
-    .filter((name) => name.endsWith(".sql"))
-    .sort();
-
-  if (files.length === 0) {
-    throw new Error(`No migrations found in ${MIGRATIONS_DIR}`);
-  }
-
   const client = new Client({ connectionString: ADMIN_URL });
   try {
     await client.connect();
@@ -90,53 +77,8 @@ async function main() {
     );
     await client.query("GRANT ALL ON SCHEMA public TO postgres, supabase_admin");
 
-    // Recreating `public` discards the default privileges the image's init
-    // scripts set on it, which is how tables end up owned by `supabase_admin`
-    // with nothing granted to `postgres` — and TRUNCATE then fails with
-    // "permission denied for table collections". Re-declare them before the
-    // migrations run so every table they create is reachable by the role the
-    // tests connect as.
-    for (const kind of ["TABLES", "SEQUENCES", "FUNCTIONS"]) {
-      await client.query(
-        `ALTER DEFAULT PRIVILEGES IN SCHEMA public
-         GRANT ALL ON ${kind} TO postgres, anon, authenticated, service_role`,
-      );
-    }
-
-    await client.query("CREATE SCHEMA IF NOT EXISTS supabase_migrations");
-    await client.query(`
-      CREATE TABLE IF NOT EXISTS supabase_migrations.schema_migrations (
-        version text PRIMARY KEY,
-        statements text[],
-        name text
-      )
-    `);
-    // Same ledger the Supabase CLI writes, so `scripts/check-migration-drift.mjs`
-    // works against this database too.
-    await client.query("TRUNCATE supabase_migrations.schema_migrations");
-
-    for (const file of files) {
-      const version = file.split("_")[0];
-      const sql = readFileSync(join(MIGRATIONS_DIR, file), "utf8");
-
-      // One transaction per file, and no catch: a half-applied schema produces
-      // failures far away from their cause, which is how the previous setup
-      // managed to look like a flaky test suite.
-      await client.query("BEGIN");
-      try {
-        await client.query(sql);
-        await client.query(
-          `INSERT INTO supabase_migrations.schema_migrations (version, name, statements)
-           VALUES ($1, $2, ARRAY[$3]::text[])
-           ON CONFLICT (version) DO NOTHING`,
-          [version, file, sql],
-        );
-        await client.query("COMMIT");
-      } catch (error) {
-        await client.query("ROLLBACK");
-        throw new Error(`Migration ${file} failed:\n${error.message}`);
-      }
-    }
+    await client.query("DROP TABLE IF EXISTS supabase_migrations.schema_migrations");
+    const { applied } = await applyMigrations(client);
 
     await client.query(
       `CREATE TABLE ${MARKER_TABLE} (
@@ -145,24 +87,7 @@ async function main() {
     );
     await client.query(`INSERT INTO ${MARKER_TABLE} DEFAULT VALUES`);
 
-    // Belt and braces: the default privileges above cover tables created by
-    // this connection, but a migration running as a different role or through a
-    // SECURITY DEFINER function would slip past them. anon and authenticated
-    // keep what the migrations left them, so a REVOKE holds here as in production.
-    for (const kind of ["TABLES", "SEQUENCES", "FUNCTIONS"]) {
-      await client.query(
-        `GRANT ALL ON ALL ${kind} IN SCHEMA public TO postgres, service_role`,
-      );
-    }
-
-    // Production's `postgres` role can use pgmq (spec D-6); the image's does not,
-    // and the queue functions run as the caller, so without this every
-    // `pgmq.send`/`read` over the pool fails with "permission denied for table".
-    await client.query("GRANT USAGE ON SCHEMA pgmq TO postgres");
-    await client.query("GRANT ALL ON ALL TABLES IN SCHEMA pgmq TO postgres");
-    await client.query("GRANT ALL ON ALL SEQUENCES IN SCHEMA pgmq TO postgres");
-
-    console.log(`Applied ${files.length} migrations to ${new URL(ADMIN_URL).host}.`);
+    console.log(`Applied ${applied.length} migrations to ${new URL(ADMIN_URL).host}.`);
   } finally {
     await client.end();
   }
