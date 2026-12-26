@@ -12,6 +12,8 @@
     "tokens:check": "node ../../scripts/generate-tokens.mjs --check",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "visual": "playwright test --config visual",
+    "visual:accept": "node visual/accept.mjs",
     "sync:highlight-anchor": "node scripts/sync-highlight-anchor.mjs"
   },
   "dependencies": {
@@ -58,6 +60,7 @@
     "unist-util-visit": "^5.0.0"
   },
   "devDependencies": {
+    "@playwright/test": "1.66.1",
     "@tailwindcss/nesting": "^0.0.0-insiders.565cd3e",
     "@testing-library/dom": "9.3.4",
     "@types/lodash": "^4.17.14",
