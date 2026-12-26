@@ -34,7 +34,6 @@
  *   1. Don't. Add the ring.
  *   2. `cd-a11y-allow: reason` in a comment on the offending line or the line
  *      above. For genuinely non-focusable cases the AST cannot see.
- *   3. IGNORED below — not product surfaces.
  */
 
 import { readdirSync, readFileSync, statSync } from "node:fs";
@@ -44,15 +43,6 @@ import ts from "typescript";
 
 const WEB_ROOT = fileURLToPath(new URL("..", import.meta.url));
 const ROOTS = ["app", "components"];
-
-/** Never checked. */
-const IGNORED = [
-  // Untracked local scratch prototypes.
-  "app/(private)/design-system",
-  "app/(private)/my/dashboard/prototype",
-  "components/design-system-prototype",
-  "components/home-brief-prototype",
-];
 
 const isTest = (rel) =>
   rel.includes("/__tests__/") || /\.(test|spec)\.tsx?$/.test(rel);
@@ -446,7 +436,6 @@ let checked = 0;
 
 for (const file of files) {
   const rel = toPosix(relative(WEB_ROOT, file));
-  if (IGNORED.some((prefix) => rel === prefix || rel.startsWith(`${prefix}/`))) continue;
   if (isTest(rel)) continue;
 
   checked += 1;
