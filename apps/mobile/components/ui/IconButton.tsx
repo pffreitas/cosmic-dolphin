@@ -3,7 +3,7 @@ import { Pressable, Text, View } from "react-native";
 import type { LucideIcon } from "lucide-react-native";
 import { radius } from "@/constants/theme";
 import { useControlFocus } from "@/hooks/useControlFocus";
-import { CONTROL_SCALE, ICON_STROKE, sansFont, TARGET, useTheme, type Placement } from "./theme";
+import { CONTROL_SCALE, ICON_STROKE, sansFont, TARGET, textStyle, useTheme, type Placement } from "./theme";
 
 /** A command as an icon, with a count or one word at most. The label is what VoiceOver reads, so it is required. */
 export function IconButton({ icon: Icon, label, text, onPress, selected, tone, disabled = false, expanded, hint, ref, style, testID }: {
@@ -22,7 +22,7 @@ export function IconButton({ icon: Icon, label, text, onPress, selected, tone, d
     style={[{ minWidth: TARGET, height: TARGET, alignItems: "center", justifyContent: "center", opacity: disabled ? 0.45 : 1 }, style]}>
     {({ pressed }) => <View style={[{ minWidth: 32, height: 32, flexDirection: "row", gap: 5, paddingHorizontal: text ? 6 : 0, alignItems: "center", justifyContent: "center", borderRadius: radius.sm, backgroundColor: pressed ? colors.bgInset : "transparent" }, focusStyle]}>
       <Icon size={20} strokeWidth={ICON_STROKE} color={ink} fill={selected && tone === "like" ? ink : "none"} />
-      {text ? <Text maxFontSizeMultiplier={CONTROL_SCALE} style={{ fontFamily: sansFont(500), fontSize: 12.5, lineHeight: 16, fontVariant: ["tabular-nums"], color: ink }}>{text}</Text> : null}
+      {text ? <Text maxFontSizeMultiplier={CONTROL_SCALE} style={[textStyle("meta"), { fontFamily: sansFont(500), lineHeight: 16, fontVariant: ["tabular-nums"], color: ink }]}>{text}</Text> : null}
     </View>}
   </Pressable>;
 }

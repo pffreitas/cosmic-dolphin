@@ -214,7 +214,7 @@ export class BookmarkActions {
     apply(desired);
     this.request(() => MobileAPI.read(bookmark.id, done, this.userId), () => apply(this.confirmedRead.get(bookmark.id)), `${bookmark.id}:read`, () => this.confirmedRead.set(bookmark.id, desired), bookmark);
     this.restore(bookmark, { readAt: desired });
-    this.showToast(done ? "Marked done" : "Marked not done", () => {
+    this.showToast(done ? "Marked as read" : "Marked as unread", () => {
       apply(prior); this.publish({ ...this.state, toast: undefined });
       this.request(() => MobileAPI.read(bookmark.id, !!prior, this.userId), () => apply(this.confirmedRead.get(bookmark.id)), `${bookmark.id}:read`, () => this.confirmedRead.set(bookmark.id, prior), bookmark);
       this.restore(bookmark, { readAt: prior });

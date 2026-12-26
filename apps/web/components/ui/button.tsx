@@ -24,7 +24,7 @@ import { touchTarget } from "@/lib/touch-target";
 const buttonVariants = cva(
   cn(
     "inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap",
-    "font-sans font-medium",
+    "font-medium",
     "transition-colors duration-cd-fast ease-cd",
     "disabled:cursor-not-allowed disabled:opacity-45",
     "[&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:[stroke-width:1.7]",
@@ -55,12 +55,12 @@ const buttonVariants = cva(
           "rounded-sm border border-line-strong bg-transparent text-[color:var(--cd-danger)] hover:bg-bg-inset",
       },
       size: {
-        // 12.5px label, 6×10px padding — floored at a 32px pointer target.
-        sm: "h-8 px-2.5 text-[12.5px] leading-none",
-        // 13.5px label, 9×14px padding.
-        default: "min-h-9 px-3.5 py-[9px] text-[13.5px] leading-none",
-        lg: "min-h-10 px-6 py-[11px] text-[13.5px] leading-none",
-        icon: "h-[34px] w-[34px] p-0",
+        // `meta` label, 6×10px padding — floored at a 32px pointer target.
+        sm: "h-8 px-2.5 type-meta leading-none",
+        // `body-sm` label, 9×14px padding.
+        default: "min-h-9 px-3.5 py-[9px] type-body-sm leading-none",
+        lg: "min-h-10 px-6 py-[11px] type-body-sm leading-none",
+        icon: "h-[34px] w-[34px] p-0 font-sans",
       },
     },
     compoundVariants: [

@@ -150,7 +150,7 @@ export default function LibraryScreen() {
       <ActionMenu title="Save actions" message={chosen?.bookmark.title} visible={step === "menu"} anchor={chosen?.anchor} onClose={() => setStep(undefined)}
         options={chosen ? [
           { label: "Move to topic…", icon: Folder, disabled: busy, onPress: () => { setMoveError(false); setStep("move"); } },
-          { label: read ? "Mark unread" : "Mark as read", icon: read ? Circle : CircleCheck, disabled: busy, onPress: () => void change(() => data.toggleRead(chosen.bookmark)) },
+          { label: read ? "Mark as unread" : "Mark as read", icon: read ? Circle : CircleCheck, disabled: busy, onPress: () => void change(() => data.toggleRead(chosen.bookmark)) },
           { label: chosen.bookmark.isArchived ? "Restore save" : "Archive save", icon: Archive, disabled: busy, onPress: () => archive(chosen.bookmark) },
         ] : []} />
       <TopicPicker visible={step === "move"} current={topicId ?? null} busy={busy} anchor={chosen?.anchor} onClose={() => setStep(undefined)} onPick={(id) => void move(id)}

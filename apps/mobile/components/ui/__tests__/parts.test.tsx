@@ -16,6 +16,7 @@ import { Sheet } from "../Sheet";
 import { Tag } from "../Tag";
 import { TextField } from "../TextField";
 import { Toast } from "../Toast";
+import { colors } from "@/constants/theme";
 
 jest.mock("@/contexts/PreferencesContext", () => ({ usePreferences: () => ({ appearance: "light" }) }));
 jest.mock("react-native-safe-area-context", () => jest.requireActual("react-native-safe-area-context/jest/mock").default);
@@ -117,6 +118,11 @@ it("TextField names itself, speaks its error, and hides a password until asked",
   expect(field.props.secureTextEntry).toBe(true);
   fireEvent.press(screen.getByRole("button", { name: "Show password" }));
   expect(screen.getByLabelText("Password").props.secureTextEntry).toBe(false);
+});
+
+it("TextField draws its cursor and selection in the accent", () => {
+  render(<TextField label="Link" />);
+  expect(screen.getByLabelText("Link").props).toMatchObject({ cursorColor: colors.light.accent, selectionColor: colors.light.accent });
 });
 
 it("a new step in a Sheet starts clean, so a field does not look like it is being typed in", () => {

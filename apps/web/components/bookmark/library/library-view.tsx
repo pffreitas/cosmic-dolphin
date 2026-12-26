@@ -756,6 +756,9 @@ function countLabel(count: number): string {
  * shift sideways when the pointer arrives — the same reason the unread dot
  * leaves a transparent spacer behind. Shift-click extends from the last row
  * touched.
+ *
+ * A finger has no hover, so where the pointer is coarse the box is always
+ * drawn and the unread dot moves below it, inside the same 44px target.
  */
 function SelectionToggle({
   label,
@@ -790,10 +793,12 @@ function SelectionToggle({
         "transition-opacity duration-cd-fast ease-cd",
         boxVisible
           ? "opacity-100"
-          : "opacity-0 group-hover/row:opacity-100 group-focus-visible/checkbox:opacity-100",
+          : "opacity-0 group-hover/row:opacity-100 group-focus-visible/checkbox:opacity-100 [@media(pointer:coarse)]:opacity-100",
       )}
     >
-      {/* The unread dot, at rest. It yields to the box on hover or focus. */}
+      {/* The unread dot, at rest. With a mouse it yields to the box on hover or
+          focus. On touch it sits below the box; `!` because a tap leaves the
+          row hovered. */}
       <span
         aria-hidden="true"
         className={cn(
@@ -802,6 +807,7 @@ function SelectionToggle({
           boxVisible
             ? "opacity-0"
             : "group-hover/row:opacity-0 group-focus-visible/checkbox:opacity-0",
+          "[@media(pointer:coarse)]:translate-y-[17px] [@media(pointer:coarse)]:!opacity-100",
         )}
       />
     </Checkbox>

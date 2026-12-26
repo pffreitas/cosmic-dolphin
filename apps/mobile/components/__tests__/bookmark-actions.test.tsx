@@ -73,7 +73,7 @@ it("Done writes at once, keeps the original pick and reason, updates the count, 
   home();
   await screen.findByText("Article one");
   fireEvent.press(screen.getAllByRole("button", { name: /^More actions/ })[0]);
-  menu.choose("Mark done");
+  menu.choose("Mark as read");
   expect(screen.queryByText("Article one")).toBeNull();
   expect(screen.getByText("Article two")).toBeTruthy();
   expect(screen.queryByText("Article one")).toBeNull();
@@ -105,7 +105,7 @@ it("a rejected Done request restores the count and announces the exact connectio
   mutation = () => new Promise((_resolve, fail) => { reject = fail; });
   home(); await screen.findByText("Article one");
   fireEvent.press(screen.getAllByRole("button", { name: /^More actions/ })[0]);
-  menu.choose("Mark done");
+  menu.choose("Mark as read");
   expect(screen.queryByText("Article one")).toBeNull();
   await waitFor(() => expect(writes).toHaveLength(1));
   await act(async () => reject(new TypeError("Network request failed")));
@@ -127,12 +127,12 @@ it("a rejected Later PATCH restores the original slot and exact failure toast", 
 it("own overflow and long press expose exactly five actions, including not-done and the existing Move list", async () => {
   home(); await screen.findByText("Article one");
   fireEvent.press(screen.getAllByRole("button", { name: /^More actions/ })[0]);
-  expect(menu.options).toEqual(["Open", "Mark done", "Later…", "Move to topic…", "Not for me"]);
-  menu.choose("Mark done");
+  expect(menu.options).toEqual(["Open", "Mark as read", "Later…", "Move to topic…", "Not for me"]);
+  menu.choose("Mark as read");
   expect(screen.queryByText("Article one")).toBeNull();
   fireEvent.press(screen.getByRole("button", { name: "Undo" }));
   fireEvent(screen.getByRole("button", { name: "Open Article one" }), "longPress");
-  expect(menu.options).toContain("Mark done");
+  expect(menu.options).toContain("Mark as read");
   menu.choose("Move to topic…");
   expect(await screen.findByRole("button", { name: "Inbox" })).toBeTruthy();
 });
@@ -167,10 +167,10 @@ it("own cards support right Done and left Tonight gestures without taking vertic
   expect(writes[0].method).toBe("PUT");
   expect(new Date(JSON.parse(writes[1].body!).laterUntil).getHours()).toBe(20);
 });
-it("own screen-reader Mark done, Later and More actions perform the same visible actions", async () => {
+it("own screen-reader Mark as read, Later and More actions perform the same visible actions", async () => {
   home(); await screen.findByText("Article one");
   const title = screen.getByRole("button", { name: "Open Article one" });
-  expect(title.props.accessibilityActions.map((action: { label: string }) => action.label)).toEqual(["Mark done", "Later", "More actions"]);
+  expect(title.props.accessibilityActions.map((action: { label: string }) => action.label)).toEqual(["Mark as read", "Later", "More actions"]);
   fireEvent(title, "accessibilityAction", { nativeEvent: { actionName: "done" } });
   expect(screen.queryByText("Article one")).toBeNull();
   fireEvent.press(screen.getByRole("button", { name: "Undo" }));
@@ -178,7 +178,7 @@ it("own screen-reader Mark done, Later and More actions perform the same visible
   expect(screen.getByRole("button", { name: /^(?:Tonight|Tomorrow night),/ })).toBeTruthy();
   fireEvent.press(screen.getByRole("button", { name: "Close" }));
   fireEvent(screen.getByRole("button", { name: "Open Article one" }), "accessibilityAction", { nativeEvent: { actionName: "more" } });
-  expect(menu.options).toContain("Mark done");
+  expect(menu.options).toContain("Mark as read");
 });
 it.each(["followed_save", "reshare"])("%s has no horizontal responder or owner screen-reader actions", async type => {
   picks = []; items = [{ type, bookmark: bookmark("foreign", { userId: "other", isPublic: true, shareSlug: "public-article", likeCount: 0, isLikedByCurrentUser: false }) }];
@@ -265,7 +265,7 @@ it("a fresh Home read honors persisted two-device read state instead of retainin
   const read = jest.spyOn(MobileAPI, "read");
   mutation = async () => response(bookmark("one", { readAt: stamp }));
   home(); await screen.findByText("Article one"); fireEvent.press(screen.getAllByRole("button", { name: /^More actions/ })[0]);
-  menu.choose("Mark done");
+  menu.choose("Mark as read");
   await waitFor(() => expect(read).toHaveBeenCalledTimes(1));
   await act(async () => { await read.mock.results[0].value; });
   // Another device marks this same original slot unread; the next server read is authoritative.
@@ -280,7 +280,7 @@ it("a Home read started before Done cannot undo the accepted action when its sta
   fireEvent(screen.UNSAFE_getByType(RefreshControl), "refresh");
   await waitFor(() => expect(resolveOld).toBeDefined());
   fireEvent.press(screen.getAllByRole("button", { name: /^More actions/ })[0]);
-  menu.choose("Mark done");
+  menu.choose("Mark as read");
   await waitFor(() => expect(writes).toHaveLength(1));
   await act(async () => {});
   await act(async () => resolveOld(response({ localDate: "2026-11-11", computedAt: stamp, refreshesAt: "2026-11-12T11:00:00Z", items: picks.map(bookmark => ({ type: "own_save", bookmark, rankingReason: `Original reason ${bookmark.id}` })) })));
@@ -291,7 +291,7 @@ it("a Home read started before Done cannot undo the accepted action when its sta
 it("Done and Undo update the caught-up unread Library count as well as Today's progress", async () => {
   home(); await screen.findByText("Article one");
   fireEvent.press(screen.getAllByRole("button", { name: /^More actions/ })[0]);
-  menu.choose("Mark done");
+  menu.choose("Mark as read");
   expect(screen.queryByText("Article one")).toBeNull();
   fireEvent.press(screen.getByRole("button", { name: "Undo" }));
   expect(screen.getByText("Article one")).toBeTruthy();
@@ -300,7 +300,7 @@ it("Done on an additional own unread card removes it from the finite tail and Un
   items = [{ type: "own_save", bookmark: bookmark("tail") }];
   home(); await screen.findByText("Article tail");
   fireEvent.press(screen.getByRole("button", { name: "More actions for Article tail" }));
-  menu.choose("Mark done");
+  menu.choose("Mark as read");
   expect(screen.queryByText("Article tail")).toBeNull(); expect(screen.getByText("Article one")).toBeTruthy();
   fireEvent.press(screen.getByRole("button", { name: "Undo" })); expect(screen.getByText("Article tail")).toBeTruthy();
 });
@@ -310,7 +310,7 @@ it("drains a requested Undo after reader navigation unmounts Home before the Don
   mutation = async (_path, init) => init?.method === "PUT" ? new Promise(resolve => { accept = resolve; }) : response(bookmark("one"));
   const view = home(); await screen.findByText("Article one");
   fireEvent.press(screen.getAllByRole("button", { name: /^More actions/ })[0]);
-  menu.choose("Mark done");
+  menu.choose("Mark as read");
   await waitFor(() => expect(writes).toHaveLength(1));
   fireEvent.press(screen.getByRole("button", { name: "Undo" }));
   view.unmount();
@@ -416,7 +416,7 @@ it.each([false, true])("settles reverse-order independent writes over held fetch
   expect(route.getPathname()).toBe(`/bookmark/${fixture.bookmarkId}`);
   fireEvent.press(screen.getByRole("button", { name: "More actions" }));
   fireEvent.press(screen.getAllByRole("button", { name: "Mark as read" }).slice(-1)[0]);
-  await settle(() => !!screen.queryByText("Marked done"));
+  await settle(() => !!screen.queryByText("Marked as read"));
   await act(async () => {
     for (let attempt = 0; attempt < 50; attempt++) {
       const persisted = await (await httpFetch(fixture.address + "/proof")).json();

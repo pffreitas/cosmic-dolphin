@@ -25,22 +25,19 @@ export function textStyle(role: TypeRole): TextStyle {
   return {
     ...style,
     includeFontPadding: false,
-    // iOS scales fontSize/lineHeight automatically, but tracking stays in points.
+    // iOS scales size and line height by itself, but tracking stays in points.
     ...("letterSpacing" in style && Platform.OS === "ios"
       ? { letterSpacing: style.letterSpacing * fontScale }
       : {}),
     // Core Text places these optical cuts above the browser line box.
     // Move glyphs only; preserve the measured line height and surrounding gaps.
     ...(Platform.OS === "ios" &&
-    (role === "edition" ||
-      role === "lead" ||
-      role === "display" ||
-      role === "title1")
+    (role === "lead" || role === "title1")
       ? {
           transform: [
             {
               translateY:
-                (role === "display" ? 5 : role === "title1" ? 4 : 3) *
+                (role === "title1" ? 4 : 3) *
                 fontScale,
             },
           ],
@@ -48,12 +45,9 @@ export function textStyle(role: TypeRole): TextStyle {
       : {}),
     fontFamily:
       family === "serif"
-        ? weight >= 600 &&
-          [16, 17, 19, 20, 26, 28, 32, 34].includes(style.fontSize)
+        ? weight >= 600
           ? `CosmicReading${opticalSize}`
-          : weight >= 600
-            ? "SourceSerifSemibold"
-            : "SourceSerif"
+          : "SourceSerif"
         : family === "mono"
           ? "SpaceMono"
           : sansFont(weight >= 600 ? 600 : weight >= 500 ? 500 : 400),

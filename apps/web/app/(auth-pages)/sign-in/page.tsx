@@ -128,7 +128,7 @@ function SignInForm() {
           <Link
             href="/forgot-password"
             className={cn(
-              "rounded-sm font-sans text-[12.5px] leading-none text-fg-secondary underline-offset-4 hover:text-fg hover:underline",
+              "rounded-sm type-meta leading-none text-fg-secondary underline-offset-4 hover:text-fg hover:underline",
               focusRing,
             )}
           >
@@ -143,7 +143,7 @@ function SignInForm() {
 
       <div className="flex items-center gap-3">
         <span className="h-px flex-1 bg-line" />
-        <span className="font-sans text-[12px] leading-none text-fg-tertiary">
+        <span className="type-label font-normal leading-none text-fg-tertiary">
           or
         </span>
         <span className="h-px flex-1 bg-line" />

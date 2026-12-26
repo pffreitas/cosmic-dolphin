@@ -14,6 +14,7 @@ import { BrandMark } from "@/components/BrandMark";
 import { CONTROL_SCALE, ICON_STROKE } from "@/components/ui/theme";
 import { StarfieldHeaderTheme, useTheme } from "@/hooks/useTheme";
 import { colors as palette, radius, space } from "@/constants/theme";
+import { sansFont, textStyle } from "@/constants/fonts";
 import { useNativeSearch } from "@/contexts/SearchContext";
 
 const HEADER_HEIGHT = 72;
@@ -139,7 +140,7 @@ function HeaderTitle({ children }: { children: string }) {
     <Text
       accessibilityRole="header"
       maxFontSizeMultiplier={CONTROL_SCALE}
-      style={[headerStyles.title, { color: colors.skyFg }]}
+      style={[textStyle("title3"), headerStyles.title, { color: colors.skyFg }]}
     >
       {children}
     </Text>
@@ -172,6 +173,7 @@ function SearchLink({ from = "page" }: { from?: HeaderPlace | "page" }) {
         numberOfLines={1}
         maxFontSizeMultiplier={CONTROL_SCALE}
         style={[
+          textStyle("title3"),
           headerStyles.fieldText,
           headerStyles.placeholder,
           { color: colors.skyMuted },
@@ -215,8 +217,7 @@ export const headerStyles = StyleSheet.create({
   },
   title: {
     flex: 1,
-    fontFamily: "InterSemibold",
-    fontSize: 17,
+    fontFamily: sansFont(600),
     lineHeight: 22,
   },
   field: { flex: 1, minWidth: 0, minHeight: FIELD_HEIGHT },
@@ -233,10 +234,8 @@ export const headerStyles = StyleSheet.create({
     paddingRight: space.s2,
   },
   fieldText: {
-    fontFamily: "Inter",
-    fontSize: 17,
+    fontFamily: sansFont(),
     lineHeight: 21.6,
-    includeFontPadding: false,
   },
   placeholder: { flexShrink: 1 },
 });

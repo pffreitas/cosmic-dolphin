@@ -17,6 +17,7 @@
     "test:watch": "jest --watchAll",
     "lint": "expo lint && bun run lint:tokens && bun run tokens:check",
     "lint:tokens": "node scripts/lint-tokens.mjs",
+    "lint:type": "node scripts/lint-type.mjs",
     "tokens:check": "node ../../scripts/generate-tokens.mjs --check",
     "typecheck": "tsc --noEmit"
   },

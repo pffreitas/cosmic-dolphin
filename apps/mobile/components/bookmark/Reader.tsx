@@ -9,26 +9,34 @@ import {
 } from "react-native";
 import Markdown from "react-native-markdown-display";
 import type { BookmarkContent } from "@cosmic-dolphin/api-client";
-import { radius } from "@/constants/theme";
+import { radius, type, type TypeRole } from "@/constants/theme";
 import { sansFont, textStyle, useTheme } from "@/components/ui/theme";
 import { READING_SIZE } from "@/lib/reading-size";
 import { monoFont, serifFont } from "@/constants/fonts";
+
+const READER_LINE = type.reader.lineHeight / type.reader.fontSize;
 
 /** Article text at a size the reader chose. The fonts are cut for each size, so it stays sharp. */
 export function readerText(size: number, italic = false): TextStyle {
   return {
     fontFamily: serifFont(size, 400, italic),
     fontWeight: "400" as const,
+    // cd-type-allow: the reader's chosen size, which starts at the reader role
     fontSize: size,
-    lineHeight: size * (italic ? 1.55 : 1.72),
+    lineHeight: size * (italic ? type.quote.lineHeight / type.quote.fontSize : READER_LINE),
     includeFontPadding: false,
   };
 }
-function headingText(role: "readerHeading" | "readerSubheading", size: number): TextStyle {
+/** A role, grown with the article. `leading` is the line at the default size. */
+function grownText(role: TypeRole, size: number, leading?: number): TextStyle {
   const style = textStyle(role);
   const grown = size / READING_SIZE.default;
-  const fontSize = style.fontSize! * grown;
-  return { ...style, fontSize, lineHeight: style.lineHeight! * grown, fontFamily: serifFont(fontSize, 600) };
+  // cd-type-allow: reader zoom, from the role's own size
+  return { ...style, fontSize: style.fontSize! * grown, lineHeight: (leading ?? style.lineHeight!) * grown };
+}
+function headingText(role: "page" | "title2", size: number): TextStyle {
+  const style = grownText(role, size);
+  return { ...style, fontFamily: serifFont(style.fontSize!, 600) };
 }
 /** One item of a list. The mark sits beside its words, on the first line, at every text size. */
 function ListItem({ size, number, children }: { size: number; number?: number; children: React.ReactNode }) {
@@ -48,7 +56,10 @@ export function DetailReader({ body, size, onLink }: { body: string; size: numbe
   const grown = size / READING_SIZE.default;
   const scale = PixelRatio.getFontScale() * grown;
   const styles = useMemo(
-    () => ({
+    () => {
+    // Sans text in an article keeps the article's line, whatever its size.
+    const sansLine = (role: TypeRole) => grownText(role, size, type[role].fontSize * READER_LINE);
+    return {
       body: { ...readerText(size), color: colors.fg },
       paragraph: { marginTop: 18.7 * scale, marginBottom: 18.7 * scale },
       heading1: {
@@ -70,21 +81,20 @@ export function DetailReader({ body, size, onLink }: { body: string; size: numbe
         marginBottom: 0,
       },
       heading2: {
-        ...headingText("readerHeading", size),
+        ...headingText("page", size),
         color: colors.fg,
         marginTop: 46.8 * scale,
         marginBottom: 13 * scale,
       },
       heading3: {
-        ...headingText("readerSubheading", size),
+        ...headingText("title2", size),
         color: colors.fg,
         marginTop: 32 * scale,
         marginBottom: 9 * scale,
       },
       heading4: {
+        ...sansLine("body"),
         fontFamily: sansFont(600),
-        fontSize: 14 * grown,
-        lineHeight: 24.08 * grown,
         color: colors.fg,
         marginTop: 21 * scale,
         marginBottom: 5.6 * scale,
@@ -94,7 +104,7 @@ export function DetailReader({ body, size, onLink }: { body: string; size: numbe
       bullet_list: { marginVertical: 19.55 * scale },
       ordered_list: { marginVertical: 19.55 * scale },
       blockquote: {
-        ...readerText(21 * grown, true),
+        ...readerText(type.quote.fontSize * grown, true),
         color: colors.fgSecondary,
         borderLeftWidth: 2,
         borderLeftColor: colors.accentBorder,
@@ -111,7 +121,6 @@ export function DetailReader({ body, size, onLink }: { body: string; size: numbe
       code_inline: {
         ...textStyle("bodySm"),
         fontFamily: monoFont(),
-        fontSize: 14.62,
         backgroundColor: colors.bgInset,
         color: colors.fg,
         borderRadius: radius.xs,
@@ -124,22 +133,21 @@ export function DetailReader({ body, size, onLink }: { body: string; size: numbe
         flexDirection: "row" as const,
       },
       th: {
+        ...sansLine("bodySm"),
         fontFamily: sansFont(600),
-        fontSize: 14 * grown,
-        lineHeight: 24.08 * grown,
         paddingHorizontal: 8,
         paddingVertical: 6,
         width: 120 * scale,
       },
       td: {
+        ...sansLine("bodySm"),
         fontFamily: sansFont(),
-        fontSize: 14 * grown,
-        lineHeight: 24.08 * grown,
         paddingHorizontal: 8,
         paddingVertical: 6,
         width: 120 * scale,
       },
-    }),
+    };
+    },
     [colors, scale, size, grown],
   );
   const collapseBlocks = (children: React.ReactNode) => {
@@ -185,7 +193,7 @@ export function DetailReader({ body, size, onLink }: { body: string; size: numbe
       style={{ marginVertical: 25.5 * scale, backgroundColor: colors.bgInset, borderRadius: radius.md }}
       contentContainerStyle={{ padding: 16 }}
     >
-      <Text selectable style={{ fontFamily: monoFont(), fontSize: 13 * grown, lineHeight: 29.24 * grown, color: colors.fg }}>
+      <Text selectable style={[grownText("bodySm", size, type.reader.lineHeight), { fontFamily: monoFont(), color: colors.fg }]}>
         {node.content.replace(/\n$/, "")}
       </Text>
     </ScrollView>
@@ -293,6 +301,7 @@ export function DetailReader({ body, size, onLink }: { body: string; size: numbe
             style={[
               style.code_inline,
               {
+                // cd-type-allow: inline code sits a step under the words around it
                 fontSize: (inherited.fontSize ?? size) * 0.86,
                 lineHeight: inherited.lineHeight,
                 fontWeight: parents.some((parent) => parent.type === "strong")
@@ -333,7 +342,7 @@ export function SavedText({ blocks, size }: { blocks: BookmarkContent["blocks"];
   const { colors } = useTheme();
   const prose = [readerText(size), { color: colors.fg }];
   return <>
-    {blocks.map(({ kind, text }, index) => kind === "heading" ? <Text key={index} selectable accessibilityRole="header" style={[headingText("readerSubheading", size), { color: colors.fg }]}>{text}</Text>
+    {blocks.map(({ kind, text }, index) => kind === "heading" ? <Text key={index} selectable accessibilityRole="header" style={[headingText("title2", size), { color: colors.fg }]}>{text}</Text>
       : kind === "list_item" ? <ListItem key={index} size={size}><Text selectable style={prose}>{text}</Text></ListItem>
         : <Text key={index} selectable style={prose}>{text}</Text>)}
   </>;
