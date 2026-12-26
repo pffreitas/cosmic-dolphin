@@ -12,7 +12,7 @@ import { BookmarkFailure } from "./BookmarkFailure";
 import { Working } from "./PendingPhases";
 import { Button } from "./ui/Button";
 import { Copy } from "./ui/Copy";
-import { FaviconChip } from "./ui/FaviconChip";
+import { SourceMark } from "./ui/SourceMark";
 import { ICON_STROKE, LARGEST_TEXT, useTheme } from "./ui/theme";
 import { domainFor, relativeTime } from "./home/data";
 
@@ -66,7 +66,7 @@ function CaptureRow({ capture, onCompleted, failedActions }: { capture: Capture;
   return <View accessibilityLiveRegion="polite" style={{ gap: space.s2, paddingHorizontal: space.s4, paddingTop: space.s3, paddingBottom: 6, borderWidth: 1, borderRadius: radius.md, borderColor: colors.border, backgroundColor: colors.bgSubtle }}>
     <View style={stacked ? undefined : { flexDirection: "row", alignItems: "center", gap: 10 }}>
       <View style={{ flexGrow: stacked ? 0 : 1, flexShrink: 1, flexDirection: "row", alignItems: "center", gap: 10 }}>
-        <FaviconChip domain={site} />
+        <SourceMark domain={site} uri={bookmark?.metadata?.openGraph?.favicon} />
         <View style={{ flexShrink: 1 }}><Copy role="title3" lines={1}>{bookmark?.title || capture.entry.title || capture.entry.url.replace(/^https?:\/\/(www\.)?|\/$/g, "")}</Copy></View>
       </View>
       <Copy role="meta" tone="tertiary">{relativeTime(capture.entry.queuedAt)}</Copy>
