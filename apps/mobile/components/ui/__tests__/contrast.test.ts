@@ -19,15 +19,16 @@ it.each(['light', 'dark'] as const)('%s Home text, selected topics, boundaries a
 
 it.each(['light', 'dark'] as const)('%s plum text, focus and meaningful UI retain Signal contrast', mode => {
   const c = colors[mode];
-  expect([c.accent, c.accentHover, c.accentFg, c.accentSoft, c.accentBorder]).toEqual(mode === 'light'
-    ? ['#5A2950', '#6E3563', '#FCF7FB', '#F4E8F1', '#D9BCD2']
-    : ['#E3B9DA', '#D4A5CB', '#2A1026', '#36202F', '#6B4462']);
+  expect([c.accent, c.accentFill, c.accentHover, c.accentFg, c.accentSoft, c.accentBorder]).toEqual(mode === 'light'
+    ? ['#702562', '#702562', '#863976', '#FEF8FC', '#F4E6F0', '#DAB8D1']
+    : ['#DFB0D2', '#A15290', '#8F427F', '#FEF8FC', '#372532', '#68465F']);
   expect(c.focus).toBe(c.accent);
   for (const ground of [c.bg, c.bgSubtle, c.bgPanel, c.bgInset]) {
     for (const text of [c.fg, c.fgSecondary, c.fgTertiary, c.accent, c.danger, c.success, c.warning]) expect(ratio(text, ground)).toBeGreaterThanOrEqual(4.5);
     expect(ratio(c.focus, ground)).toBeGreaterThanOrEqual(3);
+    expect(ratio(c.accentFill, ground)).toBeGreaterThanOrEqual(3);
   }
-  for (const ground of [c.accent, c.accentHover]) expect(ratio(c.accentFg, ground)).toBeGreaterThanOrEqual(4.5);
+  for (const ground of [c.accentFill, c.accentHover]) expect(ratio(c.accentFg, ground)).toBeGreaterThanOrEqual(4.5);
   expect(ratio(c.accent, c.accentSoft)).toBeGreaterThanOrEqual(4.5);
   // borderStrong/accentBorder reinforce labelled controls, not their identity;
   // canonical audit.md records the non-contrast-bearing border exception.

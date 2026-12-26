@@ -85,7 +85,7 @@ export function Button({
           borderRadius: primary ? radius.pill : radius.sm,
           borderWidth: primary ? 0 : StyleSheet.hairlineWidth,
           borderColor: colors.borderStrong,
-          backgroundColor: primary ? colors.accent : colors.bgPanel,
+          backgroundColor: primary ? colors.accentFill : colors.bgPanel,
           opacity: disabled ? 0.5 : pressed ? 0.7 : 1,
         },
         style,
@@ -136,7 +136,7 @@ export function Chip({
         {
           borderColor: colors.border,
           backgroundColor: selected
-            ? colors.accent
+            ? colors.accentFill
             : pressed
               ? colors.bgInset
               : colors.bgPanel,

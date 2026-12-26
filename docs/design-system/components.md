@@ -5,6 +5,7 @@
 Source baseline: current web at `4c8d362`. Paths below are relative to
 `apps/web/components/`. These are **observed defaults**, including exceptions to earlier guidance.
 Caller overrides are part of a pattern's contract and take precedence over a primitive default.
+For when to use each one, with live examples, read [the guide](./guide/components.html).
 Read [patterns](./patterns.md), [inventory](./inventory.md) and [parity](./parity.md) with this file.
 
 All dimensions are CSS px at a 16px root; native adapters start with the same logical dimensions
@@ -18,7 +19,7 @@ Source: `ui/button.tsx`. Shared slots: leading icon/spinner, label; 8px gap; san
 
 | Variant | Fill / text / border | Shape |
 | --- | --- | --- |
-| primary | accent / accent-fg / transparent 1px border; hover accent-hover | pill |
+| primary | accent-fill / accent-fg / transparent 1px border; hover accent-hover | pill |
 | secondary | bg-panel / fg / border-strong; hover bg-subtle | sm |
 | ghost | transparent / fg-secondary / transparent border; hover bg-inset and fg | sm |
 | danger | transparent / danger / border-strong; hover bg-inset | sm |

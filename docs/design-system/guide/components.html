@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Base components · Cosmic Dolphin design system</title>
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="assets/guide.css">
+<script src="assets/guide.js"></script>
+</head>
+<body>
+<nav class="guide-nav" aria-label="Design system">
+<p>Cosmic Dolphin design system</p>
+<!-- generated:navigation -->
+<ul>
+<li><a href="index.html">Start here</a></li>
+<li><a href="principles.html">Principles and guidelines</a></li>
+<li><a href="tokens.html">Colour and tokens</a></li>
+<li><a href="typography.html">Typography</a></li>
+<li><a href="layout.html">Layout</a></li>
+<li><a href="motion.html">Motion</a></li>
+<li><a href="components.html" aria-current="page">Base components</a>
+<ul>
+<li><a href="#button">Button</a></li>
+<li><a href="#fields">Text fields and Select</a></li>
+<li><a href="#checkbox">Checkbox</a></li>
+<li><a href="#segmented">Segmented</a></li>
+<li><a href="#tag">Tag</a></li>
+<li><a href="#identity">Avatar and FaviconChip</a></li>
+<li><a href="#page-header">PageHeader</a></li>
+<li><a href="#skeleton">Skeleton</a></li>
+<li><a href="#empty-state">EmptyState</a></li>
+<li><a href="#toast">Toast</a></li>
+<li><a href="#dialog">Dialog</a></li>
+<li><a href="#sheet">Sheet</a></li>
+<li><a href="#dropdown-menu">DropdownMenu</a></li>
+<li><a href="#tooltip">Tooltip</a></li>
+<li><a href="#command">Command</a></li>
+<li><a href="#kbd">Kbd</a></li>
+<li><a href="#focus">Focus ring</a></li>
+<li><a href="#supporting">Supporting parts</a></li>
+<li><a href="#retired">Not for new screens</a></li>
+</ul></li>
+<li><a href="patterns.html">Domain components</a></li>
+<li><a href="native.html">Mobile app</a></li>
+</ul>
+<!-- /generated -->
+</nav>
+<main>
+<h1>Base components</h1>
+<p class="intro">Every screen is built from these. They already have the right size, focus ring, hover, disabled state and dark mode. Use them as they are.</p>
+<p>All live in <code>apps/web/components/ui</code>. The examples are those files, rendered. Switch the theme from the side menu, or press "Phone width" under an example.</p>
+<p>Three rules cover most mistakes:</p>
+<ul>
+<li>Pass <code>className</code> to place a component: width, margin, grid position. Do not pass it to change colour, radius or type.</li>
+<li>If a component almost fits, use its props. If it still does not fit, change the component for everyone, or question the design.</li>
+<li>Everything here that opens, closes or moves focus handles the keyboard. Do not add your own key handlers on top.</li>
+</ul>
+
+<h2 id="button">Button</h2>
+<figure class="specimen"><iframe src="specimens/button.html" title="Button specimen" height="297" loading="lazy"></iframe>
+<figcaption><code data-source="apps/web/components/ui/button.tsx" data-exports="Button">ui/button.tsx</code> One primary per surface</figcaption></figure>
+<div class="scroll wrap"><table>
+<thead><tr><th scope="col">Variant</th><th scope="col">Use for</th></tr></thead>
+<tbody>
+<tr><td><code>primary</code></td><td>The one action that matters most on the surface. Plum pill. Most rows and panels have none</td></tr>
+<tr><td><code>secondary</code></td><td>Any other visible action. The default</td></tr>
+<tr><td><code>ghost</code></td><td>Cancel, dismiss, icon buttons, actions in dense rows</td></tr>
+<tr><td><code>danger</code></td><td>Opens a confirmation, or removes something that can be undone</td></tr>
+<tr><td><code>dangerSolid</code></td><td>The final button of a destructive dialog. Nowhere else</td></tr>
+<tr><td><code>link</code></td><td>An action inside a sentence or under a list</td></tr>
+</tbody></table></div>
+<ul>
+<li><b>Label:</b> a verb and its object. "Create collection", not "Submit" or "OK".</li>
+<li><b>Size:</b> <code>default</code>. <code>sm</code> in rows and callouts, <code>lg</code> on sign-in and the landing page, <code>icon</code> for an icon alone, with an <code>aria-label</code>.</li>
+<li><b>Busy:</b> <code>loading</code>. The label stays, so the width does not jump, and the button is disabled for you.</li>
+<li><b>Icon:</b> the <code>icon</code> prop, not a child, so <code>loading</code> can replace it. Most buttons need none.</li>
+<li><b>Goes somewhere:</b> <code>&lt;Button asChild&gt;&lt;Link href="…"&gt;</code>. A button changes something, a link goes somewhere.</li>
+<li><b>Disabled:</b> only when the reason is visible nearby. Otherwise leave it on and explain what is missing when pressed.</li>
+<li><code>default</code>, <code>outline</code> and <code>destructive</code> are old names. Do not write them.</li>
+</ul>
+<pre><code>&lt;Button variant="primary" loading={saving} onClick={save}&gt;Save link&lt;/Button&gt;
+&lt;Button variant="ghost" size="icon" aria-label="More options"&gt;&lt;MoreHorizontal aria-hidden="true" /&gt;&lt;/Button&gt;</code></pre>
+
+<h2 id="fields">Text fields and Select</h2>
+<figure class="specimen"><iframe src="specimens/fields.html" title="Input specimen" height="400" loading="lazy"></iframe>
+<figcaption><code data-source="apps/web/components/ui/input.tsx" data-exports="Input">ui/input.tsx</code> With Textarea, Select and Label</figcaption></figure>
+<ul>
+<li>Every field has a visible <code>Label</code> above it, joined by <code>htmlFor</code>. A placeholder is an example, never the label.</li>
+<li>Mark the optional fields "(optional)". Do not put stars on the required ones.</li>
+<li>Error: set <code>aria-invalid</code>, and put a message under the field joined by <code>aria-describedby</code>. The message says how to fix it.</li>
+<li>Validate when the reader leaves the field or submits, not on each key.</li>
+<li><code>shape="pill"</code> belongs to the field where a link is pasted. No other field is a pill.</li>
+<li>Set <code>type</code>, <code>autoComplete</code> and <code>inputMode</code>, so phones show the right keyboard.</li>
+<li>To build another control that looks like a field, reuse <code>fieldSurface</code> from <code>ui/input.tsx</code>.</li>
+</ul>
+<h3 id="select">Select, open</h3>
+<figure class="specimen"><iframe src="specimens/select-open.html" title="Select specimen" height="190" loading="lazy"></iframe>
+<figcaption><code data-source="apps/web/components/ui/select.tsx" data-exports="Select">ui/select.tsx</code> For 5 or more options, or a value inside a form</figcaption></figure>
+<p>Two to four views of the same content: <a href="#segmented">Segmented</a>. Actions: <a href="#dropdown-menu">DropdownMenu</a>. Many options that need search: <a href="#command">Command</a>.</p>
+
+<h2 id="checkbox">Checkbox</h2>
+<figure class="specimen"><iframe src="specimens/checkbox.html" title="Checkbox specimen" height="80" loading="lazy"></iframe>
+<figcaption><code data-source="apps/web/components/ui/checkbox.tsx" data-exports="Checkbox">ui/checkbox.tsx</code> Independent choices in a form</figcaption></figure>
+<p>Give it a <code>Label</code> that can be clicked, in a row at least 32px high. In a list, its name says what it selects: "Select The bottleneck was never retrieval".</p>
+
+<h2 id="segmented">Segmented</h2>
+<figure class="specimen"><iframe src="specimens/segmented.html" title="Segmented, SegmentedItem specimen" height="86" loading="lazy"></iframe>
+<figcaption><code data-source="apps/web/components/ui/segmented.tsx" data-exports="Segmented, SegmentedItem">ui/segmented.tsx</code> 2 to 4 options, one always chosen</figcaption></figure>
+<p>Switches between views of the same thing. It needs an <code>aria-label</code> and a starting value. Arrow keys move and choose. It is not page navigation, not a filter with many values, and not an on/off switch.</p>
+
+<h2 id="tag">Tag</h2>
+<figure class="specimen"><iframe src="specimens/tag.html" title="Tag specimen" height="178" loading="lazy"></iframe>
+<figcaption><code data-source="apps/web/components/ui/badge.tsx" data-exports="Tag">ui/badge.tsx</code> Badge is the old name</figcaption></figure>
+<ul>
+<li><code>topic</code> for what a save is about. Outlined, and quiet on purpose. Up to three in a row, then a neutral "+2".</li>
+<li><code>accent</code> only for a filter that is on. <code>neutral</code> for a fact. <code>danger</code> for a failure, with words.</li>
+<li>Tags chosen by Cosmic and by the reader look the same.</li>
+<li>Do not use a tag as a heading, a button, or decoration above a title.</li>
+</ul>
+
+<h2 id="identity">Avatar and FaviconChip</h2>
+<figure class="specimen"><iframe src="specimens/identity.html" title="Avatar, AvatarFallback specimen" height="184" loading="lazy"></iframe>
+<figcaption><code data-source="apps/web/components/ui/avatar.tsx" data-exports="Avatar, AvatarFallback">ui/avatar.tsx</code> Give it the handle or id as seed</figcaption></figure>
+<ul>
+<li><b>Avatar</b> is a person: <code>inline</code> in a provenance row, <code>lg</code> in comments and profiles, the default elsewhere. Without a picture it shows initials on the person's colour, never a silhouette.</li>
+<li><b>FaviconChip</b> (<code data-source="apps/web/components/ui/favicon-chip.tsx" data-exports="FaviconChip">ui/favicon-chip.tsx</code>) is a website. It is hidden from screen readers, so the domain is always written beside it.</li>
+<li>Pass the same <code>seed</code> everywhere, or one person gets two colours.</li>
+</ul>
+
+<h2 id="page-header">PageHeader</h2>
+<figure class="specimen"><iframe src="specimens/page-header.html" title="PageHeader specimen" height="146" loading="lazy"></iframe>
+<figcaption><code data-source="apps/web/components/ui/page-header.tsx" data-exports="PageHeader">ui/page-header.tsx</code> The one h1 of the page</figcaption></figure>
+<p>Opens every page in the app except a saved article, which has its own title block. The title is the collection, person or place. The description is one fact, usually a count. At most two actions, and one of them may be primary. Leave out <code>eyebrow</code> unless it names the parent, and never use it for a slogan.</p>
+
+<h2 id="skeleton">Skeleton</h2>
+<figure class="specimen"><iframe src="specimens/skeleton.html" title="Skeleton specimen" height="112" loading="lazy"></iframe>
+<figcaption><code data-source="apps/web/components/ui/skeleton.tsx" data-exports="Skeleton">ui/skeleton.tsx</code> shape: line, title, thumb, block</figcaption></figure>
+<ul>
+<li>Shape it like the thing that is coming: same lines, same image box, same gaps. Nothing may jump when content lands.</li>
+<li>Repeating parts bring their own: <code>HomeRowSkeleton</code>, <code>LibraryRowSkeleton</code>, <code>FeedItemSkeleton</code>.</li>
+<li>Skeletons are hidden from screen readers. Put <code>aria-busy="true"</code> on the region and a sentence in an <code>sr-only</code> status.</li>
+<li>Not for a button press (<code>loading</code>), for saving a link (<a href="patterns.html#processing"><code>ProcessingSteps</code></a>), or over content that is already showing.</li>
+</ul>
+
+<h2 id="empty-state">EmptyState</h2>
+<figure class="specimen"><iframe src="specimens/empty-state.html" title="EmptyState specimen" height="320" loading="lazy"></iframe>
+<figcaption><code data-source="apps/web/components/ui/empty-state.tsx" data-exports="EmptyState">ui/empty-state.tsx</code> Also used when a whole list fails to load</figcaption></figure>
+<ul>
+<li>The title names what is missing: "No unread links in Research", never "Nothing here yet".</li>
+<li>The description says why, or what will fill it.</li>
+<li>One action, or none. For an error it is "Try again", and it is secondary.</li>
+<li>Keep four cases apart: nothing saved yet, nothing matches the filter (offer to clear it), failed to load, and offline.</li>
+<li><code>ground</code> gives it a grey base when the page around it is white and empty.</li>
+</ul>
+
+<h2 id="toast">Toast</h2>
+<figure class="specimen"><iframe src="specimens/toast.html" title="useToast, useOptionalToast, ToastProvider specimen" height="340" loading="lazy"></iframe>
+<figcaption><code data-source="apps/web/components/ui/toast.tsx" data-exports="useToast, useOptionalToast, ToastProvider">ui/toast.tsx</code> Default, success and danger</figcaption></figure>
+<pre><code>const { toast } = useToast();
+toast({ title: "Moved to Archive", undo: { onUndo: restore } });</code></pre>
+<ul>
+<li>Confirms something the reader did whose result is not visible where they are looking. If they can see the result, no toast.</li>
+<li>If it can be undone, give it <code>undo</code>. That is better than asking first.</li>
+<li>Stays 4 seconds, 8 with undo, and waits while pointed at.</li>
+<li>An error the reader must act on belongs beside the thing that failed, not in a toast that leaves.</li>
+<li>Say what happened in the past tense, short, with no full stop in the title and no "successfully".</li>
+</ul>
+
+<h2 id="dialog">Dialog</h2>
+<figure class="specimen"><iframe src="specimens/dialog.html" title="Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter specimen" height="300" loading="lazy"></iframe>
+<figcaption><code data-source="apps/web/components/ui/dialog.tsx" data-exports="Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter">ui/dialog.tsx</code> A decision</figcaption></figure>
+<figure class="specimen"><iframe src="specimens/dialog-form.html" title="DialogTrigger, DialogClose specimen" height="340" loading="lazy"></iframe>
+<figcaption><code data-source="apps/web/components/ui/dialog.tsx" data-exports="DialogTrigger, DialogClose">ui/dialog.tsx</code> A short form</figcaption></figure>
+<ul>
+<li>For a decision, or a form of a few fields. Longer work is a page.</li>
+<li>Below 640px it becomes a bottom sheet by itself. Do not build a second version for phones.</li>
+<li>Always a <code>DialogTitle</code>, and a <code>DialogDescription</code> that says what will happen. The title asks the question: "Delete 3 saves?"</li>
+<li>In the footer, cancel is <code>ghost</code> and comes first in the code. The action repeats the title's verb: "Delete 3 saves", not "Yes".</li>
+<li>Width is 520px. An editor may pass <code>sm:max-w-[720px]</code>.</li>
+<li>Keep it open while working, with <code>loading</code> on the button. If it fails, show the error inside and keep what was typed.</li>
+<li>Never open a dialog from a dialog, and never open one the reader did not ask for.</li>
+</ul>
+
+<h2 id="sheet">Sheet</h2>
+<figure class="specimen"><iframe src="specimens/sheet.html" title="Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription specimen" height="320" loading="lazy"></iframe>
+<figcaption><code data-source="apps/web/components/ui/sheet.tsx" data-exports="Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription">ui/sheet.tsx</code> side: right, left, top, bottom</figcaption></figure>
+<p>Something to look at beside the page: the navigation on small screens, comments, filters, a search preview. If it asks a question, it is a <a href="#dialog">Dialog</a>. It needs a title too, even one that is <code>sr-only</code>.</p>
+
+<h2 id="dropdown-menu">DropdownMenu</h2>
+<figure class="specimen"><iframe src="specimens/dropdown-menu.html" title="DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator specimen" height="290" loading="lazy"></iframe>
+<figcaption><code data-source="apps/web/components/ui/dropdown-menu.tsx" data-exports="DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator">ui/dropdown-menu.tsx</code> Behind a More button</figcaption></figure>
+<ul>
+<li>Actions on one item. The two or three common ones stay outside, in the row.</li>
+<li>All items have icons, or none do. Same order everywhere: open, organise, share, then delete, last and after a line.</li>
+<li>A command that opens a dialog ends with "…": "Move to…".</li>
+<li>Hide what can never apply here. Disable what does not apply right now.</li>
+<li>The trigger's label names the item: "More for The bottleneck was never retrieval".</li>
+</ul>
+
+<h2 id="tooltip">Tooltip</h2>
+<figure class="specimen"><iframe src="specimens/tooltip.html" title="Tooltip, TooltipTrigger, TooltipContent, TooltipProvider specimen" height="110" loading="lazy"></iframe>
+<figcaption><code data-source="apps/web/components/ui/tooltip.tsx" data-exports="Tooltip, TooltipTrigger, TooltipContent, TooltipProvider">ui/tooltip.tsx</code> 400ms delay</figcaption></figure>
+<p>Names an icon button, or shows text that was cut off. Touch screens never show it, so nothing may exist only there. A button still needs its own <code>aria-label</code>.</p>
+
+<h2 id="command">Command</h2>
+<figure class="specimen"><iframe src="specimens/command.html" title="Command, CommandDialog, CommandInput, CommandList, CommandEmpty, CommandGroup, CommandItem specimen" height="298" loading="lazy"></iframe>
+<figcaption><code data-source="apps/web/components/ui/command.tsx" data-exports="Command, CommandDialog, CommandInput, CommandList, CommandEmpty, CommandGroup, CommandItem">ui/command.tsx</code> 560px wide, 15vh from the top</figcaption></figure>
+<p>The ⌘K palette and search. There is one, opened from the top bar or by keyboard. To add a command, add it to that palette. <code>Command</code> on its own can also filter a long list inside a dialog, as in "Move to…".</p>
+
+<h2 id="kbd">Kbd</h2>
+<figure class="specimen"><iframe src="specimens/kbd.html" title="Kbd specimen" height="69" loading="lazy"></iframe>
+<figcaption><code data-source="apps/web/components/ui/kbd.tsx" data-exports="Kbd">ui/kbd.tsx</code> A real shortcut, beside the thing it triggers</figcaption></figure>
+
+<h2 id="focus">Focus ring</h2>
+<p><code>focusRing</code>, <code>focusRingInset</code> and <code>focusRingWithin</code> from <code>ui/focus-ring.ts</code>. Every component above has one. Use the inset ring where a parent clips its edges. If you make a link or a row clickable, add <code>focusRing</code> yourself. Never write <code>outline-none</code> without one of them.</p>
+
+<h2 id="supporting">Supporting parts</h2>
+<p>Every field needs a Label, and longer text a Textarea. No current screen uses the others, so first ask whether yours needs one.</p>
+<div class="scroll wrap"><table>
+<thead><tr><th scope="col">File</th><th scope="col">Use</th></tr></thead>
+<tbody>
+<tr><td><code>ui/label.tsx</code></td><td>With every field and checkbox</td></tr>
+<tr><td><code>ui/textarea.tsx</code></td><td>More than one line of text</td></tr>
+<tr><td><code>ui/separator.tsx</code></td><td>A line between unlike groups. For list rows use a border</td></tr>
+<tr><td><code>ui/scroll-area.tsx</code></td><td>A fixed-height list inside a panel. Pages scroll by themselves</td></tr>
+<tr><td><code>ui/collapsible.tsx</code></td><td>Detail most readers skip. Never hide an error or the main action in it</td></tr>
+<tr><td><code>ui/breadcrumb.tsx</code></td><td>The path to a nested collection. Top-level pages have none</td></tr>
+<tr><td><code>ui/hover-card.tsx</code></td><td>Extra detail on a source. As with a tooltip, never the only place it exists</td></tr>
+</tbody></table></div>
+
+<h2 id="retired">Not for new screens</h2>
+<p>These predate the system or came with a library. They are not examples to copy. Use the right-hand column.</p>
+<div class="scroll wrap"><table>
+<thead><tr><th scope="col">File</th><th scope="col">Instead</th></tr></thead>
+<tbody>
+<tr><td><code>ui/card.tsx</code></td><td>A hairline list, or a panel. See <a href="layout.html#containers">Line, panel or card</a></td></tr>
+<tr><td><code>ui/carousel.tsx</code></td><td><a href="patterns.html#home-shelf"><code>HomeShelf</code></a></td></tr>
+<tr><td><code>ui/progress.tsx</code></td><td><a href="patterns.html#processing"><code>ProcessingSteps</code></a>. Work with stages shows its stages</td></tr>
+<tr><td><code>ui/shadcn-io</code></td><td>Nothing. Rotating text is not part of the product</td></tr>
+<tr><td><code>components/ai-elements</code></td><td><a href="patterns.html#callout"><code>AiCallout</code></a>, <a href="patterns.html#brief"><code>CosmicBrief</code></a>, <a href="patterns.html#search-answer"><code>SearchV2Answer</code></a></td></tr>
+<tr><td><code>*-prototype</code> folders</td><td>Nothing. They are old experiments, not examples</td></tr>
+</tbody></table></div>
+</main>
+</body>
+</html>

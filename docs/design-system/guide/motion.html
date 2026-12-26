@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Motion · Cosmic Dolphin design system</title>
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="assets/guide.css">
+<script src="assets/guide.js"></script>
+</head>
+<body>
+<nav class="guide-nav" aria-label="Design system">
+<p>Cosmic Dolphin design system</p>
+<!-- generated:navigation -->
+<ul>
+<li><a href="index.html">Start here</a></li>
+<li><a href="principles.html">Principles and guidelines</a></li>
+<li><a href="tokens.html">Colour and tokens</a></li>
+<li><a href="typography.html">Typography</a></li>
+<li><a href="layout.html">Layout</a></li>
+<li><a href="motion.html" aria-current="page">Motion</a>
+<ul>
+<li><a href="#decide">Should it move?</a></li>
+<li><a href="#tokens">Speed and curve</a></li>
+<li><a href="#allowed">What moves today</a></li>
+<li><a href="#write">Writing a transition</a></li>
+<li><a href="#reduced">When motion is turned off</a></li>
+<li><a href="#native">On mobile</a></li>
+<li><a href="#never">Never</a></li>
+</ul></li>
+<li><a href="components.html">Base components</a></li>
+<li><a href="patterns.html">Domain components</a></li>
+<li><a href="native.html">Mobile app</a></li>
+</ul>
+<!-- /generated -->
+</nav>
+<main>
+<h1>Motion</h1>
+<p class="intro">Motion shows what changed or where something went. It never asks for attention, because the reader is already paying it to a sentence.</p>
+
+<h2 id="decide">Should it move?</h2>
+<ol>
+<li>Is the reader reading, typing or using the keyboard? Then no.</li>
+<li>Will they see it many times a day? Then no, or a colour change at most.</li>
+<li>Would they lose track without it, as when a sheet covers the page? Then yes, briefly.</li>
+<li>Is it only nice? Then no.</li>
+</ol>
+
+<h2 id="tokens">Speed and curve</h2>
+<!-- generated:motion -->
+<div class="scroll"><table>
+<thead><tr><th scope="col">Token</th><th scope="col">Value</th><th scope="col">Web class</th><th scope="col">Native</th><th scope="col">Use</th></tr></thead>
+<tbody>
+<tr><td><code>--cd-duration-fast</code></td><td>150ms</td><td><code>duration-cd-fast</code></td><td><code>motion.durationFast</code></td><td>Colour, background, opacity</td></tr>
+<tr><td><code>--cd-duration</code></td><td>220ms</td><td><code>duration-cd</code></td><td><code>motion.duration</code></td><td>Position and size</td></tr>
+<tr><td><code>--cd-ease</code></td><td><code>cubic-bezier(0.2, 0.6, 0.3, 1)</code></td><td><code>ease-cd</code></td><td><code>motion.easing</code></td><td>Every transition above</td></tr>
+</tbody></table></div>
+<!-- /generated -->
+<p>One curve everywhere: quick to respond, soft to land. No springs, bounces or overshoot on the web. Leaving is as fast as arriving, or faster.</p>
+
+<h2 id="allowed">What moves today</h2>
+<div class="motion-demo">
+<div><div class="stage"><span class="demo-colour">Point at me</span></div><span><b>Hover and press.</b> Colour only, 150ms</span></div>
+<div><div class="stage"><span class="demo-shimmer"></span></div><span><b>Loading.</b> A 1.6s sweep across the skeleton</span></div>
+<div><div class="stage"><span class="demo-spin"></span></div><span><b>Working.</b> A small ring beside the step in progress</span></div>
+<div data-replay><div class="stage"><span class="demo-toast">Link copied</span></div><span><b>Toast.</b> Rises 8px and fades in, 220ms</span></div>
+</div>
+<div class="scroll wrap"><table>
+<thead><tr><th scope="col">What</th><th scope="col">How it moves</th><th scope="col">Comes from</th></tr></thead>
+<tbody>
+<tr><td>Buttons, rows, links, card borders</td><td>Colour, 150ms</td><td><code>transition-colors duration-cd-fast ease-cd</code></td></tr>
+<tr><td>Row actions shown on hover or focus</td><td>Opacity, 150ms</td><td><code>transition-opacity duration-cd-fast ease-cd</code></td></tr>
+<tr><td>Dialog, from 640px</td><td>Fades and grows from 95%, 220ms</td><td><code>Dialog</code></td></tr>
+<tr><td>Dialog, on phones</td><td>Slides up from the bottom edge, 220ms</td><td><code>Dialog</code></td></tr>
+<tr><td>Sheet</td><td>Slides from its edge, 300ms in and 200ms out</td><td><code>Sheet</code></td></tr>
+<tr><td>Menu, select, tooltip</td><td>Fades and grows from its trigger</td><td>The component</td></tr>
+<tr><td>Toast</td><td>Rises 8px and fades in</td><td><code>useToast</code></td></tr>
+<tr><td>Shelf arrows</td><td>Smooth scroll by one card</td><td><code>HomeShelf</code></td></tr>
+<tr><td>Skeleton</td><td>Sweep, 1.6s, repeating</td><td><code>Skeleton</code></td></tr>
+<tr><td>Step in progress, busy button</td><td>Ring turns, repeating</td><td><code>ProcessingSteps</code>, <code>Button loading</code></td></tr>
+<tr><td>Reading progress line</td><td>Follows the scroll exactly, no easing</td><td>Saved article page</td></tr>
+</tbody></table></div>
+<p>Shared components bring their own motion. A new screen normally needs only the first two rows.</p>
+
+<h2 id="write">Writing a transition</h2>
+<pre><code>// Colour
+"transition-colors duration-cd-fast ease-cd motion-reduce:transition-none hover:bg-bg-subtle"
+
+// Something repeating. The still state must also make sense
+"animate-spin motion-reduce:animate-none motion-reduce:opacity-60"</code></pre>
+<ul>
+<li>Name the property. Never <code>transition-all</code>.</li>
+<li>Move <code>transform</code> and <code>opacity</code>. Do not animate width, height, top or margin.</li>
+<li>Use <code>duration-cd-fast</code>, <code>duration-cd</code> and <code>ease-cd</code>. Do not write a number.</li>
+<li>Use CSS transitions, which turn round smoothly when interrupted. Do not add a motion library for a hover or a fade.</li>
+<li>Never make the reader wait for an animation. Controls work from the first frame.</li>
+<li>Something that opens grows from where it was opened, and closes the way it came.</li>
+</ul>
+
+<h2 id="reduced">When motion is turned off</h2>
+<p>The interface must say the same thing while still. Skeletons are flat, rings are whole at 60% opacity, dialogs and toasts simply appear, and scrolling jumps.</p>
+<ul>
+<li><b>Web:</b> every <code>animate-*</code> class needs a <code>motion-reduce:</code> partner. Lint fails without one. <code>globals.css</code> stops anything that slips through.</li>
+<li><b>JavaScript scrolling:</b> read <code>matchMedia("(prefers-reduced-motion: reduce)")</code> and use <code>behavior: "instant"</code>.</li>
+<li><b>Mobile:</b> <code>useReducedMotion()</code> for <code>Animated</code>, <code>ReduceMotion.System</code> for Reanimated.</li>
+</ul>
+
+<h2 id="native">On mobile</h2>
+<p>Take times and curve from the theme:</p>
+<pre><code>import { motion } from "@/constants/theme";
+
+withTiming(1, {
+  duration: motion.duration,
+  easing: Easing.bezier(...motion.easing),
+  reduceMotion: ReduceMotion.System,
+});</code></pre>
+<ul>
+<li>Let the system move screens, sheets and scrolling. Readers know how their phone behaves.</li>
+<li>Press feedback is a dimmer fill or 70% opacity, at once. There is no hover.</li>
+<li>The navigation sheet takes 300ms. The launch screen has its own sequence. Neither is a model for other screens.</li>
+</ul>
+
+<h2 id="never">Never</h2>
+<ul>
+<li>Feed items, sections or headings that enter one by one, or on scroll</li>
+<li>Parallax, tilt, floating, pulsing or animated gradients</li>
+<li>Hover that lifts, scales or shifts anything</li>
+<li>Numbers that count up, text that types itself. A streamed answer shows words as they arrive, because they do</li>
+<li>Confetti, or any reward for reading</li>
+<li>Autoplay</li>
+</ul>
+</main>
+</body>
+</html>

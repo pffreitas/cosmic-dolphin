@@ -33,7 +33,7 @@ const buttonVariants = cva(
     variants: {
       variant: {
         primary:
-          "rounded-pill border border-transparent bg-accent text-accent-fg hover:bg-accent-hover",
+          "rounded-pill border border-transparent bg-accent-fill text-accent-fg hover:bg-accent-hover",
         secondary:
           "rounded-sm border border-line-strong bg-bg-panel text-fg hover:bg-bg-subtle",
         ghost:
@@ -46,7 +46,7 @@ const buttonVariants = cva(
 
         // ---- compatibility aliases -------------------------------------
         default:
-          "rounded-pill border border-transparent bg-accent text-accent-fg hover:bg-accent-hover",
+          "rounded-pill border border-transparent bg-accent-fill text-accent-fg hover:bg-accent-hover",
         outline:
           "rounded-sm border border-line-strong bg-bg-panel text-fg hover:bg-bg-subtle",
         destructive:

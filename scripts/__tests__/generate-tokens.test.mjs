@@ -4,17 +4,18 @@ import { readFileSync } from 'node:fs';
 import { renderCss, renderMobileTheme, TOKENS, WEB_OUT } from '../generate-tokens.mjs';
 
 const source = () => JSON.parse(readFileSync(TOKENS, 'utf8'));
-const plum = {
+// The palette carries no mobile overrides today; these exercise the mechanism.
+const overrides = {
   light: { accent: '#5A2950', 'accent-hover': '#6E3563', 'accent-fg': '#FCF7FB', 'accent-soft': '#F4E8F1', 'accent-border': '#D9BCD2', focus: '{accent}' },
   dark: { accent: '#E3B9DA', 'accent-hover': '#D4A5CB', 'accent-fg': '#2A1026', 'accent-soft': '#36202F', 'accent-border': '#6B4462', focus: '{accent}' },
 };
-test('canonical mobile overrides generate approved plum while other Signal values stay intact', () => {
+test('mobile overrides replace only the named tokens', () => {
   const tokens = source();
-  tokens.color.mobile = structuredClone(plum);
+  tokens.color.mobile = structuredClone(overrides);
   const output = renderMobileTheme(tokens);
   for (const mode of ['light', 'dark']) {
     const block = output.split(`  ${mode}: {`)[1].split('  },')[0];
-    for (const [name, value] of Object.entries(plum[mode]).filter(([name]) => name !== 'focus')) {
+    for (const [name, value] of Object.entries(overrides[mode]).filter(([name]) => name !== 'focus')) {
       const key = name.replace(/-([a-z])/g, (_, c) => c.toUpperCase());
       assert.ok(block.includes(`${key}: '${value}'`), `${mode} ${name} must use the mobile override`);
     }
@@ -25,13 +26,14 @@ test('canonical mobile overrides generate approved plum while other Signal value
 test('unknown mobile color keys reject in either mode instead of silently disappearing', () => {
   for (const mode of ['light', 'dark']) {
     const tokens = source();
-    tokens.color.mobile[mode]['accnet'] = '#ffffff';
+    tokens.color.mobile = { [mode]: { accnet: '#ffffff' } };
     assert.throws(() => renderMobileTheme(tokens), /color\.mobile\.(light|dark).*accnet/);
   }
 });
 
 test('mobile aliases resolve after merge, including inherited and chained aliases', () => {
   const tokens = source();
+  tokens.color.mobile = structuredClone(overrides);
   for (const mode of ['light', 'dark']) {
     delete tokens.color.mobile[mode].focus;
     tokens.color[mode].focus = '{accent}';
@@ -41,7 +43,7 @@ test('mobile aliases resolve after merge, including inherited and chained aliase
   for (const mode of ['light', 'dark']) {
     const block = output.split(`  ${mode}: {`)[1].split('  },')[0];
     for (const name of ['accent', 'focus', 'accentBorder']) {
-      assert.ok(block.includes(`${name}: '${plum[mode].accent}'`), `${mode} ${name} must resolve against the merged palette`);
+      assert.ok(block.includes(`${name}: '${overrides[mode].accent}'`), `${mode} ${name} must resolve against the merged palette`);
     }
   }
 });
@@ -49,21 +51,29 @@ test('mobile aliases resolve after merge, including inherited and chained aliase
 test('invalid and circular mobile aliases reject with an actionable error', () => {
   for (const alias of ['{missing}', '{focus}']) {
     const tokens = source();
-    tokens.color.mobile.light.focus = alias;
+    tokens.color.mobile = { light: { focus: alias } };
     assert.throws(() => renderMobileTheme(tokens), /Alias.*(missing|focus).*color\.mobile\.light/);
   }
 });
 
 test('mobile overrides leave web CSS byte-identical and do not mutate canonical colors', () => {
   const tokens = source();
+  tokens.color.mobile = structuredClone(overrides);
   const before = structuredClone(tokens);
   const withoutMobile = source();
-  delete withoutMobile.color.mobile;
   renderMobileTheme(tokens);
   assert.deepEqual(tokens, before);
   assert.equal(renderCss(tokens), renderCss(withoutMobile));
   assert.equal(renderCss(tokens), readFileSync(WEB_OUT, 'utf8'));
-  assert.deepEqual(tokens.color.mobile, plum, 'checked-in overrides must be the approved palette');
+});
+
+test('Plum is the one accent: web and mobile share every colour', () => {
+  const tokens = source();
+  assert.equal(tokens.color.mobile, undefined);
+  const palette = name => renderMobileTheme(tokens).split(`export const ${name} = {`)[1].split('} as const;')[0]
+    .split('\n').map(line => line.trim()).filter(line => line && !line.startsWith('/*')).join('\n');
+  assert.equal(palette('colors'), palette('webColors'));
+  assert.match(palette('colors'), /accent: '#702562'/);
 });
 
 test('web parity roles are separate from the shipped native compatibility scale', () => {
@@ -77,8 +87,6 @@ test('web parity roles are separate from the shipped native compatibility scale'
   assert.match(block('webTypeCompact'), /title1: \{ family: 'serif'.*fontSize: 32, lineHeight: 35\.2/);
   assert.match(block('webTypeCompact'), /reader: \{ family: 'serif'.*fontSize: 17, lineHeight: 29\.24/);
   assert.doesNotMatch(block('webType'), /textTransform: 'uppercase'/);
-  assert.match(block('webColors'), /accent: '#25221F'/);
-  assert.match(block('colors'), /accent: '#5A2950'/);
   assert.deepEqual(tokens, before, 'generating parity exports must not mutate canonical data');
 });
 
@@ -109,10 +117,11 @@ test('web parity palette resolves inherited aliases independently of native over
   const tokens = source();
   tokens.color.light.focus = '{accent}';
   tokens.color.light['accent-border'] = '{focus}';
+  tokens.color.mobile = structuredClone(overrides);
   const output = renderMobileTheme(tokens);
   const web = output.split('export const webColors = {')[1].split('  },')[0];
-  assert.match(web, /focus: '#25221F'/);
-  assert.match(web, /accentBorder: '#25221F'/);
+  assert.match(web, /focus: '#702562'/);
+  assert.match(web, /accentBorder: '#702562'/);
   assert.match(output.split('export const colors = {')[1].split('  },')[0], /focus: '#5A2950'/);
 });
 

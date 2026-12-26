@@ -2,6 +2,14 @@
 
 > Context: **active** — Maintained task entry or operational guidance; scope via the documentation router.
 
+**Changing any interface? Start with [the design guide](./guide/index.html).** It is the authority
+for principles, tokens, type, layout, motion, base components, domain components and the mobile app,
+and its examples are rendered from the shipped components. The Markdown files here hold measurements,
+history and proof records for tasks that need them. Where they disagree with the guide, the guide wins.
+
+The guide is plain HTML: open it in a browser, or read the file. Run `bun run design:guide` after
+changing a token or a documented component; tests fail while an example or value is stale.
+
 **Current web is the visual source of truth.** This directory records its reusable design system
 as of `4c8d362` (2026-11-26), so native clients can reproduce the same surfaces. If a recorded
 measurement disagrees with the current web component's rendered styles, preserve web and reconcile
@@ -23,24 +31,22 @@ The [Cosmic Dolphin identity standards](./logo-study/surface-guide.pdf) specify 
 
 ## Mobile scope and token overrides
 
-For shipped mobile behavior and the approved Plum direction, read [Save + Today's 5](../specs/mobile-reading-app/2026-11-09-save-and-todays-5.md) before older mobile prototypes. Its scope supersedes their exploratory screen/ranking/capture behavior. This directory's Signal guidance is the web reference and the shared semantic-token foundation.
+For shipped mobile behavior read [Save + Today's 5](../specs/mobile-reading-app/2026-11-09-save-and-todays-5.md) before older mobile prototypes. Its scope supersedes their exploratory screen/ranking/capture behavior.
 
-Mobile colors come from `tokens.json` → `color.mobile.light/dark` overrides; the generator merges them into the native theme. Change the JSON and regenerate, never hand-edit either client's theme. Mobile work should preserve web colors unless its task explicitly changes the web direction. Serif-for-content, sans-for-controls and accessibility requirements remain shared.
-For web parity use the generated `webColors`, `webType`, and `webTypeCompact`, not the
-existing native `colors`/`type` exports. Those retain shipped Plum and compatibility typography.
-This makes the difference explicit without silently restyling the current native app.
+Since revision R7 web and mobile share one palette. Changing a color in `tokens.json` changes both
+clients and the iOS share extension. `color.mobile.light/dark` still accepts a native-only override,
+but carries none; adding one splits the product and needs a decision first.
 
-Base `color.light/dark` values also flow into native compatibility colors unless overridden by
-`color.mobile.light/dark`. Native parity renderers can instead opt into explicit web exports.
-Identify the actual renderer, aliases and overrides before a platform-only change. Run
-`bun run tokens` and inspect all three generated outputs against the requested scope, then run
-`bun run tokens:check` and affected platform/contrast checks. Resolve unexpected cross-platform
-changes rather than adding an override automatically.
+Native type still has two sets: `webType`/`webTypeCompact` for parity renderers and the older `type`
+scale for the rest. [The guide](./guide/native.html#families) says which screen uses which.
+Run `bun run tokens`, inspect the generated diffs for every client, then run `bun run tokens:check`
+and the contrast checks.
 
 ## Reference map — read only what the task needs
 
 | Document | What it settles |
 | --- | --- |
+| [guide/](./guide/index.html) | **How to design and build UI here.** Rules, tokens, live examples and the checklist for done. |
 | [decisions.md](./decisions.md) | Historical product decisions and subsequent revisions; explains *why*. Current web wins on measurements. |
 | [foundations.md](./foundations.md) | Colour, type, shape, space, elevation, motion, accessibility, icons, imagery, voice. |
 | [components.md](./components.md) | Primitives — button, input, tag, avatar, segmented control, skeleton, dialog, palette. |
@@ -51,14 +57,14 @@ changes rather than adding an override automatically.
 
 | Artifact | What it is |
 | --- | --- |
-| [tokens.json](./tokens.json) | Shared semantic tokens and web type roles, with explicit native compatibility overrides. Component geometry is recorded in components/patterns. |
+| [tokens.json](./tokens.json) | Shared semantic colors, with one line of use for each, and web type roles. Component geometry is recorded in components/patterns. |
 | [tokens.css](./tokens.css) | Generated reference copy, byte-identical to `apps/web/app/tokens.css`. Do not copy historical CSS into the app. |
-| `scripts/generate-tokens.mjs` | Compiles the JSON into `apps/web/app/tokens.css` and `apps/mobile/constants/theme.ts`. `bun run tokens` writes both clients and the reference CSS; `bun run tokens:check` checks all three. |
+| `scripts/generate-tokens.mjs` | Compiles the JSON into `apps/web/app/tokens.css` and `apps/mobile/constants/theme.ts`. `bun run tokens` writes both clients, the reference CSS and the tables in the guide; `bun run tokens:check` checks them all. |
 | [prototypes/index.html](./prototypes/index.html) | Historical exploration, not a parity reference. Use the current `/dev/*` component fixtures and actual routes. |
 
 ## Signal in one paragraph
 
-Warm ink on stone greys (revision R6) — no blue, no violet; muted earth hues for people and sources. Inter for everything the user operates, Source Serif 4 — on its
+Plum on warm stone greys (revision R7), on web and mobile alike; no blue, no violet; muted earth hues for people and sources. Inter for everything the user operates, Source Serif 4 — on its
 optical-size axis — for everything the user evaluates. The signed-in app is a sidebar shell: a
 256px sidebar holding the destinations, the Library and its collections, and a top bar
 carrying one omnibox. Feed items are bordered panels and four-line rows; the Library is separator
@@ -76,7 +82,7 @@ Everything else in this directory elaborates on these.
    never a sans bookmark title.
 2. **Semantic tokens only.** No new hex, `rgb()`, px radius or font stack in a component. Existing web geometry is the baseline. Need a
    value that doesn't exist? Add it to `tokens.json`, run `bun run tokens` to regenerate both
-   clients, document it in `foundations.md` — in that order.
+   clients, give it a line under `color.usage` — the generator stops without one.
 3. **Borders, not elevation.** Shadows are for surfaces that genuinely float: dialogs, sheets,
    popovers, the command palette. The sidebar and top bar are separated by hairlines. Nothing in a feed or list may float.
 4. **Shape is meaning.** 6px compact controls and Library thumbnails; 8px fields, panels and callouts; 12px compact dialog top corners and grouped panels.

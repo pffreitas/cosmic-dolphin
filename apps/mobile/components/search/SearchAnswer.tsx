@@ -74,7 +74,7 @@ export function SearchAskDock({
         style={({ pressed }) => [
           local.ask,
           {
-            backgroundColor: colors.accent,
+            backgroundColor: colors.accentFill,
             boxShadow: webEffects[scheme].shadowFloatingNav,
             transform: [{ scale: pressed ? 0.97 : 1 }],
           },

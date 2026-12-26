@@ -1,0 +1,32 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "inter",
+        "createdAt": "2026-12-25T14:01:41.407Z",
+        "reason": "project decision: docs/design-system/decisions.md #12 sets Inter for controls and Source Serif 4 for content"
+      },
+      {
+        "rule": "marquee",
+        "value": "*",
+        "files": [
+          "docs/design-system/guide/specimens/**"
+        ],
+        "createdAt": "2026-12-25T14:01:41.453Z",
+        "reason": "agent triage: false positive, the match is the Skeleton loading shimmer, which stops under reduced motion"
+      },
+      {
+        "rule": "marquee",
+        "value": "*",
+        "files": [
+          "docs/design-system/guide/*.html"
+        ],
+        "createdAt": "2026-12-25T16:27:22.450Z",
+        "reason": "agent triage: false positive, the match is .demo-shimmer in the shared guide.css, a loading-skeleton demo shown only on motion.html and hidden under reduced motion"
+      }
+    ]
+  }
+}

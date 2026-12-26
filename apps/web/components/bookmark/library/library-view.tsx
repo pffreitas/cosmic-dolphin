@@ -822,7 +822,7 @@ function SelectionToggle({
           "flex size-[18px] items-center justify-center rounded-xs border",
           "transition-opacity duration-cd-fast ease-cd",
           checked
-            ? "border-accent bg-accent text-accent-fg"
+            ? "border-accent-fill bg-accent-fill text-accent-fg"
             : "border-line-strong bg-bg-panel",
           boxVisible
             ? "opacity-100"

@@ -45,7 +45,7 @@ export function TopBarAction({
     >
       {avatar ? (
         avatar.uri ? <Image source={{ uri: avatar.uri }} style={styles.avatar} /> :
-          <View style={[styles.avatar, { backgroundColor: colors.accent }]}>
+          <View style={[styles.avatar, { backgroundColor: colors.accentFill }]}>
             <Text maxFontSizeMultiplier={1.3} style={[textStyle("label"), { color: colors.accentFg }]}>{avatar.initial}</Text>
           </View>
       ) : <Ionicons name={icon} size={20} color={tint ?? (appearance === "starfield" ? colors.skyFg : colors.fgSecondary)} />}

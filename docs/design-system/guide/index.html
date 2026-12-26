@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Start here · Cosmic Dolphin design system</title>
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="assets/guide.css">
+<script src="assets/guide.js"></script>
+</head>
+<body>
+<nav class="guide-nav" aria-label="Design system">
+<p>Cosmic Dolphin design system</p>
+<!-- generated:navigation -->
+<ul>
+<li><a href="index.html" aria-current="page">Start here</a>
+<ul>
+<li><a href="#look">What it looks like</a></li>
+<li><a href="#rules">Ten rules that do not bend</a></li>
+<li><a href="#workflow">Before you write any UI</a></li>
+<li><a href="#find">Find the right part</a></li>
+<li><a href="#slop">What gets a change sent back</a></li>
+<li><a href="#new">When nothing fits</a></li>
+<li><a href="#done">Done means</a></li>
+<li><a href="#upkeep">Keep this guide true</a></li>
+</ul></li>
+<li><a href="principles.html">Principles and guidelines</a></li>
+<li><a href="tokens.html">Colour and tokens</a></li>
+<li><a href="typography.html">Typography</a></li>
+<li><a href="layout.html">Layout</a></li>
+<li><a href="motion.html">Motion</a></li>
+<li><a href="components.html">Base components</a></li>
+<li><a href="patterns.html">Domain components</a></li>
+<li><a href="native.html">Mobile app</a></li>
+</ul>
+<!-- /generated -->
+</nav>
+<main>
+<h1>Start here</h1>
+<p class="intro">This is the reference for every interface change in Cosmic Dolphin, on the web and in the mobile app. Read this page, then the section for the part you are building. Examples are the real components, rendered from the product's own code.</p>
+
+<h2 id="look">What it looks like</h2>
+<p>The system is called Signal. White pages, warm grey text, thin lines, and one colour: plum. Titles of saved things are set in a serif, because the reader is weighing them. Everything the reader operates is set in a sans. Panels are flat. Colour appears where something can be acted on, where a person or source is named, or where a state needs notice. Nowhere else.</p>
+<p>The product helps people read what they saved. An interface that competes with the reading has failed, however good it looks alone.</p>
+
+<h2 id="rules">Ten rules that do not bend</h2>
+<ol>
+<li><b>Serif for content, sans for controls.</b> A saved title is always serif. A button, count, tag or label never is.</li>
+<li><b>Values come from tokens.</b> No hex, <code>rgb()</code>, pixel radius, font stack or shadow in a component.</li>
+<li><b>Plum means act here, or you are here.</b> It is never decoration and never a section background.</li>
+<li><b>Lines separate, shadows float.</b> Only menus, dialogs, sheets, toasts, the command palette and the phone menu button cast a shadow. The selected segment has a slight one.</li>
+<li><b>Shape has a job.</b> Pills are for the primary action, tags, avatars and segmented controls. Other buttons have 6px corners, panels and fields 8px.</li>
+<li><b>Use the shared part.</b> A screen never gets its own button, dialog, tag or empty state.</li>
+<li><b>Every surface has all its states.</b> Loading, empty, error, and processing or offline where they can happen.</li>
+<li><b>Saving never blocks.</b> A pasted link becomes a real row at once, with its progress inside the row.</li>
+<li><b>Machine-written text names its sources.</b> It gets no sparkle, no gradient and no "AI" badge.</li>
+<li><b>Everyone can use it.</b> Text at 4.5:1 or better, a visible focus ring, 32px targets (44px for touch), and no motion for people who turned motion off.</li>
+</ol>
+
+<h2 id="workflow">Before you write any UI</h2>
+<ol>
+<li>Say in one sentence what the reader is trying to do here, and which single action matters most.</li>
+<li>Find the parts in the table below. Read their sections, including what they are not for.</li>
+<li>Open the nearest existing screen and match its width, spacing and order.</li>
+<li>Build with the shared parts and the <a href="layout.html#space">spacing steps</a>. Give each kind of text one <a href="typography.html#roles">type role</a>.</li>
+<li>Write the other states before polishing the main one. <a href="principles.html#states">States</a> says what each must contain.</li>
+<li>Look at it in light and dark, at 390px and 1280px, by keyboard, and with the longest title you can find.</li>
+<li>Run <a href="#done">the checks</a>.</li>
+</ol>
+
+<h2 id="find">Find the right part</h2>
+<div class="scroll wrap"><table>
+<thead><tr><th scope="col">You need</th><th scope="col">Use</th></tr></thead>
+<tbody>
+<tr><td>Something to press</td><td><a href="components.html#button"><code>Button</code></a>. One <code>primary</code> per surface</td></tr>
+<tr><td>A text field, long text, a list of options</td><td><a href="components.html#fields"><code>Input</code>, <code>Textarea</code>, <code>Select</code></a> with a <code>Label</code></td></tr>
+<tr><td>A choice between 2 to 4 views</td><td><a href="components.html#segmented"><code>Segmented</code></a>. More than 4: <code>Select</code></td></tr>
+<tr><td>A list of actions on one item</td><td><a href="components.html#dropdown-menu"><code>DropdownMenu</code></a> behind a "More" icon button</td></tr>
+<tr><td>A decision or short form</td><td><a href="components.html#dialog"><code>Dialog</code></a>. It becomes a bottom sheet on phones by itself</td></tr>
+<tr><td>Confirmation that something happened</td><td><a href="components.html#toast"><code>useToast</code></a>, with <code>undo</code> when it can be undone</td></tr>
+<tr><td>The top of a page</td><td><a href="components.html#page-header"><code>PageHeader</code></a></td></tr>
+<tr><td>A topic, filter or status word</td><td><a href="components.html#tag"><code>Tag</code></a></td></tr>
+<tr><td>A person, a website</td><td><a href="components.html#identity"><code>Avatar</code>, <code>FaviconChip</code></a></td></tr>
+<tr><td>Loading, nothing here, something failed</td><td><a href="components.html#skeleton"><code>Skeleton</code></a>, <a href="components.html#empty-state"><code>EmptyState</code></a></td></tr>
+<tr><td>A save on Home</td><td><a href="patterns.html#home-story"><code>HomeBookmarkRow</code></a>, or a <a href="patterns.html#home-shelf"><code>HomeShelf</code></a> card</td></tr>
+<tr><td>A save in Explore</td><td><a href="patterns.html#feed-item"><code>FeedItem</code></a></td></tr>
+<tr><td>A save in the Library</td><td><a href="patterns.html#library-row"><code>LibraryRow</code></a></td></tr>
+<tr><td>A save in search results</td><td><a href="patterns.html#search-row"><code>SearchV2Row</code></a></td></tr>
+<tr><td>A save still being processed</td><td><a href="patterns.html#saving-now"><code>SavingRow</code></a>, <a href="patterns.html#processing"><code>ProcessingSteps</code></a></td></tr>
+<tr><td>Where something came from</td><td><a href="patterns.html#provenance"><code>ProvenanceRow</code></a></td></tr>
+<tr><td>Machine-written text</td><td><a href="patterns.html#brief"><code>CosmicBrief</code></a> or <a href="patterns.html#callout"><code>AiCallout</code></a> with a footer</td></tr>
+<tr><td>Like, comment, save, share</td><td><a href="patterns.html#action-row"><code>ActionRow</code></a></td></tr>
+<tr><td>Article text</td><td><a href="patterns.html#reader"><code>ReaderProse</code></a></td></tr>
+<tr><td>Anything in the iOS or Android app</td><td><a href="native.html">Mobile app</a>. It has its own components, with the same tokens</td></tr>
+</tbody></table></div>
+
+<h2 id="slop">What gets a change sent back</h2>
+<p>These are the usual signs that an interface was generated instead of designed. Each one has a replacement here.</p>
+<div class="scroll wrap"><table>
+<thead><tr><th scope="col">If you wrote</th><th scope="col">Do this</th></tr></thead>
+<tbody>
+<tr><td>A gradient, glow, glass blur or coloured section background</td><td>White or <code>bg-bg-subtle</code>, separated by a hairline. The brand artwork, the landing page and the phone menu button are the only exceptions</td></tr>
+<tr><td>Sparkles, robots, "AI-powered", "smart", "magic"</td><td>Say what it is ("Cosmic brief") and name the sources</td></tr>
+<tr><td>A grid of cards, each with an icon, a heading and a line of text</td><td>A list with hairlines. Cards only for shelves and for things that open</td></tr>
+<tr><td>A card inside a card</td><td>One border. Separate the inside with space or a line</td></tr>
+<tr><td>A shadow or a lift on hover</td><td><code>hover:bg-bg-subtle</code> on rows, <code>hover:border-line-strong</code> on cards</td></tr>
+<tr><td>UPPERCASE LETTER-SPACED labels</td><td>The <code>label</code> or <code>section</code> role, in sentence case</td></tr>
+<tr><td>A coloured bar down the left edge of a panel</td><td>A plain panel with a label. Quotes in articles keep their thin rule</td></tr>
+<tr><td>Icons in tinted circles, or an icon beside every heading</td><td>No icon. Use one when it makes an action quicker to find</td></tr>
+<tr><td>Emoji as icons, or an icon from another set</td><td><code>lucide-react</code>, stroke 1.7</td></tr>
+<tr><td>Two or three plum buttons together</td><td>One <code>primary</code>. The rest are secondary or ghost</td></tr>
+<tr><td>Big numbers in tiles, invented statistics</td><td>A count beside the thing it counts, only if the reader can act on it</td></tr>
+<tr><td>Items that fade or slide in one after another</td><td>Content appears. See <a href="motion.html#allowed">what may move</a></td></tr>
+<tr><td><code>bg-gray-100</code>, <code>text-white</code>, <code>rounded-xl</code>, <code>shadow-md</code>, <code>dark:bg-…</code></td><td>Token classes. They already change with the theme</td></tr>
+<tr><td>A new font size "between" two roles</td><td>One of the two roles</td></tr>
+<tr><td>"Oops!", "Something went wrong", "No data"</td><td>What happened, what is safe, what to do next</td></tr>
+<tr><td>A subtitle that repeats the title in other words</td><td>Delete it</td></tr>
+<tr><td>A full-page spinner</td><td>A skeleton with the same shape as the content</td></tr>
+</tbody></table></div>
+
+<h2 id="new">When nothing fits</h2>
+<ol>
+<li><b>Look again.</b> Most "new" parts are an existing one with other content.</li>
+<li><b>Compose.</b> Two shared parts side by side need no new component.</li>
+<li><b>Add a variant</b> to the shared component when the difference will recur and changes meaning, not taste.</li>
+<li><b>Propose a new part</b> when none of that works. Say what you tried, show it in all its states, and get the person's agreement before building it. Then add its specimen and section here in the same change.</li>
+</ol>
+<p>Ask the person too before you change a token's value, add a colour, change what a shared component looks like everywhere, or drop a state from a surface.</p>
+
+<h2 id="done">Done means</h2>
+<ul>
+<li>Every state exists and has been looked at in light and dark.</li>
+<li>It works at 390px wide with no sideways scroll, and with text at 200%.</li>
+<li>Tab reaches everything in reading order, the ring is visible, and Escape closes what opened.</li>
+<li>A 140-character title, a missing image, a missing person and a count of 0 all look deliberate.</li>
+<li>Nothing on <a href="#slop">the list above</a> is in it.</li>
+<li>The checks pass, and you have said which screens you looked at and which you did not.</li>
+</ul>
+<pre><code># Web, from apps/web
+bun run typecheck &amp;&amp; bun run lint &amp;&amp; bun run test
+
+# Mobile, from apps/mobile
+bun run typecheck &amp;&amp; bun run lint &amp;&amp; bun run test -- --runInBand</code></pre>
+<p>Lint rejects raw colours and radii, controls without a focus ring, targets under 32px, and animation with no reduced-motion answer. It cannot tell whether a screen is any good. That part is yours.</p>
+
+<h2 id="upkeep">Keep this guide true</h2>
+<ul>
+<li>Token values: edit <code>docs/design-system/tokens.json</code>, then run <code>bun run design:guide</code>. Tables and examples update together.</li>
+<li>Component changes: run <code>bun run design:guide</code> and commit the result. The web tests fail while an example is out of date.</li>
+<li>New examples: add them to <code>apps/web/__tests__/design-guide/specimens.tsx</code>.</li>
+<li>Rules and prose: edit the page by hand, outside the <code>generated</code> markers.</li>
+</ul>
+<p>If this guide and an older document in <code>docs/design-system</code> disagree, follow the guide. If the guide and the shipped component disagree, the component is right: correct the guide in the same change. Feature specs still decide what a screen does.</p>
+</main>
+</body>
+</html>

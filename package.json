@@ -39,7 +39,8 @@
     "db:test:reset": "node scripts/db-test-reset.mjs",
     "test:db": "bun run db:test:up && bun run db:test:reset && bun run test:backend",
     "brand:generate": "node scripts/generate-brand-assets.mjs",
-    "tokens:test": "node --test scripts/__tests__/generate-tokens.test.mjs",
+    "design:guide": "node scripts/generate-tokens.mjs && UPDATE_DESIGN_GUIDE=1 bun run --cwd apps/web test -- __tests__/design-guide",
+    "tokens:test": "node --test scripts/__tests__/generate-tokens.test.mjs scripts/__tests__/design-guide.test.mjs",
     "docs:check": "node scripts/check-docs.mjs",
     "docs:test": "node --test scripts/__tests__/check-docs.test.mjs"
   },

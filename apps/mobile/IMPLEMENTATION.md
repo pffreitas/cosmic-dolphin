@@ -50,7 +50,7 @@ isolation, offline coverage and stale evidence handling.
 - Detail shows real summaries/key points and source attribution, processing/retry, explicit read controls, public conversation and an explicit publishing confirmation. Merely opening Share never publishes a private save.
 - The owner reading view offers Brief and Read. Read uses the content endpoint for stored extracted article text, bounded to 500,000 serialized response bytes and labelled when partial. Original remains a separate browser action. Private notes, pasted-text recovery and Next pick use owner contracts; public-slug reading never falls back to an owner cache/endpoint. Reading size remains a device preference, and text is selectable. Existing highlights use an explicit pasted passage; the app does not automatically read the clipboard.
 - Profile uses real account/public-save APIs and provides profile editing. Settings persist appearance, reading size and topic preferences per account on the device. Placeholder account/support actions were removed.
-- Inter and Source Serif 4 are bundled and loaded before splash dismissal. Generated color/radius/spacing tokens remain canonical, with the approved Plum colors in `color.mobile` overrides. Generated clients/themes are updated only through their source pipelines; mobile changes preserve web token bytes unless explicitly scoped otherwise.
+- Inter and Source Serif 4 are bundled and loaded before splash dismissal. Generated color/radius/spacing tokens remain canonical, with one Plum palette shared with web. Generated clients/themes are updated only through their source pipelines.
 
 
 ## Save-only share credentials

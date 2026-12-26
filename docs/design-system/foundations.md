@@ -28,17 +28,15 @@ This document explains what each token *means*, which is the part a hex value ca
 
 ## Colour
 
-**Revision R6 — ink on stone.** The neutrals are warm stone greys: one lightness ramp at OKLCH hue
+**Revision R7 — plum on stone.** The neutrals are warm stone greys: one lightness ramp at OKLCH hue
 72 with a whisper of chroma (≈0.005), so the ground reads as paper rather than as blue-tinted slate.
-The accent is warm ink — near-black in light mode, warm off-white in dark — so action is carried by
-contrast and weight, not by a hue. There is no blue and no violet anywhere in the palette, and no
-colour exists to mark machine-made content (see *AI layer — retired*). Colour is kept for meaning:
-an earthy identity hue per person and source, pink for a like, green for done, amber for warning,
-red for failure, an ochre marker for highlights. All values were derived in OKLCH and are stored as
-hex.
+The accent is plum, one hue shared by web and mobile. There is no blue and no violet in the palette,
+and no colour marks machine-made content (see *AI layer — retired*). Colour is kept for meaning:
+plum for action and place, an earthy identity hue per person and source, pink for a like, green for
+done, amber for warning, red for failure, an ochre marker for highlights.
 
-Tokens are semantic, not descriptive. `--cd-accent` is "the brand action colour", not "ink"; if the
-brand ever moves to a hue, nothing but the token file changes.
+Tokens are semantic, not descriptive. `--cd-accent` is "the brand action colour", not "plum".
+Current values and one line of use per token are in [the guide](./guide/tokens.html).
 
 ### Surfaces
 
@@ -76,15 +74,18 @@ should not be on screen.
 
 | Token | Use |
 | --- | --- |
-| `--cd-accent` `#25221F` | Primary CTA fill, active nav text, links, selected state, unread dot, focus ring, reading progress. |
-| `--cd-accent-hover` | Hover/active on filled accent surfaces only. |
-| `--cd-accent-fg` | Text and icons on top of `--cd-accent`. |
-| `--cd-accent-soft` | Tag fill, highlight ground, selected tree row. |
+| `--cd-accent` | Plum as ink: links, active nav icon, unread dot, reading progress, focus ring. |
+| `--cd-accent-fill` | Plum as a surface: anything with a label or icon on it. Primary button, checked box. |
+| `--cd-accent-hover` | Hover/active on `accent-fill` only. |
+| `--cd-accent-fg` | Text and icons on `accent-fill`. Light in both modes. |
+| `--cd-accent-soft` | Ground of an active filter, selected tree row. |
 | `--cd-accent-border` | Hairline on soft accent surfaces, pull-quote rule. |
 
-Accent is a budget, not a palette. Because ink sits close to `--cd-fg`, an ink link is never
-identified by colour alone: links carry an underline (at rest or on hover, per component), selected
-controls carry a fill or a weight change. The accent tells you where to act, not where to look.
+`accent` and `accent-fill` share a value in light mode. In dark mode the ink is a light plum, to be
+readable on the page, and the fill a deeper one, so a button neither glares nor needs dark text.
+
+Accent is a budget, not a palette. Links also carry an underline (at rest or on hover, per
+component) and selected controls a fill or a weight change, so colour is never the only sign.
 
 ### AI layer — retired (R6)
 
@@ -135,27 +136,16 @@ Dark is a first-class translation, not an inversion. Three rules:
 
 1. Surfaces get *lighter* as they come forward (`--cd-bg` → `--cd-bg-panel` → `--cd-bg-inset`);
    borders stay visible rather than being replaced by elevation.
-2. The accent flips to warm off-white `#EAE7E4` so it clears 4.5:1 on the dark ground, and `--cd-accent-fg`
-   flips to a near-black so filled buttons stay legible.
+2. Plum splits in two: `--cd-accent` lightens so text clears 4.5:1 on the dark ground, while
+   `--cd-accent-fill` stays deep under the same light `--cd-accent-fg`.
 3. Never carry a light-mode literal into a dark surface. Every colour on a surface comes from the
    same token set as that surface.
 
-### Mobile plum override
+### Mobile palette
 
-The Save and Today’s 5 mobile shell uses `color.mobile.light` and
-`color.mobile.dark` in `tokens.json`. The generator validates every override name
-against the canonical color keys, merges each mode, then resolves aliases. The
-native iOS share panel consumes the same effective palette. Web CSS and every
-other Signal token keep their canonical values.
-
-| Token | Light | Dark |
-| --- | --- | --- |
-| accent | `#5A2950` | `#E3B9DA` |
-| accent-hover | `#6E3563` | `#D4A5CB` |
-| accent-fg | `#FCF7FB` | `#2A1026` |
-| accent-soft | `#F4E8F1` | `#36202F` |
-| accent-border | `#D9BCD2` | `#6B4462` |
-| focus | `{accent}` | `{accent}` |
+Mobile had its own plum until revision R7. Web and mobile, including the native iOS share panel, now
+read the same values. `color.mobile.light/dark` in `tokens.json` remains as a validated override
+mechanism and is empty.
 
 Text remains at least 4.5:1 and meaningful icons/focus outlines at least 3:1.
 Accent borders and `border-strong` reinforce labelled controls; they do not
@@ -386,8 +376,8 @@ schema, but are consumed only by mobile Home. Existing web roles are unchanged.
 
 ### Native Home navigation surface
 
-`nav-surface` records the floating menu's contrasting ground (`accent` at 95% opacity):
-dark ink in light mode and light stone in dark mode. Both clients use `accent-fg` for the
+`nav-surface` records the floating menu's contrasting ground: `accent-fill`
+at 95% opacity in light mode and 98% in dark, where 95% let white images lower the contrast. Both clients use `accent-fg` for the
 hamburger and `accent-hover` for hover/pressed fill. The button clears 3:1 against all page
 grounds, with its glyph above 4.5:1 across black/white content extremes. Native BlurView and
 web backdrop blur retain the previous navigation material; bottom/left safe-area gaps remain.

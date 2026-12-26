@@ -10,8 +10,8 @@
  *
  * Left out on purpose: brand-gradient, nav-glass, nav-shadow and the elevation tokens are CSS
  * gradients and box-shadows; native adapters must translate them explicitly.
- * webColors/webType/webTypeCompact describe web parity; colors/type retain
- * the shipped mobile palette and compatibility type scale.
+ * webColors/webType/webTypeCompact describe web parity; type retains
+ * the shipped compatibility scale. Any color.mobile override lands in colors.
  */
 
 export const colors = {
@@ -49,11 +49,12 @@ export const colors = {
     border: '#E6E3E0',
     borderStrong: '#D3D0CC',
     /* Accent */
-    accent: '#5A2950',
-    accentHover: '#6E3563',
-    accentFg: '#FCF7FB',
-    accentSoft: '#F4E8F1',
-    accentBorder: '#D9BCD2',
+    accent: '#702562',
+    accentFill: '#702562',
+    accentHover: '#863976',
+    accentFg: '#FEF8FC',
+    accentSoft: '#F4E6F0',
+    accentBorder: '#DAB8D1',
     /* State */
     like: '#C4255E',
     success: '#13793A',
@@ -61,7 +62,7 @@ export const colors = {
     danger: '#CC2121',
     hlBg: '#FAECC4',
     hlLine: '#DEB866',
-    focus: '#5A2950',
+    focus: '#702562',
     overlay: 'rgba(24,20,16,.45)',
     /* Identity */
     id1: '#88452A',
@@ -78,7 +79,7 @@ export const colors = {
     navEdge: 'rgba(255,255,255,.9)',
     navSheen: 'rgba(255,255,255,.85)',
     navPill: 'rgba(255,255,255,.96)',
-    navSurface: 'rgba(37,34,31,.95)',
+    navSurface: 'rgba(112,37,98,.95)',
     /* Brand artwork */
     brandGround: '#010317',
   },
@@ -116,11 +117,12 @@ export const colors = {
     border: '#2E2B29',
     borderStrong: '#423F3C',
     /* Accent */
-    accent: '#E3B9DA',
-    accentHover: '#D4A5CB',
-    accentFg: '#2A1026',
-    accentSoft: '#36202F',
-    accentBorder: '#6B4462',
+    accent: '#DFB0D2',
+    accentFill: '#A15290',
+    accentHover: '#8F427F',
+    accentFg: '#FEF8FC',
+    accentSoft: '#372532',
+    accentBorder: '#68465F',
     /* State */
     like: '#F472A0',
     success: '#4ADE80',
@@ -128,7 +130,7 @@ export const colors = {
     danger: '#F87171',
     hlBg: '#413315',
     hlLine: '#9C7B31',
-    focus: '#E3B9DA',
+    focus: '#DFB0D2',
     overlay: 'rgba(0,0,0,.55)',
     /* Identity */
     id1: '#F8B69C',
@@ -145,7 +147,7 @@ export const colors = {
     navEdge: 'rgba(255,255,255,.13)',
     navSheen: 'rgba(255,255,255,.15)',
     navPill: 'rgba(255,255,255,.11)',
-    navSurface: 'rgba(234,231,228,.95)',
+    navSurface: 'rgba(161,82,144,.98)',
     /* Brand artwork */
     brandGround: '#010317',
   },
@@ -173,7 +175,7 @@ export type ColorSchemeName = keyof typeof colors;
 export type ThemeColors = (typeof colors)[ColorSchemeName];
 export type ColorToken = keyof ThemeColors;
 
-/** Canonical web palette, without mobile Plum overrides. CSS effects need adapters. */
+/** Canonical web palette, without any color.mobile override. CSS effects need adapters. */
 export const webColors = {
   light: {
     skyBg: '#080710',
@@ -202,18 +204,19 @@ export const webColors = {
     fgTertiary: '#6A6764',
     border: '#E6E3E0',
     borderStrong: '#D3D0CC',
-    accent: '#25221F',
-    accentHover: '#3E3B37',
-    accentFg: '#FDFBFA',
-    accentSoft: '#EEEAE6',
-    accentBorder: '#CBC6C1',
+    accent: '#702562',
+    accentFill: '#702562',
+    accentHover: '#863976',
+    accentFg: '#FEF8FC',
+    accentSoft: '#F4E6F0',
+    accentBorder: '#DAB8D1',
     like: '#C4255E',
     success: '#13793A',
     warning: '#AA4D08',
     danger: '#CC2121',
     hlBg: '#FAECC4',
     hlLine: '#DEB866',
-    focus: '#25221F',
+    focus: '#702562',
     overlay: 'rgba(24,20,16,.45)',
     id1: '#88452A',
     id1Bg: '#FFE3D8',
@@ -228,7 +231,7 @@ export const webColors = {
     navEdge: 'rgba(255,255,255,.9)',
     navSheen: 'rgba(255,255,255,.85)',
     navPill: 'rgba(255,255,255,.96)',
-    navSurface: 'rgba(37,34,31,.95)',
+    navSurface: 'rgba(112,37,98,.95)',
     brandGround: '#010317',
   },
   dark: {
@@ -258,18 +261,19 @@ export const webColors = {
     fgTertiary: '#9B9894',
     border: '#2E2B29',
     borderStrong: '#423F3C',
-    accent: '#EAE7E4',
-    accentHover: '#D4D0CC',
-    accentFg: '#181613',
-    accentSoft: '#302D29',
-    accentBorder: '#514C47',
+    accent: '#DFB0D2',
+    accentFill: '#A15290',
+    accentHover: '#8F427F',
+    accentFg: '#FEF8FC',
+    accentSoft: '#372532',
+    accentBorder: '#68465F',
     like: '#F472A0',
     success: '#4ADE80',
     warning: '#FBBF24',
     danger: '#F87171',
     hlBg: '#413315',
     hlLine: '#9C7B31',
-    focus: '#EAE7E4',
+    focus: '#DFB0D2',
     overlay: 'rgba(0,0,0,.55)',
     id1: '#F8B69C',
     id1Bg: '#462B20',
@@ -284,7 +288,7 @@ export const webColors = {
     navEdge: 'rgba(255,255,255,.13)',
     navSheen: 'rgba(255,255,255,.15)',
     navPill: 'rgba(255,255,255,.11)',
-    navSurface: 'rgba(234,231,228,.95)',
+    navSurface: 'rgba(161,82,144,.98)',
     brandGround: '#010317',
   },
 } as const;

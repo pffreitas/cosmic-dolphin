@@ -9,7 +9,7 @@
 web
 
 This positioning document describes the web product. Mobile is an implemented Expo client with
-its own approved Plum palette and reading/capture flows. The old web-revamp mobile-parity
+the same Plum palette and its own reading/capture flows. The old web-revamp mobile-parity
 exclusion is historical; [the mobile feature map](docs/README.md#mobile-feature-map) defines later scope.
 
 ## Users

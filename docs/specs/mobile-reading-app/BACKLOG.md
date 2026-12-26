@@ -82,11 +82,8 @@ Spec each numbered item independently, in this order. The first spec covers Save
 - What is the extraction cost per save?
 
 ## 6. Plum accent on web
-**Outcome:** web uses the plum accent that mobile ships.
-**Includes:** web tokens and contrast audit for the D-9 pair.
-**Gaps:** `apps/web` tokens and the design-system rule text in `docs/design-system/README.md`.
-**Depends on:** spec 1's plum tokens in `tokens.json`.
-**Open:** whether plum replaces the web's ink accent or sits beside it.
+**Done 2026-12-25.** Plum replaced the web's ink accent, and both clients share one palette. See revision R7 in
+[the decision record](../../design-system/decisions.md#revisions).
 
 ## 7. Collections → Topics on web
 **Outcome:** web uses the same word as mobile.

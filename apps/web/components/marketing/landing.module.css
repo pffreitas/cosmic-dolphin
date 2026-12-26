@@ -127,7 +127,7 @@
 .studioIntro > p { max-width: 38ch; margin: 0; }
 .switcher { display: flex; flex-wrap: wrap; gap: .3rem; margin: 2.5rem 0 1rem; }
 .switcher button { min-height: 44px; padding-inline: 1rem; border-radius: var(--cd-radius-pill); }
-.switcher button[aria-pressed="true"] { background: var(--cd-accent); color: var(--cd-accent-fg); }
+.switcher button[aria-pressed="true"] { background: var(--cd-accent-fill); color: var(--cd-accent-fg); }
 .formatStage { overflow: hidden; border-radius: var(--cd-radius-lg); }
 .visual, .movie, .audio, .graphic { position: relative; min-height: clamp(20rem, 35vw, 27rem); }
 .visual, .movie, .audio { background: var(--cd-brand-black); color: var(--cd-brand-fg); }

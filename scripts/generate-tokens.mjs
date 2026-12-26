@@ -8,6 +8,8 @@
  *   apps/web/app/tokens.css       CSS custom properties + the shadcn HSL bridge
  *   apps/mobile/constants/theme.ts  a typed theme object for React Native
  *
+ * and refreshes the token tables inside docs/design-system/guide.
+ *
  * Neither output may be hand-edited. Change the JSON, run the generator, and
  * both clients move together — which is the whole point: a transcribed palette
  * drifts, a generated one cannot.
@@ -16,13 +18,14 @@
  *   bun run tokens:check    fail if either output is stale (wired into lint)
  *
  * Adding a token: put it in tokens.json, give it a home in COLOR_SECTIONS
- * below (the generator refuses to run if a token has no section), regenerate,
- * and document it in docs/design-system/foundations.md.
+ * below (the generator refuses to run if a token has no section), say what it is
+ * for under `color.usage`, and regenerate. The guide picks it up from there.
  */
 
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { renderGuide } from "./design-guide.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = resolve(here, "..");
@@ -44,7 +47,7 @@ const COLOR_SECTIONS = [
   ["Surfaces", ["bg", "bg-subtle", "bg-panel", "bg-inset"]],
   ["Text", ["fg", "fg-secondary", "fg-tertiary"]],
   ["Lines", ["border", "border-strong"]],
-  ["Accent", ["accent", "accent-hover", "accent-fg", "accent-soft", "accent-border"]],
+  ["Accent", ["accent", "accent-fill", "accent-hover", "accent-fg", "accent-soft", "accent-border"]],
   ["State", ["like", "success", "warning", "danger", "hl-bg", "hl-line", "focus", "overlay"]],
   [
     "Identity",
@@ -72,7 +75,7 @@ const SHADCN_BRIDGE = [
   ["card-foreground", "fg"],
   ["popover", "bg-panel"],
   ["popover-foreground", "fg"],
-  ["primary", "accent"],
+  ["primary", "accent-fill"],
   ["primary-foreground", "accent-fg"],
   ["secondary", "bg-inset"],
   ["secondary-foreground", "fg"],
@@ -81,7 +84,8 @@ const SHADCN_BRIDGE = [
   ["accent", "bg-inset"],
   ["accent-foreground", "fg"],
   ["destructive", "danger"],
-  ["destructive-foreground", "accent-fg"],
+  // Dark danger is light, so its label is the page ground, not accent-fg.
+  ["destructive-foreground", "bg"],
   ["border", "border"],
   ["input", "border-strong"],
   ["ring", "accent"],
@@ -356,8 +360,8 @@ export function renderMobileTheme(tokens) {
   push(" *");
   push(` * Left out on purpose: ${skipped.join(", ")} and the elevation tokens are CSS`);
   push(" * gradients and box-shadows; native adapters must translate them explicitly.");
-  push(" * webColors/webType/webTypeCompact describe web parity; colors/type retain");
-  push(" * the shipped mobile palette and compatibility type scale.");
+  push(" * webColors/webType/webTypeCompact describe web parity; type retains");
+  push(" * the shipped compatibility scale. Any color.mobile override lands in colors.");
   push(" */");
   push("");
 
@@ -396,7 +400,7 @@ export function renderMobileTheme(tokens) {
   push("export type ColorToken = keyof ThemeColors;");
   push("");
 
-  push("/** Canonical web palette, without mobile Plum overrides. CSS effects need adapters. */");
+  push("/** Canonical web palette, without any color.mobile override. CSS effects need adapters. */");
   push("export const webColors = {");
   for (const mode of ["light", "dark"]) {
     push(`  ${mode}: {`);
@@ -522,6 +526,7 @@ export function build() {
     [WEB_OUT, renderCss(tokens)],
     [REFERENCE_OUT, renderCss(tokens)],
     [MOBILE_OUT, renderMobileTheme(tokens)],
+    ...renderGuide(tokens),
   ];
 }
 
@@ -555,7 +560,7 @@ function main(check) {
   console.log(
     check
       ? `tokens:check — ${outputs.length} generated file(s) match docs/design-system/tokens.json.`
-      : "tokens — both clients regenerated from docs/design-system/tokens.json.",
+      : "tokens — both clients and the design guide regenerated from docs/design-system/tokens.json.",
   );
 }
 

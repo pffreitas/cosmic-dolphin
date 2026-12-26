@@ -52,6 +52,8 @@ const config = {
         },
         accent: {
           DEFAULT: "var(--cd-accent)",
+          // A fill that carries a label or icon. Pairs with `accent-fg`.
+          fill: "var(--cd-accent-fill)",
           hover: "var(--cd-accent-hover)",
           fg: "var(--cd-accent-fg)",
           soft: "var(--cd-accent-soft)",

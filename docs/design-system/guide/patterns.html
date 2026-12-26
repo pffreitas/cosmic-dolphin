@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Domain components · Cosmic Dolphin design system</title>
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="assets/guide.css">
+<script src="assets/guide.js"></script>
+</head>
+<body>
+<nav class="guide-nav" aria-label="Design system">
+<p>Cosmic Dolphin design system</p>
+<!-- generated:navigation -->
+<ul>
+<li><a href="index.html">Start here</a></li>
+<li><a href="principles.html">Principles and guidelines</a></li>
+<li><a href="tokens.html">Colour and tokens</a></li>
+<li><a href="typography.html">Typography</a></li>
+<li><a href="layout.html">Layout</a></li>
+<li><a href="motion.html">Motion</a></li>
+<li><a href="components.html">Base components</a></li>
+<li><a href="patterns.html" aria-current="page">Domain components</a>
+<ul>
+<li><a href="#which">Which one shows a save?</a></li>
+<li><a href="#shell">Frame and navigation</a></li>
+<li><a href="#home-story">Home story</a></li>
+<li><a href="#home-shelf">Home shelf</a></li>
+<li><a href="#home-digest">Digest</a></li>
+<li><a href="#feed-item">Explore item</a></li>
+<li><a href="#library-row">Library row</a></li>
+<li><a href="#search-row">Search result</a></li>
+<li><a href="#search-answer">Search answer</a></li>
+<li><a href="#saving-now">Saving now</a></li>
+<li><a href="#processing">Processing steps</a></li>
+<li><a href="#provenance">Where it came from</a></li>
+<li><a href="#brief">Cosmic brief</a></li>
+<li><a href="#callout">Callout</a></li>
+<li><a href="#suggestion">Collection suggestion</a></li>
+<li><a href="#action-row">Social actions</a></li>
+<li><a href="#comments">Comments</a></li>
+<li><a href="#reader">Reader</a></li>
+<li><a href="#private-link">Private link</a></li>
+<li><a href="#brand">Brand</a></li>
+<li><a href="#others">Other shared parts</a></li>
+<li><a href="#new-pattern">Adding a product component</a></li>
+</ul></li>
+<li><a href="native.html">Mobile app</a></li>
+</ul>
+<!-- /generated -->
+</nav>
+<main>
+<h1>Domain components</h1>
+<p class="intro">These know what a save, a source, a brief and a comment are. A new screen that shows one of those things uses the component here, so a save looks like itself everywhere.</p>
+<p>Paths are relative to <code>apps/web/components</code>. Examples use sample data.</p>
+
+<h2 id="which">Which one shows a save?</h2>
+<div class="scroll wrap"><table>
+<thead><tr><th scope="col">The reader is</th><th scope="col">Component</th><th scope="col">It leads with</th></tr></thead>
+<tbody>
+<tr><td>Deciding what to read</td><td><a href="#home-story"><code>HomeBookmarkRow</code></a></td><td>What the page says</td></tr>
+<tr><td>Going back to something</td><td><a href="#home-shelf"><code>HomeShelf</code></a></td><td>The picture</td></tr>
+<tr><td>Finding or sorting their own saves</td><td><a href="#library-row"><code>LibraryRow</code></a></td><td>Title, then where it is filed</td></tr>
+<tr><td>Searching</td><td><a href="#search-row"><code>SearchV2Row</code></a></td><td>Why it matched</td></tr>
+<tr><td>Browsing public saves</td><td><a href="#feed-item"><code>FeedItem</code></a></td><td>Who shared it, and from where</td></tr>
+<tr><td>Waiting for one to finish</td><td><a href="#saving-now"><code>SavingNow</code></a></td><td>The step it is on</td></tr>
+</tbody></table></div>
+<p>If none fits, you probably have a new task, not a new row. Say what the reader is doing before drawing a seventh.</p>
+
+<h2 id="shell">Frame and navigation</h2>
+<figure class="specimen"><iframe src="specimens/sidebar.html" title="Sidebar specimen" height="668" loading="lazy"></iframe>
+<figcaption><code data-source="apps/web/components/shell/sidebar.tsx" data-exports="Sidebar">shell/sidebar.tsx</code> The same content fills the sheet on small screens</figcaption></figure>
+<ul>
+<li>Places first, then collections. The current place has a white fill, a hairline and a plum icon.</li>
+<li>Counts show how much waits there. A count that is not known yet is left out, not shown as 0.</li>
+<li>A new top-level place is a product decision. Do not add one for a feature.</li>
+</ul>
+<figure class="specimen"><iframe src="specimens/omnibox.html" title="HeaderOmnibox specimen" height="92" loading="lazy"></iframe>
+<figcaption><code data-source="apps/web/components/header-omnibox.tsx" data-exports="HeaderOmnibox">header-omnibox.tsx</code> The only thing in the top bar on desktop</figcaption></figure>
+<p>Looks like a field but opens search, also on ⌘K. Do not add a second search box to a page. A filter that narrows the list on screen is not search, and sits with the list.</p>
+<p>Signed-out pages use <code>shell/public-header.tsx</code>.</p>
+
+<h2 id="home-story">Home story</h2>
+<figure class="specimen"><iframe src="specimens/home-story.html" title="HomeBookmarkRow, HomeRowSkeleton specimen" height="1175" loading="lazy"></iframe>
+<figcaption><code data-source="apps/web/components/feed/home-row.tsx" data-exports="HomeBookmarkRow, HomeRowSkeleton">feed/home-row.tsx</code> Shared by someone, brief open, private, failed, loading</figcaption></figure>
+<ul>
+<li>Order: source and age, title, the opener in one sentence, the brief, then actions.</li>
+<li>The opener is a claim from the page. It is missing when there is none. Never fill it with "Discover…" or a repeated title.</li>
+<li>The brief opens in place. The title goes to the save. The source goes to the original.</li>
+<li>Only a story with an image from the API gets a picture. Without one the text takes the width.</li>
+<li>A story that could not be read says so and still opens the original.</li>
+<li>It sizes to its column, so its parent needs <code>[container-type:inline-size]</code>.</li>
+</ul>
+
+<h2 id="home-shelf">Home shelf</h2>
+<figure class="specimen"><iframe src="specimens/home-shelf.html" title="HomeShelf, SourceInitial specimen" height="391" loading="lazy"></iframe>
+<figcaption><code data-source="apps/web/components/feed/home-shelf.tsx" data-exports="HomeShelf, SourceInitial">feed/home-shelf.tsx</code> Swipe, scroll or arrows</figcaption></figure>
+<p>A few recent saves, sideways. Pictures lead because the reader has seen them before. A save without one shows its source's initial on the source's colour. Here, and only here, a save can be marked "New" or "Read". Progress is a thin plum line with the minutes left. Use a shelf only for going back. Something new and unread needs its words, so it goes in the stream. One shelf per screen.</p>
+
+<h2 id="home-digest">Digest</h2>
+<figure class="specimen"><iframe src="specimens/home-digest.html" title="HomeDigestRow specimen" height="432" loading="lazy"></iframe>
+<figcaption><code data-source="apps/web/components/feed/home-row.tsx" data-exports="HomeDigestRow">feed/home-row.tsx</code> Written by Cosmic from several saves</figcaption></figure>
+<p>What Cosmic noticed across several saves. The title is the finding, not "Your weekly digest". Each source is listed and opens. Without sources there is no digest.</p>
+
+<h2 id="feed-item">Explore item</h2>
+<figure class="specimen"><iframe src="specimens/feed-item.html" title="FeedItem, FeedItemSkeleton specimen" height="628" loading="lazy"></iframe>
+<figcaption><code data-source="apps/web/components/feed/feed-item.tsx" data-exports="FeedItem, FeedItemSkeleton">feed/feed-item.tsx</code> Ready, still processing, loading</figcaption></figure>
+<p>Used on Explore. <code>variant="pending"</code> shows a save that is still being read. The file also carries <code>lead</code> and <code>row</code> layouts from an earlier Home. Do not use those.</p>
+
+<h2 id="library-row">Library row</h2>
+<figure class="specimen"><iframe src="specimens/library-row.html" title="LibraryRow, LibraryList, LibraryRowSkeleton specimen" height="710" loading="lazy"></iframe>
+<figcaption><code data-source="apps/web/components/bookmark/library-row.tsx" data-exports="LibraryRow, LibraryList, LibraryRowSkeleton">bookmark/library-row.tsx</code> Unread, read, being filed, private, loading</figcaption></figure>
+<ul>
+<li>Unread is a small plum dot, read has none. No "NEW" label, no bold.</li>
+<li>The collection path is second, because this is where things are sorted.</li>
+<li>The image box stays when there is no image, so titles line up.</li>
+<li>Selecting rows and dragging them belong to the Library page. Pass controls through <code>leading</code> and <code>actions</code>.</li>
+</ul>
+<p>Images here and in Explore come from <code>Thumbnail</code>, which handles missing and broken pictures:</p>
+<figure class="specimen"><iframe src="specimens/thumbnail.html" title="Thumbnail specimen" height="136" loading="lazy"></iframe>
+<figcaption><code data-source="apps/web/components/bookmark/thumbnail.tsx" data-exports="Thumbnail">bookmark/thumbnail.tsx</code> With image, with length, without image</figcaption></figure>
+
+<h2 id="search-row">Search result</h2>
+<figure class="specimen"><iframe src="specimens/search-row.html" title="SearchV2Row, EvidenceText specimen" height="290" loading="lazy"></iframe>
+<figcaption><code data-source="apps/web/components/search/search-v2-row.tsx" data-exports="SearchV2Row, EvidenceText">search/search-v2-row.tsx</code> Preview opens beside the list</figcaption></figure>
+<p>Shows the passage that matched, where it came from, and marks the matching words. If the evidence is only a stored copy, it says so. Never make up a snippet.</p>
+
+<h2 id="search-answer">Search answer</h2>
+<figure class="specimen"><iframe src="specimens/search-answer.html" title="SearchV2Answer specimen" height="423" loading="lazy"></iframe>
+<figcaption><code data-source="apps/web/components/search/search-v2-answer.tsx" data-exports="SearchV2Answer">search/search-v2-answer.tsx</code> Written from the reader's own saves</figcaption></figure>
+<ul>
+<li>Every claim has a number that opens its passage. An answer with no sources is not shown as an answer.</li>
+<li>It can be stopped while it is being written, and retried when it fails.</li>
+<li>It sits above the results and does not replace them.</li>
+<li>It is not a chat. No bubbles, no avatar for Cosmic, no greeting.</li>
+</ul>
+
+<h2 id="saving-now">Saving now</h2>
+<figure class="specimen"><iframe src="specimens/saving-now.html" title="SavingNow, SavingRow specimen" height="236" loading="lazy"></iframe>
+<figcaption><code data-source="apps/web/components/feed/saving-now.tsx" data-exports="SavingNow, SavingRow">feed/saving-now.tsx</code> One going, one that failed</figcaption></figure>
+<p>Appears the moment a link is saved, and turns into a normal save when done. The reader never waits for it.</p>
+
+<h2 id="processing">Processing steps</h2>
+<figure class="specimen"><iframe src="specimens/processing.html" title="ProcessingSteps specimen" height="239" loading="lazy"></iframe>
+<figcaption><code data-source="apps/web/components/ai/processing-steps.tsx" data-exports="ProcessingSteps">ai/processing-steps.tsx</code> layout: stack or inline</figcaption></figure>
+<ul>
+<li>Names what is really happening: fetched, extracted, summarising, filing. Never a percentage nobody measured, and never "Working our magic".</li>
+<li>When one step fails, the rest still count, and Retry repeats only that step.</li>
+<li>Use the phase keys from <code>PROCESSING_PHASE_LABELS</code>, so the words match on every screen.</li>
+</ul>
+
+<h2 id="provenance">Where it came from</h2>
+<figure class="specimen"><iframe src="specimens/provenance.html" title="ProvenanceRow, WhyThisAppeared specimen" height="394" loading="lazy"></iframe>
+<figcaption><code data-source="apps/web/components/provenance-row.tsx" data-exports="ProvenanceRow, WhyThisAppeared">provenance-row.tsx</code> On every save, brief and digest</figcaption></figure>
+<p>One line: who, what they did, which site, when. It is the first thing on a shared save and the last on anything Cosmic wrote. Do not write this line by hand. <code>WhyThisAppeared</code> gives the reason something was suggested, and stays hidden when there is no true reason.</p>
+
+<h2 id="brief">Cosmic brief</h2>
+<figure class="specimen"><iframe src="specimens/brief.html" title="CosmicBrief specimen" height="359" loading="lazy"></iframe>
+<figcaption><code data-source="apps/web/components/bookmark/detail/cosmic-brief.tsx" data-exports="CosmicBrief">bookmark/detail/cosmic-brief.tsx</code> On the page of a save</figcaption></figure>
+<p>The page in a few sentences and key points, set in sans so it is not mistaken for the author's words. It ends with its source. The short brief that opens inside a Home story is serif, because there it is the reading. Regenerate is quiet. If the page could not be read, the brief is left out and the page says why.</p>
+
+<h2 id="callout">Callout</h2>
+<figure class="specimen"><iframe src="specimens/callout.html" title="AiCallout, AiKeyPoints, AiKeyPoint specimen" height="520" loading="lazy"></iframe>
+<figcaption><code data-source="apps/web/components/ai/ai-callout.tsx" data-exports="AiCallout, AiKeyPoints, AiKeyPoint">ai/ai-callout.tsx</code> Other text written by Cosmic</figcaption></figure>
+<p>For anything Cosmic wrote that is not a brief, digest or answer. Always pass a <code>footer</code> naming what it is built from. No sparkle, no gradient, no plum background, no "AI-powered". See <a href="principles.html#made-by-cosmic">Made by Cosmic</a>.</p>
+
+<h2 id="suggestion">Collection suggestion</h2>
+<figure class="specimen"><iframe src="specimens/suggestion.html" title="CollectionSuggestionCallout specimen" height="403" loading="lazy"></iframe>
+<figcaption><code data-source="apps/web/components/bookmark/library/suggestion-callout.tsx" data-exports="CollectionSuggestionCallout">bookmark/library/suggestion-callout.tsx</code> layout: banner or stacked</figcaption></figure>
+<p>Cosmic proposes and the reader decides. Say what it found and how many saves it covers, then offer yes and no with equal ease. One suggestion at a time. "Not now" keeps it away for thirty days, so do not label it "Never".</p>
+
+<h2 id="action-row">Social actions</h2>
+<figure class="specimen"><iframe src="specimens/action-row.html" title="ActionRow, formatSocialCount specimen" height="281" loading="lazy"></iframe>
+<figcaption><code data-source="apps/web/components/social/action-row.tsx" data-exports="ActionRow, formatSocialCount">social/action-row.tsx</code> Like, comment, save, share</figcaption></figure>
+<ul>
+<li>Always this order. Icons with counts. No count until there is one, never "0".</li>
+<li>A pressed heart is filled red (<code>text-like</code>), the only place that red appears. A saved item turns plum and reads "Saved".</li>
+<li>Pass <code>itemTitle</code>, so each heart on a page has its own name to a screen reader.</li>
+<li>Counts shorten from 1,000 through <code>formatSocialCount</code>.</li>
+<li>Use <code>saveOnce</code> where saving cannot be undone from the row. The button then stays "Saved".</li>
+</ul>
+
+<h2 id="comments">Comments</h2>
+<figure class="specimen"><iframe src="specimens/comments.html" title="CommentThread specimen" height="440" loading="lazy"></iframe>
+<figcaption><code data-source="apps/web/components/social/comment-thread.tsx" data-exports="CommentThread">social/comment-thread.tsx</code> In a drawer from lists: CommentDrawer</figcaption></figure>
+<ul>
+<li>A comment appears after the server has it, not before. What was typed stays if sending fails.</li>
+<li>Replies go one level deep.</li>
+<li>A deleted comment with replies leaves a line in italics, so the replies make sense.</li>
+<li>Reporting uses <code>social/report-dialog.tsx</code>. The comments drawer is <code>social/comment-drawer.tsx</code>.</li>
+</ul>
+
+<h2 id="reader">Reader</h2>
+<figure class="specimen"><iframe src="specimens/reader.html" title="ReaderProse, readerProseClass specimen" height="492" loading="lazy"></iframe>
+<figcaption><code data-source="apps/web/components/bookmark/detail/reader-prose.tsx" data-exports="ReaderProse, readerProseClass">bookmark/detail/reader-prose.tsx</code> The author's text, in the serif</figcaption></figure>
+<p>All article text goes through this. It sets every element an article can hold, including quotes, code, tables and images. Do not restyle parts of it on a page, and do not put controls or promotions between paragraphs.</p>
+<figure class="specimen"><iframe src="specimens/selection.html" title="SelectionPopover specimen" height="127" loading="lazy"></iframe>
+<figcaption><code data-source="apps/web/components/bookmark/detail/selection-popover.tsx" data-exports="SelectionPopover">bookmark/detail/selection-popover.tsx</code> On selected text</figcaption></figure>
+<p>Highlights use <code>hl-bg</code>, which marks the reader's own words and nothing else.</p>
+
+<h2 id="private-link">Private link</h2>
+<figure class="specimen"><iframe src="specimens/private-link.html" title="PrivateLinkNote specimen" height="109" loading="lazy"></iframe>
+<figcaption><code data-source="apps/web/components/bookmark/private-link-note.tsx" data-exports="PrivateLinkNote">bookmark/private-link-note.tsx</code> Cosmic has not read the page</figcaption></figure>
+<p>Some links can only be opened by the reader. This is a normal state, not an error. The lock sits by the title and the note takes the place of the summary. On its own page the reader can write a summary. Never invent one.</p>
+
+<h2 id="brand">Brand</h2>
+<figure class="specimen"><iframe src="specimens/brand.html" title="Brandmark, LogoMark specimen" height="92" loading="lazy"></iframe>
+<figcaption><code data-source="apps/web/components/brand/logo.tsx" data-exports="Brandmark, LogoMark">brand/logo.tsx</code> Sidebar, public pages, sign-in</figcaption></figure>
+<p>One mark per screen, in its own colours. Do not recolour it, animate it, or use the dolphin as an icon or empty-state picture.</p>
+
+<h2 id="others">Other shared parts</h2>
+<div class="scroll wrap"><table>
+<thead><tr><th scope="col">Part</th><th scope="col">Does</th></tr></thead>
+<tbody>
+<tr><td><code data-source="apps/web/components/bookmark/new-bookmark.tsx">bookmark/new-bookmark.tsx</code></td><td>Saving a link: the pill field and its dialog</td></tr>
+<tr><td><code data-source="apps/web/components/social/comment-drawer.tsx" data-exports="CommentDrawer">social/comment-drawer.tsx</code></td><td>Comments beside a list</td></tr>
+<tr><td><code data-source="apps/web/components/social/report-dialog.tsx">social/report-dialog.tsx</code></td><td>Reporting a comment or save</td></tr>
+<tr><td><code data-source="apps/web/components/profile/follow-button.tsx">profile/follow-button.tsx</code></td><td>Follow and unfollow</td></tr>
+<tr><td><code data-source="apps/web/components/search/search-preview.tsx">search/search-preview.tsx</code></td><td>The preview beside search results</td></tr>
+<tr><td><code data-source="apps/web/components/feed/home-rail.tsx">feed/home-rail.tsx</code></td><td>The narrow column on Home</td></tr>
+</tbody></table></div>
+
+<h2 id="new-pattern">Adding a product component</h2>
+<ol>
+<li>Name the thing it shows and the reader's task. If both match a component above, extend that one.</li>
+<li>Build it from <a href="components.html">base components</a>. Take data as props and fetch it elsewhere, so it can be shown with sample data.</li>
+<li>Cover loading, empty, failed, processing, private, and the longest title.</li>
+<li>Add it to <code>apps/web/__tests__/design-guide/specimens.tsx</code>, write its section here, and run <code>bun run design:guide</code>.</li>
+<li>Decide what the mobile app does with it, and record that in <code>docs/design-system/parity.md</code>.</li>
+</ol>
+</main>
+</body>
+</html>

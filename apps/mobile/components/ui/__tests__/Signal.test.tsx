@@ -116,6 +116,6 @@ it.each(['light', 'dark'] as const)('%s BrandSignature and Chip stay on the them
   expect(brand.borderRadius).toBeUndefined();
   expect(brand.backgroundColor).toBeUndefined();
   expect(StyleSheet.flatten(view.getByText('Cosmic Dolphin').props.style).color).toBe(c.fg);
-  expect(StyleSheet.flatten(view.getByRole('button', { name: 'Default chip' }).props.style).backgroundColor).toBe(c.accent);
+  expect(StyleSheet.flatten(view.getByRole('button', { name: 'Default chip' }).props.style).backgroundColor).toBe(c.accentFill);
   expect(StyleSheet.flatten(view.getByText('Default chip').props.style).color).toBe(c.accentFg);
 });

@@ -204,7 +204,7 @@ export default function SignUp() {
 
           {/* Sign Up Button */}
           <TouchableOpacity
-            style={[styles.signUpButton, { backgroundColor: colors.accent }]}
+            style={[styles.signUpButton, { backgroundColor: colors.accentFill }]}
             onPress={handleSignUp}
             disabled={isSigningUp}
           >
@@ -246,7 +246,7 @@ export default function SignUp() {
           <View style={styles.socialButtons}>
             {/* Google Sign In */}
             <TouchableOpacity
-              style={[styles.socialButton, { backgroundColor: colors.accent }]}
+              style={[styles.socialButton, { backgroundColor: colors.accentFill }]}
               onPress={handleGoogleSignIn}
               disabled={isLoading}
               accessibilityLabel="Continue with Google"
@@ -259,7 +259,7 @@ export default function SignUp() {
               style={[
                 styles.socialButton,
                 styles.disabledButton,
-                { backgroundColor: colors.accent },
+                { backgroundColor: colors.accentFill },
               ]}
               disabled
               accessibilityLabel="Continue with Apple"
@@ -272,7 +272,7 @@ export default function SignUp() {
               style={[
                 styles.socialButton,
                 styles.disabledButton,
-                { backgroundColor: colors.accent },
+                { backgroundColor: colors.accentFill },
               ]}
               disabled
               accessibilityLabel="Continue with Facebook"
