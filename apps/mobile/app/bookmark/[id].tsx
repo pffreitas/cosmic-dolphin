@@ -1,30 +1,13 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import {
-  StyleSheet,
-  View,
-  Text,
-  TextInput,
-  ScrollView,
-  Alert,
-  Share,
-} from "react-native";
+import { ScrollView, Share, View } from "react-native";
 import type {
   Bookmark as ContractBookmark,
   BookmarkContent,
   BookmarkProcessingEvent,
   TodayPicksResponse,
 } from "@cosmic-dolphin/api-client";
-import * as Clipboard from "expo-clipboard";
 import { useLocalSearchParams, useRouter } from "expo-router";
 
-import {
-  Button,
-  EmptyState,
-  layout,
-  Notice,
-  Sheet,
-  SkeletonRows,
-} from "@/components/ui/Signal";
 import { MobileAPI } from "@/lib/mobile-api";
 import { Bookmark, BookmarksAPI } from "@/lib/api";
 import { useAuth } from "@/contexts/AuthContext";
@@ -37,41 +20,56 @@ import {
 import { useBookmarkActions } from "@/lib/bookmark-actions";
 import { homeRemovals } from "@/lib/home-removals";
 import { nextReadingSequence } from "@/lib/reading-sequence";
-import { ReadingTools } from "@/components/ReadingTools";
 import { useReadingProgress } from "@/hooks/useReadingProgress";
-import { BookmarkFailure, openOriginal } from "@/components/BookmarkFailure";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { BookmarkFailure } from "@/components/BookmarkFailure";
 import { PendingPhases } from "@/components/PendingPhases";
 import {
   BookmarkActionSheets,
   type ActionSheet,
 } from "@/components/BookmarkActionSheets";
-import { Toast } from "@/components/Toast";
-import { isAuthError } from "@/lib/api-errors";
-import { textStyle } from "@/constants/fonts";
-import { radius, space, type } from "@/constants/theme";
-import { useWebTheme, webText, webSansFont } from "@/components/web-home/theme";
-import { Action, Copy, Tag } from "@/components/web-home/Primitives";
-import { FaviconChip } from "@/components/ui/FaviconChip";
-import { BalancedTitle } from "@/components/web-home/BalancedTitle";
-import { DetailProvenance } from "@/components/web-bookmark/Provenance";
-import { ReaderImage } from "@/components/web-bookmark/ReaderImage";
-import { Button as Command } from "@/components/ui/Button";
-import { DetailFrame } from "@/components/web-bookmark/Frame";
-import { DetailReader, detailProse } from "@/components/web-bookmark/Reader";
+import { ReadingTools } from "@/components/ReadingTools";
+import { ActionMenu, type MenuOption } from "@/components/ui/ActionMenu";
+import { Button } from "@/components/ui/Button";
+import { confirm } from "@/components/ui/confirm";
+import { Copy } from "@/components/ui/Copy";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { IconButton } from "@/components/ui/IconButton";
+import { Notice } from "@/components/ui/Notice";
+import { Skeleton } from "@/components/ui/Skeleton";
+import { Tag } from "@/components/ui/Tag";
+import { Toast } from "@/components/ui/Toast";
+import { GUTTER, ICON_STROKE, NAV_CLEARANCE, useTheme } from "@/components/ui/theme";
+import { BriefFrame, CosmicBrief } from "@/components/web-bookmark/Brief";
 import { DetailComments } from "@/components/web-bookmark/Comments";
+import { DetailFrame } from "@/components/web-bookmark/Frame";
+import { DetailProvenance } from "@/components/web-bookmark/Provenance";
+import { DetailReader, SavedText } from "@/components/web-bookmark/Reader";
+import { ReaderImage } from "@/components/web-bookmark/ReaderImage";
+import { ARTICLE_TEXT, NoteSheet, PasteSheet, ShareSheet, SummarySheet, TextSizeSheet } from "@/components/web-bookmark/Sheets";
+import { relativeTime, socialCount } from "@/components/web-home/data";
+import { getErrorStatus, isAuthError } from "@/lib/api-errors";
+import { openOriginal, ORIGINAL_NOT_OPENED } from "@/lib/open-original";
+import { READING_SIZE } from "@/lib/reading-size";
+import { radius, space } from "@/constants/theme";
 import {
-  Check,
-  BookmarkPlus,
-  RotateCcw,
-  ExternalLink,
-  Share as ShareIcon,
-  MoreHorizontal,
-  Heart,
-  MessageCircle,
+  ALargeSmall,
+  ArrowLeft,
   Bookmark as BookmarkIcon,
+  BookOpen,
   ChevronRight,
-  RotateCw,
+  Clock,
+  Ellipsis,
+  ExternalLink,
+  EyeOff,
+  Folder,
+  Heart,
   Lock,
+  MessageCircle,
+  PencilLine,
+  RotateCw,
+  Share as ShareIcon,
+  Trash2,
 } from "lucide-react-native";
 
 function readingBookmark(value: Bookmark): ContractBookmark {
@@ -98,6 +96,13 @@ function extractDomain(url: string): string {
   }
 }
 
+type LoadFailure = "missing" | "signed-out" | "unreachable";
+const FAILURES: Record<LoadFailure, { title: string; description: string; action: string }> = {
+  missing: { title: "This save isn't here", description: "It may be deleted, or no longer public.", action: "Go to Library" },
+  "signed-out": { title: "Sign in to read this save", description: "Your saves are kept in your account.", action: "Sign in" },
+  unreachable: { title: "This save couldn't load", description: "Check your connection and try again.", action: "Try again" },
+};
+
 export default function BookmarkDetailScreen() {
   const { user } = useAuth();
   const { id, slug } = useLocalSearchParams<{ id: string; slug?: string }>();
@@ -123,15 +128,10 @@ function BookmarkDetailController() {
     retry?: string;
   }>();
   const router = useRouter();
-  const { user } = useAuth();
-  const { colors } = useWebTheme();
-  const preferences = usePreferences();
-  const readingSize =
-    preferences.readingSize === "larger"
-      ? type.title1.fontSize
-      : preferences.readingSize === "large"
-        ? space.s5
-        : type.title2.fontSize;
+  const { user, requireSignIn } = useAuth();
+  const { colors } = useTheme();
+  const still = useReducedMotion();
+  const readingSize = READING_SIZE[usePreferences().readingSize];
 
   const pageIdentity = useRef("");
   pageIdentity.current = `${user?.id ?? ""}:${id}:${slug ?? "owner"}`;
@@ -141,6 +141,11 @@ function BookmarkDetailController() {
   }, []);
 
   const [moreOpen, setMoreOpen] = useState(false);
+  const more = useRef<View>(null);
+  const shareButton = useRef<View>(null);
+  const [textSizeOpen, setTextSizeOpen] = useState(false);
+  /** Marked as read on this visit, so the page says what to read next. */
+  const [finished, setFinished] = useState(false);
   const alive = useRef(true);
   useEffect(
     () => () => {
@@ -208,7 +213,7 @@ function BookmarkDetailController() {
     };
   }, [controller]);
   const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<LoadFailure>();
   const [mode, setMode] = useState("article");
   useEffect(() => {
     setMode(
@@ -265,10 +270,11 @@ function BookmarkDetailController() {
   const [isLikeLoading, setIsLikeLoading] = useState(false);
   const [isShared, setIsShared] = useState(false);
   const [shareUrl, setShareUrl] = useState("");
-  const [isShareModalVisible, setIsShareModalVisible] = useState(false);
-  const [isShareLoading, setIsShareLoading] = useState(false);
-  const [isCopied, setIsCopied] = useState(false);
-  const [isReadLoading, setIsReadLoading] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
+  const [shareBusy, setShareBusy] = useState<"publish" | "unpublish">();
+  const [shareError, setShareError] = useState<string>();
+  const [commentCount, setCommentCount] = useState(0);
+  const [saving, setSaving] = useState(false);
   useEffect(() => {
     setNoteOpen(false);
     setNoteDraft("");
@@ -290,6 +296,7 @@ function BookmarkDetailController() {
       setBookmark(data);
       setIsLiked(data.isLikedByCurrentUser ?? false);
       setLikeCount(data.likeCount ?? 0);
+      setCommentCount(data.commentCount ?? 0);
       setIsShared(data.isPublic ?? false);
     },
     [id, slug, user?.id],
@@ -298,7 +305,7 @@ function BookmarkDetailController() {
   const fetchBookmark = useCallback(
     async (bookmarkId: string) => {
       setIsLoading(true);
-      setError(null);
+      setError(undefined);
 
       const sequence = nextReadingSequence();
       const request = ++bookmarkRequest.current;
@@ -320,24 +327,24 @@ function BookmarkDetailController() {
           if (slug === undefined && user?.id) {
             await removeCachedBookmark(user.id, bookmarkId);
           }
-          setError("Bookmark not found");
+          setError("missing");
         }
       } catch (err) {
         if (!isCurrent()) return;
-        if (slug === undefined && user?.id && !isAuthError(err)) {
-          const cachedBookmark = await getCachedBookmark(user.id, bookmarkId);
-          if (!isCurrent()) return;
-          if (cachedBookmark) {
-            applyBookmark(cachedBookmark);
-            setError(null);
-            return;
-          }
+        const owned = slug === undefined ? user?.id : undefined;
+        if (getErrorStatus(err) === 404) {
+          if (owned) await removeCachedBookmark(owned, bookmarkId);
+          if (isCurrent()) setError("missing");
+          return;
         }
-
-        console.error("Error fetching bookmark:", err);
-        setError(
-          err instanceof Error ? err.message : "Failed to load bookmark",
-        );
+        if (isAuthError(err)) {
+          setError(getErrorStatus(err) === 403 ? "missing" : "signed-out");
+          return;
+        }
+        const cachedBookmark = owned && await getCachedBookmark(owned, bookmarkId);
+        if (!isCurrent()) return;
+        if (cachedBookmark) applyBookmark(cachedBookmark);
+        else setError("unreachable");
       } finally {
         if (isCurrent()) {
           setLoadedIdentity(identity);
@@ -402,8 +409,13 @@ function BookmarkDetailController() {
     controller,
   ]);
 
+  const openPage = (url: string) => {
+    void openOriginal(url).then((opened) => {
+      if (!opened && alive.current) controller.fail(ORIGINAL_NOT_OPENED);
+    });
+  };
   const handleOpenUrl = () => {
-    if (bookmark?.sourceUrl) openOriginal(bookmark.sourceUrl);
+    if (bookmark?.sourceUrl) openPage(bookmark.sourceUrl);
   };
 
   const submitPaste = async () => {
@@ -412,8 +424,8 @@ function BookmarkDetailController() {
       bookmark.userId !== user?.id ||
       bookmark.isPrivateLink ||
       pasteBusy ||
-      pasteText.length < 200 ||
-      pasteText.length > 100000
+      pasteText.length < ARTICLE_TEXT.least ||
+      pasteText.length > ARTICLE_TEXT.most
     )
       return;
     const identity = pageIdentity.current;
@@ -469,7 +481,7 @@ function BookmarkDetailController() {
       applyBookmark(result.bookmark);
       setMode("article");
     } catch {
-      if (current()) Alert.alert("Could not retry", "Please try again.");
+      if (current()) controller.fail("Couldn't start a new brief. Check your connection and try again.");
     } finally {
       if (current()) setRetryBusy(false);
     }
@@ -535,6 +547,13 @@ function BookmarkDetailController() {
     }
   };
   const deleteBookmark = async () => {
+    const agreed = await confirm({
+      title: "Delete this save?",
+      message: "Its highlights, comments and likes go permanently. “Not for me” archives it instead, so you can still find it.",
+      action: "Delete",
+      danger: true,
+    });
+    if (!agreed || !alive.current) return;
     const current = bookmarkRef.current;
     if (!current || current.userId !== user?.id || deleting) return;
     const abort = new AbortController();
@@ -549,17 +568,10 @@ function BookmarkDetailController() {
       }
     } catch {
       if (alive.current && !abort.signal.aborted)
-        Alert.alert(
-          "Couldn't delete this save",
-          "Check your connection and try again.",
-        );
+        controller.fail("Couldn't delete this save. Check your connection and try again.");
     } finally {
       if (alive.current) setDeleting(false);
     }
-  };
-
-  const handleBack = () => {
-    router.back();
   };
 
   const handleLikeToggle = async () => {
@@ -580,96 +592,79 @@ function BookmarkDetailController() {
       if (!alive.current) return;
       setLikeCount(result.likeCount);
       setIsLiked(result.isLikedByCurrentUser);
-    } catch (error) {
+    } catch {
       if (!alive.current) return;
-      console.error("Failed to toggle like:", error);
       setIsLiked(previousIsLiked);
       setLikeCount(previousLikeCount);
-      Alert.alert(
-        "Error",
-        "Failed to update like status. Please try again later.",
-        [{ text: "OK" }],
-      );
+      controller.fail("Couldn't change your like. Check your connection and try again.");
     } finally {
       if (alive.current) setIsLikeLoading(false);
     }
   };
 
-  const handleShareToggle = () => {
-    setIsShareModalVisible(true);
-  };
   const publishBookmark = async () => {
-    if (!bookmark || isShareLoading) return;
-    setIsShareLoading(true);
+    if (!bookmark || shareBusy) return;
+    setShareBusy("publish");
+    setShareError(undefined);
     try {
       const result = await BookmarksAPI.share(bookmark.id, user?.id);
       if (!alive.current) return;
       setIsShared(result.isPublic);
       setShareUrl(result.shareUrl);
-      setIsShareModalVisible(true);
     } catch {
-      if (alive.current)
-        Alert.alert("Error", "Failed to share bookmark. Please try again.");
+      if (alive.current) setShareError("Couldn't get a public link. Check your connection and try again.");
     } finally {
-      if (alive.current) setIsShareLoading(false);
+      if (alive.current) setShareBusy(undefined);
     }
   };
 
   const handleUnshare = async () => {
-    if (!bookmark || isShareLoading) return;
-
-    setIsShareLoading(true);
+    if (!bookmark || shareBusy) return;
+    setShareBusy("unpublish");
+    setShareError(undefined);
     try {
       const result = await BookmarksAPI.unshare(bookmark.id, user?.id);
       if (!alive.current) return;
       setIsShared(result.isPublic);
       setShareUrl("");
-      setIsShareModalVisible(false);
     } catch {
-      if (alive.current)
-        Alert.alert("Error", "Failed to unshare bookmark. Please try again.");
+      if (alive.current) setShareError("This save is still public. Check your connection and try again.");
     } finally {
-      if (alive.current) setIsShareLoading(false);
+      if (alive.current) setShareBusy(undefined);
     }
   };
 
-  const handleCopyLink = async () => {
-    await Clipboard.setStringAsync(shareUrl);
-    setIsCopied(true);
-    setTimeout(() => setIsCopied(false), 2000);
-  };
-
-  const handleNativeShare = async () => {
-    try {
-      await Share.share({ url: shareUrl, message: shareUrl });
-    } catch {
-      // user cancelled
-    }
-  };
+  const { error: progressError } = reading;
+  useEffect(() => {
+    if (progressError) controller.fail(progressError);
+  }, [progressError, controller]);
 
   if (isLoading || loadedIdentity !== pageIdentity.current)
     return (
       <DetailFrame>
-        <View style={{ padding: 16 }}>
-          <SkeletonRows />
+        <View style={{ gap: space.s6, padding: GUTTER, paddingTop: space.s5 }}>
+          <Skeleton count={1} />
+          <Skeleton kind="text" count={6} />
         </View>
       </DetailFrame>
     );
-  if (error || !bookmark)
+  if (error || !bookmark) {
+    const { action, ...message } = FAILURES[error ?? "missing"];
+    const act = () => {
+      if (error === "unreachable") void fetchBookmark(id);
+      else if (error === "signed-out") {
+        requireSignIn();
+        router.replace("/(auth)/sign-in");
+      } else router.replace("/library");
+    };
     return (
       <DetailFrame>
-        <View style={{ padding: 16 }}>
-          <EmptyState
-            title="Something went wrong"
-            description={error || "Bookmark not found"}
-            action="Try again"
-            onAction={() => {
-              if (id) void fetchBookmark(id);
-            }}
-          />
+        <View style={{ padding: GUTTER }}>
+          <EmptyState {...message} action={action} onAction={act} />
         </View>
       </DetailFrame>
     );
+  }
   const siteName = extractDomain(bookmark.sourceUrl);
   const ownsBookmark = bookmark.userId === user?.id;
   const processing =
@@ -696,23 +691,150 @@ function BookmarkDetailController() {
   const done = !!viewed?.readAt;
   const selectAction = (mode: ActionSheet["mode"]) => {
     if (viewed)
-      setSelection({ mode, item: { type: "own_save", bookmark: viewed } });
+      setSelection({ mode, item: { type: "own_save", bookmark: viewed }, anchor: more });
+  };
+  const openMenu = () => setMoreOpen(true);
+  const share = () => {
+    if (!ownsBookmark) {
+      void Share.share({ message: bookmark.sourceUrl, url: bookmark.sourceUrl }).catch(() => {});
+      return;
+    }
+    setShareError(undefined);
+    setShareOpen(true);
+  };
+  const editNote = () => {
+    setNoteDraft(bookmark.userNote ?? "");
+    setNoteOpen(true);
+  };
+  const editSummary = () => {
+    setSummaryDraft(bookmark.cosmicSummary ?? "");
+    setSummaryError("");
+    setSummaryOpen(true);
+  };
+  const markRead = () => {
+    if (!viewed) return;
+    setFinished(!done);
+    controller.done(viewed, !done);
+  };
+  const saveHere = () => {
+    setSaving(true);
+    void MobileAPI.saveRecommendation(bookmark.id, user?.id)
+      .then((saved) => {
+        if (alive.current) router.replace(`/bookmark/${saved.id}`);
+      })
+      .catch(() => {
+        if (alive.current) controller.fail("Couldn't save this link. Check your connection and try again.");
+      })
+      .finally(() => {
+        if (alive.current) setSaving(false);
+      });
   };
   const brief = bookmark.cosmicBriefSummary;
+  const points = bookmark.cosmicKeyPoints ?? [];
+  const readingTime = bookmark.metadata?.readingTime;
+  const favicon = bookmark.metadata?.openGraph?.favicon;
+  const credit = bookmark.metadata?.openGraph?.articleAuthor || bookmark.metadata?.openGraph?.siteName;
+  const briefShown = !!brief || points.length > 0;
+  const menu: MenuOption[] = [
+    { label: bookmark.userNote ? "Edit note" : "Add a note", icon: PencilLine, onPress: editNote },
+    { label: "Later…", icon: Clock, onPress: () => selectAction("later") },
+    { label: "Move to topic…", icon: Folder, onPress: () => selectAction("move") },
+    mode === "article"
+      ? { label: "Read saved text", icon: BookOpen, onPress: () => setMode("read") }
+      : { label: "Back to article", icon: ArrowLeft, onPress: () => setMode("article") },
+    { label: "Text size…", icon: ALargeSmall, onPress: () => setTextSizeOpen(true) },
+    // The brief has its own button, and a page that failed offers its own way on.
+    ...(briefShown || processing || failedPage || bookmark.isPrivateLink ? [] : [{ label: "Write the brief again", icon: RotateCw, onPress: () => void retryProcessing() }]),
+    { label: "Not for me", icon: EyeOff, onPress: () => { if (viewed) controller.reject({ type: "own_save", bookmark: viewed }); } },
+    { label: "Delete…", icon: Trash2, danger: true, onPress: () => void deleteBookmark() },
+  ];
+  const toast = actionState.toast;
+
+  const savedText = () => (
+    <View style={{ gap: space.s5 }}>
+      <View style={{ gap: space.s1 }}>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: space.s2 }}>
+          <View style={{ flex: 1, alignItems: "flex-start" }}>
+            <Button size="small" variant="ghost" icon={ArrowLeft} style={{ marginLeft: -10 }} onPress={() => setMode("article")}>Back to article</Button>
+          </View>
+          <ReadingTools
+            key={bookmark.id}
+            id={bookmark.id}
+            userId={ownsBookmark ? user?.id : undefined}
+            body={content?.blocks.map((block) => block.text).join("\n\n") ?? ""}
+            onTextSize={() => setTextSizeOpen(true)}
+          />
+        </View>
+        <Copy role="meta" tone="secondary">Saved full text</Copy>
+      </View>
+      {contentLoading ? (
+        <View accessibilityLabel="Loading full text"><Skeleton kind="text" count={8} /></View>
+      ) : content?.blocks.length ? (
+        <>
+          {content.truncated ? (
+            <Notice action="Open original" onAction={handleOpenUrl}>Showing the opening part of this article. Open the original for the complete text.</Notice>
+          ) : null}
+          <SavedText blocks={content.blocks} size={readingSize} />
+        </>
+      ) : (
+        <Notice action="Open original" onAction={handleOpenUrl}>
+          {contentOffline ? "Connect to load the full text." : "Full text isn't available for this save."}
+        </Notice>
+      )}
+    </View>
+  );
+
+  const privateLink = () => (
+    <View style={{ flexDirection: "row", gap: space.s3, padding: space.s3, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, backgroundColor: colors.bgSubtle }}>
+      <Lock size={16} strokeWidth={ICON_STROKE} color={colors.warning} style={{ marginTop: 3 }} />
+      <View style={{ flex: 1, gap: space.s2 }}>
+        <Copy tone="secondary"><Copy strong>Private link.</Copy>{" Cosmic couldn't read this page, so there is no brief. Your own words about it are worth more than one anyway."}</Copy>
+        {brief ? <>
+          <Copy selectable>{brief}</Copy>
+          <Copy role="meta" tone="secondary">From your description; no article text was fetched.</Copy>
+        </> : null}
+        {ownsBookmark ? (
+          <Button size="small" icon={PencilLine} style={{ alignSelf: "flex-start", marginTop: space.s1 }} onPress={editSummary}>
+            {bookmark.cosmicSummary ? "Edit your summary" : "Write your own"}
+          </Button>
+        ) : null}
+      </View>
+    </View>
+  );
+
+  const article = () => (
+    <>
+      {bookmark.isPrivateLink ? privateLink() : processing && !brief ? (
+        <BriefFrame label="Reading the page">
+          <Copy tone="secondary">{content?.source === "pasted" ? "Cosmic is reading the text you pasted" : "Cosmic is reading it. You can keep browsing while the brief is prepared."}</Copy>
+          <PendingPhases events={events} />
+        </BriefFrame>
+      ) : briefShown ? (
+        <CosmicBrief summary={brief} points={points} readingTime={readingTime} site={siteName} favicon={favicon}
+          source={content?.source === "pasted" ? "summarised from the text you pasted" : "summarised from the full article"}
+          busy={retryBusy} onRegenerate={ownsBookmark ? () => void retryProcessing() : undefined} />
+      ) : (
+        <Copy tone="secondary">No brief is available yet. You can still open the original.</Copy>
+      )}
+      {bookmark.cosmicSummary ? (
+        <View style={{ marginTop: space.s4, gap: space.s5 }}>
+          <DetailReader body={bookmark.cosmicSummary} size={readingSize} onLink={openPage} />
+          {bookmark.cosmicImages?.map((image) => <ReaderImage key={image.url} image={image} />)}
+          {bookmark.cosmicTags?.length ? (
+            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
+              {bookmark.cosmicTags.map((tag) => <Tag key={tag}>{tag}</Tag>)}
+            </View>
+          ) : null}
+        </View>
+      ) : processing ? <Skeleton kind="text" count={6} /> : null}
+    </>
+  );
+
   return (
     <DetailFrame>
       {mode === "read" && content?.blocks.length ? (
-        <View
-          accessibilityLabel={`${Math.round(reading.percent)}% read`}
-          style={{ height: 2, backgroundColor: colors.bgInset }}
-        >
-          <View
-            style={{
-              height: 2,
-              width: `${reading.percent}%`,
-              backgroundColor: colors.accent,
-            }}
-          />
+        <View accessibilityLabel={`${Math.round(reading.percent)}% read`} style={{ height: 2, backgroundColor: colors.bgInset }}>
+          <View style={{ height: 2, width: `${reading.percent}%`, backgroundColor: colors.accent }} />
         </View>
       ) : null}
       <ScrollView
@@ -721,883 +843,118 @@ function BookmarkDetailController() {
         keyboardShouldPersistTaps="handled"
         automaticallyAdjustKeyboardInsets
         keyboardDismissMode="interactive"
-        contentContainerStyle={{
-          paddingHorizontal: 16,
-          paddingTop: 40,
-          paddingBottom: 112,
-          gap: 64,
-        }}
+        contentContainerStyle={{ gap: space.s8, padding: GUTTER, paddingTop: space.s5, paddingBottom: NAV_CLEARANCE }}
         scrollEventThrottle={100}
         onScroll={reading.onScroll}
         onContentSizeChange={reading.onContentSizeChange}
       >
-        <View
-          style={{ width: "100%", maxWidth: 680, alignSelf: "center", gap: 32 }}
-        >
-          <View style={{ gap: 24 }}>
-            <View style={{ gap: 12 }}>
-              {ownsBookmark ? (
-                <View
-                  style={{
-                    flexDirection: "row",
-                    flexWrap: "wrap",
-                    alignItems: "center",
-                    gap: 5,
-                  }}
-                >
-                  <Action
-                    label="Library"
-                    onPress={() => router.push("/library")}
-                    style={{ paddingHorizontal: 0, minHeight: 18 }}
-                  >
-                    <Copy role="meta" maxFontSizeMultiplier={1.3}>
-                      Library
-                    </Copy>
-                  </Action>
-                  {bookmark.collectionPath?.map((part) => (
-                    <React.Fragment key={part.id}>
-                      <ChevronRight size={10} color={colors.fgTertiary} />
-                      <Action
-                        label={part.name}
-                        style={{ paddingHorizontal: 0, minHeight: 18 }}
-                        onPress={() =>
-                          router.push({
-                            pathname: "/library",
-                            params: { collectionId: part.id },
-                          })
-                        }
-                      >
-                        <Copy role="meta" maxFontSizeMultiplier={1.3}>
-                          {part.name}
-                        </Copy>
-                      </Action>
-                    </React.Fragment>
-                  ))}
-                </View>
-              ) : null}
-              <BalancedTitle
-                maxLines={0}
-                style={[webText("title1"), { color: colors.fg }]}
-              >
-                {bookmark.title?.trim() || "Untitled"}
-              </BalancedTitle>
-              <DetailProvenance
-                bookmark={bookmark}
-                domain={siteName}
-                owner={ownsBookmark}
-                onOriginal={handleOpenUrl}
-              />
+        <View style={{ ...COLUMN, gap: space.s6 }}>
+          <View style={{ gap: space.s5 }}>
+            <View style={{ gap: space.s3 }}>
+              {ownsBookmark ? <Crumbs path={bookmark.collectionPath ?? []} onOpen={(collectionId) => router.push(collectionId ? { pathname: "/library", params: { collectionId } } : "/library")} /> : null}
+              <Copy role="title1">{bookmark.title?.trim() || siteName || "Untitled"}</Copy>
+              <DetailProvenance site={siteName} favicon={favicon} facts={[
+                credit !== siteName && credit,
+                ownsBookmark ? `saved ${relativeTime(bookmark.createdAt)}` : relativeTime(bookmark.createdAt),
+                !!readingTime && `${readingTime} min`,
+              ]} />
             </View>
-            <View
-              style={{
-                flexDirection: "row",
-                flexWrap: "wrap",
-                alignItems: "center",
-                gap: 8,
-              }}
-            >
-              <Command
-                icon={ownsBookmark ? (done ? RotateCcw : Check) : BookmarkPlus}
-                variant={ownsBookmark && done ? "secondary" : "primary"}
-                loading={isReadLoading}
-                onPress={() => {
-                  if (ownsBookmark && viewed) controller.done(viewed, !done);
-                  else {
-                    setIsReadLoading(true);
-                    void MobileAPI.saveRecommendation(bookmark.id, user?.id)
-                      .then((saved) => {
-                        if (alive.current)
-                          router.replace(`/bookmark/${saved.id}`);
-                      })
-                      .catch(() => {
-                        if (alive.current)
-                          Alert.alert(
-                            "Link was not saved",
-                            "Check your connection and try again.",
-                          );
-                      })
-                      .finally(() => {
-                        if (alive.current) setIsReadLoading(false);
-                      });
-                  }
-                }}
-              >
-                {ownsBookmark
-                  ? done
-                    ? "Mark as unread"
-                    : "Mark as read"
-                  : "Save to your library"}
-              </Command>
-              <Command onPress={handleOpenUrl}>Open original</Command>
+            <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: 6, rowGap: space.s2 }}>
+              {/* No icons: both words and both icon buttons then fit one line at 375 wide, before and after. */}
               {ownsBookmark ? (
-                <View
-                  style={{
-                    marginLeft: "auto",
-                    marginRight: -8,
-                    flexDirection: "row",
-                    gap: 2,
-                    alignItems: "center",
-                  }}
-                >
-                  <Action
-                    label="Share"
-                    icon={ShareIcon}
-                    onPress={handleShareToggle}
-                    style={{ width: 34, height: 36, paddingHorizontal: 0 }}
-                  />
-                  <Action
-                    label="More actions"
-                    icon={MoreHorizontal}
-                    onPress={() => setMoreOpen(true)}
-                    style={{ width: 34, height: 34, paddingHorizontal: 0 }}
-                  />
+                <Button variant={done ? "secondary" : "primary"} onPress={markRead}>{done ? "Mark as unread" : "Mark as read"}</Button>
+              ) : (
+                <Button variant="primary" loading={saving} onPress={saveHere}>Save to your library</Button>
+              )}
+              <Button onPress={handleOpenUrl}>Open original</Button>
+              {ownsBookmark ? (
+                <View style={{ flexDirection: "row", marginLeft: "auto", marginRight: -12 }}>
+                  <IconButton ref={shareButton} icon={ShareIcon} label="Share" onPress={share} />
+                  <IconButton ref={more} icon={Ellipsis} label="More actions" disabled={deleting} onPress={openMenu} />
                 </View>
               ) : null}
             </View>
-            {done && actionState.toast?.message === "Marked done" ? (
-              <View style={{ gap: 8 }}>
-                <Copy>
-                  {isPick
-                    ? doneCount === visiblePicks.length
-                      ? `All ${visiblePicks.length} done`
-                      : `Done · ${doneCount} of ${visiblePicks.length}`
-                    : "Done"}
-                </Copy>
-                <View style={{ flexDirection: "row", gap: 8 }}>
-                  {actionState.toast.undo ? (
-                    <Action label="Undo" onPress={actionState.toast.undo}>
-                      Undo
-                    </Action>
-                  ) : null}
-                  {isPick && nextPick ? (
-                    <Action
-                      label="Next pick"
-                      onPress={() => {
-                        controller.navigationAway();
-                        router.replace(`/bookmark/${nextPick.bookmark.id}`);
-                      }}
-                    >
-                      Next pick
-                    </Action>
-                  ) : (
-                    <Action label="Back" onPress={handleBack}>
-                      Back
-                    </Action>
-                  )}
-                </View>
-              </View>
+            {done && finished ? (
+              <Notice tone="success" action={isPick && nextPick ? "Next pick" : "Back"} onAction={() => {
+                controller.navigationAway();
+                if (isPick && nextPick) router.replace(`/bookmark/${nextPick.bookmark.id}`);
+                else router.back();
+              }}>
+                {!isPick ? "Done" : doneCount === visiblePicks.length ? `All ${visiblePicks.length} done` : `Done · ${doneCount} of ${visiblePicks.length}`}
+              </Notice>
             ) : null}
           </View>
-          {reading.error ? <Notice message={reading.error} error /> : null}
           {ownsBookmark && bookmark.processingStatus === "failed" ? (
-            <BookmarkFailure
-              code={bookmark.processingFailureCode}
-              url={bookmark.sourceUrl}
-              page
-              privateLink={bookmark.isPrivateLink}
-              onPaste={() => setPasteOpen(true)}
-              onRetry={retryProcessing}
-            />
+            <BookmarkFailure page code={bookmark.processingFailureCode} url={bookmark.sourceUrl} privateLink={bookmark.isPrivateLink} busy={retryBusy}
+              onPaste={() => setPasteOpen(true)} onRetry={() => void retryProcessing()} />
           ) : null}
-          {!failedPage ? (
-            mode === "read" ? (
-              <View style={{ gap: 24 }}>
-                <View
-                  style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                  }}
-                >
-                  <Copy role="meta">Saved full text</Copy>
-                  <Action
-                    label="Back to article"
-                    onPress={() => setMode("article")}
-                  >
-                    Back to article
-                  </Action>
-                </View>
-                <ReadingTools
-                  key={bookmark.id}
-                  id={bookmark.id}
-                  userId={ownsBookmark ? user?.id : undefined}
-                  body={
-                    content?.blocks.map((block) => block.text).join("\n\n") ??
-                    ""
-                  }
-                />
-                {contentLoading ? (
-                  <View accessibilityLabel="Loading full text">
-                    <SkeletonRows />
-                  </View>
-                ) : content?.blocks.length ? (
-                  <>
-                    {content.truncated ? (
-                      <Notice
-                        message="Showing the opening part of this article. Open the original for the complete text."
-                        action="Open original"
-                        onAction={handleOpenUrl}
-                      />
-                    ) : null}
-                    {content.blocks.map((block, index) => (
-                      <Text
-                        key={index}
-                        selectable
-                        accessibilityRole={
-                          block.kind === "heading" ? "header" : undefined
-                        }
-                        style={[
-                          block.kind === "heading"
-                            ? webText("title2")
-                            : detailProse(readingSize),
-                          { color: colors.fg },
-                        ]}
-                      >
-                        {block.kind === "list_item"
-                          ? `• ${block.text}`
-                          : block.text}
-                      </Text>
-                    ))}
-                  </>
-                ) : (
-                  <Notice
-                    message={
-                      contentOffline
-                        ? "Connect to load the full text."
-                        : "Full text isn't available for this save."
-                    }
-                    action="Open original"
-                    onAction={handleOpenUrl}
-                  />
-                )}
-              </View>
-            ) : mode === "original" ? (
-              <View style={{ gap: 16 }}>
-                <Copy>The original page opens in the in-app browser.</Copy>
-                <Command icon={ExternalLink} onPress={handleOpenUrl}>
-                  {`Open ${siteName}`}
-                </Command>
-                <Action
-                  label="Back to article"
-                  onPress={() => setMode("article")}
-                >
-                  Back to article
-                </Action>
-              </View>
-            ) : (
-              <>
-                {bookmark.isPrivateLink ? (
-                  <View
-                    style={{
-                      gap: 12,
-                      padding: 14,
-                      borderWidth: 1,
-                      borderColor: colors.border,
-                      borderRadius: radius.md,
-                      backgroundColor: colors.bgSubtle,
-                    }}
-                  >
-                    <View style={{ flexDirection: "row", gap: 10 }}>
-                      <Lock size={16} color={colors.warning} />
-                      <View style={{ flex: 1, gap: 8 }}>
-                        <Copy style={{ color: colors.fg }}>
-                          Private link. Cosmic couldn&apos;t read this page, so
-                          there is no brief — but your own words about it are
-                          worth more than one anyway.
-                        </Copy>
-                        <Copy role="meta">
-                          From your description; no article text was fetched.
-                        </Copy>
-                        {bookmark.cosmicBriefSummary ? (
-                          <Copy>{bookmark.cosmicBriefSummary}</Copy>
-                        ) : null}
-                        {ownsBookmark ? (
-                          <Action
-                            label={
-                              bookmark.cosmicSummary
-                                ? "Edit your summary"
-                                : "Write your own"
-                            }
-                            onPress={() => {
-                              setSummaryDraft(bookmark.cosmicSummary ?? "");
-                              setSummaryError("");
-                              setSummaryOpen(true);
-                            }}
-                          >
-                            {bookmark.cosmicSummary
-                              ? "Edit your summary"
-                              : "Write your own"}
-                          </Action>
-                        ) : null}
-                      </View>
-                    </View>
-                  </View>
-                ) : processing && !bookmark.cosmicBriefSummary ? (
-                  <View style={{ gap: 16 }}>
-                    <Notice
-                      message={
-                        content?.source === "pasted"
-                          ? "Cosmic is reading the text you pasted"
-                          : "Cosmic is reading it. You can keep browsing while the brief is prepared."
-                      }
-                    />
-                    <PendingPhases events={events} />
-                  </View>
-                ) : brief || bookmark.cosmicKeyPoints?.length ? (
-                  <View
-                    style={{
-                      padding: 20,
-                      borderWidth: 1,
-                      borderColor: colors.border,
-                      borderRadius: radius.md,
-                      backgroundColor: colors.bgPanel,
-                    }}
-                  >
-                    <View
-                      style={{
-                        flexDirection: "row",
-                        alignItems: "center",
-                        gap: 10,
-                        marginBottom: 10,
-                      }}
-                    >
-                      <Copy
-                        role="meta"
-                        style={{ fontFamily: webSansFont(600) }}
-                      >
-                        Cosmic brief
-                      </Copy>
-                      <View style={{ flex: 1 }} />
-                      {bookmark.metadata?.readingTime ? (
-                        <Copy role="meta">{`${bookmark.metadata.readingTime} min article`}</Copy>
-                      ) : null}
-                    </View>
-                    {!brief ? (
-                      <Copy>
-                        No brief is available yet. You can still open the
-                        original.
-                      </Copy>
-                    ) : null}
-                    {brief ? (
-                      <Text
-                        selectable
-                        style={[
-                          webText("briefSummary"),
-                          {
-                            color: colors.fgSecondary,
-                            marginBottom: bookmark.cosmicKeyPoints?.length
-                              ? 16
-                              : 0,
-                          },
-                        ]}
-                      >
-                        {brief}
-                      </Text>
-                    ) : null}
-                    {bookmark.cosmicKeyPoints?.length ? (
-                      <>
-                        <Copy
-                          role="meta"
-                          style={{
-                            fontFamily: webSansFont(600), color: colors.fg,
-                            marginBottom: 10,
-                          }}
-                        >
-                          Key points
-                        </Copy>
-                        <View style={{ gap: 11 }}>
-                          {bookmark.cosmicKeyPoints.map((point, index) => (
-                            <View
-                              key={index}
-                              style={{ flexDirection: "row", gap: 11 }}
-                            >
-                              <View
-                                style={{
-                                  width: 5,
-                                  height: 5,
-                                  marginTop: 9,
-                                  borderRadius: radius.pill,
-                                  backgroundColor: colors.fgTertiary,
-                                }}
-                              />
-                              <Text
-                                style={[
-                                  webText("briefKeyPoint"),
-                                  { flex: 1, color: colors.fgSecondary },
-                                ]}
-                              >
-                                {point}
-                              </Text>
-                            </View>
-                          ))}
-                        </View>
-                      </>
-                    ) : null}
-                    <View
-                      style={{
-                        marginTop: 16,
-                        paddingTop: 14,
-                        borderTopWidth: 1,
-                        borderColor: colors.border,
-                        flexDirection: "row",
-                        flexWrap: "wrap",
-                        alignItems: "center",
-                        gap: 8,
-                      }}
-                    >
-                      <View
-                        style={{
-                          flexDirection: "row",
-                          alignItems: "center",
-                          gap: 7,
-                        }}
-                      >
-                        <FaviconChip
-                          domain={siteName}
-                          uri={bookmark.metadata?.openGraph?.favicon}
-                        />
-                        <Copy
-                          role="meta"
-                          style={{
-                            color: colors.fg,
-                            fontFamily: webSansFont(500),
-                          }}
-                        >
-                          {siteName}
-                        </Copy>
-                      </View>
-                      <View
-                        style={{
-                          width: 3,
-                          height: 3,
-                          borderRadius: radius.pill,
-                          backgroundColor: colors.fgTertiary,
-                        }}
-                      />
-                      <Text
-                        accessibilityLabel={
-                          content
-                            ? content.source === "pasted"
-                              ? `Summarised from the text you pasted · ${siteName}`
-                              : `Summarised from the full article (${content.wordCount.toLocaleString("en-US")} words) · ${siteName}`
-                            : `Source: ${siteName}`
-                        }
-                        style={[webText("meta"), { color: colors.fgSecondary }]}
-                      >
-                        {content?.source === "pasted"
-                          ? "summarised from the text you pasted"
-                          : "summarised from the full article"}
-                      </Text>
-                      {ownsBookmark ? (
-                        <View style={{ marginLeft: "auto" }}>
-                          <Action
-                            label="Regenerate brief"
-                            icon={RotateCw}
-                            iconSize={14}
-                            disabled={retryBusy}
-                            onPress={retryProcessing}
-                          >
-                            Regenerate
-                          </Action>
-                        </View>
-                      ) : null}
-                    </View>
-                  </View>
-                ) : (
-                  <Copy>
-                    No brief is available yet. You can still open the original.
-                  </Copy>
-                )}
-                {bookmark.cosmicSummary ? (
-                  <View style={{ marginTop: 16, gap: 24 }}>
-                    <DetailReader body={bookmark.cosmicSummary} />
-                    {bookmark.cosmicImages?.length ? (
-                      <View style={{ gap: 16 }}>
-                        {bookmark.cosmicImages.map((image, index) => (
-                          <ReaderImage key={index} image={image} />
-                        ))}
-                      </View>
-                    ) : null}
-                    {bookmark.cosmicTags?.length ? (
-                      <View
-                        style={{
-                          flexDirection: "row",
-                          flexWrap: "wrap",
-                          gap: 6,
-                        }}
-                      >
-                        {bookmark.cosmicTags.map((tag) => (
-                          <Tag key={tag}>{tag}</Tag>
-                        ))}
-                      </View>
-                    ) : null}
-                  </View>
-                ) : processing ? (
-                  <SkeletonRows />
-                ) : null}
-              </>
-            )
-          ) : null}
+          {failedPage ? null : mode === "read" ? savedText() : mode === "original" ? (
+            <View style={{ gap: space.s4, alignItems: "flex-start" }}>
+              <Copy tone="secondary">The original page opens in the in-app browser.</Copy>
+              <Button icon={ExternalLink} onPress={handleOpenUrl}>{`Open ${siteName}`}</Button>
+              <Button variant="ghost" size="small" icon={ArrowLeft} style={{ marginLeft: -10 }} onPress={() => setMode("article")}>Back to article</Button>
+            </View>
+          ) : article()}
           {ownsBookmark && bookmark.userNote ? (
-            <View style={{ gap: 8 }}>
-              <Copy role="meta">Why you saved it</Copy>
-              <Copy>{bookmark.userNote}</Copy>
-              <Action
-                label="Edit note"
-                onPress={() => {
-                  setNoteDraft(bookmark.userNote ?? "");
-                  setNoteOpen(true);
-                }}
-              >
-                Edit note
-              </Action>
+            <View style={{ gap: space.s2, alignItems: "flex-start" }}>
+              <Copy role="section">Why you saved it</Copy>
+              <Copy tone="secondary" selectable>{bookmark.userNote}</Copy>
+              <Button size="small" variant="ghost" style={{ marginLeft: -10 }} onPress={editNote}>Edit note</Button>
             </View>
           ) : null}
         </View>
-        <View
-          style={{
-            width: "100%",
-            maxWidth: 680,
-            alignSelf: "center",
-            borderTopWidth: 1,
-            borderColor: colors.border,
-            paddingTop: 16,
-            gap: 32,
-          }}
-        >
-          <View
-            style={{
-              flexDirection: "row",
-              gap: 2,
-              marginLeft: -8,
-              alignItems: "center",
-            }}
-          >
-            <Action
-              testID="like-button"
-              label={isLiked ? "Unlike" : "Like"}
-              icon={Heart}
-              tone="like"
-              selected={isLiked}
-              disabled={isLikeLoading}
-              onPress={handleLikeToggle}
-            >
-              {likeCount}
-            </Action>
-            <Action
-              label="Comments"
-              icon={MessageCircle}
-              onPress={() =>
-                reading.scroll.current?.scrollToEnd({ animated: true })
-              }
-            >
-              {bookmark.commentCount ?? 0}
-            </Action>
-            {ownsBookmark ? (
-              <Action
-                label="Saved"
-                icon={BookmarkIcon}
-                onPress={() => setMoreOpen(true)}
-              >
-                Saved
-              </Action>
-            ) : null}
-            <Action
-              label="Share save"
-              icon={ShareIcon}
-              onPress={handleShareToggle}
-            />
+        <View style={{ ...COLUMN, gap: space.s5, borderTopWidth: 1, borderColor: colors.border, paddingTop: space.s2 }}>
+          <View style={{ flexDirection: "row", flexWrap: "wrap", marginLeft: -12 }}>
+            <IconButton testID="like-button" icon={Heart} tone="like" label={`Like, ${counted(likeCount, "like")}`} text={likeCount ? socialCount(likeCount) : undefined} selected={isLiked} disabled={isLikeLoading} onPress={() => void handleLikeToggle()} />
+            <IconButton icon={MessageCircle} label={counted(commentCount, "comment")} text={commentCount ? socialCount(commentCount) : undefined} onPress={() => reading.scroll.current?.scrollToEnd({ animated: !still })} />
+            {ownsBookmark ? <IconButton icon={BookmarkIcon} label="Saved" text="Saved" selected hint="Opens what you can do with this save" onPress={openMenu} /> : null}
+            <IconButton icon={ShareIcon} label="Share this save" onPress={share} />
           </View>
-          <DetailComments
-            key={`${user?.id ?? ""}:${bookmark.id}`}
-            id={bookmark.id}
-            accountId={user?.id}
-          />
+          <DetailComments key={`${user?.id ?? ""}:${bookmark.id}`} id={bookmark.id} accountId={user?.id} onCount={setCommentCount} />
         </View>
       </ScrollView>
-      <Toast
-        message={actionState.toast?.message}
-        undo={
-          done && actionState.toast?.message === "Marked done"
-            ? undefined
-            : actionState.toast?.undo
-        }
-        close={controller.closeToast}
-      />
-      <BookmarkActionSheets
-        key={user?.id ?? "signed-out"}
-        accountId={user?.id}
-        selection={selection}
-        controller={controller}
-        onChange={setSelection}
-        onClose={() => setSelection(undefined)}
-      />
-      <Sheet
-        title="Save actions"
-        visible={moreOpen && ownsBookmark}
-        onClose={() => setMoreOpen(false)}
-      >
-        <Button
-          title={done ? "Mark as unread" : "Mark as read"}
-          onPress={() => {
-            if (viewed) controller.done(viewed, !done);
-            setMoreOpen(false);
-          }}
-        />
-        <Button
-          title={bookmark.userNote ? "Edit note" : "Add a note"}
-          onPress={() => {
-            setMoreOpen(false);
-            setNoteDraft(bookmark.userNote ?? "");
-            setNoteOpen(true);
-          }}
-        />
-        {
-          <Button
-            title="Read saved text"
-            onPress={() => {
-              setMoreOpen(false);
-              setMode("read");
-            }}
-          />
-        }
-        <Button
-          title="Article"
-          onPress={() => {
-            setMoreOpen(false);
-            setMode("article");
-          }}
-        />
-        <Button
-          title="Original"
-          onPress={() => {
-            setMoreOpen(false);
-            setMode("original");
-          }}
-        />
-        <Button
-          title="Later"
-          onPress={() => {
-            setMoreOpen(false);
-            selectAction("later");
-          }}
-        />
-        <Button
-          title="Move to topic"
-          onPress={() => {
-            setMoreOpen(false);
-            selectAction("move");
-          }}
-        />
-        <Button
-          title="Not for me"
-          onPress={() => {
-            if (viewed)
-              controller.reject({ type: "own_save", bookmark: viewed });
-            setMoreOpen(false);
-          }}
-        />
-        <Button title="Delete" busy={deleting} onPress={deleteBookmark} />
-        <Button
-          title="Regenerate brief"
-          busy={retryBusy}
-          onPress={() => {
-            setMoreOpen(false);
-            void retryProcessing();
-          }}
-        />
-      </Sheet>
-      <Sheet
-        title="Your own summary"
-        visible={summaryOpen && ownsBookmark && !!bookmark.isPrivateLink}
-        onClose={() => {
-          if (!summaryBusy) setSummaryOpen(false);
-        }}
-      >
-        <TextInput
-          accessibilityLabel="Your summary"
-          multiline
-          editable={!summaryBusy}
-          value={summaryDraft}
-          onChangeText={setSummaryDraft}
-          style={[
-            layout.input,
-            { color: colors.fg, borderColor: colors.borderStrong },
-          ]}
-        />
-        {summaryError ? <Notice message={summaryError} error /> : null}
-        <Button
-          title="Save summary"
-          primary
-          busy={summaryBusy}
-          onPress={saveSummary}
-        />
-      </Sheet>
-      <Sheet
-        title="Why you saved it"
-        visible={noteOpen && ownsBookmark}
-        onClose={() => setNoteOpen(false)}
-      >
-        <Text style={[textStyle("bodySm"), { color: colors.fgSecondary }]}>
-          This note is private. It is never added to the public conversation.
-        </Text>
-        <TextInput
-          accessibilityLabel="Why you saved it"
-          multiline
-          value={noteDraft}
-          onChangeText={setNoteDraft}
-          style={[
-            layout.input,
-            { color: colors.fg, borderColor: colors.borderStrong },
-          ]}
-        />
-        <Text
-          style={[
-            textStyle("meta"),
-            {
-              color:
-                noteDraft.length > 500 ? colors.danger : colors.fgSecondary,
-            },
-          ]}
-        >
-          {noteDraft.length} / 500 characters
-        </Text>
-        <Button
-          title="Save note"
-          primary
-          disabled={noteDraft.length > 500}
-          onPress={() => {
-            if (viewed)
-              controller.note(viewed, noteDraft.trim() ? noteDraft : null);
+      {ownsBookmark ? <>
+        <ActionMenu title="Save actions" visible={moreOpen} anchor={more} onClose={() => setMoreOpen(false)} options={menu} />
+        <NoteSheet visible={noteOpen} anchor={more} value={noteDraft} saved={!!bookmark.userNote} onChange={setNoteDraft} onClose={() => setNoteOpen(false)}
+          onSave={(note) => {
+            if (viewed) controller.note(viewed, note);
             setNoteOpen(false);
-          }}
-        />
-        <Button
-          title="Clear note"
-          disabled={!bookmark.userNote}
-          onPress={() => {
-            if (viewed) controller.note(viewed, null);
-            setNoteOpen(false);
-          }}
-        />
-      </Sheet>
-      <Sheet
-        title="Paste the article text"
-        visible={pasteOpen && ownsBookmark && !bookmark.isPrivateLink}
-        onClose={() => {
-          ++pasteRequest.current;
-          pasteAbort.current?.abort();
-          setPasteBusy(false);
-          setPasteOpen(false);
-        }}
-      >
-        <Text style={[textStyle("bodySm"), { color: colors.fgSecondary }]}>
-          Copy the article where you can read it and paste it here. Cosmic
-          writes the brief from this text only.
-        </Text>
-        <TextInput
-          accessibilityLabel="Article text"
-          multiline
-          editable={!pasteBusy}
-          value={pasteText}
-          onChangeText={setPasteText}
-          placeholder="Paste at least a few paragraphs"
-          placeholderTextColor={colors.fgTertiary}
-          style={[
-            textStyle("body"),
-            {
-              color: colors.fg,
-              borderColor: colors.border,
-              borderWidth: StyleSheet.hairlineWidth,
-              borderRadius: radius.md,
-              padding: space.s3,
-              minHeight: space.s6 * 4,
-              textAlignVertical: "top",
-            },
-          ]}
-        />
-        <Text style={[textStyle("meta"), { color: colors.fgSecondary }]}>
-          {pasteText.length.toLocaleString("en-US")} characters · at least 200
-        </Text>
-        {pasteError ? (
-          <Notice
-            message="Change was not saved. Check your connection."
-            error
-            action="Retry"
-            onAction={submitPaste}
-          />
-        ) : null}
-        <Button
-          title="Write the brief"
-          primary
-          busy={pasteBusy}
-          disabled={pasteText.length < 200 || pasteText.length > 100000}
-          onPress={submitPaste}
-        />
-      </Sheet>
-      <Sheet
-        title="Share this save"
-        visible={isShareModalVisible}
-        onClose={() => setIsShareModalVisible(false)}
-      >
-        <Text style={[textStyle("bodySm"), { color: colors.fgSecondary }]}>
-          A public link shares the save and its brief. Your highlights stay
-          private.
-        </Text>
-        {isShared && shareUrl ? (
-          <>
-            <Text selectable style={[textStyle("meta"), { color: colors.fg }]}>
-              {shareUrl}
-            </Text>
-            <Button
-              title={isCopied ? "Copied!" : "Copy public link"}
-              primary
-              onPress={handleCopyLink}
-            />
-            <Button title="Share via…" onPress={handleNativeShare} />
-            <Button
-              title="Turn off public access"
-              busy={isShareLoading}
-              onPress={handleUnshare}
-            />
-          </>
-        ) : ownsBookmark && isShared ? (
-          <>
-            <Notice message="This save is already public. You can retrieve its link or turn off public access." />
-            <Button
-              title="Get public link"
-              primary
-              busy={isShareLoading}
-              onPress={publishBookmark}
-            />
-            <Button
-              title="Turn off public access"
-              busy={isShareLoading}
-              onPress={handleUnshare}
-            />
-          </>
-        ) : ownsBookmark ? (
-          <>
-            <Notice message="This save is currently private. Creating a public link makes it accessible to anyone with the link." />
-            <Button
-              title="Make public & create link"
-              primary
-              busy={isShareLoading}
-              onPress={publishBookmark}
-            />
-          </>
-        ) : (
-          <Button
-            title="Share original link"
-            onPress={() => {
-              void Share.share({
-                message: bookmark.sourceUrl,
-                url: bookmark.sourceUrl,
-              });
-            }}
-          />
-        )}
-      </Sheet>
+          }} />
+        <SummarySheet visible={summaryOpen && !!bookmark.isPrivateLink} value={summaryDraft} busy={summaryBusy} error={summaryError || undefined} onChange={setSummaryDraft} onClose={() => setSummaryOpen(false)} onSave={() => void saveSummary()} />
+        <PasteSheet visible={pasteOpen && !bookmark.isPrivateLink} value={pasteText} busy={pasteBusy} failed={pasteError} onChange={setPasteText} onSave={() => void submitPaste()}
+          onClose={() => {
+            cancelRecovery();
+            setPasteBusy(false);
+            setPasteOpen(false);
+          }} />
+        <ShareSheet visible={shareOpen} anchor={shareButton} isPublic={isShared} url={shareUrl || undefined} busy={shareBusy} error={shareError} onClose={() => setShareOpen(false)}
+          onPublish={() => void publishBookmark()} onUnpublish={() => void handleUnshare()} />
+        <TextSizeSheet visible={textSizeOpen} anchor={more} onClose={() => setTextSizeOpen(false)} />
+      </> : null}
+      <BookmarkActionSheets key={user?.id ?? "signed-out"} accountId={user?.id} selection={selection} controller={controller} onChange={setSelection} onClose={() => setSelection(undefined)} />
+      {toast?.undo
+        ? <Toast message={toast.message} action="Undo" onAction={toast.undo} onClose={controller.closeToast} />
+        : <Toast message={toast?.message} tone={toast?.failed ? "error" : "success"} onClose={controller.closeToast} />}
     </DetailFrame>
+  );
+}
+
+/** Long lines are hard to read on a tablet. */
+const COLUMN = { width: "100%", maxWidth: 680, alignSelf: "center" } as const;
+const counted = (count: number, one: string) => `${count} ${count === 1 ? one : `${one}s`}`;
+
+/** Where the save is kept. Each step opens that part of the Library. */
+function Crumbs({ path, onOpen }: { path: { id: string; name: string }[]; onOpen: (id?: string) => void }) {
+  const { colors } = useTheme();
+  return (
+    <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: 5 }}>
+      <Button size="small" variant="ghost" style={{ marginHorizontal: -10 }} onPress={() => onOpen()}>Library</Button>
+      {path.map((part) => (
+        <View key={part.id} style={{ flexDirection: "row", alignItems: "center", flexShrink: 1, gap: 5 }}>
+          <ChevronRight size={12} strokeWidth={ICON_STROKE} color={colors.fgTertiary} />
+          <Button size="small" variant="ghost" style={{ flexShrink: 1, marginHorizontal: -10 }} onPress={() => onOpen(part.id)}>{part.name}</Button>
+        </View>
+      ))}
+    </View>
   );
 }

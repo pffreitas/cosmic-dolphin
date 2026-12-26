@@ -10,7 +10,9 @@ export function getErrorStatus(error: unknown): number | undefined {
     return undefined;
   }
 
-  const status = (error as { status?: unknown }).status;
+  // The generated client throws the whole response; our own errors carry the number.
+  const { status, response } = error as { status?: unknown; response?: { status?: unknown } };
+  if (typeof response?.status === 'number') return response.status;
   return typeof status === 'number' ? status : undefined;
 }
 

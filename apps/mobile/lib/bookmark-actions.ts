@@ -104,6 +104,8 @@ export class BookmarkActions {
       if (this.screenReader) this.publish({ ...this.state, toast: { message, failed } });
     } }, 8000);
   }
+  /** Something else on the screen failed. It takes the place of the last message. */
+  fail = (message: string) => { this.showToast(message, undefined, true); };
   setScreenReader = (enabled: boolean) => { this.screenReader = enabled; };
   closeToast = () => {
     clearTimeout(this.timer); ++this.toastId;

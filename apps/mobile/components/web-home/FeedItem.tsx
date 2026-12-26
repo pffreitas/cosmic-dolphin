@@ -9,8 +9,9 @@ import { MobileAPI } from "@/lib/mobile-api";
 import { bookmarkRoute } from "@/lib/bookmark-route";
 import type { StoryActions } from "@/lib/bookmark-actions";
 import { useAuth } from "@/contexts/AuthContext";
+import { KeyPoints } from "@/components/KeyPoints";
 import { SwipeableCard } from "@/components/SwipeableCard";
-import { openOriginal } from "@/components/BookmarkFailure";
+import { openOriginal, ORIGINAL_NOT_OPENED } from "@/lib/open-original";
 import { Avatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
 import { Copy } from "@/components/ui/Copy";
@@ -36,13 +37,13 @@ export function SourceInitial({ label, small }: { label: string; small?: boolean
   </View>;
 }
 
-function SourceLine({ row }: { row: HomeRow }) {
+function SourceLine({ row, onOriginal }: { row: HomeRow; onOriginal: () => void }) {
   const { colors } = useTheme();
   const { focusStyle, ...focusEvents } = useControlFocus();
   const label = [textStyle("meta"), { fontFamily: sansFont(500), lineHeight: 24, color: colors.fgSecondary }];
   return <View style={{ minHeight: 24, marginBottom: -4, flexDirection: "row", alignItems: "center", gap: 8 }}>
     <SourceInitial label={row.source.label} />
-    {row.source.url ? <Pressable accessibilityRole="link" accessibilityLabel={`Open original source: ${row.source.label}`} onPress={() => openOriginal(row.source.url!)}
+    {row.source.url ? <Pressable accessibilityRole="link" accessibilityLabel={`Open original source: ${row.source.label}`} onPress={onOriginal}
       {...focusEvents} style={[{ flexShrink: 1, minWidth: TARGET, minHeight: TARGET, marginVertical: -(TARGET - 24) / 2, flexDirection: "row", alignItems: "center", gap: 3 }, focusStyle]}>
       <Text maxFontSizeMultiplier={32 / 24} style={[label, { flexShrink: 1 }]}>{row.source.label}</Text>
       <ArrowUpRight size={12} strokeWidth={ICON_STROKE} color={colors.fgTertiary} />
@@ -64,7 +65,7 @@ export function OpenerText({ row, role = "body" }: { row: HomeRow; role?: "body"
   </Copy>;
 }
 
-function Opener({ row }: { row: HomeRow }) {
+function Opener({ row, onOriginal }: { row: HomeRow; onOriginal: () => void }) {
   const { colors } = useTheme();
   const { kind } = row.text;
   const note = { backgroundColor: colors.bgSubtle, borderColor: colors.border, borderWidth: 1, borderRadius: radius.md, paddingHorizontal: 12, paddingVertical: 10 };
@@ -72,7 +73,7 @@ function Opener({ row }: { row: HomeRow }) {
     <View style={{ flex: 1 }}><Copy tone="secondary"><Copy strong>Private link.</Copy>{" Cosmic couldn't read this page. Your title is shown."}</Copy></View></View>;
   if (kind === "failed") return <View accessibilityRole="text" style={[note, { gap: 10, alignItems: "flex-start" }]}>
     <Copy tone="secondary"><Copy strong>{"Cosmic couldn't read this page."}</Copy>{" Your link is safe. Open the original, or open the bookmark to paste its text."}</Copy>
-    {row.source.url ? <Button size="small" onPress={() => openOriginal(row.source.url!)} style={{ marginBottom: 6 }}>Open original</Button> : null}
+    {row.source.url ? <Button size="small" onPress={onOriginal} style={{ marginBottom: 6 }}>Open original</Button> : null}
   </View>;
   return <OpenerText row={row} />;
 }
@@ -138,17 +139,18 @@ export function NativeFeedItem({ item, actions = {}, offline = false, onError, o
     catch { if (alive.current) onError("Couldn't save this link. Try again."); }
     finally { if (alive.current) setSaving(false); }
   };
+  const original = () => { if (row.source.url) void openOriginal(row.source.url).then(opened => { if (!opened && alive.current) onError(ORIGINAL_NOT_OPENED); }); };
   const canOpen = row.opens !== "unavailable";
   const open = () => { if (canOpen) { onOpen?.(); router.push(fixture?.reader?.(item) ?? bookmarkRoute(item)); } };
-  const original = row.text.kind === "cosmic" || row.text.kind === "publisher" ? row.text.preview : undefined;
-  const expandable = !!original && (!!row.opener || original.more);
+  const source = row.text.kind === "cosmic" || row.text.kind === "publisher" ? row.text.preview : undefined;
+  const expandable = !!source && (!!row.opener || source.more);
   const opened = expandable && expanded;
   const toggleName = opened ? "Less" : row.text.kind === "publisher" ? "Description" : "Brief";
   const unread = row.text.kind === "failed" || row.text.kind === "private";
   const own = row.own;
   return <SwipeableCard id={bookmark.id} done={own ? actions.done : undefined} tonight={own ? actions.tonight : undefined}>
     <View testID={`feed-card-${bookmark.id}`} style={{ marginHorizontal: -12, paddingHorizontal: 12, paddingTop: 20, paddingBottom: 8, gap: 8, borderBottomWidth: 1, borderColor: colors.border }}>
-      <SourceLine row={row} />
+      <SourceLine row={row} onOriginal={original} />
       <View style={{ gap: 8 }}>
         <Pressable ref={openRef} {...focusEvents} onPress={canOpen ? open : undefined} disabled={!canOpen} onLongPress={openMenu} accessibilityRole={canOpen ? "button" : "header"} accessibilityLabel={canOpen ? `Open ${row.title}` : row.title}
           accessibilityActions={own ? [{ name: "done", label: "Mark done" }, { name: "later", label: "Later" }, { name: "more", label: "More actions" }] : [{ name: "more", label: "More actions" }]}
@@ -156,11 +158,11 @@ export function NativeFeedItem({ item, actions = {}, offline = false, onError, o
           style={[{ minHeight: TARGET, justifyContent: "center" }, focusStyle]}>
           <Copy role="lead">{row.title}</Copy>
         </Pressable>
-        {opened ? null : <Opener row={row} />}
+        {opened ? null : <Opener row={row} onOriginal={original} />}
       </View>
       {row.actor ? <Attribution actor={row.actor} /> : null}
       {hero.uri ? <Hero uri={hero.uri} onFail={hero.fail} /> : null}
-      {opened ? <OriginalText label={row.text.kind === "publisher" ? PUBLISHER_LABEL : "Cosmic Brief"} full={original!.full} /> : null}
+      {opened ? <OriginalText label={row.text.kind === "publisher" ? PUBLISHER_LABEL : "Cosmic Brief"} full={source!.full} /> : null}
       <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: 8, rowGap: 6, marginHorizontal: -10 }}>
         {expandable ? <Button size="small" variant="ghost" about={row.title} expanded={opened} onPress={() => onToggle?.()}>{toggleName}</Button> : null}
         <View style={{ flexDirection: "row", alignItems: "flex-end", flexGrow: 1, flexShrink: 1, minWidth: 0 }}>
@@ -187,8 +189,7 @@ function NativeDigest({ item, heart, onLike, onOpen, offline, onMore, openRef }:
       <Copy role="title2">{digest.title}</Copy>
     </Pressable>
     <Copy role="brief" tone="secondary">{digest.summary}</Copy>
-    <View style={{ marginTop: 12, gap: 11 }}>{digest.keyPoints.map((point, i) => <View key={i} style={{ flexDirection: "row", gap: 11 }}><View style={{ width: 5, height: 5, borderRadius: radius.pill, backgroundColor: colors.fgTertiary, marginTop: 9 }} />
-      <View style={{ flex: 1 }}><Copy role="brief" tone="secondary">{point.term ? <Copy role="brief" strong>{`${point.term} `}</Copy> : null}{point.text}</Copy></View></View>)}</View>
+    <View style={{ marginTop: 12 }}><KeyPoints points={digest.keyPoints} /></View>
     <View style={{ borderTopWidth: 1, borderColor: colors.border, marginTop: 16, paddingTop: 14, gap: 8 }}>
       <View accessibilityLabel="Digest sources" style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: 12 }}><Copy role="meta" tone="secondary">Built from</Copy>
         {digest.sources.map(source => <DigestSource key={source.bookmarkId} source={source} />)}

@@ -1,8 +1,8 @@
 # One component set for the mobile app
 
-> Context: **active** — Plan in progress. Steps 1 to 8 are done, with some checks still owed. Steps 9 to 11 are open.
+> Context: **active** — Plan in progress. Steps 1 to 9 are done, with some checks still owed. Steps 10 and 11 are open.
 
-**State on 2026-12-25.** The parts, the parts screen, the list and its check exist. Home, Search, Save, Settings, Topics, Library, Profile and the Topic page use the parts. [Checks still owed](#checks-still-owed) lists what nobody has looked at yet.
+**State on 2026-12-26.** The parts, the parts screen, the list and its check exist. Every screen after sign-in uses the parts. [Checks still owed](#checks-still-owed) lists what nobody has looked at yet.
 
 The accent and design guide change is merged with these parts: `ui/Button.tsx` fills with `colors.accentFill`, and the guide's [mobile page](../../design-system/guide/native.html) describes this set.
 
@@ -110,7 +110,7 @@ The release build's Xcode version was not checked. It decides whether the store 
 
 Each step ships alone and moves whole screens. When two screens share a component, the first step adds the new version beside the old one, and the last user's step deletes the old one. No view mixes sets on the way.
 
-Steps 1 to 8 are done. Start next at step 9. To see a screen without an account, run `bun run sample:mobile`. It serves made-up saves, and can also show an empty account, a slow connection or a failure.
+Steps 1 to 9 are done. Start next at step 10. To see a screen without an account, run `bun run sample:mobile`. It serves made-up saves, and can also show an empty account, a slow connection or a failure.
 
 | Step | Moves | Watch for | Tests today | Add first |
 |---|---|---|---|---|
@@ -132,7 +132,7 @@ Every step is checked on iPhone and Android, light and dark, default and largest
 
 ### Checks still owed
 
-Every finished screen was checked on an iPhone 17 Pro simulator with iOS 26.5 and made-up data. Home, Search, Save, Settings, Topics and Library were seen in light and dark, and at the largest text size. The row that offers a copied link was seen only in tests: the simulator's clipboard holds text, not a link. The items below have no owner yet. Do the first two soon, because later steps repeat any fault in a part.
+Every finished screen was checked on an iPhone 17 Pro simulator with iOS 26.5 and made-up data. Home, Search, Save, Settings, Topics, Library and the saved page were seen in light and dark, and at the largest text size. The row that offers a copied link was seen only in tests: the simulator's clipboard holds text, not a link. The items below have no owner yet. Do the first two soon, because later steps repeat any fault in a part.
 
 | Not checked | What could be wrong | Done when |
 |---|---|---|
@@ -156,7 +156,7 @@ Every finished screen was checked on an iPhone 17 Pro simulator with iOS 26.5 an
 - Drawer: rows are taller, so no two share a tap; the account opens in a sheet, with one control for the theme.
 - Topics: Inbox and Archive have their own icons; the name field has a label and shows its own error.
 - Settings: one control for each choice; restoring topics says how many and confirms.
-- Saved page: Delete asks first, if you agree.
+- Saved page: Delete asks first. Share, Text size, the note and your highlights open in system sheets. A share that fails says so in the sheet. A save that is gone, that you may not see, or that could not load each has its own message. List marks sit beside their words. The article follows the text size chosen in Settings.
 - Failures appear beside what failed instead of in an alert.
 
 ## 5. Keeping it that way
@@ -171,7 +171,7 @@ Every finished screen was checked on an iPhone 17 Pro simulator with iOS 26.5 an
 
 | Question | Recommendation | If not |
 |---|---|---|
-| Should Delete ask first? | Yes: "Delete this save?", with the web's words | It stays instant and permanent |
+| Should Delete ask first? | Yes: "Delete this save?", with the web's words. Built this way in step 9, still yours to change | It goes back to instant and permanent |
 | Hide the Apple and Facebook buttons until they work? | Yes. Show Google and email only | They stay, and look broken |
 
 Until you decide, steps 9 and 10 follow the recommendations.

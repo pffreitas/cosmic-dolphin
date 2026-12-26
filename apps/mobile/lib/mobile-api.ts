@@ -62,8 +62,9 @@ export const MobileAPI = {
     const result = await new BookmarksApi(
       await configuration(userId),
     ).bookmarksFindById({ id }, { signal });
+    // Someone else's save opens through its public link, never through its id.
     if (result.userId !== userId)
-      throw { response: new Response(null, { status: 401 }) };
+      throw { response: new Response(null, { status: 403 }) };
     // The generated model normalizes wire metadata (site_name/article_author).
     // The route caches only after its request/owner epoch is still current.
     return nativeBookmark(result);

@@ -10,7 +10,7 @@ export function Avatar({ name, uri, size = 28 }: { name: string; uri?: string; s
   const [failed, setFailed] = useState(false);
   useEffect(() => setFailed(false), [uri]);
   const slot = identitySlot(name) as 1 | 2 | 3 | 4 | 5;
-  const initials = name.trim().split(/\s+/).slice(0, 2).map(word => Array.from(word)[0] ?? "").join("").toUpperCase();
+  const initials = name.trim().replace(/^@/, "").split(/\s+/).slice(0, 2).map(word => Array.from(word)[0] ?? "").join("").toUpperCase();
   return <View accessible={false} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden
     style={{ width: size, height: size, borderRadius: radius.pill, overflow: "hidden", alignItems: "center", justifyContent: "center", backgroundColor: colors[`id${slot}Bg`] }}>
     {uri && !failed ? <Image source={{ uri }} onError={() => setFailed(true)} style={{ width: size, height: size }} />

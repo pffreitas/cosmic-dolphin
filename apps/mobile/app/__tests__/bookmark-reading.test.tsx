@@ -1,12 +1,15 @@
 import React from "react";
 import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
-import { AccessibilityInfo, StyleSheet, Text as MockText } from "react-native";
+import { AccessibilityInfo, Alert, Share, StyleSheet, Text as MockText } from "react-native";
 import { PreferencesProvider } from "@/contexts/PreferencesContext";
 import BookmarkDetailScreen from "../bookmark/[id]";
 import ReaderScreen from "../reader/[id]";
 import { homeRemovals } from "@/lib/home-removals";
 import { MobileAPI } from "@/lib/mobile-api";
 import { openBrowserAsync } from "expo-web-browser";
+import { systemMenu } from "../../test/system-menu";
+
+let menu: ReturnType<typeof systemMenu>;
 
 const mockParams: { id: string; mode?: string; slug?: string } = {
   id: "article",
@@ -88,12 +91,19 @@ const content = {
   source: "extracted",
   updatedAt: new Date(),
 };
+/** Presses a button in the system's question. */
+async function answer(label: string) {
+  const [, , buttons] = (Alert.alert as jest.Mock).mock.lastCall!;
+  await act(async () => { buttons.find((button: { text: string }) => button.text === label).onPress(); });
+}
 async function more(view: ReturnType<typeof render>, label: string) {
   fireEvent.press(await view.findByRole("button", { name: "More actions" }));
-  fireEvent.press(view.getByText(label));
+  await act(async () => { menu.choose(label); });
 }
 beforeEach(() => {
   jest.clearAllMocks();
+  menu = systemMenu();
+  jest.spyOn(Alert, "alert").mockImplementation(() => {});
   delete mockParams.mode;
   delete mockParams.slug;
   mockParams.id = "article";
@@ -121,15 +131,15 @@ it("offers the article and saved full text without passing the brief off as arti
   expect(view.queryByText("Brief only sentinel")).toBeNull();
   expect(view.getByText("Article heading").props.selectable).toBe(true);
 });
-it("opens the actual saved URL in the in-app browser from Original", async () => {
+it("opens the actual saved URL in the in-app browser, and says so when it cannot", async () => {
   const view = render(<BookmarkDetailScreen />);
-  await view.findByText("Brief only sentinel");
-  await more(view, "Original");
-  fireEvent.press(view.getByText("Open source.example"));
+  fireEvent.press(await view.findByRole("button", { name: "Open original" }));
   await waitFor(() =>
     expect(openBrowserAsync).toHaveBeenCalledWith(article.sourceUrl),
   );
-  expect(view.queryByText("Genuine stored article text.")).toBeNull();
+  (openBrowserAsync as jest.Mock).mockRejectedValueOnce(new Error("no browser"));
+  fireEvent.press(view.getByRole("button", { name: "Open original" }));
+  expect(await view.findByText("The original page couldn't open.")).toBeTruthy();
 });
 it("opens a Read deep link directly in the genuine article view", async () => {
   mockParams.mode = "read";
@@ -296,10 +306,10 @@ it.each(["extracted", "pasted"])(
     (MobileAPI.content as jest.Mock).mockResolvedValue({ ...content, source });
     const view = render(<BookmarkDetailScreen />);
     expect(
-      await view.findByLabelText(
+      await view.findByText(
         source === "pasted"
-          ? "Summarised from the text you pasted · source.example"
-          : "Summarised from the full article (6 words) · source.example",
+          ? "summarised from the text you pasted"
+          : "summarised from the full article",
       ),
     ).toBeTruthy();
   },
@@ -338,7 +348,7 @@ it("adds an owner-only private note optimistically through the existing owner PA
   const view = render(<BookmarkDetailScreen />);
   await more(view, "Add a note");
   fireEvent.changeText(
-    view.getByLabelText("Why you saved it"),
+    view.getByLabelText("Your note"),
     "Private reason for saving",
   );
   fireEvent.press(view.getByText("Save note"));
@@ -352,7 +362,7 @@ it("adds an owner-only private note optimistically through the existing owner PA
     ),
   );
   await act(async () => accept({}));
-  expect(view.queryByLabelText("Why you saved it")).toBeNull();
+  expect(view.queryByLabelText("Your note")).toBeNull();
 });
 it("edits a saved note and explicitly clears it with null", async () => {
   (MobileAPI.bookmark as jest.Mock).mockResolvedValue({
@@ -362,11 +372,11 @@ it("edits a saved note and explicitly clears it with null", async () => {
   (MobileAPI.update as jest.Mock).mockResolvedValue({});
   const view = render(<BookmarkDetailScreen />);
   fireEvent.press(await view.findByText("Edit note"));
-  expect(view.getByLabelText("Why you saved it").props.value).toBe(
+  expect(view.getByLabelText("Your note").props.value).toBe(
     "Original private note",
   );
   fireEvent.changeText(
-    view.getByLabelText("Why you saved it"),
+    view.getByLabelText("Your note"),
     "Edited private note",
   );
   fireEvent.press(view.getByText("Save note"));
@@ -381,7 +391,7 @@ it("edits a saved note and explicitly clears it with null", async () => {
   fireEvent.press(view.getByText("Edit note"));
   fireEvent.press(view.getByText("Clear note"));
   fireEvent.press(await view.findByRole("button", { name: "More actions" }));
-  expect(view.getByText("Add a note")).toBeTruthy();
+  expect(menu.options).toContain("Add a note");
   await waitFor(() =>
     expect(MobileAPI.update).toHaveBeenLastCalledWith(
       "article",
@@ -396,14 +406,14 @@ it("accepts 500 note characters and refuses 501 without truncating the draft", a
   const view = render(<BookmarkDetailScreen />);
   await more(view, "Add a note");
   fireEvent.changeText(
-    view.getByLabelText("Why you saved it"),
+    view.getByLabelText("Your note"),
     "n".repeat(501),
   );
   fireEvent.press(view.getByText("Save note"));
   expect(MobileAPI.update).not.toHaveBeenCalled();
-  expect(view.getByLabelText("Why you saved it").props.value).toHaveLength(501);
+  expect(view.getByLabelText("Your note").props.value).toHaveLength(501);
   fireEvent.changeText(
-    view.getByLabelText("Why you saved it"),
+    view.getByLabelText("Your note"),
     "n".repeat(500),
   );
   fireEvent.press(view.getByText("Save note"));
@@ -441,7 +451,7 @@ it("discards an open private note draft when the signed-in account changes", asy
   });
   const view = render(<BookmarkDetailScreen />);
   fireEvent.press(await view.findByText("Edit note"));
-  expect(view.getByLabelText("Why you saved it").props.value).toBe(
+  expect(view.getByLabelText("Your note").props.value).toBe(
     "PRIVATE_PRIOR_ACCOUNT_DRAFT",
   );
   mockUserId = "next-owner";
@@ -454,7 +464,7 @@ it("discards an open private note draft when the signed-in account changes", asy
   });
   view.rerender(<BookmarkDetailScreen />);
   await view.findByText("Next account's save");
-  expect(view.queryByLabelText("Why you saved it")).toBeNull();
+  expect(view.queryByLabelText("Your note")).toBeNull();
   expect(view.queryByDisplayValue("PRIVATE_PRIOR_ACCOUNT_DRAFT")).toBeNull();
   expect(MobileAPI.update).not.toHaveBeenCalled();
 });
@@ -464,7 +474,7 @@ it("opens Move from More actions and reuses the reversible topic mutation", asyn
   ]);
   (MobileAPI.refile as jest.Mock).mockResolvedValue({});
   const view = render(<BookmarkDetailScreen />);
-  await more(view, "Move to topic");
+  await more(view, "Move to topic…");
   fireEvent.press(await view.findByText("Science"));
   expect(
     await view.findByText("Moved to Science. Cosmic won't move it again."),
@@ -490,14 +500,13 @@ it("opens Move from More actions and reuses the reversible topic mutation", asyn
 it("opens the existing owner menu and its Move sheet from the reader", async () => {
   (MobileAPI.collections as jest.Mock).mockResolvedValue([]);
   const view = render(<BookmarkDetailScreen />);
-  fireEvent.press(await view.findByLabelText("More actions"));
-  fireEvent.press(view.getByText("Move to topic"));
+  await more(view, "Move to topic…");
   expect(await view.findByText("Inbox")).toBeTruthy();
 });
 it("offers Later from More actions and reuses the four reversible time options", async () => {
   (MobileAPI.update as jest.Mock).mockResolvedValue({});
   const view = render(<BookmarkDetailScreen />);
-  await more(view, "Later");
+  await more(view, "Later…");
   for (const option of [
     "Tonight",
     "Tomorrow morning",
@@ -532,7 +541,7 @@ it("offers the Inbox in Move while topics load, and alone when there are none", 
     }),
   );
   const view = render(<BookmarkDetailScreen />);
-  await more(view, "Move to topic");
+  await more(view, "Move to topic…");
   expect(await view.findByLabelText("Loading")).toBeTruthy();
   expect(view.getByText("Inbox")).toBeTruthy();
   await act(async () => finish([]));
@@ -544,7 +553,7 @@ it("retains a failed or offline Move list with Try again and a usable Inbox opti
     .mockRejectedValueOnce(new Error("offline"))
     .mockResolvedValueOnce([{ id: "science", name: "Science" }]);
   const view = render(<BookmarkDetailScreen />);
-  await more(view, "Move to topic");
+  await more(view, "Move to topic…");
   expect(await view.findByText("Topics could not be loaded.")).toBeTruthy();
   expect(view.getByText("Inbox")).toBeTruthy();
   fireEvent.press(view.getByText("Try again"));
@@ -578,10 +587,11 @@ it("retains generic load/retry and completed no-brief states without metadata gu
       ...article,
       cosmicBriefSummary: null,
       cosmicSummary: null,
+      cosmicKeyPoints: [],
       metadata: { openGraph: { description: "GUESS_SENTINEL" } },
     });
   const view = render(<BookmarkDetailScreen />);
-  await view.findByText("Something went wrong");
+  await view.findByText("This save couldn't load");
   fireEvent.press(view.getByText("Try again"));
   expect(
     await view.findByText(
@@ -616,7 +626,7 @@ it("applies the existing device reading appearance to uncapped selectable articl
   );
   const text = await view.findByText("Genuine stored article text.");
   const before = StyleSheet.flatten(text.props.style).fontSize;
-  fireEvent.press(view.getByLabelText("Reading appearance"));
+  fireEvent.press(view.getByLabelText("Text size"));
   fireEvent.press(view.getByText("Larger"));
   expect(
     StyleSheet.flatten(
@@ -687,7 +697,7 @@ it("rolls back a failed optimistic note edit with the required connection toast"
   );
   const view = render(<BookmarkDetailScreen />);
   fireEvent.press(await view.findByText("Edit note"));
-  fireEvent.changeText(view.getByLabelText("Why you saved it"), "Changed note");
+  fireEvent.changeText(view.getByLabelText("Your note"), "Changed note");
   fireEvent.press(view.getByText("Save note"));
   await view.findByText("Changed note");
   await act(async () => reject(new Error("offline")));
@@ -707,7 +717,7 @@ it("rolls back a failed optimistic Move with the required connection toast", asy
     }),
   );
   const view = render(<BookmarkDetailScreen />);
-  await more(view, "Move to topic");
+  await more(view, "Move to topic…");
   fireEvent.press(await view.findByText("Science"));
   await view.findByRole("button", { name: "Science" });
   await act(async () => reject(new Error("offline")));
@@ -725,7 +735,7 @@ it("retains Move Undo when the bookmark is already done", async () => {
   (MobileAPI.collections as jest.Mock).mockResolvedValue([]);
   (MobileAPI.refile as jest.Mock).mockResolvedValue({});
   const view = render(<BookmarkDetailScreen />);
-  await more(view, "Move to topic");
+  await more(view, "Move to topic…");
   fireEvent.press(await view.findByText("Inbox"));
   await view.findByText("Moved to Inbox. Cosmic won't move it again.");
   fireEvent.press(view.getByText("Undo"));
@@ -899,7 +909,7 @@ it("never substitutes private cached owner content when a public slug fails", as
     userNote: "PRIVATE CACHED NOTE",
   });
   const view = render(<BookmarkDetailScreen />);
-  expect(await view.findByText("Public link not found")).toBeTruthy();
+  expect(await view.findByText("This save couldn't load")).toBeTruthy();
   expect(MobileAPI.bookmark).not.toHaveBeenCalled();
   expect(cache.getCachedBookmark).not.toHaveBeenCalled();
   expect(cache.cacheBookmarksInBackground).not.toHaveBeenCalled();
@@ -949,10 +959,10 @@ it("fences an active inline comment and its late completion across accounts", as
   const view = render(<BookmarkDetailScreen />);
   await view.findByText(article.title);
   fireEvent.changeText(
-    view.getByLabelText("Add a public comment"),
+    view.getByLabelText("Your comment"),
     "Owner A's unsent comment",
   );
-  fireEvent.press(view.getByRole("button", { name: "Comment" }));
+  fireEvent.press(view.getByRole("button", { name: "Post comment" }));
   await waitFor(() =>
     expect(MobileAPI.comment).toHaveBeenCalledWith(
       "article",
@@ -976,7 +986,9 @@ it("offers Delete through the generated owner contract and does not navigate aft
     }),
   );
   const view = render(<BookmarkDetailScreen />);
-  await more(view, "Delete");
+  await more(view, "Delete…");
+  expect(MobileAPI.remove).not.toHaveBeenCalled();
+  await answer("Delete");
   await waitFor(() =>
     expect(MobileAPI.remove).toHaveBeenCalledWith(
       "article",
@@ -998,7 +1010,9 @@ it("takes a deleted save off Home, even when the reader has already left", async
     }),
   );
   const view = render(<BookmarkDetailScreen />);
-  await more(view, "Delete");
+  await more(view, "Delete…");
+  expect(MobileAPI.remove).not.toHaveBeenCalled();
+  await answer("Delete");
   await waitFor(() => expect(MobileAPI.remove).toHaveBeenCalled());
   expect(homeRemovals.of("owner").size).toBe(0);
   view.unmount();
@@ -1033,4 +1047,110 @@ it("tracks the default continuous article without opening a separate reading mod
       "owner",
     ),
   );
+});
+
+it("asks before it deletes, and keeps the save when the answer is no", async () => {
+  const view = render(<BookmarkDetailScreen />);
+  await more(view, "Delete…");
+  expect((Alert.alert as jest.Mock).mock.lastCall![0]).toBe("Delete this save?");
+  await answer("Cancel");
+  expect(MobileAPI.remove).not.toHaveBeenCalled();
+  expect(view.getByText(article.title)).toBeTruthy();
+  (MobileAPI.remove as jest.Mock).mockRejectedValueOnce(new Error("offline"));
+  await more(view, "Delete…");
+  await answer("Delete");
+  expect(await view.findByText("Couldn't delete this save. Check your connection and try again.")).toBeTruthy();
+  expect(mockRouter.replace).not.toHaveBeenCalled();
+});
+it("does not delete when the account changes before the answer", async () => {
+  const view = render(<BookmarkDetailScreen />);
+  await more(view, "Delete…");
+  mockUserId = "another-owner";
+  view.rerender(<BookmarkDetailScreen />);
+  await answer("Delete");
+  expect(MobileAPI.remove).not.toHaveBeenCalled();
+});
+it("offers one short menu, without what the page already shows", async () => {
+  const view = render(<BookmarkDetailScreen />);
+  fireEvent.press(await view.findByRole("button", { name: "More actions" }));
+  expect(menu.options).toEqual(["Add a note", "Later…", "Move to topic…", "Read saved text", "Text size…", "Not for me", "Delete…"]);
+});
+it("forgets a save that is gone from the server instead of showing the copy on the phone", async () => {
+  const cache = require("@/lib/bookmark-cache");
+  cache.getCachedBookmark.mockResolvedValue(article);
+  (MobileAPI.bookmark as jest.Mock).mockRejectedValue({ response: { status: 404 } });
+  const view = render(<BookmarkDetailScreen />);
+  expect(await view.findByText("This save isn't here")).toBeTruthy();
+  expect(cache.removeCachedBookmark).toHaveBeenCalledWith("owner", "article");
+  expect(view.queryByText(article.title)).toBeNull();
+});
+it("does not ask for sign-in when the save belongs to someone else", async () => {
+  (MobileAPI.bookmark as jest.Mock).mockRejectedValue({ response: { status: 403 } });
+  const view = render(<BookmarkDetailScreen />);
+  expect(await view.findByText("This save isn't here")).toBeTruthy();
+});
+it("asks for sign-in when the server refuses the account, and hides the copy on the phone", async () => {
+  const cache = require("@/lib/bookmark-cache");
+  cache.getCachedBookmark.mockResolvedValue(article);
+  (MobileAPI.bookmark as jest.Mock).mockRejectedValue({ response: { status: 401 } });
+  const view = render(<BookmarkDetailScreen />);
+  expect(await view.findByText("Sign in to read this save")).toBeTruthy();
+  expect(view.queryByText(article.title)).toBeNull();
+});
+it("turns a public link off and on, and keeps a failure inside the sheet", async () => {
+  const { BookmarksAPI } = require("@/lib/api");
+  BookmarksAPI.share = jest.fn().mockRejectedValueOnce(new Error("offline")).mockResolvedValue({ isPublic: true, shareUrl: "https://cosmic.example/s/article" });
+  BookmarksAPI.unshare = jest.fn().mockResolvedValue({ isPublic: false });
+  const view = render(<BookmarkDetailScreen />);
+  fireEvent.press(await view.findByRole("button", { name: "Share" }));
+  fireEvent.press(view.getByText("Make public and get link"));
+  expect(await view.findByText("Couldn't get a public link. Check your connection and try again.")).toBeTruthy();
+  fireEvent.press(view.getByText("Make public and get link"));
+  expect(await view.findByText("https://cosmic.example/s/article")).toBeTruthy();
+  expect(view.queryByText(/Couldn't get a public link/)).toBeNull();
+  fireEvent.press(view.getByText("Turn off public access"));
+  expect(await view.findByText("Make public and get link")).toBeTruthy();
+  expect(view.queryByText("https://cosmic.example/s/article")).toBeNull();
+});
+it("shares the original address of someone else's save at once, with no sheet about access", async () => {
+  const system = jest.spyOn(Share, "share").mockResolvedValue({ action: "sharedAction" });
+  (MobileAPI.bookmark as jest.Mock).mockResolvedValue({ ...article, userId: "another-owner", isPublic: true });
+  const view = render(<BookmarkDetailScreen />);
+  fireEvent.press(await view.findByRole("button", { name: "Share this save" }));
+  expect(system).toHaveBeenCalledWith({ message: article.sourceUrl, url: article.sourceUrl });
+  expect(view.queryByText("Turn off public access")).toBeNull();
+  expect(view.queryByRole("button", { name: "More actions" })).toBeNull();
+});
+it("keeps a highlight that is in the text, refuses one that is not, and asks before removing one", async () => {
+  mockParams.mode = "read";
+  (MobileAPI.highlight as jest.Mock).mockRejectedValueOnce(new Error("offline")).mockResolvedValue({ id: "h", quote: "stored article" });
+  (MobileAPI.removeHighlight as jest.Mock).mockResolvedValue({});
+  const view = render(<BookmarkDetailScreen />);
+  await view.findByText("Genuine stored article text.");
+  fireEvent.press(view.getByLabelText("Your highlights"));
+  fireEvent.press(await view.findByText("Highlight a passage"));
+  fireEvent.changeText(view.getByLabelText("Passage"), "words from somewhere else");
+  fireEvent.press(view.getByText("Save highlight"));
+  expect(view.getByText("These words aren't in the saved text. Copy them from the article.")).toBeTruthy();
+  expect(MobileAPI.highlight).not.toHaveBeenCalled();
+  fireEvent.changeText(view.getByLabelText("Passage"), "stored article");
+  fireEvent.press(view.getByText("Save highlight"));
+  expect(await view.findByText("Couldn't save that highlight. Try again.")).toBeTruthy();
+  fireEvent.press(view.getByText("Save highlight"));
+  expect(await view.findByText("stored article")).toBeTruthy();
+  fireEvent.press(view.getByRole("button", { name: /^Remove/ }));
+  await answer("Cancel");
+  expect(MobileAPI.removeHighlight).not.toHaveBeenCalled();
+  fireEvent.press(view.getByRole("button", { name: /^Remove/ }));
+  await answer("Remove");
+  await waitFor(() => expect(view.queryByText("stored article")).toBeNull());
+});
+it("counts a new comment beside the comment icon", async () => {
+  (MobileAPI.comments as jest.Mock).mockResolvedValueOnce({ comments: [] }).mockResolvedValue({ comments: [{ id: "c", body: "Worth it", createdAt: new Date(), author: { name: "Reader" } }] });
+  (MobileAPI.comment as jest.Mock).mockResolvedValue({});
+  const view = render(<BookmarkDetailScreen />);
+  expect(await view.findByRole("button", { name: "0 comments" })).toBeTruthy();
+  fireEvent.changeText(view.getByLabelText("Your comment"), "Worth it");
+  fireEvent.press(view.getByRole("button", { name: "Post comment" }));
+  expect(await view.findByRole("button", { name: "1 comment" })).toBeTruthy();
 });
