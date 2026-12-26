@@ -138,16 +138,16 @@ describe("a picture-first card", () => {
     return cards();
   };
 
-  it("uses the server's image, and the source's initial panel without one or when it fails", () => {
+  it("uses the server's image, and the source's cover without one or when it fails", () => {
     const [withImage, without] = show(saved("one", {}, { image: HERO }), saved("two"));
     expect(withImage.querySelector("img")!.getAttribute("src")).toBe(HERO);
-    expect(withImage.querySelector("[data-hero-fallback]")).toBeNull();
+    expect(withImage.querySelector("[data-source-cover]")).toBeNull();
     expect(without.querySelector("img")).toBeNull();
-    expect(without.querySelector("[data-hero-fallback]")!.textContent).toContain("two.example");
-    expect(without.querySelector("[data-hero-fallback]")!.textContent).toMatch(/^T/);
+    expect(without.querySelector("[data-source-cover]")!.textContent).toContain("two.example");
+    expect(without.querySelector("[data-source-cover]")!.textContent).toMatch(/^T/);
     act(() => void fireEvent.error(withImage.querySelector("img")!));
     expect(withImage.querySelector("img")).toBeNull();
-    expect(withImage.querySelector("[data-hero-fallback]")).toBeTruthy();
+    expect(withImage.querySelector("[data-source-cover]")).toBeTruthy();
   });
 
   it("marks a recent unread save New, and a read one Read", () => {
@@ -177,7 +177,7 @@ describe("a picture-first card", () => {
     );
     for (const card of [failed, hidden]) {
       expect(card.querySelector("img")).toBeNull();
-      expect(card.querySelector("[data-hero-fallback]")).toBeTruthy();
+      expect(card.querySelector("[data-source-cover]")).toBeTruthy();
       expect(card.textContent).not.toMatch(/New|Read|min read/);
     }
     expect(failed.textContent).toContain("Title failed");

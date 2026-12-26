@@ -67,7 +67,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { EmptyState } from "@/components/ui/empty-state";
-import { FaviconChip } from "@/components/ui/favicon-chip";
+import { SourceCover } from "@/components/ui/source-cover";
+import { SourceMark } from "@/components/ui/source-mark";
 import { Input } from "@/components/ui/input";
 import { Kbd } from "@/components/ui/kbd";
 import { Label } from "@/components/ui/label";
@@ -99,6 +100,7 @@ export interface Specimen {
 
 const noop = () => undefined;
 const PHOTO = "/reading/earthrise-1968.webp";
+const ICON = "/icon.svg";
 
 function Case({ label, children, className }: { label: string; children: React.ReactNode; className?: string }) {
   return (
@@ -366,7 +368,7 @@ export const SPECIMENS: Specimen[] = [
   },
   {
     name: "identity",
-    title: "Avatar and FaviconChip",
+    title: "Avatar and SourceMark",
     render: () => (
       <Stack>
         <Case label="Avatar: inline 22, default 26, lg 36" className={ROW}>
@@ -374,10 +376,10 @@ export const SPECIMENS: Specimen[] = [
           <Avatar><AvatarFallback name="Tom" /></Avatar>
           <Avatar size="lg"><AvatarFallback name="Ines Laurent" /></Avatar>
         </Case>
-        <Case label="FaviconChip, always beside its domain" className={ROW}>
-          {["every.to", "arxiv.org", "youtube.com", "linear.app"].map((domain) => (
-            <span key={domain} className="flex items-center gap-1.5 font-sans text-[12.5px] leading-[1.4] text-fg-secondary">
-              <FaviconChip domain={domain} />{domain}
+        <Case label="SourceMark, 16 and 22: an icon or a letter, always beside its domain" className={ROW}>
+          {[{ domain: "cosmic-dolphin.com", src: ICON }, { domain: "every.to" }, { domain: "arxiv.org" }, { domain: "youtube.com" }, { domain: "linear.app" }].map(({ domain, src }) => (
+            <span key={domain} className="type-meta flex items-center gap-1.5 text-fg-secondary">
+              <SourceMark domain={domain} src={src} /><SourceMark domain={domain} src={src} size={22} />{domain}
             </span>
           ))}
         </Case>
@@ -706,11 +708,17 @@ export const SPECIMENS: Specimen[] = [
     name: "thumbnail",
     title: "Thumbnail",
     render: () => (
-      <div className={ROW}>
-        <Thumbnail src={PHOTO} className="h-16 w-24 rounded-sm" />
-        <Thumbnail src={PHOTO} badge="42:18" className="h-[88px] w-[132px] rounded-md" />
-        <Thumbnail className="h-16 w-24 rounded-sm" />
-      </div>
+      <Stack>
+        <Case label="With a picture, with a length, without a picture" className={ROW}>
+          <Thumbnail src={PHOTO} domain="every.to" className="h-16 w-24 rounded-sm" />
+          <Thumbnail src={PHOTO} domain="youtube.com" badge="42:18" className="h-[88px] w-[132px] rounded-md" />
+          <Thumbnail domain="every.to" className="h-16 w-24 rounded-sm" />
+        </Case>
+        <Case label="SourceCover: a tile with its source's name, and an unknown source" className={ROW}>
+          <span className="block aspect-video w-56 overflow-hidden rounded-md"><SourceCover domain="quantamagazine.org" name="Quanta Magazine" /></span>
+          <span className="block size-24 overflow-hidden rounded-md border border-line"><SourceCover domain="" /></span>
+        </Case>
+      </Stack>
     ),
   },
   { name: "search-row", title: "SearchV2Row", render: () => <ul className="m-0 list-none p-0"><SearchV2Row hit={HIT} onOpen={noop} onPreview={noop} /></ul> },

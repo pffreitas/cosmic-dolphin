@@ -4,7 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 
 import { cn } from "@/lib/utils";
-import { FaviconChip } from "@/components/ui/favicon-chip";
+import { SourceMark } from "@/components/ui/source-mark";
 import { focusRing } from "@/components/ui/focus-ring";
 import {
   ProcessingSteps,
@@ -18,7 +18,7 @@ import { nextHomeSequence, saveFinished } from "@/lib/store/slices/homeSlice";
  * *Saving now* — docs/design-system/pages.md § Home, block 2.
  *
  * Every save in flight, as one `--cd-bg-subtle` bordered strip with a hairline
- * between rows: favicon · title (clamp 1) · time on the left, the staged AI
+ * between rows: source mark · title (clamp 1) · time on the left, the staged AI
  * progress laid out inline on the right. It is the `pending` feed item at the
  * scale of a row — same title, same phases, same Retry — so the save still
  * looks like the thing it is becoming (rule seven), but four of them do not
@@ -72,7 +72,7 @@ export function SavingRow({
   return (
     <li className="flex flex-wrap items-center gap-x-6 gap-y-2.5 px-4 py-3">
       <div className="flex min-w-0 flex-[1_1_320px] items-center gap-2.5">
-        <FaviconChip src={faviconUrl} domain={domain} />
+        <SourceMark src={faviconUrl} domain={domain} />
         <Link
           href={href}
           {...(external ? { target: "_blank", rel: "noreferrer" } : {})}

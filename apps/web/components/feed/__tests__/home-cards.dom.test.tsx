@@ -162,14 +162,16 @@ describe("a shelf", () => {
     expect(cards[1].textContent).toContain("Page description · Maps simplify on purpose.");
   });
 
-  it("drops the source initial next to a hero, and brings it back when the hero fails", () => {
+  it("marks every topic tile's source, and covers a missing or broken picture", () => {
     const region = renderShelf(shelf("topic", [{ image: HERO }, {}]));
     const [withHero, plain] = [...region.querySelectorAll("a")];
-    expect(withHero.querySelector("[data-source-initial]")).toBeNull();
-    expect(plain.querySelector("[data-source-initial]")!.textContent).toBe("O");
-    act(() => void fireEvent.error(withHero.querySelector("img")!));
-    expect(withHero.querySelector("img")).toBeNull();
-    expect(withHero.querySelector("[data-source-initial]")!.textContent).toBe("O");
+    expect(withHero.querySelector("[data-source-mark]")).toBeTruthy();
+    expect(withHero.querySelector("[data-source-cover]")).toBeNull();
+    expect(plain.querySelector("[data-source-mark]")).toBeTruthy();
+    expect(plain.querySelector("[data-source-cover]")).toBeTruthy();
+    act(() => void fireEvent.error(withHero.querySelector("[data-home-hero]")!));
+    expect(withHero.querySelector("[data-home-hero]")).toBeNull();
+    expect(withHero.querySelector("[data-source-cover]")).toBeTruthy();
   });
 
   it("moves by button and arrow key, and stops at both ends", () => {

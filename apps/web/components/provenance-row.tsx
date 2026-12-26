@@ -3,7 +3,7 @@ import Link from "next/link";
 
 import { cn } from "@/lib/utils";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { FaviconChip } from "@/components/ui/favicon-chip";
+import { SourceMark } from "@/components/ui/source-mark";
 import { focusRing } from "@/components/ui/focus-ring";
 
 /**
@@ -13,7 +13,7 @@ import { focusRing } from "@/components/ui/focus-ring";
  * output and every feed item carries one. Trust precedes attention, so this
  * row is rendered BEFORE the title, never after it.
  *
- *   favicon chip · source (500 weight, --cd-fg) · dot · attribution · dot · relative time
+ *   source mark · source (500 weight, --cd-fg) · dot · attribution · dot · relative time
  *
  * The five contexts from the spec, expressed through these props:
  *
@@ -61,7 +61,7 @@ export interface ProvenanceRowProps
   lead?: React.ReactNode;
   /** The person this reached the user through. Renders a 22px inline avatar. */
   actor?: ProvenanceActor;
-  /** Sources, in order. Each one carries its own favicon chip. */
+  /** Sources, in order. Each one carries its own source mark. */
   sources?: ProvenanceSource[];
   /** "+n more" after the sources — the digest tail. Omitted when 0. */
   moreCount?: number;
@@ -93,7 +93,7 @@ function Dot() {
 function SourceSegment({ source }: { source: ProvenanceSource }) {
   const body = (
     <>
-      <FaviconChip src={source.faviconUrl} domain={source.domain} />
+      <SourceMark src={source.faviconUrl} domain={source.domain} />
       <span className="truncate font-medium text-fg">{source.domain}</span>
     </>
   );

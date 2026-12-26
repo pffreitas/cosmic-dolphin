@@ -27,7 +27,7 @@ import {
  * § Optimistic display.
  *
  * A pasted link is a real row before the POST is answered: the domain and a
- * favicon chip in the provenance line, the URL as a provisional title, and
+ * source mark in the provenance line, the URL as a provisional title, and
  * staged progress parked at *Fetching page*. It is the feed item's `pending`
  * variant, not a bespoke shape — the whole point of the pattern is that a
  * save looks like the thing it is becoming.

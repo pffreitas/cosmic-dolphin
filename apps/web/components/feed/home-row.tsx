@@ -7,6 +7,7 @@ import { ArrowUpRight, Bookmark, ChevronDown, ChevronUp, Heart, MessageCircle, S
 import { cn } from "@/lib/utils";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import { SourceMark } from "@/components/ui/source-mark";
 import { Skeleton } from "@/components/ui/skeleton";
 import { focusRing } from "@/components/ui/focus-ring";
 import { useOptionalToast } from "@/components/ui/toast";
@@ -18,7 +19,7 @@ import { useReshare } from "@/components/social/use-reshare";
 import type { HomeHeart } from "@/lib/store/slices/homeSlice";
 import type { HomeBookmarkEntry, HomeDigestEntry } from "./home-data";
 import { HomeHero, useHomeHero } from "./home-hero";
-import { SourceDot, SourceInitial } from "./home-shelf";
+import { SourceDot } from "./home-shelf";
 
 /**
  * Home's stories: docs/specs/2026-12-20-home-feed.md §7 and its prototype.
@@ -44,7 +45,7 @@ function SourceLine({ entry }: { entry: HomeBookmarkEntry }) {
   const text = "type-meta font-medium leading-6 text-fg-secondary [overflow-wrap:anywhere]";
   return (
     <div className="flex min-h-6 min-w-0 items-center gap-2">
-      <SourceInitial entry={entry} className="size-[22px]" />
+      <SourceMark domain={entry.domain ?? ""} src={entry.faviconUrl} size={22} />
       {entry.source.href ? (
         <a
           href={entry.source.href}
@@ -339,6 +340,7 @@ export function HomeDigestRow({ entry, heart, offline, onLike }: { entry: HomeDi
               lead="Built from"
               sources={entry.sources.map((source) => ({
                 domain: source.domain,
+                faviconUrl: source.faviconUrl,
                 href: source.href,
                 title: source.title,
               }))}

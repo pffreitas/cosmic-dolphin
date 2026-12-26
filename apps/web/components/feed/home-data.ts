@@ -74,6 +74,7 @@ export interface HomeDigestSource {
   title: string;
   domain: string;
   href: string;
+  faviconUrl?: string;
 }
 
 export interface HomeDigestEntry {
@@ -190,6 +191,7 @@ export function toHomeDigestEntry(item: ApiFeedItem & { digest: Digest }): HomeD
       title: source.title,
       domain: source.domain,
       href: `/bookmarks/${source.bookmarkId}`,
+      faviconUrl: source.faviconUrl ?? undefined,
     })),
     like: likeRead(digest.likeCount, digest.isLikedByCurrentUser),
   };
