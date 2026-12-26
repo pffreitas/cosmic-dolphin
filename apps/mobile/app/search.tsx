@@ -354,7 +354,8 @@ function SearchRoute({ prefill, from }: { prefill?: string; from?: string }) {
       edges={["bottom", "left", "right"]}
       style={{ flex: 1, backgroundColor: colors.bg, paddingTop: insets.top }}
     >
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
+      {/* Android gets its room from the root layout. */}
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
         <SearchHeader
           onReady={() => setHeaderReady(true)}
           inputRef={input}

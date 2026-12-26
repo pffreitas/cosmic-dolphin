@@ -1,5 +1,5 @@
 import React, { useContext, useEffect, useRef, useState } from "react";
-import { Animated, Easing, Pressable, ScrollView, StatusBar, Text, View } from "react-native";
+import { Animated, Easing, Platform, Pressable, ScrollView, StatusBar, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Archive, ChevronsUpDown, Clock3, Compass, Folder, Home, Inbox, Layers, LogOut, Plus, UserRound, X, type LucideIcon } from "lucide-react-native";
 import type { BookmarkLibraryCounts, Collection } from "@cosmic-dolphin/api-client";
@@ -56,8 +56,10 @@ function SidebarContent({ counts, reducedMotion = true, homeActive = true, onClo
     Animated.timing(slide, { toValue: 0, duration: reducedMotion ? 0 : 300, easing: Easing.bezier(...motion.easing), useNativeDriver: true }).start();
     return () => slide.stopAnimation();
   }, [slide, reducedMotion]);
-  // The drawer covers the night-sky header, so the clock takes the drawer's ink.
+  // The drawer covers the night-sky header, so the clock takes the drawer's ink. Android's drawer is in a window of its
+  // own, which keeps the header's white icons, so there the sky stays behind them.
   useEffect(() => {
+    if (Platform.OS === "android") return;
     const entry = StatusBar.pushStackEntry({ barStyle: scheme === "dark" ? "light-content" : "dark-content", animated: !reducedMotion });
     return () => { StatusBar.popStackEntry(entry); };
   }, [scheme, reducedMotion]);
@@ -82,6 +84,7 @@ function SidebarContent({ counts, reducedMotion = true, homeActive = true, onClo
       width: WIDTH, maxWidth: "85%", height: "100%", paddingTop: insets.top, paddingBottom: insets.bottom,
       backgroundColor: colors.bgSubtle, borderRightWidth: 1, borderColor: colors.border, boxShadow: effects[scheme].shadowDialog, transform: [{ translateX: slide }],
     }}>
+      {Platform.OS === "android" ? <View testID="drawer-status-sky" style={{ position: "absolute", top: 0, left: 0, right: 0, height: insets.top, backgroundColor: colors.skyBg }} /> : null}
       <View style={{ height: 56, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingLeft: space.s4, paddingRight: space.s1 }}>
         <Pressable {...brandFocus} accessibilityRole="button" accessibilityLabel="Cosmic Dolphin home" onPress={() => onDestination("/")}
           style={[{ flexShrink: 1, minHeight: TARGET, flexDirection: "row", alignItems: "center", paddingHorizontal: space.s2 }, brandRing]}>

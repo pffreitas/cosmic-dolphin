@@ -11,7 +11,7 @@ import { ChevronLeft, Search } from "lucide-react-native";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BrandMark } from "@/components/BrandMark";
-import { CONTROL_SCALE, ICON_STROKE } from "@/components/ui/theme";
+import { CONTROL_SCALE, ICON_STROKE, TARGET } from "@/components/ui/theme";
 import { StarfieldHeaderTheme, useTheme } from "@/hooks/useTheme";
 import { colors as palette, radius, space } from "@/constants/theme";
 import { sansFont, textStyle } from "@/constants/fonts";
@@ -19,7 +19,8 @@ import { useNativeSearch } from "@/contexts/SearchContext";
 
 const HEADER_HEIGHT = 72;
 const MARK_SIZE = 44;
-export const FIELD_HEIGHT = 46;
+/** 46 on iPhone; Android needs the field to reach its 48dp target. */
+export const FIELD_HEIGHT = Math.max(46, TARGET);
 
 /** Where Search says it was opened from. Only Home owns the mark. */
 export type HeaderPlace = "home" | "library";

@@ -53,7 +53,7 @@ export function AuthScreen({ title, description, task, other, children }: {
   const { busy, run } = task;
   const line = <View style={{ flex: 1, height: 1, backgroundColor: colors.border }} />;
   return <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }}>
-    <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} style={{ flex: 1 }}>
+    <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1 }}>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1, justifyContent: "center", padding: GUTTER, paddingVertical: space.s5 }}>
         <View style={{ width: "100%", maxWidth: 400, alignSelf: "center", gap: space.s5 }}>
           <BrandSignature />

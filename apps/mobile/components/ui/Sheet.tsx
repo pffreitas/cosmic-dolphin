@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Keyboard, Modal, Platform, Pressable, ScrollView, StyleSheet, TextInput, useWindowDimensions, View } from "react-native";
+import { Keyboard, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, TextInput, useWindowDimensions, View } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { ScreenStack, ScreenStackItem } from "react-native-screens";
 import { ChevronLeft, X } from "lucide-react-native";
@@ -7,7 +7,7 @@ import { radius, space } from "@/constants/theme";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { Copy } from "./Copy";
 import { IconButton } from "./IconButton";
-import { returnFocus, useTheme } from "./theme";
+import { returnFocus, useKeyboardOpen, useTheme } from "./theme";
 
 export type SheetProps = {
   title: string; visible: boolean;
@@ -98,14 +98,16 @@ function DrawnSheet(props: SheetProps) {
   const { visible, busy = false, onClose, onBack } = props;
   const { colors } = useTheme();
   const still = useReducedMotion();
+  const typing = useKeyboardOpen();
   const close = () => { if (!busy) onClose(); };
   return <Modal visible={visible} transparent animationType={still ? "none" : "slide"} onRequestClose={() => { if (onBack && !busy) onBack(); else close(); }}>
-    <View style={{ flex: 1, justifyContent: "flex-end", backgroundColor: colors.overlay }}>
+    {/* The window reaches behind Android's keyboard, so the sheet makes room itself. */}
+    <KeyboardAvoidingView behavior="padding" enabled={typing} style={{ flex: 1, justifyContent: "flex-end", backgroundColor: colors.overlay }}>
       <Pressable style={StyleSheet.absoluteFill} onPress={close} accessible={false} importantForAccessibility="no" />
       <SafeAreaView edges={["bottom"]} accessibilityViewIsModal style={{ width: "100%", maxWidth: 640, maxHeight: "86%", alignSelf: "center", paddingTop: space.s2, borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg, backgroundColor: colors.bgPanel }}>
         <Contents {...props} />
       </SafeAreaView>
-    </View>
+    </KeyboardAvoidingView>
   </Modal>;
 }
 

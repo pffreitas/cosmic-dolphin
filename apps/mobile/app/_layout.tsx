@@ -12,12 +12,13 @@ import { StatusBar } from "expo-status-bar";
 import { useCallback, useEffect, useRef, useState } from "react";
 import "react-native-reanimated";
 import { ShareIntentProvider, useShareIntentContext } from "expo-share-intent";
-import { View, Platform } from "react-native";
+import { KeyboardAvoidingView, View, Platform } from "react-native";
 
 import { LaunchSplash } from "@/components/LaunchSplash";
 import { radius } from "@/constants/theme";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { useTheme } from "@/hooks/useTheme";
+import { useKeyboardOpen } from "@/components/ui/theme";
 import { CaptureProvider, useCaptures } from "@/contexts/CaptureContext";
 import { PreferencesProvider } from "@/contexts/PreferencesContext";
 import { AuthProvider, useAuth } from "@/contexts/AuthContext";
@@ -69,6 +70,7 @@ function RootLayoutNav({ onReady, launchVisible }: { onReady: () => void; launch
   const [persisting, setPersisting] = useState(false);
   const openingShare = useRef(false);
   const [navigationLaidOut, setNavigationLaidOut] = useState(false);
+  const typing = useKeyboardOpen();
   const waitingForShare = Platform.OS === "android" && !bridge && hasShareIntent && !consuming.current;
 
   // Capture before resolving/auth-routing. Consume this delivery only after the
@@ -168,7 +170,8 @@ function RootLayoutNav({ onReady, launchVisible }: { onReady: () => void; launch
 
   return (
     <ThemeProvider value={navigationTheme}>
-      <View style={{ flex: 1 }} onLayout={() => setNavigationLaidOut(true)}>
+      {/* Android draws edge to edge, so the keyboard covers the window. Every screen gets its room here; iOS screens make their own. */}
+      <KeyboardAvoidingView behavior="padding" enabled={Platform.OS === "android" && typing} style={{ flex: 1 }} onLayout={() => setNavigationLaidOut(true)}>
         {!launchVisible && (
           <StatusBar
             style={statusBarStyle}
@@ -219,7 +222,7 @@ function RootLayoutNav({ onReady, launchVisible }: { onReady: () => void; launch
           <Stack.Screen name="settings" options={{ headerShown: false }} />
           <Stack.Screen name="+not-found" />
         </Stack>
-      </View>
+      </KeyboardAvoidingView>
     </ThemeProvider>
   );
 }
