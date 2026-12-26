@@ -65,7 +65,7 @@
 <li>Icons are <code>lucide-react-native</code>, stroke 1.7.</li>
 </ul>
 <h3 id="moving">Screens that have not moved yet</h3>
-<p>Home, Search, Save, Settings, Topics, Library, Profile and Topic use the parts. The rest still use two older sets, <code>components/ui/Signal.tsx</code> and <code>components/web-home/Primitives.tsx</code>, or controls of their own. Those files are listed under <code>exceptions</code> in <code>docs/design-system/components.json</code>, each with the step that moves it.</p>
+<p>Every screen a reader sees after signing in uses the parts. Sign-in, sign-up and a few shared files still use two older sets, <code>components/ui/Signal.tsx</code> and <code>components/web-home/Primitives.tsx</code>, or controls of their own. Those files are listed under <code>exceptions</code> in <code>docs/design-system/components.json</code>, each with the step that moves it.</p>
 <ul>
 <li>Never import an older set in a file that does not already use it. <code>bun run components:check</code> fails if you do.</li>
 <li>A small fix to an older screen stays with the set it has. Do not mix two sets in one view.</li>
@@ -86,7 +86,7 @@ import { space } from "@/constants/theme";
 <div class="scroll wrap"><table>
 <thead><tr><th scope="col">Part</th><th scope="col">Use for</th><th scope="col">Know this</th><th scope="col">On the web</th></tr></thead>
 <tbody>
-<tr><td><code data-source="apps/mobile/components/ui/Copy.tsx" data-exports="Copy">Copy</code></td><td>All text</td><td><code>role</code> sets font and size, <code>tone</code> the colour, <code>strong</code> marks a name or fact. Titles ignore <code>lines</code> above 1.3×, so large text hides none</td><td>Type roles</td></tr>
+<tr><td><code data-source="apps/mobile/components/ui/Copy.tsx" data-exports="Copy">Copy</code></td><td>All text</td><td><code>role</code> sets font and size, <code>tone</code> the colour, <code>strong</code> marks a name or fact. Titles ignore <code>lines</code> above 1.3×, so large text hides none. <code>selectable</code> is for words a reader may copy</td><td>Type roles</td></tr>
 <tr><td><code data-source="apps/mobile/components/ui/Button.tsx" data-exports="Button">Button</code></td><td>A command in words</td><td><code>primary</code>, <code>secondary</code>, <code>ghost</code>; <code>size="small"</code>; <code>loading</code>. The label is the child, and is what VoiceOver says. In a list add <code>about</code>, so each one says what it acts on. <code>expanded</code> adds the arrow</td><td><code>Button</code></td></tr>
 <tr><td><code data-source="apps/mobile/components/ui/IconButton.tsx" data-exports="IconButton">IconButton</code></td><td>A command as an icon</td><td><code>label</code> is required. <code>selected</code> is spoken too. <code>text</code> puts a count or one word beside the icon. <code>tone="like"</code> is only for the heart</td><td><code>Button size="icon"</code></td></tr>
 <tr><td><code data-source="apps/mobile/components/ui/Tag.tsx" data-exports="Tag">Tag</code></td><td>A fact, or a filter that is on</td><td><code>topic</code>, <code>neutral</code>, <code>accent</code> with <code>onRemove</code>. Only the cross can be pressed</td><td><code>Tag</code></td></tr>
@@ -94,7 +94,7 @@ import { space } from "@/constants/theme";
 <tr><td><code data-source="apps/mobile/components/ui/TextField.tsx" data-exports="TextField">TextField</code></td><td>Any text entry</td><td>Brings its label, hint, error, count and password button. Pass <code>error</code>, not a message of your own</td><td><code>Input</code>, <code>Textarea</code>, <code>Label</code></td></tr>
 <tr><td><code data-source="apps/mobile/components/ui/ListRow.tsx" data-exports="ListRow">ListRow</code></td><td>One line that opens or chooses</td><td><code>chevron</code> opens a screen, <code>selected</code> shows a tick. Not for a save</td><td>Menu and sidebar rows</td></tr>
 <tr><td><code data-source="apps/mobile/components/ui/ActionMenu.tsx" data-exports="ActionMenu">ActionMenu</code></td><td>Commands for one thing</td><td>The system action sheet on iOS, which has no icons and no tick. Say the current choice in <code>message</code></td><td><code>DropdownMenu</code></td></tr>
-<tr><td><code data-source="apps/mobile/components/ui/confirm.ts" data-exports="confirm">confirm</code></td><td>A question before something permanent</td><td>The system alert. Resolves true only for the named action. If it can be undone, do it and offer Undo</td><td><code>Dialog</code></td></tr>
+<tr><td><code data-source="apps/mobile/components/ui/confirm.ts" data-exports="confirm">confirm</code></td><td>A question before something permanent</td><td>The system alert. Resolves true only for the named action. Deleting a save or a highlight asks. If it can be undone, do it and offer Undo</td><td><code>Dialog</code></td></tr>
 <tr><td><code data-source="apps/mobile/components/ui/Sheet.tsx" data-exports="Sheet">Sheet</code></td><td>A short task</td><td><code>footer</code>, <code>busy</code> while saving, and <code>step</code> when it has several, with <code>onBack</code> for the later ones. Pass <code>anchor</code>, so focus returns to what opened it. A route that is only a sheet goes back in <code>onClosed</code></td><td><code>Sheet</code>, <code>Dialog</code></td></tr>
 <tr><td><code data-source="apps/mobile/components/ui/PageHeader.tsx" data-exports="PageHeader">PageHeader</code></td><td>The title of a screen</td><td>One per screen</td><td><code>PageHeader</code></td></tr>
 <tr><td><code data-source="apps/mobile/components/ui/Notice.tsx" data-exports="Notice">Notice</code></td><td>A message that stays beside the problem</td><td><code>info</code>, <code>error</code>, <code>success</code>; one action</td><td><code>FormMessage</code></td></tr>
@@ -155,7 +155,7 @@ import { space } from "@/constants/theme";
 <h2 id="text">Text and text size</h2>
 <ul>
 <li>Set text with <code>Copy</code> and a role. React Native does not inherit fonts, so a bare <code>Text</code> shows the wrong one.</li>
-<li>Never disable font scaling for words. Content grows without limit. The label of a control stops at <code>CONTROL_SCALE</code> (1.3) and wraps. Only the initials inside an avatar or a site chip stay fixed.</li>
+<li>Never disable font scaling for words. Content grows without limit, except a page title, which stops at 2× so long words still fit. The label of a control stops at <code>CONTROL_SCALE</code> (1.3) and wraps. Only the initials inside an avatar or a site chip stay fixed.</li>
 <li>Give containers a minimum height, never a fixed one. Rows wrap when text gets large.</li>
 <li>Check each screen at the default size and at the largest accessibility size.</li>
 <li>Do not use <code>fontWeight</code> alone. The weights are separate font files, chosen by the role, or by <code>sansFont</code> inside a part.</li>

@@ -3,7 +3,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { act, fireEvent, waitFor, within } from "@testing-library/react-native";
 import { renderRouter, screen } from "expo-router/testing-library";
 import { router, Stack } from "expo-router";
-import { AccessibilityInfo, FlatList, Keyboard } from "react-native";
+import { AccessibilityInfo, Alert, FlatList, Keyboard } from "react-native";
 import type { Bookmark, FeedItem } from "@cosmic-dolphin/api-client";
 import { BrandMark } from "@/components/BrandMark";
 import { FloatingNavigation } from "@/components/web-home/FloatingNavigation";
@@ -17,6 +17,7 @@ import HomeScreen from "../(tabs)/index";
 import LibraryScreen from "../(tabs)/library";
 import BookmarkDetailScreen from "../bookmark/[id]";
 import SearchScreen from "../search";
+import { systemMenu } from "../../test/system-menu";
 
 // Stands in for native handles: a node is known by what VoiceOver would say.
 jest.mock("react-native/Libraries/ReactNative/RendererProxy", () => ({
@@ -175,8 +176,11 @@ it("opens Library after Delete, and Home then stands at the next story without a
   scrolls.mockClear();
   const focus = jest.spyOn(AccessibilityInfo, "setAccessibilityFocus").mockImplementation(() => {});
   await press("Open Article two");
+  const menu = systemMenu();
   await press("More actions");
-  await act(async () => { fireEvent.press(screen.getByText("Delete")); });
+  const question = jest.spyOn(Alert, "alert").mockImplementation(() => {});
+  await act(async () => { menu.choose("Delete…"); });
+  await act(async () => { question.mock.lastCall![2]!.find(button => button.text === "Delete")!.onPress!(); });
   await waitFor(() => expect(view.getPathname()).toBe("/library"));
   await press("Go back");
   expect(view.getPathname()).toBe("/");

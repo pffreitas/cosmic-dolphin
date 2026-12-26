@@ -1,161 +1,60 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Text, TextInput, View } from "react-native";
+import { View } from "react-native";
 import type { Comment } from "@cosmic-dolphin/api-client";
-import { radius } from "@/constants/theme";
-import { MobileAPI } from "@/lib/mobile-api";
+import { CommentRows, commentCount } from "@/components/CommentRows";
 import { Button } from "@/components/ui/Button";
-import { Copy } from "@/components/web-home/Primitives";
-import { relativeTime } from "@/components/web-home/data";
-import { useWebTheme, webText, webSansFont } from "@/components/web-home/theme";
+import { Copy } from "@/components/ui/Copy";
+import { Notice } from "@/components/ui/Notice";
+import { Skeleton } from "@/components/ui/Skeleton";
+import { TextField } from "@/components/ui/TextField";
+import { space } from "@/constants/theme";
+import { MobileAPI } from "@/lib/mobile-api";
 
-/** The detail thread is inline. The route keys this leaf by account and bookmark. */
-export function DetailComments({
-  id,
-  accountId,
-}: {
-  id: string;
-  accountId?: string;
-}) {
-  const { colors } = useWebTheme();
-  const [comments, setComments] = useState<Comment[]>([]);
+/** The conversation at the end of a saved page. The page keys this by account and save. */
+export function DetailComments({ id, accountId, onCount }: { id: string; accountId?: string; onCount: (count: number) => void }) {
+  const [comments, setComments] = useState<Comment[]>();
   const [body, setBody] = useState("");
-  const [loading, setLoading] = useState(true),
-    [posting, setPosting] = useState(false);
-  const [error, setError] = useState(""),
-    [revision, setRevision] = useState(0);
+  const [posting, setPosting] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [postError, setPostError] = useState<string>();
+  const [revision, setRevision] = useState(0);
+  const count = useRef(onCount);
+  count.current = onCount;
   const alive = useRef(true);
-  useEffect(() => {
-    alive.current = true;
-    return () => {
-      alive.current = false;
-    };
-  }, []);
+  useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
   useEffect(() => {
     let current = true;
-    setLoading(true);
-    setError("");
-    void MobileAPI.comments(id, accountId)
-      .then((result) => {
-        if (current) setComments(result.comments);
-      })
-      .catch(() => {
-        if (current) setError("Comments couldn't load.");
-      })
-      .finally(() => {
-        if (current) setLoading(false);
-      });
-    return () => {
-      current = false;
-    };
+    setFailed(false);
+    void MobileAPI.comments(id, accountId).then(
+      result => { if (current) { setComments(result.comments); count.current(commentCount(result.comments)); } },
+      () => { if (current) setFailed(true); },
+    );
+    return () => { current = false; };
   }, [id, accountId, revision]);
   const post = async () => {
     if (!accountId || !body.trim() || posting) return;
-    setPosting(true);
+    setPosting(true); setPostError(undefined);
     try {
       await MobileAPI.comment(id, body.trim(), accountId);
-      if (alive.current) {
-        setBody("");
-        setRevision((n) => n + 1);
-      }
+      if (alive.current) { setBody(""); setRevision(n => n + 1); }
     } catch {
-      if (alive.current) setError("Your comment was not posted. Try again.");
+      if (alive.current) setPostError("Couldn't post that comment. Try again.");
     } finally {
       if (alive.current) setPosting(false);
     }
   };
-  return (
-    <View accessibilityLabel="Comments" style={{ gap: 16 }}>
-      <Text
-        accessibilityRole="header"
-        style={[webText("title3"), { color: colors.fg }]}
-      >
-        Comments
-      </Text>
-      {loading ? (
-        <Copy>Loading the conversation…</Copy>
-      ) : !comments.length && !error ? (
-        <Copy>No comments yet.</Copy>
-      ) : null}
-      {comments.map((comment) => (
-        <View
-          key={comment.id}
-          style={{
-            gap: 6,
-            paddingVertical: 14,
-            borderBottomWidth: 1,
-            borderColor: colors.border,
-            marginLeft: comment.parentId ? 28 : 0,
-          }}
-        >
-          {comment.isDeleted ? (
-            <Copy>Comment deleted</Copy>
-          ) : (
-            <>
-              <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
-                <Copy
-                  style={{ fontFamily: webSansFont(500), color: colors.fg }}
-                >
-                  {comment.author?.name || comment.author?.handle || "Reader"}
-                </Copy>
-                <Copy role="meta">
-                  {relativeTime(comment.createdAt)}
-                  {comment.isEdited ? " · edited" : ""}
-                </Copy>
-              </View>
-              <Copy>{comment.body}</Copy>
-            </>
-          )}
-        </View>
-      ))}
-      {error ? (
-        <View style={{ gap: 8 }}>
-          <Copy style={{ color: colors.danger }}>{error}</Copy>
-          <Button onPress={() => setRevision((n) => n + 1)}>
-            Retry comments
-          </Button>
-        </View>
-      ) : null}
-      {accountId ? (
-        <>
-          <TextInput
-            accessibilityLabel="Add a public comment"
-            placeholder="Add a comment"
-            placeholderTextColor={colors.fgTertiary}
-            multiline
-            value={body}
-            onChangeText={setBody}
-            style={[
-              webText("bodySm"),
-              {
-                minHeight: 72,
-                padding: 12,
-                color: colors.fg,
-                backgroundColor: colors.bgPanel,
-                borderWidth: 1,
-                borderColor: colors.borderStrong,
-                borderRadius: radius.md,
-              },
-            ]}
-          />
-          <Copy role="meta">
-            Comments are public. Your highlights remain private.
-          </Copy>
-          <View style={{ alignSelf: "flex-start" }}>
-            <Button
-              variant="primary"
-              loading={posting}
-              disabled={!body.trim()}
-              onPress={() => {
-                void post();
-              }}
-            >
-              Comment
-            </Button>
-          </View>
-        </>
-      ) : (
-        <Copy role="meta">Sign in to comment.</Copy>
-      )}
-    </View>
-  );
+  return <View accessibilityLabel="Comments" style={{ gap: space.s4 }}>
+    <Copy role="title3" heading>Comments</Copy>
+    {failed ? <Notice tone="error" action="Try again" onAction={() => setRevision(n => n + 1)}>{"Comments couldn't load."}</Notice>
+      : !comments ? <Skeleton kind="text" />
+        : !comments.length ? <Copy tone="tertiary">No comments yet.</Copy> : null}
+    {comments?.length ? <CommentRows comments={comments} /> : null}
+    {accountId ? <View style={{ gap: space.s3, alignItems: "flex-start" }}>
+      <View style={{ alignSelf: "stretch" }}>
+        <TextField label="Your comment" placeholder="Add a comment" hint="Anyone who can see this save can read it." multiline value={body} error={postError}
+          onChangeText={text => { setBody(text); setPostError(undefined); }} />
+      </View>
+      <Button loading={posting} disabled={!body.trim()} onPress={() => { void post(); }}>Post comment</Button>
+    </View> : <Copy role="meta" tone="secondary">Sign in to comment.</Copy>}
+  </View>;
 }

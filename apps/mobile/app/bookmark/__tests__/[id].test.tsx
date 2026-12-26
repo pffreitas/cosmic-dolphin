@@ -1,6 +1,6 @@
 import React from "react";
 import { act, render, fireEvent, waitFor } from "@testing-library/react-native";
-import { AccessibilityInfo, Alert } from "react-native";
+import { AccessibilityInfo } from "react-native";
 import BookmarkDetailScreen from "../[id]";
 import { MobileAPI } from "@/lib/mobile-api";
 import { BookmarksAPI } from "@/lib/api";
@@ -97,7 +97,6 @@ describe("BookmarkDetailScreen Like Functionality", () => {
       .spyOn(AccessibilityInfo, "isReduceMotionEnabled")
       .mockResolvedValue(false);
     jest.spyOn(console, "error").mockImplementation(() => {});
-    jest.spyOn(Alert, "alert").mockImplementation(() => {});
     (useAuth as jest.Mock).mockReturnValue({
       user: { id: "user-1" },
     });
@@ -161,7 +160,7 @@ describe("BookmarkDetailScreen Like Functionality", () => {
 
     await waitFor(() => expect(getByText("Offline Bookmark")).toBeTruthy());
 
-    expect(queryByText("Something went wrong")).toBeNull();
+    expect(queryByText("This save couldn't load")).toBeNull();
   });
 
   it("does not render cached bookmark details when the online fetch fails with an auth error", async () => {
@@ -177,7 +176,7 @@ describe("BookmarkDetailScreen Like Functionality", () => {
     const { getByText, queryByText } = render(<BookmarkDetailScreen />);
 
     await waitFor(() =>
-      expect(getByText("HTTP error! status: 401")).toBeTruthy(),
+      expect(getByText("Sign in to read this save")).toBeTruthy(),
     );
 
     expect(queryByText("Offline Bookmark")).toBeNull();
@@ -188,7 +187,7 @@ describe("BookmarkDetailScreen Like Functionality", () => {
 
     const { getByText } = render(<BookmarkDetailScreen />);
 
-    await waitFor(() => expect(getByText("Bookmark not found")).toBeTruthy());
+    await waitFor(() => expect(getByText("This save isn't here")).toBeTruthy());
 
     expect(removeCachedBookmark).toHaveBeenCalledWith("user-1", "123");
   });
@@ -236,7 +235,7 @@ describe("BookmarkDetailScreen Like Functionality", () => {
     expect(BookmarksAPI.unlike).toHaveBeenCalledWith("123", "user-1");
   });
 
-  it("reverts like state and shows alert when API call fails", async () => {
+  it("takes the like back and says so when the server refuses it", async () => {
     (MobileAPI.bookmark as jest.Mock).mockResolvedValue(mockBookmark);
     (BookmarksAPI.like as jest.Mock).mockRejectedValue(
       new Error("Network error"),
@@ -254,11 +253,7 @@ describe("BookmarkDetailScreen Like Functionality", () => {
     await waitFor(() => {
       // Reverted to 5
       expect(getByText("5")).toBeTruthy();
-      expect(Alert.alert).toHaveBeenCalledWith(
-        "Error",
-        "Failed to update like status. Please try again later.",
-        [{ text: "OK" }],
-      );
+      expect(getByText("Couldn't change your like. Check your connection and try again.")).toBeTruthy();
     });
   });
   it("requires an explicit publish action before creating a public link", async () => {
@@ -271,7 +266,7 @@ describe("BookmarkDetailScreen Like Functionality", () => {
     await waitFor(() => expect(view.getByLabelText("Share")).toBeTruthy());
     fireEvent.press(view.getByLabelText("Share"));
     expect(BookmarksAPI.share).not.toHaveBeenCalled();
-    fireEvent.press(view.getByText("Make public & create link"));
+    fireEvent.press(view.getByText("Make public and get link"));
     await waitFor(() =>
       expect(BookmarksAPI.share).toHaveBeenCalledWith("123", "user-1"),
     );

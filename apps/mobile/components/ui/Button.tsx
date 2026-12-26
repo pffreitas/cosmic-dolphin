@@ -43,7 +43,7 @@ export function Button({ children, variant = "secondary", size = "normal", icon:
     }, focusStyle, style]}>
     {loading ? <ActivityIndicator size="small" color={ink} animating={!reduceMotion} hidesWhenStopped={false} />
       : Icon ? <Icon size={small ? 15 : 17} strokeWidth={ICON_STROKE} color={ink} /> : null}
-    <Text maxFontSizeMultiplier={CONTROL_SCALE} style={{ flexShrink: 1, textAlign: "center", fontFamily: sansFont(500), fontSize: small ? 12.5 : 13.5, lineHeight: small ? 16 : 17, color: ink }}>{children}</Text>
+    <Text maxFontSizeMultiplier={CONTROL_SCALE} style={{ flexShrink: 1, textAlign: variant === "ghost" ? "left" : "center", fontFamily: sansFont(500), fontSize: small ? 12.5 : 13.5, lineHeight: small ? 16 : 17, color: ink }}>{children}</Text>
     {Arrow ? <Arrow size={14} strokeWidth={ICON_STROKE} color={ink} /> : null}
   </Pressable>;
 }

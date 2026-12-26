@@ -1,169 +1,87 @@
-import React, { useEffect, useState } from "react";
-import { Alert, Text, TextInput, View } from "react-native";
+import React, { useEffect, useRef, useState } from "react";
+import { View } from "react-native";
+import { ALargeSmall, Highlighter } from "lucide-react-native";
 import type { Highlight } from "@cosmic-dolphin/api-client";
+import { radius, space } from "@/constants/theme";
 import { MobileAPI } from "@/lib/mobile-api";
-import { usePreferences } from "@/contexts/PreferencesContext";
-import { useTheme } from "@/hooks/useTheme";
-import { textStyle } from "@/constants/fonts";
-import { TopBarAction } from "./TopBar";
-import { Button, EmptyState, layout, Sheet } from "./ui/Signal";
+import { Button } from "./ui/Button";
+import { confirm } from "./ui/confirm";
+import { Copy } from "./ui/Copy";
+import { EmptyState } from "./ui/EmptyState";
+import { IconButton } from "./ui/IconButton";
+import { Notice } from "./ui/Notice";
+import { Sheet } from "./ui/Sheet";
+import { TextField } from "./ui/TextField";
+import { useTheme } from "./ui/theme";
 
-/** Existing private reader tools, kept separate from public comments and save notes. */
-export function ReadingTools({ id, userId, body }: { id: string; userId?: string; body: string }) {
+/** What you can do while reading the saved text. Highlights are private, apart from comments and the note. */
+export function ReadingTools({ id, userId, body, onTextSize }: { id: string; userId?: string; body: string; onTextSize: () => void }) {
   const { colors } = useTheme();
-  const preferences = usePreferences();
   const [highlights, setHighlights] = useState<Highlight[]>([]);
-  const [sheet, setSheet] = useState<"appearance" | "highlight" | "highlights">();
+  const [open, setOpen] = useState(false);
+  const [adding, setAdding] = useState(false);
   const [quote, setQuote] = useState("");
   const [note, setNote] = useState("");
-  const [busy, setBusy] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [removing, setRemoving] = useState<string>();
+  const [quoteError, setQuoteError] = useState<string>();
+  const [problem, setProblem] = useState<string>();
+  const button = useRef<View>(null);
+  const alive = useRef(true);
+  useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
   useEffect(() => {
     let active = true;
     setHighlights([]);
     if (userId) void MobileAPI.highlights(id).then(value => { if (active) setHighlights(value); }).catch(() => {});
     return () => { active = false; };
   }, [id, userId]);
+  const start = () => { setQuote(""); setNote(""); setQuoteError(undefined); setProblem(undefined); setAdding(true); };
+  const back = () => { setProblem(undefined); setAdding(false); };
+  const save = async () => {
+    if (!body.includes(quote.trim())) { setQuoteError("These words aren't in the saved text. Copy them from the article."); return; }
+    setSaving(true); setProblem(undefined);
+    try {
+      const created = await MobileAPI.highlight(id, quote.trim(), note.trim() || undefined);
+      if (alive.current) { setHighlights(previous => [...previous, created]); setAdding(false); }
+    } catch {
+      if (alive.current) setProblem("Couldn't save that highlight. Try again.");
+    } finally {
+      if (alive.current) setSaving(false);
+    }
+  };
+  const remove = async (highlight: Highlight) => {
+    if (!await confirm({ title: "Remove this highlight?", message: highlight.note ? "Its note goes too." : undefined, action: "Remove", danger: true }) || !alive.current) return;
+    setRemoving(highlight.id); setProblem(undefined);
+    try {
+      await MobileAPI.removeHighlight(highlight.id);
+      if (alive.current) setHighlights(previous => previous.filter(value => value.id !== highlight.id));
+    } catch {
+      if (alive.current) setProblem("Couldn't remove that highlight. Try again.");
+    } finally {
+      if (alive.current) setRemoving(undefined);
+    }
+  };
+  const failure = problem ? <Notice tone="error">{problem}</Notice> : null;
   return <>
-    <View style={layout.row}>
-      <TopBarAction icon="text-outline" label="Reading appearance" onPress={() => setSheet("appearance")} />
-      {userId ? <>
-        <TopBarAction icon="bookmarks-outline" label="Your highlights" onPress={() => setSheet("highlights")} />
-        <TopBarAction icon="create-outline" label="Highlight a passage" onPress={() => { setQuote(""); setNote(""); setSheet("highlight"); }} />
-      </> : null}
+    <View style={{ flexDirection: "row", marginRight: highlights.length ? -6 : -12 }}>
+      <IconButton icon={ALargeSmall} label="Text size" onPress={onTextSize} />
+      {userId ? <IconButton ref={button} icon={Highlighter} label="Your highlights" text={highlights.length ? String(highlights.length) : undefined} onPress={() => { setProblem(undefined); setAdding(false); setOpen(true); }} /> : null}
     </View>
-      <Sheet
-        title={
-          sheet === "appearance"
-            ? "Reading appearance"
-            : sheet === "highlight"
-              ? "Highlight a passage"
-              : "Your highlights"
-        }
-        visible={Boolean(sheet)}
-        onClose={() => setSheet(undefined)}
-      >
-        {sheet === "appearance" ? (
-          <>
-            {(["default", "large", "larger"] as const).map((value) => (
-              <Button
-                key={value}
-                title={value[0].toUpperCase() + value.slice(1)}
-                icon={
-                  preferences.readingSize === value ? "checkmark" : undefined
-                }
-                onPress={() => preferences.update({ readingSize: value })}
-              />
-            ))}
-            <Button title="Done" primary onPress={() => setSheet(undefined)} />
-          </>
-        ) : sheet === "highlight" ? (
-          <>
-            <Text style={[textStyle("bodySm"), { color: colors.fgSecondary }]}>
-              Select and copy a passage, then paste it here. Your highlight is
-              private.
-            </Text>
-            <TextInput
-              accessibilityLabel="Passage to highlight"
-              multiline
-              value={quote}
-              onChangeText={setQuote}
-              style={[
-                layout.input,
-                { color: colors.fg, borderColor: colors.borderStrong },
-              ]}
-            />
-            <TextInput
-              accessibilityLabel="Private note"
-              placeholder="A note to return to (optional)"
-              placeholderTextColor={colors.fgTertiary}
-              multiline
-              value={note}
-              onChangeText={setNote}
-              style={[
-                layout.input,
-                { color: colors.fg, borderColor: colors.borderStrong },
-              ]}
-            />
-            <Button
-              title="Save highlight"
-              primary
-              busy={busy}
-              disabled={!quote.trim()}
-              onPress={async () => {
-                if (!body.includes(quote.trim())) {
-                  Alert.alert(
-                    "Passage not found",
-                    "Choose a passage from the saved content.",
-                  );
-                  return;
-                }
-                setBusy(true);
-                try {
-                  const created = await MobileAPI.highlight(
-                    id,
-                    quote.trim(),
-                    note.trim() || undefined,
-                  );
-                  setHighlights((previous) => [...previous, created]);
-                  setSheet(undefined);
-                } catch {
-                  Alert.alert("Highlight was not saved", "Please try again.");
-                } finally {
-                  setBusy(false);
-                }
-              }}
-            />
-          </>
-        ) : highlights.length ? (
-          highlights.map((highlight) => (
-            <View
-              key={highlight.id}
-              style={[
-                layout.panel,
-                { backgroundColor: colors.hlBg, borderColor: colors.hlLine },
-              ]}
-            >
-              <Text
-                selectable
-                style={[textStyle("quote"), { color: colors.fg }]}
-              >
-                {highlight.quote}
-              </Text>
-              {highlight.note ? (
-                <Text
-                  style={[textStyle("bodySm"), { color: colors.fgSecondary }]}
-                >
-                  {highlight.note}
-                </Text>
-              ) : null}
-              <Button
-                title="Remove highlight"
-                disabled={busy}
-                onPress={async () => {
-                  setBusy(true);
-                  try {
-                    await MobileAPI.removeHighlight(highlight.id);
-                    setHighlights((previous) =>
-                      previous.filter((value) => value.id !== highlight.id),
-                    );
-                  } catch {
-                    Alert.alert(
-                      "Could not remove highlight",
-                      "Please try again.",
-                    );
-                  } finally {
-                    setBusy(false);
-                  }
-                }}
-              />
-            </View>
-          ))
-        ) : (
-          <EmptyState
-            title="Keep what stays with you"
-            description="Select a passage in the reader to start your private highlights."
-          />
-        )}
-      </Sheet>
+    <Sheet title={adding ? "Highlight a passage" : "Your highlights"} visible={open} busy={saving} anchor={button} step={adding ? "add" : "list"} onBack={adding ? back : undefined} onClose={() => setOpen(false)}
+      footer={adding ? <Button variant="primary" loading={saving} disabled={!quote.trim()} onPress={() => { void save(); }}>Save highlight</Button>
+        : highlights.length ? <Button onPress={start}>Highlight a passage</Button> : undefined}>
+      {adding ? <>
+        <TextField label="Passage" hint="Copy it from the article, then paste it here. Your highlights are private." multiline disabled={saving} value={quote} error={quoteError} onChangeText={text => { setQuote(text); setQuoteError(undefined); }} />
+        <TextField label="Note" optional placeholder="A note to return to" multiline disabled={saving} value={note} onChangeText={setNote} />
+        {failure}
+      </> : <>
+        {failure}
+        {highlights.length ? highlights.map(highlight => <View key={highlight.id} style={{ gap: space.s2, paddingHorizontal: space.s4, paddingTop: space.s4, paddingBottom: space.s2, borderWidth: 1, borderColor: colors.hlLine, borderRadius: radius.md, backgroundColor: colors.hlBg }}>
+          <Copy role="reader" selectable>{highlight.quote}</Copy>
+          {highlight.note ? <Copy tone="secondary" selectable>{highlight.note}</Copy> : null}
+          <Button size="small" variant="ghost" about={highlight.quote.slice(0, 60)} loading={removing === highlight.id} disabled={!!removing} style={{ alignSelf: "flex-start", marginLeft: -10 }} onPress={() => { void remove(highlight); }}>Remove</Button>
+        </View>) : <EmptyState icon={Highlighter} title="Keep what stays with you" description="Copy a passage from the saved text and keep it here, with a note if you like. Only you see it." action="Highlight a passage" actionVariant="secondary" onAction={start} />}
+      </>}
+    </Sheet>
   </>;
 }

@@ -57,6 +57,7 @@ export interface Bookmark {
   createdAt: string;
   updatedAt: string;
   likeCount?: number;
+  commentCount?: number;
   isLikedByCurrentUser?: boolean;
   isPublic?: boolean;
   shareSlug?: string;

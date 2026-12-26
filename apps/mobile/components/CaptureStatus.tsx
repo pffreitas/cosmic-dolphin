@@ -1,8 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useWindowDimensions, View } from "react-native";
-import Animated, { Easing, ReduceMotion, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from "react-native-reanimated";
 import { useRouter } from "expo-router";
-import { CircleAlert, CircleCheck, Clock, LoaderCircle } from "lucide-react-native";
+import { CircleAlert, CircleCheck, Clock } from "lucide-react-native";
 import { CaptureSource, CapturePlatform, type Bookmark as ContractBookmark, type BookmarkProcessingEvent } from "@cosmic-dolphin/api-client";
 import { radius, space } from "@/constants/theme";
 import { useCaptures, type Capture } from "@/contexts/CaptureContext";
@@ -10,6 +9,7 @@ import type { Bookmark } from "@/lib/api";
 import type { StoryActions } from "@/lib/bookmark-actions";
 import { MobileAPI } from "@/lib/mobile-api";
 import { BookmarkFailure } from "./BookmarkFailure";
+import { Working } from "./PendingPhases";
 import { Button } from "./ui/Button";
 import { Copy } from "./ui/Copy";
 import { FaviconChip } from "./ui/FaviconChip";
@@ -92,15 +92,6 @@ function CaptureRow({ capture, onCompleted, failedActions }: { capture: Capture;
   </View>;
 }
 const Row = ({ children }: { children: React.ReactNode }) => <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: space.s2, marginVertical: 6 }}>{children}</View>;
-
-/** Turns while a page is being read. Still when motion is reduced; the words beside it say the same. */
-function Working() {
-  const { colors } = useTheme();
-  const turn = useSharedValue(0);
-  const turning = useAnimatedStyle(() => ({ transform: [{ rotate: `${turn.value}deg` }] }));
-  useEffect(() => { turn.value = withRepeat(withTiming(360, { duration: 1100, easing: Easing.linear }), -1, false, undefined, ReduceMotion.System); }, [turn]);
-  return <Animated.View style={turning}><LoaderCircle size={14} strokeWidth={2} color={colors.accent} /></Animated.View>;
-}
 
 /** Links that are not in the list below yet: waiting, being read, or refused. */
 export function CaptureStatus({ loadedIds = [], pendingBookmarks = [], onCompleted, failedActions }: { loadedIds?: string[]; pendingBookmarks?: Bookmark[]; onCompleted?: () => void; failedActions?: FailedActions }) {

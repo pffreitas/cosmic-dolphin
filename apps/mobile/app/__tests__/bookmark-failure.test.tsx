@@ -5,6 +5,9 @@ import BookmarkDetailScreen from "../bookmark/[id]";
 import { CaptureStatus } from "@/components/CaptureStatus";
 import { MobileAPI } from "@/lib/mobile-api";
 import { openBrowserAsync } from "expo-web-browser";
+import { systemMenu } from "../../test/system-menu";
+
+let menu: ReturnType<typeof systemMenu>;
 
 const mockParams: {
   id: string;
@@ -104,6 +107,7 @@ const content = {
 };
 beforeEach(() => {
   jest.clearAllMocks();
+  menu = systemMenu();
   Object.values(MobileAPI).forEach((mock) => (mock as jest.Mock).mockReset());
   (openBrowserAsync as jest.Mock).mockResolvedValue({});
   delete mockParams.mode;
@@ -291,7 +295,7 @@ it("validates paste bounds, retains failed text for Retry, then shows pending an
   );
   expect(await view.findByText("New pasted article brief")).toBeTruthy();
   expect(
-    view.getByLabelText("Summarised from the text you pasted · source.example"),
+    view.getByText("summarised from the text you pasted"),
   ).toBeTruthy();
 });
 
@@ -481,11 +485,11 @@ it.each(["Done", "Later", "Not for me"])(
     if (action === "Done") fireEvent.press(view.getByText("Mark as read"));
     else if (action === "Later") {
       fireEvent.press(view.getByLabelText("More actions"));
-      fireEvent.press(view.getByText("Later"));
+      await act(async () => { menu.choose("Later…"); });
       fireEvent.press(await view.findByText("Tonight"));
     } else {
       fireEvent.press(view.getByLabelText("More actions"));
-      fireEvent.press(await view.findByText("Not for me"));
+      await act(async () => { menu.choose("Not for me"); });
     }
     await waitFor(() =>
       expect(
