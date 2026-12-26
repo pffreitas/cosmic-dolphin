@@ -137,6 +137,14 @@ describe("Library selection", () => {
     expect(box("one").className).toContain("focus-visible:ring-[color:var(--cd-focus)]");
   });
 
+  it("strengthens the hairlines of a selected row, so its tags keep an outline", () => {
+    const row = (id: string) => box(id).closest("article")!.className;
+    click("two");
+    expect(row("two")).toContain("bg-accent-soft");
+    expect(row("two")).toContain("[--cd-border:var(--cd-border-strong)]");
+    expect(row("one")).not.toContain("--cd-border-strong");
+  });
+
   it("clears the whole selection from the bulk bar", () => {
     click("two");
     click("four", true);
