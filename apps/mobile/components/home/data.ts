@@ -40,8 +40,8 @@ export interface HomeRow {
   opener?: string;
   /** The server's hero. The client never picks another one. */
   image?: string;
-  /** `domain` seeds the source's colour, so it matches the chip on every other screen and the web. */
-  source: { label: string; domain?: string; url?: string };
+  /** `domain` seeds the source's mark and cover, so they match on every other screen. */
+  source: { label: string; domain: string; url?: string; favicon?: string };
   age?: string;
   text: HomeText;
   actor?: { name: string; handle: string; pictureUrl?: string; action: "shared" | "reshared" };
@@ -76,7 +76,7 @@ export function homeRow(item: FeedItem, now?: Date): HomeRow | undefined {
     title: item.lead?.headline || bookmark.title?.trim() || domain || "Untitled",
     opener: item.lead?.opener,
     image: item.image,
-    source: { label: bookmark.metadata?.openGraph?.siteName?.trim() || domain || bookmark.sourceUrl, domain, url: originalUrl(bookmark.sourceUrl) },
+    source: { label: bookmark.metadata?.openGraph?.siteName?.trim() || domain || bookmark.sourceUrl, domain, url: originalUrl(bookmark.sourceUrl), favicon: bookmark.metadata?.openGraph?.favicon },
     age: relativeTime(bookmark.createdAt, now),
     text, actor, own,
     like: bookmark.isLikedByCurrentUser === undefined ? { known: false, count: bookmark.likeCount ?? 0 } : { known: true, liked: bookmark.isLikedByCurrentUser, count: bookmark.likeCount ?? 0 },

@@ -1,6 +1,6 @@
 import React from "react";
 import { View } from "react-native";
-import { FaviconChip } from "@/components/ui/FaviconChip";
+import { SourceMark } from "@/components/ui/SourceMark";
 import { Copy } from "@/components/ui/Copy";
 import { useTheme } from "@/components/ui/theme";
 import { radius } from "@/constants/theme";
@@ -11,7 +11,7 @@ export function DetailProvenance({ site, favicon, facts }: { site: string; favic
   const shown = facts.filter((fact): fact is string => !!fact);
   return <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: 7, rowGap: 4 }}>
     {site ? <View style={{ flexShrink: 1, flexDirection: "row", gap: 7, alignItems: "center" }}>
-      <FaviconChip domain={site} uri={favicon ?? undefined} />
+      <SourceMark domain={site} uri={favicon} />
       <View style={{ flexShrink: 1 }}><Copy role="meta" strong>{site}</Copy></View>
     </View> : null}
     {shown.map((fact, index) => <View key={fact} style={{ flexShrink: 1, flexDirection: "row", alignItems: "center", gap: 7 }}>

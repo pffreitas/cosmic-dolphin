@@ -1,5 +1,5 @@
 import React, { useRef, useState } from "react";
-import { View } from "react-native";
+import { Image, View } from "react-native";
 import { Archive, BookmarkCheck, CircleCheck, Copy as CopyIcon, Ellipsis, Folder, Heart, Plus, RotateCcw, Share2, Trash2, WifiOff } from "lucide-react-native";
 import { ActionMenu } from "@/components/ui/ActionMenu";
 import { Avatar } from "@/components/ui/Avatar";
@@ -7,7 +7,6 @@ import { Button } from "@/components/ui/Button";
 import { confirm } from "@/components/ui/confirm";
 import { Copy, type CopyRole } from "@/components/ui/Copy";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { FaviconChip } from "@/components/ui/FaviconChip";
 import { IconButton } from "@/components/ui/IconButton";
 import { ListRow } from "@/components/ui/ListRow";
 import { Notice } from "@/components/ui/Notice";
@@ -15,11 +14,15 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { Segmented } from "@/components/ui/Segmented";
 import { Sheet } from "@/components/ui/Sheet";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { SourceCover } from "@/components/ui/SourceCover";
+import { SourceMark } from "@/components/ui/SourceMark";
 import { Tag } from "@/components/ui/Tag";
 import { TextField } from "@/components/ui/TextField";
 import { Toast } from "@/components/ui/Toast";
 
 const nothing = () => {};
+/** An icon that loads, none, and one that would not load. */
+const SOURCES: [string, string, string?][] = [["icon", "cosmic-dolphin.com", Image.resolveAssetSource(require("@/assets/images/favicon.png"))?.uri], ["no icon", "sive.rs"], ["broken icon", "quantamagazine.org", "data:image/png;base64,broken"]];
 const Across = ({ children }: { children: React.ReactNode }) => <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 12 }}>{children}</View>;
 const ROLES: [CopyRole, string][] = [["page", "Page title"], ["title1", "A save’s title on its own page"], ["lead", "A story’s title on Home"], ["title2", "A save’s title in a list"], ["title3", "A title inside a part"], ["reader", "The article itself, in the reading face."], ["body", "Rows, form text and the brief"], ["bodySm", "Supporting text"], ["meta", "sive.rs · 2 min read"], ["section", "Section heading"], ["label", "Group label"]];
 
@@ -117,5 +120,10 @@ export const PARTS: Record<string, () => React.ReactNode> = {
   EmptyState: () => <><EmptyState icon={BookmarkCheck} title="Your library starts here" description="Save a link from any app with Share, or paste one now." action="Save a link" onAction={nothing} /><EmptyState icon={CircleCheck} title="Nothing unread in Science" description="You have read everything here." action="Show all" actionVariant="secondary" onAction={nothing} /></>,
   Skeleton: () => <><Skeleton count={2} /><Skeleton kind="rows" /><Skeleton kind="text" /></>,
   Avatar: () => <Across><Avatar name="Maya Ortiz" size={22} /><Avatar name="Jon Bell" /><Avatar name="Ines Duarte" size={64} /></Across>,
-  FaviconChip: () => <Across><FaviconChip domain="quantamagazine.org" /><Copy role="meta">quantamagazine.org</Copy><FaviconChip domain="sive.rs" /><Copy role="meta">sive.rs</Copy></Across>,
+  SourceMark: () => <>{SOURCES.map(([state, domain, uri]) => <Across key={state}><SourceMark domain={domain} uri={uri} /><SourceMark domain={domain} uri={uri} size={22} /><Copy role="meta">{`${domain} · ${state}`}</Copy></Across>)}</>,
+  SourceCover: () => <Across>
+    <View style={{ width: 220, aspectRatio: 16 / 9 }}><SourceCover domain="quantamagazine.org" name="Quanta Magazine" /></View>
+    <View style={{ width: 96, aspectRatio: 1 }}><SourceCover domain="sive.rs" /></View>
+    <View style={{ width: 96, aspectRatio: 1 }}><SourceCover domain="" /></View>
+  </Across>,
 };

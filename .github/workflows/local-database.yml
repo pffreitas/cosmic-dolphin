@@ -31,8 +31,8 @@ jobs:
         with:
           bun-version: "1.3.11"
       - run: bun install --frozen-lockfile --ignore-scripts
-      - name: Start twice, as a second run must keep the data
-        run: bun run db:up && bun run db:up
+      - name: Start, stop and start again, which must keep the data
+        run: bun run db:up && bun run db:down && bun run db:up
       - name: Sign in and count the sample saves
         run: |
           set -euo pipefail
