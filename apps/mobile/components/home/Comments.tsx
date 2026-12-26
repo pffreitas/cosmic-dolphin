@@ -3,6 +3,7 @@ import { View } from "react-native";
 import type { Comment, FeedItem } from "@cosmic-dolphin/api-client";
 import { useAuth } from "@/contexts/AuthContext";
 import { MobileAPI } from "@/lib/mobile-api";
+import { nextReadingSequence } from "@/lib/reading-sequence";
 import { CommentRows, commentCount } from "@/components/CommentRows";
 import { Button } from "@/components/ui/Button";
 import { Copy } from "@/components/ui/Copy";
@@ -12,7 +13,7 @@ import { Skeleton } from "@/components/ui/Skeleton";
 import { TextField } from "@/components/ui/TextField";
 
 /** The conversation about one story, read when it opens. The owning Home is keyed by account. */
-export function HomeComments({ item, visible, onClose, onCount, offline, anchor }: { item: FeedItem; visible: boolean; onClose: () => void; onCount: (count: number) => void; offline: boolean; anchor?: React.RefObject<View | null> }) {
+export function HomeComments({ item, visible, onClose, onCount, offline, anchor }: { item: FeedItem; visible: boolean; onClose: () => void; onCount: (count: number, seq: number) => void; offline: boolean; anchor?: React.RefObject<View | null> }) {
   const { user } = useAuth();
   const [comments, setComments] = useState<Comment[]>();
   const [body, setBody] = useState("");
@@ -28,7 +29,8 @@ export function HomeComments({ item, visible, onClose, onCount, offline, anchor 
     if (!visible) return;
     let active = true;
     setFailed(false);
-    void MobileAPI.comments(id, user?.id).then(result => { if (active) { setComments(result.comments); told.current(commentCount(result.comments)); } }, () => { if (active) setFailed(true); });
+    const seq = nextReadingSequence();
+    void MobileAPI.comments(id, user?.id).then(result => { if (active) { setComments(result.comments); told.current(commentCount(result.comments), seq); } }, () => { if (active) setFailed(true); });
     return () => { active = false; };
   }, [id, user?.id, revision, visible]);
   // A separate leaf fences posting completions after close/unmount, too.

@@ -28,7 +28,7 @@ export function savedReadWhenCopy(value: Date | null, now = new Date()) {
   return `Saved. Back on Home ${day} at ${hour % 12 || 12} ${hour >= 12 ? "pm" : "am"}.`;
 }
 /** Owner PATCH rejects elapsed timestamps, including an instant elapsed during Undo. */
-export function restoreLater(prior: Date | null | undefined, now = new Date()): Date | null {
+export function stillAhead(prior: Date | null | undefined, now = new Date()): Date | null {
   return prior && prior.getTime() > now.getTime() ? prior : null;
 }
 function localTime(value: Date) {

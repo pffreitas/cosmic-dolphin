@@ -47,8 +47,8 @@ function Home() {
   const reducedMotion = useReducedMotion();
   const feed = useHomeFeed();
   const { controller, state: actionState } = useBookmarkActions(user?.id);
-  /** Comment counts read since the feed was, so a card agrees with its own conversation. */
-  const [talk, setTalk] = useState<Record<string, number>>({});
+  /** Counts from the conversations read here. The newer read wins, this one or the feed's. */
+  const [talk, setTalk] = useState<Record<string, { count: number; seq: number }>>({});
   const [comments, setComments] = useState<{ item: FeedItem; open: boolean; anchor?: React.RefObject<View | null> }>();
   const [selection, setSelection] = useState<ActionSheet>();
   const [error, setError] = useState<string>();
@@ -73,9 +73,7 @@ function Home() {
     return () => StatusBar.popStackEntry(entry);
   }, [colors.skyBg]));
   useEffect(() => {
-    if (!feed.serverRead) return;
-    controller.synchronize(feed.serverRead.bookmarks, feed.serverRead.sequence);
-    setTalk({});
+    if (feed.serverRead) controller.synchronize(feed.serverRead.bookmarks, feed.serverRead.sequence);
   }, [controller, feed.serverRead]);
 
   const { toast } = actionState;
@@ -170,7 +168,8 @@ function Home() {
       onOpen={card => { place.leave({ block: block.key, card: homeKey(card) }); router.push(fixture?.reader?.(card) ?? (block.progress?.has(card.bookmark!.id) ? `/reader/${card.bookmark!.id}` : bookmarkRoute(card))); }} cardRef={card => place.cardRef(homeKey(card)!)} />;
     const { key } = block;
     const bookmark = block.item.bookmark;
-    const item = bookmark ? { ...block.item, bookmark: { ...controller.view(bookmark), commentCount: talk[bookmark.id] ?? bookmark.commentCount } } : block.item;
+    const heard = talk[key]?.seq > (feed.readSeq[key] ?? 0) ? talk[key].count : undefined;
+    const item = bookmark ? { ...block.item, bookmark: { ...controller.view(bookmark), commentCount: heard ?? bookmark.commentCount } } : block.item;
     return <NativeFeedItem item={item} onComment={anchor => setComments({ item, open: true, anchor })} actions={actions(item)} offline={feed.offline} onError={setError}
       saved={saved.has(key)} onSaved={() => setSaved(current => new Set(current).add(key))} openRef={place.cardRef(key)} onOpen={() => place.leave({ block: key })}
       heart={heartFor(item)} expanded={expanded.has(key)} onToggle={() => toggle(key)} onLike={() => { void like(item); }} />;
@@ -197,7 +196,7 @@ function Home() {
     </HomeMeasure>
     <FloatingNavigation counts={feed.counts ?? null} onHome={() => place.toTop(!reducedMotion)} />
     <BookmarkActionSheets selection={selection} accountId={user?.id} controller={controller} onChange={setSelection} onClose={() => setSelection(undefined)} />
-    {comments ? <HomeComments key={comments.item.bookmark!.id} item={comments.item} visible={comments.open} anchor={comments.anchor} offline={feed.offline} onCount={count => setTalk(current => ({ ...current, [comments.item.bookmark!.id]: count }))} onClose={() => setComments(current => current && { ...current, open: false })} /> : null}
+    {comments ? <HomeComments key={comments.item.bookmark!.id} item={comments.item} visible={comments.open} anchor={comments.anchor} offline={feed.offline} onCount={(count, seq) => setTalk(current => ({ ...current, [homeKey(comments.item)!]: { count, seq } }))} onClose={() => setComments(current => current && { ...current, open: false })} /> : null}
     {error ? <Toast message={error} tone="error" onClose={() => setError(undefined)} />
       : toast?.undo ? <Toast message={toast.message} action="Undo" onAction={toast.undo} onClose={controller.closeToast} />
         : <Toast message={toast?.message} tone={toast?.failed ? "error" : "success"} onClose={controller.closeToast} />}

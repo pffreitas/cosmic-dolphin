@@ -3,7 +3,7 @@ import { AppState, AccessibilityInfo, type View } from "react-native";
 import { useFocusEffect } from "expo-router";
 import type { Bookmark, FeedItem } from "@cosmic-dolphin/api-client";
 import { MobileAPI } from "./mobile-api";
-import { readWhen, restoreLater, backTimeCopy } from "./read-when";
+import { readWhen, stillAhead, backTimeCopy } from "./read-when";
 import { homeRemovals, removalReach } from "./home-removals";
 import type { RemovalReach } from "@/components/home/placement";
 import { nextReadingSequence } from "./reading-sequence";
@@ -226,11 +226,11 @@ export class BookmarkActions {
     if (!this.confirmedLater.has(bookmark.id)) this.confirmedLater.set(bookmark.id, prior);
     const apply = (laterUntil: Date | null) => this.publish({ ...this.state, changes: { ...this.state.changes, [bookmark.id]: { ...this.state.changes[bookmark.id], laterUntil } } });
     apply(when);
-    this.request(() => MobileAPI.update(bookmark.id, { laterUntil: when }, undefined, this.userId), () => apply(restoreLater(this.confirmedLater.get(bookmark.id))), `${bookmark.id}:later`, () => this.confirmedLater.set(bookmark.id, when), bookmark);
+    this.request(() => MobileAPI.update(bookmark.id, { laterUntil: when }, undefined, this.userId), () => apply(stillAhead(this.confirmedLater.get(bookmark.id))), `${bookmark.id}:later`, () => this.confirmedLater.set(bookmark.id, when), bookmark);
     this.showToast(`Back ${backTimeCopy(when)}`, () => {
-      const restored = restoreLater(prior);
+      const restored = stillAhead(prior);
       apply(restored); this.publish({ ...this.state, toast: undefined });
-      this.request(() => MobileAPI.update(bookmark.id, { laterUntil: restored }, undefined, this.userId), () => apply(restoreLater(this.confirmedLater.get(bookmark.id))), `${bookmark.id}:later`, () => this.confirmedLater.set(bookmark.id, restored), bookmark);
+      this.request(() => MobileAPI.update(bookmark.id, { laterUntil: restored }, undefined, this.userId), () => apply(stillAhead(this.confirmedLater.get(bookmark.id))), `${bookmark.id}:later`, () => this.confirmedLater.set(bookmark.id, restored), bookmark);
       this.restore(bookmark, { laterUntil: restored });
     });
   };
