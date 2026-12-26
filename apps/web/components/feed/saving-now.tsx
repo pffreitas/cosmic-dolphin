@@ -78,14 +78,14 @@ export function SavingRow({
           {...(external ? { target: "_blank", rel: "noreferrer" } : {})}
           className={cn(
             "min-w-0 truncate rounded-xs",
-            "font-serif text-base font-semibold leading-[1.35] text-fg",
+            "type-title-3 text-fg",
             "hover:underline hover:decoration-line-strong hover:underline-offset-[3px]",
             focusRing,
           )}
         >
           {title}
         </Link>
-        <span className="shrink-0 font-sans text-[12.5px] leading-[1.4] text-fg-tertiary">
+        <span className="type-meta shrink-0 text-fg-tertiary">
           {timestamp}
         </span>
       </div>

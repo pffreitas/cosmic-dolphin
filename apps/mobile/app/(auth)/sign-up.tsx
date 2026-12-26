@@ -26,7 +26,7 @@ export default function SignUp() {
     if (await run("sign-up", () => signUpWithEmail(address, password))) setSentTo(address);
   };
 
-  return <AuthScreen title="Start your library" description="Save what catches your eye. Come back to a brief and a clear place to start." task={task}
+  return <AuthScreen title="Create your account" description="Save what catches your eye. Come back to a brief and a clear place to start." task={task}
     other={{ ask: "Already have an account?", action: "Sign in", onPress: () => router.replace("/(auth)/sign-in") }}>
     <TextField label="Email" value={email} onChangeText={value => { setEmail(value); setFailure(undefined); }} error={failure?.field === "email" ? failure.message : undefined}
       keyboardType="email-address" autoCapitalize="none" autoCorrect={false} autoComplete="email" textContentType="username"

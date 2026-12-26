@@ -1,4 +1,5 @@
 import React from "react";
+import { type } from "@/constants/theme";
 import { StyleSheet } from "react-native";
 import { fireEvent, render } from "@testing-library/react-native";
 import { DetailReader, SavedText } from "../Reader";
@@ -35,8 +36,8 @@ it("grows headings with the text, numbers a list from where it starts, and hands
   view.rerender(<DetailReader body={body} size={24} onLink={onLink} />);
   expect(size(view, "Heading")).toBeCloseTo(heading * 24 / 17);
   expect(size(view, "Third")).toBe(24);
-  expect(size(view, "High")).toBeCloseTo(14 * 24 / 17);
-  expect(size(view, "code()")).toBeCloseTo(13 * 24 / 17);
+  expect(size(view, "High")).toBeCloseTo(type.bodySm.fontSize * 24 / 17);
+  expect(size(view, "code()")).toBeCloseTo(type.bodySm.fontSize * 24 / 17);
 });
 it("shows the page's own words with its headings and lists", () => {
   const view = render(<SavedText size={20} blocks={[{ kind: "heading", text: "Part one" }, { kind: "paragraph", text: "Words." }, { kind: "list_item", text: "A point" }]} />);

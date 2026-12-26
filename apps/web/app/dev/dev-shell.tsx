@@ -40,7 +40,7 @@ export function DevShell<T extends string>({
       counts={COUNTS}
     >
       <div className="mx-auto mb-8 flex w-full max-w-[1100px] flex-wrap items-center gap-3 rounded-md border border-dashed border-line-strong bg-bg-subtle px-3 py-2">
-        <span className="font-sans text-[12px] font-semibold text-fg-tertiary">
+        <span className="type-label text-fg-tertiary">
           Dev · {title}
         </span>
         <Segmented

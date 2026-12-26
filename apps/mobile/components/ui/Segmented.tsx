@@ -3,7 +3,7 @@ import { Pressable, Text, useWindowDimensions, View } from "react-native";
 import Animated, { Easing, ReduceMotion, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { motion, radius, effects } from "@/constants/theme";
 import { useControlFocus } from "@/hooks/useControlFocus";
-import { CONTROL_SCALE, GUTTER, sansFont, TARGET, useTheme, type Placement } from "./theme";
+import { CONTROL_SCALE, GUTTER, sansFont, TARGET, textStyle, useTheme, type Placement } from "./theme";
 
 type Option<T extends string> = { label: string; value: T };
 
@@ -53,6 +53,6 @@ function Segment({ label, checked, stacked, onPress }: { label: string; checked:
       flex: stacked ? undefined : 1, minHeight: TARGET, justifyContent: "center", alignItems: stacked ? "flex-start" : "center",
       paddingHorizontal: stacked ? 14 : 8, paddingVertical: 6, borderRadius: stacked ? radius.md : radius.pill,
     }, stacked && checked && mark, focusStyle]}>
-    <Text maxFontSizeMultiplier={CONTROL_SCALE} style={{ fontFamily: sansFont(500), fontSize: 13.5, lineHeight: 17, textAlign: stacked ? "left" : "center", color: checked ? colors.fg : colors.fgSecondary }}>{label}</Text>
+    <Text maxFontSizeMultiplier={CONTROL_SCALE} style={[textStyle("bodySm"), { fontFamily: sansFont(500), lineHeight: 17, textAlign: stacked ? "left" : "center", color: checked ? colors.fg : colors.fgSecondary }]}>{label}</Text>
   </Pressable>;
 }

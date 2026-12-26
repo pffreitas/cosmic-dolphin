@@ -3,7 +3,7 @@ import * as React from "react";
 /**
  * The head of every auth page — docs/design-system/pages.md § Auth.
  *
- * A 30px serif heading, one line of `body-sm`, then the form. The brandmark
+ * A `lead` heading, one line of `body`, then the form. The brandmark
  * lives in the layout's top-left corner, not above every heading.
  */
 export function AuthShell({
@@ -21,10 +21,10 @@ export function AuthShell({
   return (
     <div className="flex flex-col gap-7">
       <div className="flex flex-col gap-2">
-        <h1 className="font-serif text-[30px] font-semibold leading-[1.15] tracking-[-.022em] text-fg">
+        <h1 className="type-lead text-fg">
           {title}
         </h1>
-        <p className="font-sans text-[14px] leading-[1.55] text-fg-secondary">
+        <p className="type-body text-fg-secondary">
           {subtitle}
         </p>
       </div>
@@ -32,7 +32,7 @@ export function AuthShell({
       {children}
 
       {footer ? (
-        <p className="font-sans text-[13px] leading-[1.5] text-fg-secondary">
+        <p className="type-body-sm text-fg-secondary">
           {footer}
         </p>
       ) : null}
@@ -63,7 +63,7 @@ export function AuthField({
     <div className="flex flex-col gap-1.5">
       <label
         htmlFor={htmlFor}
-        className="font-sans text-[12.5px] font-medium leading-none text-fg-secondary"
+        className="type-meta font-medium leading-none text-fg-secondary"
       >
         {label}
       </label>

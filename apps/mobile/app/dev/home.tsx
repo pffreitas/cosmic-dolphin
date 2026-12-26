@@ -52,7 +52,7 @@ function ReaderStandIn({ id }: { id: string }) {
     <ScrollView contentContainerStyle={PAGE}>
       <PageHeader title={storyTitle(id)} description="Stands in for the reader. Each button returns to Home." />
       <Button onPress={leave("everywhere")}>Not for me</Button>
-      <Button onPress={leave("story")}>Mark done</Button>
+      <Button onPress={leave("story")}>Mark as read</Button>
       <Button onPress={leave()}>Restore</Button>
     </ScrollView>
     <FloatingNavigation homeActive={false} counts={data.counts} />

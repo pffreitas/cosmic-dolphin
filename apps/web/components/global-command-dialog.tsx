@@ -182,10 +182,10 @@ function Launcher({ open, onClose }: { open: boolean; onClose: () => void }) {
                       className="min-h-11"
                     >
                       <span className="min-w-0">
-                        <span className="block whitespace-normal break-words font-serif text-lg">
+                        <span className="block whitespace-normal break-words type-title-3">
                           {hit.title || hit.domain}
                         </span>
-                        <span className="block text-xs text-fg-secondary">
+                        <span className="block type-meta text-fg-secondary">
                           {hit.domain} · Open save
                         </span>
                       </span>
