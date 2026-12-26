@@ -109,33 +109,20 @@ const ratios = (tokens) =>
     ]),
   );
 
-/** The compact size switches where the shipped screen switches, not at one shared breakpoint. */
-const COMPACT_PREFIX = { display: "max-[640px]:", lead: "[@container_(max-width:36rem)]:" };
-export function typeClasses(tokens, role) {
-  const spec = tokens.typography.scale[role];
-  const compact = tokens.typography.compact.scale[role]?.size;
-  const tidy = (value) => value.replace(/(^|-)0\./, "$1.");
-  return [
-    `font-${spec.family}`, `text-[${spec.size}]`,
-    { 500: "font-medium", 600: "font-semibold" }[spec.weight],
-    spec.style === "italic" && "italic",
-    `leading-[${spec.line}]`,
-    spec.tracking && `tracking-[${tidy(spec.tracking)}]`,
-    compact && `${COMPACT_PREFIX[role] ?? "max-sm:"}text-[${compact}]`,
-  ].filter(Boolean).join(" ");
-}
 function typeRoles(tokens, family) {
   const { scale, roles, compact } = tokens.typography;
   return Object.entries(scale)
-    .filter(([role, spec]) => spec.family === family && !roles[role].startsWith("Legacy"))
+    .filter(([, spec]) => spec.family === family && !spec.retired)
     .map(([role, spec]) => {
-      const style = `font:${spec.style ?? "normal"} ${spec.weight} ${spec.size}/${spec.line} var(--cd-font-${spec.family});letter-spacing:${spec.tracking ?? "normal"}`;
       const small = compact.scale[role]?.size;
+      const column = role === "lead" && small
+        ? `\n<p>Where a layout switches on its column and not the window: ${code("[@container_(max-width:36rem)]:type-lead-narrow")}</p>`
+        : "";
       return `<article class="role" id="type-${role}">
-<p class="sample" style='${style}'>${family === "serif" ? "What the reader came for" : "What the reader works with"}</p>
+<div class="sample type-${role}">${family === "serif" ? "What the reader came for" : "What the reader works with"}</div>
 <p><b>${role}</b> · ${spec.size}${small ? ` (${small} when narrow)` : ""} · line ${spec.line} · weight ${spec.weight}${spec.tracking ? ` · tracking ${spec.tracking}` : ""}</p>
 <p>${escape(roles[role])}</p>
-<p>${code(typeClasses(tokens, role))}</p>
+<p>${code(`type-${role}`)}</p>${column}
 </article>`;
     })
     .join("\n");
