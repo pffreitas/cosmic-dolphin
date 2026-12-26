@@ -5,7 +5,7 @@ import { space } from "@/constants/theme";
 import { Avatar } from "./ui/Avatar";
 import { Copy } from "./ui/Copy";
 import { useTheme } from "./ui/theme";
-import { relativeTime } from "./web-home/data";
+import { relativeTime } from "./home/data";
 
 const author = (comment: Comment) => comment.author?.name || (comment.author?.handle ? `@${comment.author.handle}` : "Someone");
 

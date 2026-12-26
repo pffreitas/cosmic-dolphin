@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Image, Text, View } from "react-native";
-import { identitySlot } from "@/components/web-home/data";
+import { identitySlot } from "@/components/home/data";
 import { radius } from "@/constants/theme";
 import { sansFont, useTheme } from "./theme";
 

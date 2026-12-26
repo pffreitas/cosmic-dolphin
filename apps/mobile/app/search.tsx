@@ -46,7 +46,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { Notice } from "@/components/ui/Notice";
 import { GUTTER, useTheme } from "@/components/ui/theme";
 import { AppShell } from "@/components/AppShell";
-import { FloatingNavigation } from "@/components/web-home/FloatingNavigation";
+import { FloatingNavigation } from "@/components/home/FloatingNavigation";
 import { SearchHeader } from "@/components/search/SearchHeader";
 import {
   activeFilterChips,

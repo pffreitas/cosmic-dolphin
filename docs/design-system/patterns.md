@@ -260,7 +260,7 @@ changes announce once through `aria-live="polite"`.
 
 ## Compact navigation and page insets
 
-Source: `components/shell/app-shell.tsx` and native `components/web-home/FloatingNavigation.tsx`.
+Source: `components/shell/app-shell.tsx` and native `components/home/FloatingNavigation.tsx`.
 Below 768px on web, and on native Home, Library, Explore and saved detail, a 48 × 48 circular
 hamburger control floats 16px from the left and bottom safe-area edges. It uses the previous
 navigation bar's translucency with a contrasting `nav-surface` (deep plum in both modes), 10px web backdrop blur / native BlurView, 20px icon at stroke 1.8, `accent-fg` and

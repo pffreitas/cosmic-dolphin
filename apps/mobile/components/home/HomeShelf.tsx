@@ -10,7 +10,7 @@ import { homeRow, identitySlot, type HomeRow } from "./data";
 import { OpenerText, SourceInitial } from "./FeedItem";
 import { Hero, useHero } from "./Hero";
 import { RESUME_TITLE, type HomeShelfBlock, type ResumeProgress } from "./placement";
-import { webSerifFont } from "./theme";
+import { serifFont } from "@/constants/fonts";
 
 const GAP = 12;
 
@@ -95,7 +95,7 @@ function PictureTile({ row, card, progress, now, onPress, controlRef }: { row: H
     {hero.uri ? <Hero uri={hero.uri} onFail={hero.fail} flush>
       {said.isNew ? <View style={{ position: "absolute", left: 8, top: 8 }}>{pill("New", "new")}</View> : null}
     </Hero> : <View testID="home-hero-fallback" style={{ width: "100%", aspectRatio: 16 / 9, justifyContent: "space-between", paddingHorizontal: 14, paddingVertical: 12, backgroundColor: colors[`${identity}Bg`] }}>
-      <Text allowFontScaling={false} style={{ fontFamily: webSerifFont(44, 600), fontSize: 44, lineHeight: 48, opacity: 0.9, color: colors[identity] }}>{Array.from(row.source.label)[0]?.toUpperCase()}</Text>
+      <Text allowFontScaling={false} style={{ fontFamily: serifFont(44, 600), fontSize: 44, lineHeight: 48, opacity: 0.9, color: colors[identity] }}>{Array.from(row.source.label)[0]?.toUpperCase()}</Text>
       <Text numberOfLines={1} maxFontSizeMultiplier={CONTROL_SCALE} style={{ fontFamily: sansFont(600), fontSize: 13, lineHeight: 16, color: colors[identity] }}>{row.source.label}</Text>
     </View>}
     {progress ? <View style={{ height: 4, backgroundColor: colors.bgInset }}><View style={{ height: 4, width: `${progress.percent}%`, backgroundColor: colors.accent }} /></View> : null}

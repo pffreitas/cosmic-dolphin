@@ -21,7 +21,7 @@ import { ICON_STROKE, sansFont, TARGET, textStyle, useTheme } from "@/components
 import { useControlFocus } from "@/hooks/useControlFocus";
 import { homeRow, identitySlot, socialCount, type HomeHeart, type HomeRow } from "./data";
 import { Hero, useHero } from "./Hero";
-import { webSerifFont } from "./theme";
+import { serifFont } from "@/constants/fonts";
 
 function Dot() {
   const { colors } = useTheme();
@@ -33,7 +33,7 @@ export function SourceInitial({ label, small }: { label: string; small?: boolean
   const slot = identitySlot(label) as 1 | 2 | 3 | 4 | 5;
   const size = small ? 20 : 24;
   return <View accessible={false} style={{ width: size, height: size, flexShrink: 0, borderRadius: radius.pill, alignItems: "center", justifyContent: "center", backgroundColor: colors[`id${slot}Bg`] }}>
-    <Text accessible={false} allowFontScaling={false} style={{ fontFamily: webSerifFont(13, 600), fontSize: 13, lineHeight: 16, color: colors[`id${slot}`] }}>{Array.from(label)[0]?.toUpperCase()}</Text>
+    <Text accessible={false} allowFontScaling={false} style={{ fontFamily: serifFont(13, 600), fontSize: 13, lineHeight: 16, color: colors[`id${slot}`] }}>{Array.from(label)[0]?.toUpperCase()}</Text>
   </View>;
 }
 

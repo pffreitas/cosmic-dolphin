@@ -25,7 +25,7 @@ same header frame, so the field stays in place while the content below changes. 
 transition starts after layout and respects Reduce Motion. This parameter controls
 presentation only. A fresh search starts across all saves, including Archive. Opening a result
 pushes the reader and preserves the search, filters, loaded rows and scroll position.
-The [reader frame](components/web-bookmark/Frame.tsx) shows Back to search when
+The [reader frame](components/bookmark/Frame.tsx) shows Back to search when
 Search is the previous screen in the navigation stack.
 
 The [search controller](lib/search-controller.ts) keeps draft text separate from

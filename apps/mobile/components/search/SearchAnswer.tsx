@@ -4,7 +4,7 @@ import { Sparkles } from "lucide-react-native";
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 import { useNativeSearch } from "@/contexts/SearchContext";
 import type { SearchState } from "@/lib/search-controller";
-import { radius, space, webEffects } from "@/constants/theme";
+import { radius, space, effects } from "@/constants/theme";
 import { Button } from "@/components/ui/Button";
 import { Copy } from "@/components/ui/Copy";
 import { ListRow } from "@/components/ui/ListRow";
@@ -46,7 +46,7 @@ export function SearchAskDock({ canAsk, onShowAnswer }: { canAsk: boolean; onSho
       </Svg>
       <View style={{ flex: 1, backgroundColor: colors.bg }} />
     </View>
-    <View style={{ borderRadius: radius.pill, boxShadow: webEffects[scheme].shadowFloatingNav }}>
+    <View style={{ borderRadius: radius.pill, boxShadow: effects[scheme].shadowFloatingNav }}>
       <Button ref={button} variant="primary" icon={Sparkles} onPress={() => {
         Keyboard.dismiss();
         if (!state.ask) void controller.ask();

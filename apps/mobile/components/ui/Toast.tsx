@@ -3,7 +3,7 @@ import { AccessibilityInfo, Platform, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { CircleAlert, X } from "lucide-react-native";
-import { radius, space, webEffects } from "@/constants/theme";
+import { radius, space, effects } from "@/constants/theme";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { Button } from "./Button";
 import { Copy } from "./Copy";
@@ -41,7 +41,7 @@ export function Toast({ message, tone = "success", action, onAction, onClose }: 
   if (!message) return null;
   return <Animated.View key={message} entering={still ? undefined : FadeInDown.duration(220)} pointerEvents="box-none"
     style={{ position: "absolute", left: GUTTER, right: GUTTER, bottom: bottom + ABOVE_MENU }}>
-    <View style={{ minHeight: 48, flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: space.s2, paddingVertical: 6, paddingLeft: 14, paddingRight: 6, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, backgroundColor: colors.bgPanel, boxShadow: webEffects[scheme].shadowPopover }}>
+    <View style={{ minHeight: 48, flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: space.s2, paddingVertical: 6, paddingLeft: 14, paddingRight: 6, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, backgroundColor: colors.bgPanel, boxShadow: effects[scheme].shadowPopover }}>
       {tone === "error" ? <CircleAlert size={17} strokeWidth={ICON_STROKE} color={colors.danger} /> : null}
       <View accessibilityLiveRegion="polite" style={{ flexGrow: 1, flexShrink: 1, flexBasis: 120, paddingVertical: 6 }}><Copy>{message}</Copy></View>
       {action ? <Button variant="ghost" onPress={onAction}>{action}</Button> : null}

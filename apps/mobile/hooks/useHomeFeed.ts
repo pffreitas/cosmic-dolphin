@@ -1,8 +1,8 @@
 import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import { useFocusEffect } from "expo-router";
 import type { Bookmark, BookmarkLibraryCounts, ContinueReadingItem, FeedItem } from "@cosmic-dolphin/api-client";
-import { homeKey } from "@/components/web-home/data";
-import { isSaving, type HeldRows } from "@/components/web-home/placement";
+import { homeKey } from "@/components/home/data";
+import { isSaving, type HeldRows } from "@/components/home/placement";
 import { useAuth } from "@/contexts/AuthContext";
 import { readHomeFeedCache, writeHomeFeedCache } from "@/lib/home-feed-cache";
 import { homeRemovals } from "@/lib/home-removals";

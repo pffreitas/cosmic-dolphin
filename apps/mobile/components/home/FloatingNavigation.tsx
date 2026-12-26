@@ -6,7 +6,7 @@ import Animated, { Easing, ReduceMotion, useAnimatedStyle, useSharedValue, withT
 import { useFocusEffect, useNavigation, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { BookmarkLibraryCounts } from "@cosmic-dolphin/api-client";
-import { motion, radius, space, webEffects } from "@/constants/theme";
+import { motion, radius, space, effects } from "@/constants/theme";
 import { useAuth } from "@/contexts/AuthContext";
 import { HomeFeedFixtureContext } from "@/hooks/HomeFeedFixtureContext";
 import { useControlFocus } from "@/hooks/useControlFocus";
@@ -14,7 +14,7 @@ import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { NavigationMark } from "@/components/BrandMark";
 import { MobileAPI } from "@/lib/mobile-api";
 import { HomeSidebar } from "./Sidebar";
-import { useWebTheme } from "./theme";
+import { useTheme } from "@/hooks/useTheme";
 
 type Props = { counts?: BookmarkLibraryCounts | null; homeActive?: boolean; /** On Home, choosing Home again goes to the top. */ onHome?: () => void; /** Distance from the parent's bottom edge, where the parent already clears the OS insets. */ bottom?: number };
 
@@ -25,7 +25,7 @@ export function FloatingNavigation(props: Props) {
 }
 
 function NavigationControl({ counts, homeActive = true, onHome, bottom }: Props) {
-  const { colors, scheme } = useWebTheme();
+  const { colors, scheme } = useTheme();
   const { user } = useAuth();
   const fixture = useContext(HomeFeedFixtureContext);
   const router = useRouter();
@@ -75,7 +75,7 @@ function NavigationControl({ counts, homeActive = true, onHome, bottom }: Props)
     else router.push(href);
   };
   return <>
-    <View style={[{ position: "absolute", left: insets.left + space.s4, bottom: bottom ?? insets.bottom + space.s4, zIndex: 40, borderRadius: radius.pill, boxShadow: webEffects[scheme].shadowFloatingNav }, ring, { outlineColor: colors.focus }]}>
+    <View style={[{ position: "absolute", left: insets.left + space.s4, bottom: bottom ?? insets.bottom + space.s4, zIndex: 40, borderRadius: radius.pill, boxShadow: effects[scheme].shadowFloatingNav }, ring, { outlineColor: colors.focus }]}>
       <BlurView intensity={20} tint={scheme === "dark" ? "dark" : "light"} style={{ borderRadius: radius.pill, overflow: "hidden" }}>
         <View style={{ flexDirection: "row", alignItems: "center", backgroundColor: colors.navSurface }}>
           <Pressable ref={navButton} {...navFocusEvents} accessibilityRole="button" accessibilityLabel="Open navigation" accessibilityState={{ expanded: menu }}

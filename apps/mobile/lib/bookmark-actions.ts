@@ -5,7 +5,7 @@ import type { Bookmark, FeedItem } from "@cosmic-dolphin/api-client";
 import { MobileAPI } from "./mobile-api";
 import { readWhen, restoreLater, backTimeCopy } from "./read-when";
 import { homeRemovals, removalReach } from "./home-removals";
-import type { RemovalReach } from "@/components/web-home/placement";
+import type { RemovalReach } from "@/components/home/placement";
 import { nextReadingSequence } from "./reading-sequence";
 
 interface ActionState {

@@ -195,12 +195,10 @@ tighter, higher-contrast cut and 17px rows the sturdier one; serif text tracks a
 default and tighter at display sizes. Anything that ticks — counts, timestamps, reading times —
 takes the `.nums` utility (`tabular-nums`).
 
-The canonical JSON now records these web roles, including numeric native exports `webType` and
-`webTypeCompact`. `type` remains the shipped native compatibility scale. `title-1`, `page` and
+Mobile reads the same scale. Its generated `type` holds the values for small screens. `title-1`, `page` and
 `reader` switch strictly below 640px; Home display uses inclusive `max-[640px]`, and Home `lead` follows
 its column (at most 36rem) instead of the window.
-`webTypeCompact` is the compact value set, not a runtime breakpoint engine: callers must apply
-those boundaries per role. Browser zoom and native Dynamic Type are not equivalent to viewport width.
+Browser zoom and native Dynamic Type are not equivalent to viewport width.
 
 Primitive and pattern overrides still apply: feed summaries are 14px/1.6 (not base body 15),
 page descriptions 13.5px/1.5 (not base body-sm 1.55), buttons line 1. The JSON scale is not proof

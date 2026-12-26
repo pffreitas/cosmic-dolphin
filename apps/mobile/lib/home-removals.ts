@@ -1,4 +1,4 @@
-import type { RemovalReach } from "@/components/web-home/placement";
+import type { RemovalReach } from "@/components/home/placement";
 import { removeFromHomeFeedCache } from "./home-feed-cache";
 import { nextReadingSequence } from "./reading-sequence";
 

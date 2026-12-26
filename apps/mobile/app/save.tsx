@@ -1,11 +1,11 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Keyboard, Platform } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { SaveSheet } from "@/components/web-save/SaveSheet";
+import { SaveSheet } from "@/components/save/SaveSheet";
 import { useCaptures } from "@/contexts/CaptureContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { MobileAPI } from "@/lib/mobile-api";
-import { captureUrl } from "@/components/web-home/data";
+import { captureUrl } from "@/components/home/data";
 import { readWhen, savedReadWhenCopy, type SaveReadWhen } from "@/lib/read-when";
 export default function SaveScreen() {
   const { user } = useAuth();

@@ -6,7 +6,7 @@ import { router, Stack } from "expo-router";
 import { AccessibilityInfo, Alert, FlatList, Keyboard } from "react-native";
 import type { Bookmark, FeedItem } from "@cosmic-dolphin/api-client";
 import { BrandMark } from "@/components/BrandMark";
-import { FloatingNavigation } from "@/components/web-home/FloatingNavigation";
+import { FloatingNavigation } from "@/components/home/FloatingNavigation";
 import { SearchProvider } from "@/contexts/SearchContext";
 import { useBookmarks } from "@/hooks/useBookmarks";
 import { homeRemovals } from "@/lib/home-removals";

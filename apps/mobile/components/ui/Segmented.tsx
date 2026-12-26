@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Pressable, Text, useWindowDimensions, View } from "react-native";
 import Animated, { Easing, ReduceMotion, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
-import { motion, radius, webEffects } from "@/constants/theme";
+import { motion, radius, effects } from "@/constants/theme";
 import { useControlFocus } from "@/hooks/useControlFocus";
 import { CONTROL_SCALE, GUTTER, sansFont, TARGET, useTheme, type Placement } from "./theme";
 
@@ -41,7 +41,7 @@ function Thumb({ index, count }: { index: number; count: number }) {
 
 function useMark() {
   const { colors, scheme } = useTheme();
-  return { backgroundColor: colors.bgPanel, boxShadow: webEffects[scheme].shadowSegment };
+  return { backgroundColor: colors.bgPanel, boxShadow: effects[scheme].shadowSegment };
 }
 
 function Segment({ label, checked, stacked, onPress }: { label: string; checked: boolean; stacked: boolean; onPress: () => void }) {

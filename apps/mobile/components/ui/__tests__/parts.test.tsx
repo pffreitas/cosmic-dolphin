@@ -35,7 +35,7 @@ const styleOf = (node: { props: { style?: unknown } }) => StyleSheet.flatten(nod
 
 it("shows every part on the parts screen", () => {
   const files = readdirSync(join(__dirname, "..")).filter(file => /\.tsx?$/.test(file)).map(file => file.replace(/\.tsx?$/, ""));
-  expect(Object.keys(PARTS).sort()).toEqual(files.filter(name => name !== "theme" && name !== "Signal").sort());
+  expect(Object.keys(PARTS).sort()).toEqual(files.filter(name => name !== "theme").sort());
 });
 
 it.each(Object.keys(PARTS))("%s has a name and a full touch target on every control", async name => {

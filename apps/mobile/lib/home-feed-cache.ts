@@ -1,7 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { FeedItemFromJSON, ContinueReadingItemFromJSON, HomeSectionFromJSON,
   type BookmarkLibraryCounts, type ContinueReadingItem, type FeedItem, type HomeSection } from "@cosmic-dolphin/api-client";
-import type { RemovalReach } from "@/components/web-home/placement";
+import type { RemovalReach } from "@/components/home/placement";
 export interface HomeFeedCache {
   userId: string;
   items: FeedItem[];

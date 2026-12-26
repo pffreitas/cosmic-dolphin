@@ -17,7 +17,7 @@ const mockParams: { id: string; mode?: string; slug?: string } = {
 let mockUserId = "owner";
 const mockRouter = { back: jest.fn(), replace: jest.fn(), push: jest.fn() };
 jest.mock("react-native-safe-area-context", () => jest.requireActual("react-native-safe-area-context/jest/mock").default);
-jest.mock("@/components/web-bookmark/Frame", () => ({
+jest.mock("@/components/bookmark/Frame", () => ({
   DetailFrame: ({ children }: { children: React.ReactNode }) => <>{children}</>,
 }));
 jest.mock("expo-router", () => ({

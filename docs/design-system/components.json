@@ -29,22 +29,22 @@
     "Thumbnail": { "group": "product", "guide": "Thumbnail", "web": "bookmark/thumbnail.tsx", "mobile": null, "why": "Home rows and the shelf draw their own pictures." },
     "AppShell": { "group": "product", "web": "shell/app-shell.tsx", "mobile": "AppShell.tsx" },
     "AppHeader": { "group": "product", "web": ["header-omnibox.tsx", "shell/public-header.tsx"], "mobile": "AppHeader.tsx" },
-    "FloatingNavigation": { "group": "product", "web": "shell/app-shell.tsx", "mobile": "web-home/FloatingNavigation.tsx" },
-    "Sidebar": { "group": "product", "web": "shell/sidebar.tsx", "mobile": "web-home/Sidebar.tsx" },
+    "FloatingNavigation": { "group": "product", "web": "shell/app-shell.tsx", "mobile": "home/FloatingNavigation.tsx" },
+    "Sidebar": { "group": "product", "web": "shell/sidebar.tsx", "mobile": "home/Sidebar.tsx" },
     "TopicPicker": { "group": "product", "web": null, "mobile": "TopicPicker.tsx", "why": "The web moves a save by dragging it, or from its menu." },
-    "FeedItem": { "group": "product", "web": "feed/feed-item.tsx", "mobile": "web-home/FeedItem.tsx" },
-    "HomeRow": { "group": "product", "web": "feed/home-row.tsx", "mobile": "web-home/FeedItem.tsx" },
-    "HomeShelf": { "group": "product", "web": "feed/home-shelf.tsx", "mobile": "web-home/HomeShelf.tsx" },
+    "FeedItem": { "group": "product", "web": "feed/feed-item.tsx", "mobile": "home/FeedItem.tsx" },
+    "HomeRow": { "group": "product", "web": "feed/home-row.tsx", "mobile": "home/FeedItem.tsx" },
+    "HomeShelf": { "group": "product", "web": "feed/home-shelf.tsx", "mobile": "home/HomeShelf.tsx" },
     "SaveRow": { "group": "product", "web": "bookmark/library-row.tsx", "mobile": "BookmarkCard.tsx" },
     "RecommendationRow": { "group": "product", "web": "feed/feed-item.tsx", "mobile": "Recommendation.tsx" },
-    "ProvenanceRow": { "group": "product", "web": "provenance-row.tsx", "mobile": "web-bookmark/Provenance.tsx" },
-    "SaveForm": { "group": "product", "web": "bookmark/new-bookmark.tsx", "mobile": "web-save/SaveSheet.tsx" },
+    "ProvenanceRow": { "group": "product", "web": "provenance-row.tsx", "mobile": "bookmark/Provenance.tsx" },
+    "SaveForm": { "group": "product", "web": "bookmark/new-bookmark.tsx", "mobile": "save/SaveSheet.tsx" },
     "SavingNow": { "group": "product", "web": "feed/saving-now.tsx", "mobile": "CaptureStatus.tsx" },
     "ProcessingSteps": { "group": "product", "web": "ai/processing-steps.tsx", "mobile": "PendingPhases.tsx" },
     "AiCallout": { "group": "product", "web": "ai/ai-callout.tsx", "mobile": null, "why": "The phone shows the summary and the answer inside their own screens." },
-    "Reader": { "group": "product", "web": ["bookmark/detail/reader.tsx", "bookmark/detail/reader-prose.tsx"], "mobile": "web-bookmark/Reader.tsx" },
-    "CommentThread": { "group": "product", "web": "social/comment-thread.tsx", "mobile": "web-bookmark/Comments.tsx" },
-    "CommentDrawer": { "group": "product", "web": "social/comment-drawer.tsx", "mobile": "web-home/Comments.tsx" },
+    "Reader": { "group": "product", "web": ["bookmark/detail/reader.tsx", "bookmark/detail/reader-prose.tsx"], "mobile": "bookmark/Reader.tsx" },
+    "CommentThread": { "group": "product", "web": "social/comment-thread.tsx", "mobile": "bookmark/Comments.tsx" },
+    "CommentDrawer": { "group": "product", "web": "social/comment-drawer.tsx", "mobile": "home/Comments.tsx" },
     "SearchRow": { "group": "product", "web": "search/search-v2-row.tsx", "mobile": "search/SearchUI.tsx" },
     "SearchAnswer": { "group": "product", "web": "search/search-v2-answer.tsx", "mobile": "search/SearchAnswer.tsx" },
     "SearchFilters": { "group": "product", "web": "search/search-filters.tsx", "mobile": "search/SearchSheets.tsx" }
@@ -54,8 +54,7 @@
       "ui/focus-ring.ts": "The focus ring, as classes."
     },
     "mobile": {
-      "ui/theme.ts": "Colours, type and sizes for the parts.",
-      "ui/Signal.tsx": "The older set. Step 11 of the mobile plan deletes it."
+      "ui/theme.ts": "Colours, type and sizes for the parts."
     }
   },
   "exceptions": {
@@ -69,16 +68,13 @@
     "mobile": {
       "components/BookmarkCard.tsx": { "uses": ["Pressable"], "why": "The whole save is one button, with several lines of text. ListRow holds one." },
       "components/Recommendation.tsx": { "uses": ["Pressable"], "why": "The whole save is one button, with several lines of text. ListRow holds one." },
-      "components/web-home/FeedItem.tsx": { "uses": ["Pressable"], "why": "The title, the site, the person and a digest's sources are links in the page's own type. A Button would change it." },
-      "components/web-home/HomeShelf.tsx": { "uses": ["Pressable"], "why": "The whole card is one button, with a picture and several lines of text. Its heading is a link in the page's own type." },
-      "components/web-home/Sidebar.tsx": { "uses": ["Pressable"], "why": "A place in the drawer shows where you are and how much is there, like the web sidebar. ListRow is taller, has lines, and does neither." },
+      "components/home/FeedItem.tsx": { "uses": ["Pressable"], "why": "The title, the site, the person and a digest's sources are links in the page's own type. A Button would change it." },
+      "components/home/HomeShelf.tsx": { "uses": ["Pressable"], "why": "The whole card is one button, with a picture and several lines of text. Its heading is a link in the page's own type." },
+      "components/home/Sidebar.tsx": { "uses": ["Pressable"], "why": "A place in the drawer shows where you are and how much is there, like the web sidebar. ListRow is taller, has lines, and does neither." },
       "components/search/SearchUI.tsx": { "uses": ["Pressable"], "why": "The whole match is one button, with a source line, a title and the words that matched. ListRow holds one." },
       "components/AppHeader.tsx": { "uses": ["Pressable"], "why": "The header is a night sky in both themes, with its own colours. No part draws on it." },
       "components/search/SearchHeader.tsx": { "uses": ["Pressable", "TextInput"], "why": "The field in the night sky header, with the header's own colours." },
-      "components/web-home/FloatingNavigation.tsx": { "uses": ["Modal", "Pressable"], "why": "The floating menu and its drawer have a shape and motion that no other part shares." },
-      "components/TopBar.tsx": { "uses": ["@expo/vector-icons", "Pressable"], "step": 11 },
-      "components/navigation/TabBarIcon.tsx": { "uses": ["@expo/vector-icons"], "step": 11 },
-      "components/web-home/Primitives.tsx": { "uses": ["Pressable"], "step": 11 }
+      "components/home/FloatingNavigation.tsx": { "uses": ["Modal", "Pressable"], "why": "The floating menu and its drawer have a shape and motion that no other part shares." }
     }
   }
 }

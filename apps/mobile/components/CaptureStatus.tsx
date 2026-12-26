@@ -14,7 +14,7 @@ import { Button } from "./ui/Button";
 import { Copy } from "./ui/Copy";
 import { FaviconChip } from "./ui/FaviconChip";
 import { ICON_STROKE, LARGEST_TEXT, useTheme } from "./ui/theme";
-import { domainFor, relativeTime } from "./web-home/data";
+import { domainFor, relativeTime } from "./home/data";
 
 type FailedActions = (bookmark: ContractBookmark) => Pick<StoryActions, "done" | "later">;
 const PHASES: Record<string, string> = { fetch: "Fetching page…", extract: "Extracting content…", summarise: "Summarising…", tag: "Tagging…", file: "Filing into a topic…" };

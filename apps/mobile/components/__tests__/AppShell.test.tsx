@@ -6,7 +6,7 @@ import { Settings } from "lucide-react-native";
 import { IconButton } from "../ui/IconButton";
 import { colors } from "@/constants/theme";
 import { AppShell } from "../AppShell";
-import { DetailFrame } from "../web-bookmark/Frame";
+import { DetailFrame } from "../bookmark/Frame";
 
 const mockRouter = {
   push: jest.fn(),
@@ -39,7 +39,7 @@ jest.mock("@/contexts/SearchContext", () => ({
 jest.mock("@/contexts/PreferencesContext", () => ({
   usePreferences: () => ({ appearance: "light" }),
 }));
-jest.mock("@/components/web-home/FloatingNavigation", () => ({
+jest.mock("@/components/home/FloatingNavigation", () => ({
   FloatingNavigation: () => null,
 }));
 
