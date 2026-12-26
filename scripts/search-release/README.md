@@ -2,10 +2,13 @@
 
 > Context: **active** — Search readiness evidence and publication protocol.
 
-The web deploy job fails before registry publication when a genuine same-SHA
-backend readiness artifact is absent, stale, mismatched or unverified. Web
-checks/build do not depend on readiness. Existing production is preserved on a
-pre-cutover failure. This branch does not deploy or activate Search.
+Use this protocol when the Search policy, models or thresholds change. It does
+not gate web deploys. Until 2026-12-25 the web deploy job required a readiness
+receipt for its exact commit. No commit after PR280 could get one, because the
+exception below names one commit and has expired, and the qualified path rejects
+the policy that production runs. The web job now runs
+[wait-for-backend.mjs](../wait-for-backend.mjs) instead: it publishes when the
+live API is healthy and includes the last commit that redeploys the backend.
 
 API deployment resolves the Search token map as a structured secret string
 before log forwarding serializes the app spec. [The resolver](api-spec.ts)
@@ -33,12 +36,12 @@ global paid re-embedding is performed. The selected static policy must be
 active and exactly match the receipt's models, dimension, normalization,
 thresholds and corpus hash.
 
-The workflow attests the exact receipt bytes. Publication verifies that
-attestation and GitHub artifact/run provenance, including repository, SHA,
-successful trusted workflow, main branch, freshness and qualification artifact.
-It re-probes the allowlisted API and authenticated V2 capabilities immediately
-before publication. Readiness artifacts expire after one day; receipts after
-six hours. No mocked receipt is an activation proof. Exception publication also
+The workflow attests the exact receipt bytes. No workflow consumes the receipt
+now. `readiness.ts` verifies its GitHub artifact/run provenance, including
+repository, SHA, successful trusted workflow, main branch, freshness and
+qualification artifact. It also re-probes the allowlisted API and authenticated
+V2 capabilities. Readiness artifacts expire after one day; receipts after six
+hours. No mocked receipt is an activation proof. Exception publication also
 rechecks PR280's actual merged SHA with GitHub provenance.
 
 Future collection needs explicit repository variables for app IDs, replica
