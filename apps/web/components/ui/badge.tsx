@@ -8,7 +8,7 @@ import { focusRing } from "./focus-ring";
 /**
  * Tag — see docs/design-system/components.md#tag.
  *
- * Pill, 12px/500. The default `topic` variant is a hairline outline on no fill
+ * Pill, `label` at 500. The default `topic` variant is a hairline outline on no fill
  * — topics are evidence about a save, not actions, and painting every one in
  * the accent spent the accent on the least decisive thing on screen. `neutral`
  * carries non-topical facts (reading time, counts) on `--cd-bg-inset`.
@@ -22,7 +22,7 @@ import { focusRing } from "./focus-ring";
 const tagVariants = cva(
   cn(
     "inline-flex max-w-full items-center gap-1 rounded-pill border-0",
-    "px-2.5 py-[5px] font-sans text-xs font-medium leading-none",
+    "px-2.5 py-[5px] type-label font-medium leading-none",
     "transition-colors duration-cd-fast ease-cd",
   ),
   {
