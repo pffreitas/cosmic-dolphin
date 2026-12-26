@@ -37,7 +37,7 @@ function RootLayoutNav({ onReady, launchVisible }: { onReady: () => void; launch
   const pathname = usePathname();
   const segments = useSegments();
   const devGallery = __DEV__ && (pathname === "/dev/home" || pathname === "/dev/parts");
-  const { session, isLoading, isReauthenticating } = useAuth();
+  const { session, isLoading, isReauthenticating, linkFailure } = useAuth();
   const skyHeader = pathname === "/dev/home" || (!isLoading && segments[0] !== "(auth)" && pathname !== "/dev/parts");
   const statusBarStyle = skyHeader || scheme === "dark" ? "light" : "dark";
 
@@ -148,6 +148,13 @@ function RootLayoutNav({ onReady, launchVisible }: { onReady: () => void; launch
       onReady();
     }
   }, [session, segments, isLoading, isReauthenticating, persisting, arrival, pathname, publicResult, nativeReady, router, devGallery, waitingForShare, navigationLaidOut, onReady]);
+
+  // A link that failed is explained on sign-in, also to a reader who had moved on to another screen.
+  const shownPath = useRef(pathname);
+  shownPath.current = pathname;
+  useEffect(() => {
+    if (linkFailure && !isLoading && !session && shownPath.current !== "/sign-in") router.replace("/(auth)/sign-in");
+  }, [linkFailure]); // eslint-disable-line react-hooks/exhaustive-deps -- once for each failed link
 
   // Log any errors with share intent
   useEffect(() => {

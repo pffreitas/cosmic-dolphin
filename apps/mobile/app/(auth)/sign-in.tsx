@@ -3,11 +3,12 @@ import type { TextInput } from "react-native";
 import { useRouter } from "expo-router";
 import { AuthNotice, AuthScreen, useAuthTask } from "@/components/AuthScreen";
 import { Button } from "@/components/ui/Button";
+import { Notice } from "@/components/ui/Notice";
 import { TextField } from "@/components/ui/TextField";
 import { useAuth } from "@/contexts/AuthContext";
 
 export default function SignIn() {
-  const { signInWithEmail, sendMagicLink } = useAuth();
+  const { signInWithEmail, sendMagicLink, linkFailure } = useAuth();
   const router = useRouter();
   const task = useAuthTask();
   const { busy, failure, setFailure, run } = task;
@@ -31,6 +32,7 @@ export default function SignIn() {
 
   return <AuthScreen title="Welcome back" description="Your next good read is waiting." task={task}
     other={{ ask: "Not a member?", action: "Create an account", onPress: () => router.push("/(auth)/sign-up") }}>
+    {linkFailure && <Notice tone="error">{linkFailure.message}</Notice>}
     <TextField label="Email" value={email} onChangeText={value => { setEmail(value); setFailure(undefined); }} error={failure?.field === "email" ? failure.message : undefined}
       keyboardType="email-address" autoCapitalize="none" autoCorrect={false} autoComplete="email" textContentType="username"
       returnKeyType="next" submitBehavior="submit" onSubmitEditing={() => passwordField.current?.focus()} />
