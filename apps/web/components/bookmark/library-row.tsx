@@ -105,7 +105,7 @@ function Breadcrumb({
   const inbox = path.length === 0;
 
   return (
-    <div className="flex min-w-0 max-w-full items-center gap-1 type-meta text-fg-tertiary">
+    <div className="flex min-w-0 max-w-full items-center gap-1 type-meta text-fg-tertiary [@container(max-width:16rem)]:flex-wrap">
       <Folder aria-hidden="true" className="size-3.5 shrink-0 [stroke-width:1.7]" />
       {inbox ? (
         <span>Inbox</span>
@@ -184,6 +184,8 @@ const LibraryRow = React.forwardRef<HTMLElement, LibraryRowProps>(
         ref={ref}
         className={cn(
           "group/item relative flex gap-4 border-b border-line px-3 py-4 last:border-b-0",
+          // So the picture can step aside when large text leaves no room for it.
+          "[container-type:inline-size]",
           "transition-colors duration-cd-fast ease-cd hover:bg-bg-subtle",
           // Narrow, the menu sits under the picture instead of taking a line.
           actions && "max-sm:min-h-[136px]",
@@ -219,7 +221,7 @@ const LibraryRow = React.forwardRef<HTMLElement, LibraryRowProps>(
                   className="mt-1 size-3.5 shrink-0 text-fg-tertiary [stroke-width:1.7]"
                 />
               ) : null}
-              <span className="line-clamp-2">{title}</span>
+              <span className="line-clamp-2 min-w-0 [overflow-wrap:anywhere]">{title}</span>
             </Link>
           </h3>
 
@@ -241,7 +243,7 @@ const LibraryRow = React.forwardRef<HTMLElement, LibraryRowProps>(
               <Breadcrumb collectionPath={collectionPath} filing={filing} />
             ) : null}
             {meta ? (
-              <span className="type-meta nums text-fg-tertiary">
+              <span className="type-meta nums min-w-0 text-fg-tertiary [overflow-wrap:anywhere]">
                 {meta}
               </span>
             ) : null}
@@ -255,7 +257,7 @@ const LibraryRow = React.forwardRef<HTMLElement, LibraryRowProps>(
               </span>
             ) : null}
             {actions ? (
-              <span className="ml-auto opacity-100 transition-opacity max-sm:absolute max-sm:bottom-3 max-sm:right-3 duration-cd-fast ease-cd md:opacity-0 md:focus-within:opacity-100 md:group-hover/item:opacity-100 md:has-[[data-state=open]]:opacity-100">
+              <span className="ml-auto opacity-100 transition-opacity max-sm:absolute max-sm:bottom-3 max-sm:right-3 [@container(max-width:16rem)]:!static duration-cd-fast ease-cd md:opacity-0 md:focus-within:opacity-100 md:group-hover/item:opacity-100 md:has-[[data-state=open]]:opacity-100">
                 {actions}
               </span>
             ) : null}
@@ -263,12 +265,12 @@ const LibraryRow = React.forwardRef<HTMLElement, LibraryRowProps>(
         </div>
 
         {summaryLoading && !thumbnailUrl ? (
-          <Skeleton shape="thumb" className="h-16 w-[96px] shrink-0 rounded-sm max-sm:h-14 max-sm:w-[72px]" />
+          <Skeleton shape="thumb" className="h-16 w-[96px] shrink-0 rounded-sm max-sm:h-14 max-sm:w-[72px] [@container(max-width:16rem)]:hidden" />
         ) : (
           <Thumbnail
             src={thumbnailUrl}
             domain={domain ?? ""}
-            className="h-16 w-[96px] rounded-sm max-sm:h-14 max-sm:w-[72px]"
+            className="h-16 w-[96px] rounded-sm max-sm:h-14 max-sm:w-[72px] [@container(max-width:16rem)]:hidden"
           />
         )}
       </article>

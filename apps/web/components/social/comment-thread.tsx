@@ -225,7 +225,7 @@ export function CommentThread({
           {comments.map((comment) => (
             <li
               key={comment.id}
-              className={cn("py-3.5", comment.parentId && "pl-11")}
+              className={cn("py-3.5", comment.parentId && "pl-[44px]")}
               data-comment-id={comment.id}
               data-reply={comment.parentId ? "true" : undefined}
             >

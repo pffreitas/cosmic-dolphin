@@ -43,7 +43,9 @@ export function DevShell<T extends string>({
         <span className="type-label text-fg-tertiary">
           Dev · {title}
         </span>
+        {/* Galleries have more states than one line holds. */}
         <Segmented
+          className="!rounded-md"
           aria-label={`${title} state`}
           value={state}
           onValueChange={(value) => onStateChange(value as T)}

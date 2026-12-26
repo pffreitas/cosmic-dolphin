@@ -13,8 +13,8 @@ import { focusRingInset } from "./focus-ring";
 export const fieldSurface = cn(
   "w-full rounded-md border border-line-strong bg-bg-panel",
   "type-body-sm text-fg",
-  // cd-type-allow: iOS zooms a field under 16px
-  "max-sm:text-[16px] [@media(pointer:coarse)]:text-[16px]",
+  // cd-type-allow: iOS zooms a field under 16px; rem lets it grow with the reader's text size
+  "max-sm:text-[length:max(16px,1rem)] [@media(pointer:coarse)]:text-[length:max(16px,1rem)]",
   "placeholder:text-fg-tertiary",
   "transition-colors duration-cd-fast ease-cd",
   "disabled:cursor-not-allowed disabled:opacity-45",

@@ -129,7 +129,7 @@ const Segmented = React.forwardRef<HTMLDivElement, SegmentedProps>(
           role="radiogroup"
           onKeyDown={handleKeyDown}
           className={cn(
-            "inline-flex items-center gap-0.5 rounded-pill bg-bg-inset p-[3px]",
+            "inline-flex max-w-full flex-wrap items-center gap-0.5 rounded-pill bg-bg-inset p-[3px]",
             className,
           )}
           {...props}
@@ -168,7 +168,7 @@ const SegmentedItem = React.forwardRef<HTMLButtonElement, SegmentedItemProps>(
         }}
         className={cn(
           touchTarget,
-          "inline-flex h-8 min-w-[64px] items-center justify-center rounded-pill px-3",
+          "inline-flex h-8 min-w-[64px] items-center justify-center rounded-pill px-[12px]",
           "type-meta font-medium leading-none",
           "transition-colors duration-cd-fast ease-cd",
           "text-fg-secondary hover:text-fg",

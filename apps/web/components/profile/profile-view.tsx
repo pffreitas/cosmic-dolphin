@@ -98,13 +98,13 @@ export function ProfileView({
       <header className="flex flex-col gap-6">
         {/* The controls drop under the name when both do not fit. */}
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex min-w-0 flex-1 basis-[320px] items-center gap-5 max-sm:gap-4">
+          <div className="flex min-w-0 flex-1 basis-[320px] flex-wrap items-center gap-5 max-sm:gap-4">
             <Avatar className="size-[72px] shrink-0">
               {avatarUrl ? <AvatarImage src={avatarUrl} alt="" /> : null}
               {/* cd-type-allow: initials drawn as a picture, sized to the 72px avatar */}
               <AvatarFallback name={name} className="text-[1rem] leading-6" />
             </Avatar>
-            <div className="flex min-w-0 flex-col gap-1">
+            <div className="flex min-w-0 flex-1 basis-[8rem] flex-col gap-1">
               <h1 className="m-0 line-clamp-2 type-lead [overflow-wrap:anywhere] text-fg">
                 {name}
               </h1>
@@ -114,7 +114,7 @@ export function ProfileView({
               </p>
             </div>
           </div>
-          {action ? <div className="shrink-0">{action}</div> : null}
+          {action ? <div className="max-w-full">{action}</div> : null}
         </div>
 
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
@@ -171,7 +171,7 @@ function ProfileTabs({
   return (
     <nav
       aria-label="Profile sections"
-      className="flex items-center gap-1 border-b border-line"
+      className="flex flex-wrap items-center gap-1 border-b border-line"
     >
       {PROFILE_TABS.map((candidate) => {
         const active = candidate === tab;

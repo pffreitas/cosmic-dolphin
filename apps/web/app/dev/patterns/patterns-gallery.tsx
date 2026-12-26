@@ -110,7 +110,7 @@ function Section({
         <h2 className="m-0 type-lead text-fg">
           {title}
         </h2>
-        <code className="rounded-xs bg-bg-inset px-1.5 py-0.5 type-label font-mono font-normal text-fg-secondary">
+        <code className="min-w-0 rounded-xs bg-bg-inset px-1.5 py-0.5 type-label font-mono font-normal text-fg-secondary [overflow-wrap:anywhere]">
           {file}
         </code>
       </div>
@@ -158,7 +158,7 @@ function Case({
 
 function Grid({ children }: { children: React.ReactNode }) {
   return (
-    <div className="grid gap-6 md:grid-cols-2">{children}</div>
+    <div className="grid grid-cols-1 gap-6 md:grid-cols-2">{children}</div>
   );
 }
 
@@ -229,9 +229,9 @@ export function PatternsGallery() {
 
   return (
     <ToastProvider>
-      <div className="w-full pb-16">
+      <div className="w-full px-4 pb-16">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4 pt-6">
-          <div>
+          <div className="min-w-0 [overflow-wrap:anywhere]">
             <p className="mb-3 type-label uppercase tracking-[.09em] text-fg-tertiary">
               Dev only · not reachable in production
             </p>

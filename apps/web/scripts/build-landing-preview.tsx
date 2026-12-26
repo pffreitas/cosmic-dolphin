@@ -77,7 +77,7 @@ async function main() {
       ],
     }),
   ]).process(
-    globals.split("/* TipTap Editor")[0].replace('@import "./tokens.css";', ""),
+    globals.replace('@import "./tokens.css";', ""),
     { from: "app/globals.css" },
   );
 
