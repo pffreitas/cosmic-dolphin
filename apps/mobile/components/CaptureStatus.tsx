@@ -75,7 +75,7 @@ function CaptureRow({ capture, onCompleted, failedActions }: { capture: Capture;
       <BookmarkFailure code={bookmark.processingFailureCode} url={bookmark.sourceUrl} privateLink={bookmark.isPrivateLink}
         onPaste={() => router.push(`/bookmark/${bookmark.id}?paste=1`)} onRetry={() => router.push(`/bookmark/${bookmark.id}?retry=1`)} />
       {actions ? <Row>
-        {actions.done ? <Button size="small" variant="ghost" onPress={actions.done}>Mark done</Button> : null}
+        {actions.done ? <Button size="small" variant="ghost" onPress={actions.done}>Mark as read</Button> : null}
         {actions.later ? <Button size="small" variant="ghost" onPress={actions.later}>Later</Button> : null}
       </Row> : null}
     </> : <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: space.s3, rowGap: space.s2 }}>

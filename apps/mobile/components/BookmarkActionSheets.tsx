@@ -37,7 +37,7 @@ export function BookmarkActionSheets({ selection, controller, onChange, onClose,
     else if (item) router.push(bookmarkRoute(item));
   } };
   const options = !bookmark ? [open] : own ? [open,
-    bookmark.readAt ? { label: "Mark not done", icon: Circle, onPress: () => controller.done(bookmark) } : { label: "Mark done", icon: CircleCheck, onPress: () => controller.done(bookmark) },
+    bookmark.readAt ? { label: "Mark as unread", icon: Circle, onPress: () => controller.done(bookmark) } : { label: "Mark as read", icon: CircleCheck, onPress: () => controller.done(bookmark) },
     { label: "Later…", icon: Clock, onPress: go("later") },
     { label: "Move to topic…", icon: Folder, onPress: go("move") },
     reject,

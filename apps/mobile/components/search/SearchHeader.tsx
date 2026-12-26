@@ -19,7 +19,7 @@ import {
   HeaderMark,
   headerStyles,
 } from "@/components/AppHeader";
-import { CONTROL_SCALE, ICON_STROKE, TARGET } from "@/components/ui/theme";
+import { CONTROL_SCALE, ICON_STROKE, TARGET, textCursor } from "@/components/ui/theme";
 import { useTheme } from "@/hooks/useTheme";
 import { useNativeSearch } from "@/contexts/SearchContext";
 import { normalizeSearchQuery } from "@/lib/search-history";
@@ -137,7 +137,8 @@ function SearchField({ inputRef }: { inputRef: React.RefObject<TextInput> }) {
           autoCorrect={false}
           autoCapitalize="none"
           maxFontSizeMultiplier={CONTROL_SCALE}
-          selectionColor={colors.skyFg}
+          // The field sits on the night sky in both themes, so it takes the dark accent.
+          {...textCursor(palette.dark.accent)}
           style={[
             headerStyles.fieldText,
             styles.fieldText,

@@ -880,7 +880,7 @@ function BookmarkDetailController() {
                 if (isPick && nextPick) router.replace(`/bookmark/${nextPick.bookmark.id}`);
                 else router.back();
               }}>
-                {!isPick ? "Done" : doneCount === visiblePicks.length ? `All ${visiblePicks.length} done` : `Done · ${doneCount} of ${visiblePicks.length}`}
+                {!isPick ? "Read" : doneCount === visiblePicks.length ? `All ${visiblePicks.length} read` : `Read · ${doneCount} of ${visiblePicks.length}`}
               </Notice>
             ) : null}
           </View>

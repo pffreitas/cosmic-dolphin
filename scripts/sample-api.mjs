@@ -18,7 +18,7 @@
  */
 import { createServer } from "node:http";
 import { spawn } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { basename, extname, join } from "node:path";
 import { actor as findActor, emptyLibrary, library, READER } from "./fixtures/sample-api.mjs";
 
@@ -579,11 +579,30 @@ export function createSampleApi({ web = "http://127.0.0.1:3001", log = () => {} 
   });
 }
 
-/** Variables set here win over the app's `.env` files, so hosted data stays out of reach. */
+/** Next.js puts variables set here above the app's `.env` files. Expo does not: see `overrideExpoEnv`. */
 const APPS = {
   web: { cwd: "apps/web", command: ["bun", "run", "dev"], prefix: "NEXT_PUBLIC" },
   mobile: { cwd: "apps/mobile", command: ["bunx", "expo", "start", "--clear"], prefix: "EXPO_PUBLIC" },
 };
+
+const SAMPLE_ENV_NOTE = "# Written by `bun run sample:mobile`, and removed when it stops.";
+
+/**
+ * In development Expo copies the values of `.env` files into the app, whatever
+ * the environment says, so a checkout with a hosted `.env` would reach hosted
+ * data. The file with the highest rank is the only way past that. Returns a
+ * function that takes it away again.
+ */
+export function overrideExpoEnv(directory, values) {
+  const path = join(directory, ".env.development.local");
+  // One left by a run that was killed is ours to replace. Any other is not.
+  if (existsSync(path) && !readFileSync(path, "utf8").startsWith(SAMPLE_ENV_NOTE)) {
+    throw new Error(`${path} would send the app somewhere else. Move it away first.`);
+  }
+  const lines = Object.entries(values).map(([key, value]) => `${key}=${value}`);
+  writeFileSync(path, `${[SAMPLE_ENV_NOTE, ...lines].join("\n")}\n`);
+  return () => rmSync(path, { force: true });
+}
 
 if (process.argv[1] === import.meta.filename) {
   const [name, ...rest] = process.argv.slice(2);
@@ -598,10 +617,13 @@ if (process.argv[1] === import.meta.filename) {
     console.log(`Sample API on ${address}. Any email and password sign in.`);
     if (!app) return;
     const [command, ...args] = app.command;
-    const child = spawn(command, [...args, ...rest], {
-      cwd: join(ROOT, app.cwd), stdio: "inherit",
-      env: { ...process.env, [`${app.prefix}_API_URL`]: address, [`${app.prefix}_SUPABASE_URL`]: address, [`${app.prefix}_SUPABASE_ANON_KEY`]: "sample" },
-    });
+    const cwd = join(ROOT, app.cwd);
+    const values = { [`${app.prefix}_API_URL`]: address, [`${app.prefix}_SUPABASE_URL`]: address, [`${app.prefix}_SUPABASE_ANON_KEY`]: "sample" };
+    if (name === "mobile") {
+      process.on("exit", overrideExpoEnv(cwd, values));
+      for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"]) process.on(signal, () => child.kill(signal));
+    }
+    const child = spawn(command, [...args, ...rest], { cwd, stdio: "inherit", env: { ...process.env, ...values } });
     child.on("exit", (code) => process.exit(code ?? 0));
   };
   const server = createSampleApi({ log: console.log });

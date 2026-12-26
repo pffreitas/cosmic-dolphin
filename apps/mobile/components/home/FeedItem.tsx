@@ -153,7 +153,7 @@ export function NativeFeedItem({ item, actions = {}, offline = false, onError, o
       <SourceLine row={row} onOriginal={original} />
       <View style={{ gap: 8 }}>
         <Pressable ref={openRef} {...focusEvents} onPress={canOpen ? open : undefined} disabled={!canOpen} onLongPress={openMenu} accessibilityRole={canOpen ? "button" : "header"} accessibilityLabel={canOpen ? `Open ${row.title}` : row.title}
-          accessibilityActions={own ? [{ name: "done", label: "Mark done" }, { name: "later", label: "Later" }, { name: "more", label: "More actions" }] : [{ name: "more", label: "More actions" }]}
+          accessibilityActions={own ? [{ name: "done", label: "Mark as read" }, { name: "later", label: "Later" }, { name: "more", label: "More actions" }] : [{ name: "more", label: "More actions" }]}
           onAccessibilityAction={event => { const name = event.nativeEvent.actionName; if (own && name === "done") actions.done?.(); else if (own && name === "later") actions.later?.(); else if (name === "more") openMenu?.(); }}
           style={[{ minHeight: TARGET, justifyContent: "center" }, focusStyle]}>
           <Copy role="lead">{row.title}</Copy>
