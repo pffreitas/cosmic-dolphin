@@ -92,7 +92,7 @@
 <tr><td>Machine-written text</td><td><a href="patterns.html#brief"><code>CosmicBrief</code></a> or <a href="patterns.html#callout"><code>AiCallout</code></a> with a footer</td></tr>
 <tr><td>Like, comment, save, share</td><td><a href="patterns.html#action-row"><code>ActionRow</code></a></td></tr>
 <tr><td>Article text</td><td><a href="patterns.html#reader"><code>ReaderProse</code></a></td></tr>
-<tr><td>Anything in the iOS or Android app</td><td><a href="native.html">Mobile app</a>. It has its own components, with the same tokens</td></tr>
+<tr><td>Anything in the iOS or Android app</td><td><a href="native.html">Mobile app</a>. It has its own parts, with the same names and tokens</td></tr>
 </tbody></table></div>
 
 <h2 id="slop">What gets a change sent back</h2>
@@ -141,13 +141,17 @@
 bun run typecheck &amp;&amp; bun run lint &amp;&amp; bun run test
 
 # Mobile, from apps/mobile
-bun run typecheck &amp;&amp; bun run lint &amp;&amp; bun run test -- --runInBand</code></pre>
-<p>Lint rejects raw colours and radii, controls without a focus ring, targets under 32px, and animation with no reduced-motion answer. It cannot tell whether a screen is any good. That part is yours.</p>
+bun run typecheck &amp;&amp; bun run lint &amp;&amp; bun run test -- --runInBand
+
+# Both, from the root
+bun run components:check &amp;&amp; bun run tokens:test</code></pre>
+<p>Lint rejects raw colours and radii, controls without a focus ring, targets under 32px, and animation with no reduced-motion answer. The component check rejects a control that a screen draws itself. Neither can tell whether a screen is any good. That part is yours.</p>
 
 <h2 id="upkeep">Keep this guide true</h2>
 <ul>
 <li>Token values: edit <code>docs/design-system/tokens.json</code>, then run <code>bun run design:guide</code>. Tables and examples update together.</li>
 <li>Component changes: run <code>bun run design:guide</code> and commit the result. The web tests fail while an example is out of date.</li>
+<li>New or removed components: update <code>docs/design-system/components.json</code> and the section here. On mobile, add the part to <code>apps/mobile/dev/parts.tsx</code> too.</li>
 <li>New examples: add them to <code>apps/web/__tests__/design-guide/specimens.tsx</code>.</li>
 <li>Rules and prose: edit the page by hand, outside the <code>generated</code> markers.</li>
 </ul>

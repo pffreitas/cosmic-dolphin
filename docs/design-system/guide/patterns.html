@@ -116,6 +116,7 @@
 <li>The collection path is second, because this is where things are sorted.</li>
 <li>The image box stays when there is no image, so titles line up.</li>
 <li>Selecting rows and dragging them belong to the Library page. Pass controls through <code>leading</code> and <code>actions</code>.</li>
+<li>The checkbox column hangs into the page margin only from 1340px. Below that the margin is too narrow, and the box would slide under the sidebar.</li>
 </ul>
 <p>Images here and in Explore come from <code>Thumbnail</code>, which handles missing and broken pictures:</p>
 <figure class="specimen"><iframe src="specimens/thumbnail.html" title="Thumbnail specimen" height="136" loading="lazy"></iframe>
@@ -213,6 +214,10 @@
 <div class="scroll wrap"><table>
 <thead><tr><th scope="col">Part</th><th scope="col">Does</th></tr></thead>
 <tbody>
+<tr><td><code data-source="apps/web/components/shell/app-shell.tsx" data-exports="AppShell">shell/app-shell.tsx</code></td><td>The frame of every signed-in page: sidebar, top bar, phone menu button</td></tr>
+<tr><td><code data-source="apps/web/components/shell/public-header.tsx" data-exports="PublicHeader">shell/public-header.tsx</code></td><td>The top of a page for people who are not signed in</td></tr>
+<tr><td><code data-source="apps/web/components/bookmark/detail/reader.tsx" data-exports="Reader, ReaderSkeleton">bookmark/detail/reader.tsx</code></td><td>The article with highlights and reading progress, around <code>ReaderProse</code></td></tr>
+<tr><td><code data-source="apps/web/components/search/search-filters.tsx" data-exports="SearchFilters">search/search-filters.tsx</code></td><td>Filters above search results</td></tr>
 <tr><td><code data-source="apps/web/components/bookmark/new-bookmark.tsx">bookmark/new-bookmark.tsx</code></td><td>Saving a link: the pill field and its dialog</td></tr>
 <tr><td><code data-source="apps/web/components/social/comment-drawer.tsx" data-exports="CommentDrawer">social/comment-drawer.tsx</code></td><td>Comments beside a list</td></tr>
 <tr><td><code data-source="apps/web/components/social/report-dialog.tsx">social/report-dialog.tsx</code></td><td>Reporting a comment or save</td></tr>

@@ -41,6 +41,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Tag } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { FormMessage } from "@/components/form-message";
 import {
   Command,
   CommandEmpty,
@@ -71,6 +72,7 @@ import { Input } from "@/components/ui/input";
 import { Kbd } from "@/components/ui/kbd";
 import { Label } from "@/components/ui/label";
 import { PageHeader } from "@/components/ui/page-header";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Segmented, SegmentedItem } from "@/components/ui/segmented";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
@@ -283,7 +285,7 @@ export const SPECIMENS: Specimen[] = [
         <Case label="Input, invalid, with its message" className="flex flex-col gap-2">
           <Label htmlFor="handle">Handle</Label>
           <Input id="handle" aria-invalid="true" aria-describedby="handle-error" defaultValue="maya r" />
-          <p id="handle-error" className="m-0 font-sans text-[12.5px] leading-[1.4] text-[color:var(--cd-danger)]">Use letters, numbers and hyphens only.</p>
+          <FormMessage id="handle-error" message={{ error: "Use letters, numbers and hyphens only." }} />
         </Case>
         <Case label="Textarea" className="flex flex-col gap-2">
           <Label htmlFor="note">Note (optional)</Label>
@@ -294,6 +296,10 @@ export const SPECIMENS: Specimen[] = [
           <Select defaultValue="newest">
             <SelectTrigger id="sort"><SelectValue placeholder="Newest first">Newest first</SelectValue></SelectTrigger>
           </Select>
+        </Case>
+        <Case label="Password" className="flex flex-col gap-2">
+          <Label htmlFor="password">Password</Label>
+          <PasswordInput id="password" autoComplete="current-password" placeholder="Your password" />
         </Case>
         <Case label="Pill input, for capture only"><Input shape="pill" aria-label="Link" placeholder="https://" /></Case>
         <Case label="Disabled"><Input aria-label="Email" disabled defaultValue="reader@example.com" /></Case>

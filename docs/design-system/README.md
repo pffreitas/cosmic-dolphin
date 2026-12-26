@@ -38,7 +38,7 @@ clients and the iOS share extension. `color.mobile.light/dark` still accepts a n
 but carries none; adding one splits the product and needs a decision first.
 
 Native type still has two sets: `webType`/`webTypeCompact` for parity renderers and the older `type`
-scale for the rest. [The guide](./guide/native.html#families) says which screen uses which.
+scale for screens that have not moved to `apps/mobile/components/ui`. [The guide](./guide/native.html#moving) says which.
 Run `bun run tokens`, inspect the generated diffs for every client, then run `bun run tokens:check`
 and the contrast checks.
 

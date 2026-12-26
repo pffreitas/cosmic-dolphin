@@ -13,7 +13,7 @@ remain compatibility boundaries. [Architecture](../../apps/mobile/IMPLEMENTATION
 capture, owner isolation, restricted share keys and native scene lifetime.
 
 - For interface work read [the design guide](../design-system/guide/index.html) and its
-  [mobile page](../design-system/guide/native.html), which says which component set a screen uses.
+  [mobile page](../design-system/guide/native.html), which lists the shared parts in `components/ui`.
   Values come from `docs/design-system/tokens.json` through the generated theme, shared with web.
 - Every async list/surface needs loading, empty, error and processing states. Preserve accessibility,
   reduced motion, text scaling and source attribution. [Design overview](../design-system/README.md).

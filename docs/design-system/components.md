@@ -205,7 +205,7 @@ alignment/width. Native adapter preserves check/disabled/submenu states and keyb
 ## Checkbox
 
 Source: `ui/checkbox.tsx`. A 32px target, sm radius, outward focus ring; an 18px box in its centre,
-xs radius, 1px border-strong on panel. Checked fills border and ground with accent and draws a 12px
+xs radius, 1px border-strong on panel. Checked fills border and ground with accent-fill and draws a 12px
 accent-fg check at stroke 2.4. Disabled opacity .5. Always give it an accessible name.
 `boxClassName` reveals or hides the box without changing the target. `children` sit under the box in
 the same centre: the Library puts its 7px unread dot there and swaps it for the box on row hover,

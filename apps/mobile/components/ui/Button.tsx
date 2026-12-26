@@ -33,7 +33,7 @@ export function Button({ children, variant = "secondary", size = "normal", icon:
       flexDirection: "row", alignItems: "center", justifyContent: "center", gap: small ? 6 : space.s2,
       borderRadius: primary ? radius.pill : radius.sm, borderWidth: 1,
       borderColor: variant === "secondary" ? colors.borderStrong : "transparent",
-      backgroundColor: primary ? colors.accent : pressed ? colors.bgInset : variant === "secondary" ? colors.bgPanel : "transparent",
+      backgroundColor: primary ? colors.accentFill : pressed ? colors.bgInset : variant === "secondary" ? colors.bgPanel : "transparent",
       opacity: disabled && !loading ? 0.45 : pressed && primary ? PRESSED_OPACITY : 1,
     }, focusStyle, style]}>
     {loading ? <ActivityIndicator size="small" color={ink} animating={!reduceMotion} hidesWhenStopped={false} />

@@ -39,8 +39,6 @@
 <li><a href="#command">Command</a></li>
 <li><a href="#kbd">Kbd</a></li>
 <li><a href="#focus">Focus ring</a></li>
-<li><a href="#supporting">Supporting parts</a></li>
-<li><a href="#retired">Not for new screens</a></li>
 </ul></li>
 <li><a href="patterns.html">Domain components</a></li>
 <li><a href="native.html">Mobile app</a></li>
@@ -50,7 +48,7 @@
 <main>
 <h1>Base components</h1>
 <p class="intro">Every screen is built from these. They already have the right size, focus ring, hover, disabled state and dark mode. Use them as they are.</p>
-<p>All live in <code>apps/web/components/ui</code>. The examples are those files, rendered. Switch the theme from the side menu, or press "Phone width" under an example.</p>
+<p>All live in <code>apps/web/components/ui</code>. <code>docs/design-system/components.json</code> lists each one with its mobile counterpart, and <code>bun run components:check</code> fails when a screen draws its own. The examples are those files, rendered. Switch the theme from the side menu, or press "Phone width" under an example.</p>
 <p>Three rules cover most mistakes:</p>
 <ul>
 <li>Pass <code>className</code> to place a component: width, margin, grid position. Do not pass it to change colour, radius or type.</li>
@@ -84,12 +82,13 @@
 &lt;Button variant="ghost" size="icon" aria-label="More options"&gt;&lt;MoreHorizontal aria-hidden="true" /&gt;&lt;/Button&gt;</code></pre>
 
 <h2 id="fields">Text fields and Select</h2>
-<figure class="specimen"><iframe src="specimens/fields.html" title="Input specimen" height="400" loading="lazy"></iframe>
-<figcaption><code data-source="apps/web/components/ui/input.tsx" data-exports="Input">ui/input.tsx</code> With Textarea, Select and Label</figcaption></figure>
+<figure class="specimen"><iframe src="specimens/fields.html" title="Input specimen" height="518" loading="lazy"></iframe>
+<figcaption><code data-source="apps/web/components/ui/input.tsx" data-exports="Input">ui/input.tsx</code> With <code>ui/textarea.tsx</code>, <code>ui/select.tsx</code>, <code>ui/password-input.tsx</code> and <code>ui/label.tsx</code></figcaption></figure>
 <ul>
 <li>Every field has a visible <code>Label</code> above it, joined by <code>htmlFor</code>. A placeholder is an example, never the label.</li>
 <li>Mark the optional fields "(optional)". Do not put stars on the required ones.</li>
-<li>Error: set <code>aria-invalid</code>, and put a message under the field joined by <code>aria-describedby</code>. The message says how to fix it.</li>
+<li>Error: set <code>aria-invalid</code>, and put a message under the field joined by <code>aria-describedby</code>. The message is a <code data-source="apps/web/components/form-message.tsx" data-exports="FormMessage">FormMessage</code>, and says how to fix it.</li>
+<li>A password uses <code data-source="apps/web/components/ui/password-input.tsx" data-exports="PasswordInput">PasswordInput</code>, which has the button that shows what was typed.</li>
 <li>Validate when the reader leaves the field or submits, not on each key.</li>
 <li><code>shape="pill"</code> belongs to the field where a link is pasted. No other field is a pill.</li>
 <li>Set <code>type</code>, <code>autoComplete</code> and <code>inputMode</code>, so phones show the right keyboard.</li>
@@ -102,8 +101,8 @@
 
 <h2 id="checkbox">Checkbox</h2>
 <figure class="specimen"><iframe src="specimens/checkbox.html" title="Checkbox specimen" height="80" loading="lazy"></iframe>
-<figcaption><code data-source="apps/web/components/ui/checkbox.tsx" data-exports="Checkbox">ui/checkbox.tsx</code> Independent choices in a form</figcaption></figure>
-<p>Give it a <code>Label</code> that can be clicked, in a row at least 32px high. In a list, its name says what it selects: "Select The bottleneck was never retrieval".</p>
+<figcaption><code data-source="apps/web/components/ui/checkbox.tsx" data-exports="Checkbox">ui/checkbox.tsx</code> Independent choices in a form, or saves picked in a list</figcaption></figure>
+<p>Give it a <code>Label</code> that can be clicked, in a row at least 32px high. The box is 18px and its target is 32px already. In a list, its name says what it selects: "Select The bottleneck was never retrieval".</p>
 
 <h2 id="segmented">Segmented</h2>
 <figure class="specimen"><iframe src="specimens/segmented.html" title="Segmented, SegmentedItem specimen" height="86" loading="lazy"></iframe>
@@ -202,7 +201,7 @@ toast({ title: "Moved to Archive", undo: { onUndo: restore } });</code></pre>
 <h2 id="tooltip">Tooltip</h2>
 <figure class="specimen"><iframe src="specimens/tooltip.html" title="Tooltip, TooltipTrigger, TooltipContent, TooltipProvider specimen" height="110" loading="lazy"></iframe>
 <figcaption><code data-source="apps/web/components/ui/tooltip.tsx" data-exports="Tooltip, TooltipTrigger, TooltipContent, TooltipProvider">ui/tooltip.tsx</code> 400ms delay</figcaption></figure>
-<p>Names an icon button, or shows text that was cut off. Touch screens never show it, so nothing may exist only there. A button still needs its own <code>aria-label</code>.</p>
+<p>Names an icon button, or shows text that was cut off. Touch screens never show it, so nothing may exist only there. A button still needs its own <code>aria-label</code>. No screen uses a tooltip today, so check that yours needs one.</p>
 
 <h2 id="command">Command</h2>
 <figure class="specimen"><iframe src="specimens/command.html" title="Command, CommandDialog, CommandInput, CommandList, CommandEmpty, CommandGroup, CommandItem specimen" height="298" loading="lazy"></iframe>
@@ -216,32 +215,6 @@ toast({ title: "Moved to Archive", undo: { onUndo: restore } });</code></pre>
 <h2 id="focus">Focus ring</h2>
 <p><code>focusRing</code>, <code>focusRingInset</code> and <code>focusRingWithin</code> from <code>ui/focus-ring.ts</code>. Every component above has one. Use the inset ring where a parent clips its edges. If you make a link or a row clickable, add <code>focusRing</code> yourself. Never write <code>outline-none</code> without one of them.</p>
 
-<h2 id="supporting">Supporting parts</h2>
-<p>Every field needs a Label, and longer text a Textarea. No current screen uses the others, so first ask whether yours needs one.</p>
-<div class="scroll wrap"><table>
-<thead><tr><th scope="col">File</th><th scope="col">Use</th></tr></thead>
-<tbody>
-<tr><td><code>ui/label.tsx</code></td><td>With every field and checkbox</td></tr>
-<tr><td><code>ui/textarea.tsx</code></td><td>More than one line of text</td></tr>
-<tr><td><code>ui/separator.tsx</code></td><td>A line between unlike groups. For list rows use a border</td></tr>
-<tr><td><code>ui/scroll-area.tsx</code></td><td>A fixed-height list inside a panel. Pages scroll by themselves</td></tr>
-<tr><td><code>ui/collapsible.tsx</code></td><td>Detail most readers skip. Never hide an error or the main action in it</td></tr>
-<tr><td><code>ui/breadcrumb.tsx</code></td><td>The path to a nested collection. Top-level pages have none</td></tr>
-<tr><td><code>ui/hover-card.tsx</code></td><td>Extra detail on a source. As with a tooltip, never the only place it exists</td></tr>
-</tbody></table></div>
-
-<h2 id="retired">Not for new screens</h2>
-<p>These predate the system or came with a library. They are not examples to copy. Use the right-hand column.</p>
-<div class="scroll wrap"><table>
-<thead><tr><th scope="col">File</th><th scope="col">Instead</th></tr></thead>
-<tbody>
-<tr><td><code>ui/card.tsx</code></td><td>A hairline list, or a panel. See <a href="layout.html#containers">Line, panel or card</a></td></tr>
-<tr><td><code>ui/carousel.tsx</code></td><td><a href="patterns.html#home-shelf"><code>HomeShelf</code></a></td></tr>
-<tr><td><code>ui/progress.tsx</code></td><td><a href="patterns.html#processing"><code>ProcessingSteps</code></a>. Work with stages shows its stages</td></tr>
-<tr><td><code>ui/shadcn-io</code></td><td>Nothing. Rotating text is not part of the product</td></tr>
-<tr><td><code>components/ai-elements</code></td><td><a href="patterns.html#callout"><code>AiCallout</code></a>, <a href="patterns.html#brief"><code>CosmicBrief</code></a>, <a href="patterns.html#search-answer"><code>SearchV2Answer</code></a></td></tr>
-<tr><td><code>*-prototype</code> folders</td><td>Nothing. They are old experiments, not examples</td></tr>
-</tbody></table></div>
 </main>
 </body>
 </html>

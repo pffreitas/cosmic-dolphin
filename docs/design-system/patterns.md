@@ -136,8 +136,8 @@ still filing, it reads `Inbox` followed by an AI *Filing…* marker.
 
 **In the Library** the dot's gutter is shared with the selection checkbox (`leading` slot): the
 dot shows at rest, the box on row hover or keyboard focus, and every box shows while anything is
-selected. The gutter hangs into the page margin (`md:-ml-[52px]`) so row titles align with the page
-title above them.
+selected. From 1340px the gutter hangs into the page margin, so row titles align with the page title
+above them. Below that the margin is narrower than the 52px gutter, so it stays inside the page.
 
 **Don't:** auto-move a row the user has manually filed. Hide the chronological order behind the
 tree. Use a badge for unread.

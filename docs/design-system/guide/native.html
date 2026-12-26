@@ -25,7 +25,7 @@
 <li><a href="native.html" aria-current="page">Mobile app</a>
 <ul>
 <li><a href="#same">What carries over, and what does not</a></li>
-<li><a href="#families">Two sets of parts</a></li>
+<li><a href="#families">One set of parts</a></li>
 <li><a href="#base">Base parts</a></li>
 <li><a href="#domain">Domain parts</a></li>
 <li><a href="#frame">Header, navigation and edges</a></li>
@@ -50,119 +50,124 @@
 <tbody>
 <tr><td>Colour tokens, plum and its fill</td><td>No hover. A press shows a fill or dims to 70%</td></tr>
 <tr><td>Serif for content, sans for controls</td><td>Text grows with the system setting, with no upper limit on content</td></tr>
-<tr><td>Hairlines instead of cards</td><td><code>StyleSheet.hairlineWidth</code>, not 1</td></tr>
+<tr><td>Lines instead of cards, 1 thick</td><td>Rows are at least 52pt high</td></tr>
 <tr><td>Order of parts in a save, a digest, a brief</td><td>One column, and no rail</td></tr>
 <tr><td>Wording, source lines, processing steps</td><td>The system share sheet, keyboard, and back gesture</td></tr>
 <tr><td>Loading, empty, error, processing</td><td>Offline and queued saves are normal, so they need a state too</td></tr>
 </tbody></table></div>
 
-<h2 id="families">Two sets of parts</h2>
-<p>The app is moving from an older set of components to one that matches the web. Both ship today. Know which screen you are in before you import anything.</p>
-<div class="scroll wrap"><table>
-<thead><tr><th scope="col"></th><th scope="col">Current</th><th scope="col">Older</th></tr></thead>
-<tbody>
-<tr><td>Where</td><td>Home, saved detail, Save, header, navigation</td><td>Library, Collections, Topic, Profile, Settings, Share, action sheets</td></tr>
-<tr><td>Parts</td><td><code>components/web-home/Primitives.tsx</code></td><td><code>components/ui/Signal.tsx</code></td></tr>
-<tr><td>Colours</td><td><code>useWebTheme()</code></td><td><code>useTheme()</code></td></tr>
-<tr><td>Text</td><td><code>webText(role)</code>, <code>webSansFont(weight)</code></td><td><code>textStyle(role)</code></td></tr>
-<tr><td>Icons</td><td><code>lucide-react-native</code>, stroke 1.7</td><td><code>Ionicons</code></td></tr>
-</tbody></table></div>
+<h2 id="families">One set of parts</h2>
+<p>Parts live in <code>apps/mobile/components/ui</code>, one file each, named as on the web where both have one. Every new screen, and every screen that is rebuilt, uses only these.</p>
 <ul>
-<li>A new screen uses the current set.</li>
-<li>A small change to an older screen stays with the older set. Do not mix the two in one view.</li>
-<li>Moving a screen to the current set is its own piece of work, done for the whole screen.</li>
-<li>Both read the same colours. Neither takes a hex value.</li>
+<li>See them all, in every state and both themes, at <code>/dev/parts</code> in a development build. It needs no account.</li>
+<li>Colours, text roles, the page margin and the touch size come from <code data-source="apps/mobile/components/ui/theme.ts" data-exports="GUTTER, NAV_CLEARANCE, TARGET, CONTROL_SCALE">ui/theme.ts</code>. Spacing, radius and motion come from <code>constants/theme.ts</code>.</li>
+<li>Parts take a <code>style</code> for outer spacing only. Colour, size and shape belong to the part.</li>
+<li>Icons are <code>lucide-react-native</code>, stroke 1.7.</li>
 </ul>
-<pre><code>import { Action, Copy, Tag } from "@/components/web-home/Primitives";
-import { useWebTheme, webText } from "@/components/web-home/theme";
+<h3 id="moving">Screens that have not moved yet</h3>
+<p>Settings, Topics, Library, Profile and Topic use the parts. The rest still use two older sets, <code>components/ui/Signal.tsx</code> and <code>components/web-home/Primitives.tsx</code>, or controls of their own. Those files are listed under <code>exceptions</code> in <code>docs/design-system/components.json</code>, each with the step that moves it.</p>
+<ul>
+<li>Never import an older set in a file that does not already use it. <code>bun run components:check</code> fails if you do.</li>
+<li>A small fix to an older screen stays with the set it has. Do not mix two sets in one view.</li>
+<li>Moving a screen is its own piece of work, done for the whole screen, in the order of <code>docs/specs/mobile-reading-app/2026-12-25-mobile-component-set.md</code>.</li>
+</ul>
+<pre><code>import { Button } from "@/components/ui/Button";
+import { Copy } from "@/components/ui/Copy";
+import { GUTTER, NAV_CLEARANCE } from "@/components/ui/theme";
 import { space } from "@/constants/theme";
 
-const { colors } = useWebTheme();
-
-&lt;View style={{ gap: space.s3 }}&gt;
-  &lt;Text style={[webText("title2"), { color: colors.fg }]}&gt;{title}&lt;/Text&gt;
-  &lt;Copy lines={2}&gt;{opener}&lt;/Copy&gt;
-  &lt;Action label="Save link" primary onPress={save}&gt;Save link&lt;/Action&gt;
-&lt;/View&gt;</code></pre>
+&lt;ScrollView contentContainerStyle={{ gap: space.s4, padding: GUTTER, paddingBottom: NAV_CLEARANCE }}&gt;
+  &lt;Copy role="title2"&gt;{title}&lt;/Copy&gt;
+  &lt;Copy tone="secondary" lines={2}&gt;{opener}&lt;/Copy&gt;
+  &lt;Button variant="primary" loading={saving} onPress={save}&gt;Save link&lt;/Button&gt;
+&lt;/ScrollView&gt;</code></pre>
 
 <h2 id="base">Base parts</h2>
 <div class="scroll wrap"><table>
-<thead><tr><th scope="col">Part</th><th scope="col">Use for</th><th scope="col">Know this</th></tr></thead>
+<thead><tr><th scope="col">Part</th><th scope="col">Use for</th><th scope="col">Know this</th><th scope="col">On the web</th></tr></thead>
 <tbody>
-<tr><td><code data-source="apps/mobile/components/web-home/Primitives.tsx" data-exports="Action">Action</code></td><td>Any button on a current screen</td><td><code>primary</code> is the plum pill. Looks 32pt high, reacts across 44pt. <code>label</code> is required and is what VoiceOver says</td></tr>
-<tr><td><code data-source="apps/mobile/components/web-home/Primitives.tsx" data-exports="Copy">Copy</code></td><td>Supporting text</td><td>Secondary colour, <code>bodySm</code> unless you pass a <code>role</code></td></tr>
-<tr><td><code data-source="apps/mobile/components/web-home/Primitives.tsx" data-exports="Tag">Tag</code></td><td>A topic</td><td>Outlined, not pressable</td></tr>
-<tr><td><code data-source="apps/mobile/components/web-save/SaveSheet.tsx" data-exports="SheetButton">SheetButton</code></td><td>Buttons at the foot of the Save sheet</td><td>Has <code>busy</code></td></tr>
-<tr><td><code data-source="apps/mobile/components/ui/Signal.tsx" data-exports="Button">Button</code></td><td>Buttons on an older screen</td><td><code>primary</code>, <code>busy</code>, <code>detail</code>, <code>icon</code></td></tr>
-<tr><td><code data-source="apps/mobile/components/ui/Signal.tsx" data-exports="PageHeading">PageHeading</code></td><td>The title of an older screen</td><td>One per screen</td></tr>
-<tr><td><code data-source="apps/mobile/components/ui/Signal.tsx" data-exports="Chip">Chip</code>, <code data-source="apps/mobile/components/ui/Signal.tsx" data-exports="Segments">Segments</code></td><td>A filter, a choice of 2 to 4 views</td><td>Older screens</td></tr>
+<tr><td><code data-source="apps/mobile/components/ui/Copy.tsx" data-exports="Copy">Copy</code></td><td>All text</td><td><code>role</code> sets font and size, <code>tone</code> the colour. Titles ignore <code>lines</code> above 1.3×, so large text hides none</td><td>Type roles</td></tr>
+<tr><td><code data-source="apps/mobile/components/ui/Button.tsx" data-exports="Button">Button</code></td><td>A command in words</td><td><code>primary</code>, <code>secondary</code>, <code>ghost</code>; <code>size="small"</code>; <code>loading</code>. The label is the child, and is what VoiceOver says</td><td><code>Button</code></td></tr>
+<tr><td><code data-source="apps/mobile/components/ui/IconButton.tsx" data-exports="IconButton">IconButton</code></td><td>A command as an icon</td><td><code>label</code> is required. <code>selected</code> is spoken too. <code>tone="like"</code> is only for the heart</td><td><code>Button size="icon"</code></td></tr>
+<tr><td><code data-source="apps/mobile/components/ui/Tag.tsx" data-exports="Tag">Tag</code></td><td>A fact, or a filter that is on</td><td><code>topic</code>, <code>neutral</code>, <code>accent</code> with <code>onRemove</code>. Only the cross can be pressed</td><td><code>Tag</code></td></tr>
+<tr><td><code data-source="apps/mobile/components/ui/Segmented.tsx" data-exports="Segmented">Segmented</code></td><td>Pick one of 2 to 4</td><td>Needs a <code>label</code>. It stacks by itself before a word would be cut</td><td><code>Segmented</code></td></tr>
+<tr><td><code data-source="apps/mobile/components/ui/TextField.tsx" data-exports="TextField">TextField</code></td><td>Any text entry</td><td>Brings its label, hint, error, count and password button. Pass <code>error</code>, not a message of your own</td><td><code>Input</code>, <code>Textarea</code>, <code>Label</code></td></tr>
+<tr><td><code data-source="apps/mobile/components/ui/ListRow.tsx" data-exports="ListRow">ListRow</code></td><td>One line that opens or chooses</td><td><code>chevron</code> opens a screen, <code>selected</code> shows a tick. Not for a save</td><td>Menu and sidebar rows</td></tr>
+<tr><td><code data-source="apps/mobile/components/ui/ActionMenu.tsx" data-exports="ActionMenu">ActionMenu</code></td><td>Commands for one thing</td><td>The system action sheet on iOS, which has no icons and no tick. Say the current choice in <code>message</code></td><td><code>DropdownMenu</code></td></tr>
+<tr><td><code data-source="apps/mobile/components/ui/confirm.ts" data-exports="confirm">confirm</code></td><td>A question before something permanent</td><td>The system alert. Resolves true only for the named action. If it can be undone, do it and offer Undo</td><td><code>Dialog</code></td></tr>
+<tr><td><code data-source="apps/mobile/components/ui/Sheet.tsx" data-exports="Sheet">Sheet</code></td><td>A short task</td><td><code>footer</code>, <code>onBack</code>, and <code>busy</code> while saving. Pass <code>anchor</code>, so focus returns to what opened it</td><td><code>Sheet</code>, <code>Dialog</code></td></tr>
+<tr><td><code data-source="apps/mobile/components/ui/PageHeader.tsx" data-exports="PageHeader">PageHeader</code></td><td>The title of a screen</td><td>One per screen</td><td><code>PageHeader</code></td></tr>
+<tr><td><code data-source="apps/mobile/components/ui/Notice.tsx" data-exports="Notice">Notice</code></td><td>A message that stays beside the problem</td><td><code>info</code>, <code>error</code>, <code>success</code>; one action</td><td><code>FormMessage</code></td></tr>
+<tr><td><code data-source="apps/mobile/components/ui/Toast.tsx" data-exports="Toast">Toast</code></td><td>It worked, with Undo when possible</td><td>Render it last in the screen. 4 seconds, 8 with an action, and it stays while a screen reader is on</td><td><code>useToast</code></td></tr>
+<tr><td><code data-source="apps/mobile/components/ui/EmptyState.tsx" data-exports="EmptyState">EmptyState</code></td><td>What is empty, and what to do</td><td>One action at most</td><td><code>EmptyState</code></td></tr>
+<tr><td><code data-source="apps/mobile/components/ui/Skeleton.tsx" data-exports="Skeleton">Skeleton</code></td><td>What is loading</td><td><code>saves</code>, <code>rows</code> or <code>text</code></td><td><code>Skeleton</code></td></tr>
+<tr><td><code data-source="apps/mobile/components/ui/Avatar.tsx" data-exports="Avatar">Avatar</code></td><td>A person</td><td>22, 28 or 64. Always write the name beside it</td><td><code>Avatar</code></td></tr>
+<tr><td><code data-source="apps/mobile/components/ui/FaviconChip.tsx" data-exports="FaviconChip">FaviconChip</code></td><td>A site</td><td>Always write the domain beside it</td><td><code>FaviconChip</code></td></tr>
 </tbody></table></div>
-<p>These have no newer version yet, so both kinds of screen share them:</p>
-<div class="scroll wrap"><table>
-<thead><tr><th scope="col">Part</th><th scope="col">Use for</th></tr></thead>
-<tbody>
-<tr><td><code data-source="apps/mobile/components/ui/Signal.tsx" data-exports="Sheet">Sheet</code></td><td>Every bottom sheet. It handles the title, closing, the keyboard, scrolling, and motion settings</td></tr>
-<tr><td><code data-source="apps/mobile/components/ui/Signal.tsx" data-exports="EmptyState">EmptyState</code></td><td>Nothing to show, or nothing loaded</td></tr>
-<tr><td><code data-source="apps/mobile/components/ui/Signal.tsx" data-exports="Notice">Notice</code></td><td>A message inside a screen: offline, or a failed part</td></tr>
-<tr><td><code data-source="apps/mobile/components/ui/Signal.tsx" data-exports="SkeletonRows">SkeletonRows</code></td><td>A list that is loading</td></tr>
-<tr><td><code data-source="apps/mobile/components/Toast.tsx" data-exports="Toast">Toast</code></td><td>Something happened, with undo when possible</td></tr>
-</tbody></table></div>
+<p>There is no select, checkbox, switch, tooltip or card, because no screen needs one. For more than four choices, open a <code>Sheet</code> of <code>ListRow</code>s.</p>
 
 <h2 id="domain">Domain parts</h2>
 <div class="scroll wrap"><table>
 <thead><tr><th scope="col">Part</th><th scope="col">Shows</th><th scope="col">On the web</th></tr></thead>
 <tbody>
+<tr><td><code data-source="apps/mobile/components/AppShell.tsx" data-exports="AppShell">AppShell</code></td><td>The frame of every screen: header, navigation, safe areas</td><td><code>AppShell</code></td></tr>
 <tr><td><code data-source="apps/mobile/components/AppHeader.tsx" data-exports="AppHeader, HeaderFrame">AppHeader</code></td><td>The star-field header</td><td>None</td></tr>
 <tr><td><code data-source="apps/mobile/components/web-home/FloatingNavigation.tsx" data-exports="FloatingNavigation">FloatingNavigation</code></td><td>The round menu button, with a Home half away from Home</td><td>The phone menu button</td></tr>
 <tr><td><code data-source="apps/mobile/components/web-home/Sidebar.tsx" data-exports="HomeSidebar">HomeSidebar</code></td><td>Places and collections</td><td><code>Sidebar</code></td></tr>
 <tr><td><code data-source="apps/mobile/components/web-home/FeedItem.tsx" data-exports="NativeFeedItem">NativeFeedItem</code></td><td>A story or digest on Home</td><td><code>HomeBookmarkRow</code>, <code>HomeDigestRow</code></td></tr>
 <tr><td><code data-source="apps/mobile/components/web-home/HomeShelf.tsx" data-exports="HomeShelf">HomeShelf</code></td><td>Recent saves, sideways</td><td><code>HomeShelf</code></td></tr>
+<tr><td><code data-source="apps/mobile/components/BookmarkCard.tsx" data-exports="BookmarkCard">BookmarkCard</code></td><td>A save in the Library, a topic or a profile</td><td><code>LibraryRow</code></td></tr>
+<tr><td><code data-source="apps/mobile/components/Recommendation.tsx" data-exports="Recommendation">Recommendation</code></td><td>A save suggested to the reader</td><td><code>FeedItem</code></td></tr>
+<tr><td><code data-source="apps/mobile/components/web-save/SaveSheet.tsx" data-exports="SaveSheet">SaveSheet</code></td><td>Saving a link</td><td><code>NewBookmarkButton</code></td></tr>
 <tr><td><code data-source="apps/mobile/components/web-bookmark/Provenance.tsx" data-exports="DetailProvenance">DetailProvenance</code></td><td>Where a save came from</td><td><code>ProvenanceRow</code></td></tr>
 <tr><td><code data-source="apps/mobile/components/web-bookmark/Reader.tsx" data-exports="DetailReader">DetailReader</code></td><td>The article</td><td><code>ReaderProse</code></td></tr>
 <tr><td><code data-source="apps/mobile/components/web-bookmark/Comments.tsx" data-exports="DetailComments">DetailComments</code></td><td>Comments</td><td><code>CommentThread</code></td></tr>
+<tr><td><code data-source="apps/mobile/components/web-home/Comments.tsx" data-exports="HomeComments">HomeComments</code></td><td>Comments opened from Home</td><td><code>CommentDrawer</code></td></tr>
 <tr><td><code data-source="apps/mobile/components/CaptureStatus.tsx" data-exports="CaptureStatus">CaptureStatus</code></td><td>Saves in progress or waiting for a connection</td><td><code>SavingNow</code></td></tr>
 <tr><td><code data-source="apps/mobile/components/PendingPhases.tsx" data-exports="PendingPhases">PendingPhases</code></td><td>The steps of one save</td><td><code>ProcessingSteps</code></td></tr>
 <tr><td><code data-source="apps/mobile/components/BookmarkFailure.tsx" data-exports="BookmarkFailure">BookmarkFailure</code></td><td>Why a page could not be read, and what to do</td><td>The failed state of a story</td></tr>
 <tr><td><code data-source="apps/mobile/components/search/SearchUI.tsx" data-exports="SearchRow, SearchControl">SearchRow</code></td><td>A search result. <code>SearchControl</code> is the button used in search</td><td><code>SearchV2Row</code></td></tr>
 <tr><td><code data-source="apps/mobile/components/search/SearchAnswer.tsx" data-exports="SearchAnswer">SearchAnswer</code></td><td>An answer from the reader's saves</td><td><code>SearchV2Answer</code></td></tr>
+<tr><td><code data-source="apps/mobile/components/search/SearchSheets.tsx" data-exports="SearchSheets">SearchSheets</code></td><td>Filters, sort and sources in search</td><td><code>SearchFilters</code></td></tr>
 <tr><td><code data-source="apps/mobile/components/BrandMark.tsx" data-exports="BrandMark, NavigationMark">BrandMark</code></td><td>The dolphin</td><td><code>LogoMark</code></td></tr>
 </tbody></table></div>
 
 <h2 id="frame">Header, navigation and edges</h2>
 <ul>
 <li>The star field is the header and only the header. It is dark in both themes, and controls on it get their colours from the header theme by themselves.</li>
-<li>There is no tab bar. The floating button opens the navigation. End every scroll view with <code>paddingBottom: 112</code>, so it never covers the last row.</li>
+<li>There is no tab bar. The floating button opens the navigation. End every scroll view with <code>NAV_CLEARANCE</code> (112), so it never covers the last row.</li>
 <li>Respect safe areas on all four sides, including landscape.</li>
 <li>The swipe back works on every pushed screen. Never put a sideways gesture on the left edge.</li>
-<li>Side margins are 16pt on current screens. Older ones have 20pt through <code>layout.content</code>.</li>
+<li>Side margins are <code>GUTTER</code> (16pt). Older screens have 20pt.</li>
 </ul>
 
 <h2 id="touch">Touch and press</h2>
 <ul>
-<li>44 by 44pt on iOS and 48 by 48dp on Android. A part can look smaller if <code>hitSlop</code> makes up the rest.</li>
+<li>44 by 44pt on iOS and 48 by 48dp on Android. <code>TARGET</code> holds the right one. A part can look smaller if <code>hitSlop</code> makes up the rest.</li>
 <li>Two targets may not overlap. In a wrapping row, make each one 44pt high and set <code>hitSlop={0}</code>.</li>
 <li>Pressing shows at once: <code>bgInset</code> behind a quiet control, <code>pressedOpacity()</code> on a filled one.</li>
-<li>Keyboards and switches need a focus ring: spread <code>useControlFocus()</code> on any <code>Pressable</code> you write.</li>
+<li>Keyboards and switches need a focus ring. The parts have one. A row that must be its own <code>Pressable</code> spreads <code>useControlFocus()</code> and needs a written reason in <code>components.json</code>.</li>
 <li>A swipe or long press is a shortcut. The same action must also be on a visible control.</li>
 </ul>
 
 <h2 id="text">Text and text size</h2>
 <ul>
-<li>Set text with a role. React Native does not inherit fonts, so every <code>Text</code> needs one.</li>
-<li>Never disable font scaling. Content grows without limit. The label of a small control may stop at 1.3.</li>
+<li>Set text with <code>Copy</code> and a role. React Native does not inherit fonts, so a bare <code>Text</code> shows the wrong one.</li>
+<li>Never disable font scaling for words. Content grows without limit. The label of a control stops at <code>CONTROL_SCALE</code> (1.3) and wraps. Only the initials inside an avatar or a site chip stay fixed.</li>
 <li>Give containers a minimum height, never a fixed one. Rows wrap when text gets large.</li>
 <li>Check each screen at the default size and at the largest accessibility size.</li>
-<li>Do not use <code>fontWeight</code> alone. The weights are separate font files, chosen by <code>webSansFont</code> or the role.</li>
+<li>Do not use <code>fontWeight</code> alone. The weights are separate font files, chosen by the role, or by <code>sansFont</code> inside a part.</li>
 </ul>
 
 <h2 id="motion">Motion</h2>
-<p>Let the system animate screens, sheets and scrolling. For the rest use <code>motion.duration</code> and <code>motion.easing</code>, and stand still when the reader asks for it. <a href="motion.html#native">Motion</a> has the code. The app has no haptics today. Do not add them to one screen.</p>
+<p>Let the system animate screens, sheets and scrolling. The mark in <code>Segmented</code> slides to the choice, and a toast rises. For anything else use <code>motion.duration</code> and <code>motion.easing</code>, and stand still when the reader asks for it. <a href="motion.html#native">Motion</a> has the code. The app has no haptics today. Do not add them to one screen.</p>
 
 <h2 id="voiceover">VoiceOver and TalkBack</h2>
 <ul>
 <li>Every control has a role, a label and a state: selected, expanded, disabled.</li>
 <li>A row reads as one sentence with its actions reachable after it.</li>
-<li>An open sheet hides the screen behind it, which <code>Sheet</code> does. When it closes, focus returns to what opened it.</li>
+<li>An open sheet hides the screen behind it, which <code>Sheet</code> does. When it closes, focus returns to the <code>anchor</code> you passed.</li>
+<li>Say a failure beside what failed, in a <code>Notice</code> or a field's <code>error</code>. Never report a result in a system alert.</li>
 <li>Results that arrive later are announced through a live region, once.</li>
 </ul>
 
@@ -171,7 +176,7 @@ const { colors } = useWebTheme();
 
 <h2 id="checks">Checks for a mobile change</h2>
 <ol>
-<li>From <code>apps/mobile</code>: <code>bun x tsc --noEmit</code>, <code>bun run lint</code>, <code>bun run test -- --runInBand</code>.</li>
+<li>From <code>apps/mobile</code>: <code>bun x tsc --noEmit</code>, <code>bun run lint</code>, <code>bun run test -- --runInBand</code>. From the root: <code>bun run components:check</code>.</li>
 <li>On an iPhone and an Android size: light and dark, default and largest text, offline.</li>
 <li>With reduced motion on, and once through with VoiceOver.</li>
 <li>If the web has the same feature, compare them and record any intended difference in <code>docs/design-system/parity.md</code>.</li>

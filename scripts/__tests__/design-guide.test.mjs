@@ -70,6 +70,22 @@ test('every base component has a place in the guide', () => {
   }
 });
 
+test('every component on the list has a place in the guide, on both platforms', () => {
+  const { components } = JSON.parse(readFileSync(resolve(ROOT, 'docs/design-system/components.json'), 'utf8'));
+  const native = pages.get('native.html');
+  const web = pages.get('components.html') + pages.get('patterns.html');
+  for (const [name, part] of Object.entries(components)) {
+    for (const file of [part.mobile ?? []].flat()) assert.ok(native.includes(`apps/mobile/components/${file}`), `native.html does not mention ${name} (${file})`);
+    for (const file of [part.web ?? []].flat()) assert.ok(web.includes(`apps/web/components/${file}`) || web.includes(`>${file}<`), `components.html and patterns.html do not mention ${name} (${file})`);
+  }
+});
+
+test('component files the guide names still exist', () => {
+  for (const [path] of matches(pages.get('components.html'), />(ui\/[\w-]+\.tsx?)</g)) {
+    assert.ok(existsSync(resolve(ROOT, 'apps/web/components', path)), `components.html names ${path}, which is gone`);
+  }
+});
+
 test('every custom property the guide names is generated', () => {
   const css = readFileSync(resolve(ROOT, 'docs/design-system/tokens.css'), 'utf8');
   for (const [name] of matches(all, /(--cd-[a-z0-9-]+[a-z0-9])/g)) {

@@ -4,13 +4,13 @@
 
 **State on 2026-12-25.** The parts, the parts screen, the list and its check exist. Settings, Topics, Library, Profile and the Topic page use the parts. They merged in [#289](https://github.com/pffreitas/cosmic-dolphin/pull/289). [Checks still owed](#checks-still-owed) lists what nobody has looked at yet.
 
-Steps 6 to 11 wait until the accent and design guide change has landed, because both edit the same files. This work merged first, so that change has to merge with these parts. When it lands, change `colors.accent` to `colors.accentFill` for the primary button in `ui/Button.tsx`.
+The accent and design guide change is merged with these parts: `ui/Button.tsx` fills with `colors.accentFill`, and the guide's [mobile page](../../design-system/guide/native.html) describes this set. Do the first two [checks still owed](#checks-still-owed) before step 6.
 
 Open the [prototype](2026-12-25-mobile-component-set/prototype.html) first. It shows every part in light and dark, on iPhone and Android, at three text sizes. Library, Topics and Settings are rebuilt from those parts alone.
 
 The app has two overlapping sets, `components/ui/Signal.tsx` and `components/web-home/Primitives.tsx`, and screens draw the rest by hand. This plan ends with one set in `components/ui`. A coding agent should then find every part there and have no reason to write its own.
 
-Read from `main` at `0fb35010` on 2026-12-25. It was written to follow the accent and design guide change, but merged before it, so the parts use today's colours. It does not change settled decisions: the floating menu, the wording, and what each screen does stay, apart from the differences listed under [What readers will notice](#what-readers-will-notice).
+Read from `main` at `0fb35010` on 2026-12-25. It does not change settled decisions: the floating menu, the wording, and what each screen does stay, apart from the differences listed under [What readers will notice](#what-readers-will-notice).
 
 ## 1. What exists today
 
@@ -160,7 +160,7 @@ Steps 1 to 5 were checked on an iPhone 17 Pro simulator with iOS 26.5 and made-u
 - **One check.** `bun run components:check` runs in CI. It fails when the list, the guide and the files disagree. It also fails when a screen on either platform draws a control itself. Files not yet moved are exceptions with a step number. An exception that is no longer needed fails too, so each finished step makes the list shorter. After step 11 only exceptions with a written reason remain.
 - **A screen with all the parts.** `/dev/parts`, for development builds only, like `/dev/home`. It shows each part in each state, in both themes.
 - **A test that it is complete.** Every file in `components/ui` must appear on that screen. The test also checks names, target sizes, spoken states and the 1.3× limit.
-- **The guide.** [components.md](../../design-system/components.md) now also defines `Notice`, list rows, `Copy`, icon buttons and `confirm`. When the new design guide lands, replace "Two sets of parts" on its mobile page with this set. A new part changes the code, the parts screen and the guide together.
+- **The guide.** [components.md](../../design-system/components.md) now also defines `Notice`, list rows, `Copy`, icon buttons and `confirm`. The [design guide](../../design-system/guide/native.html) lists every part, and a test fails when one is missing. A new part changes the code, the parts screen and the guide together.
 
 ## Decisions for you
 
