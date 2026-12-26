@@ -100,7 +100,8 @@ export interface Specimen {
 
 const noop = () => undefined;
 const PHOTO = "/reading/earthrise-1968.webp";
-const ICON = "/icon.svg";
+// Inline, so the example needs no network. A real icon brings its own colours.
+const ICON = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7' fill='gray'/%3E%3C/svg%3E";
 
 function Case({ label, children, className }: { label: string; children: React.ReactNode; className?: string }) {
   return (
