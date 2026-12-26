@@ -5,6 +5,7 @@ import { fireEvent, screen, waitFor } from "@testing-library/dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { DeleteSavesDialog } from "@/components/bookmark/delete-saves-dialog";
+import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -68,6 +69,28 @@ describe("DeleteSavesDialog", () => {
     await settle();
     act(() => void fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" }));
     await waitFor(() => expect(document.activeElement).toBe(more));
+  });
+
+  it("leaves a dialog with its own trigger to that trigger", async () => {
+    // Safari does not focus a button on click, so focus is still elsewhere.
+    render(
+      <>
+        <input aria-label="Elsewhere" />
+        <Dialog>
+          <DialogTrigger>Edit</DialogTrigger>
+          <DialogContent>
+            <DialogTitle>Edit profile</DialogTitle>
+            <DialogDescription>Your name.</DialogDescription>
+          </DialogContent>
+        </Dialog>
+      </>,
+    );
+    screen.getByLabelText("Elsewhere").focus();
+    const trigger = screen.getByRole("button", { name: "Edit" });
+    act(() => void fireEvent.click(trigger));
+    await settle();
+    act(() => void fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" }));
+    await waitFor(() => expect(document.activeElement).toBe(trigger));
   });
 
   it("deletes once however fast it is pressed", async () => {

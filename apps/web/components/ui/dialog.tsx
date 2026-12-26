@@ -43,19 +43,26 @@ const DialogOverlay = React.forwardRef<
 ));
 DialogOverlay.displayName = DialogPrimitive.Overlay.displayName;
 
-/** What the reader was on: a control, or for a menu's item the button that opened the menu. */
-function currentControl(): HTMLElement | null {
-  const active = document.activeElement as HTMLElement | null;
+/**
+ * Where focus goes when a dialog opened from state closes: the control the
+ * reader was on, or for a menu's item the button that opened the menu. Null
+ * when the dialog has its own trigger, which Radix returns to, or when nothing
+ * was focused (Safari does not focus a button on click).
+ */
+function openedFrom(dialogId: string): HTMLElement | null {
+  if (document.querySelector(`[aria-haspopup=dialog][aria-controls="${dialogId}"]`)) return null;
+  const active = document.activeElement;
   const menu = active?.closest("[role=menu]")?.getAttribute("aria-labelledby");
-  return menu ? document.getElementById(menu) : active;
+  const control = menu ? document.getElementById(menu) : active;
+  return control instanceof HTMLElement && control !== document.body ? control : null;
 }
 
 const DialogContent = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content>
 >(({ className, children, onOpenAutoFocus, onCloseAutoFocus, ...props }, ref) => {
-  // Radix returns focus to its own trigger only, and most dialogs are opened
-  // from state. Without this the keyboard lands back at the top of the page.
+  // Radix returns focus to a DialogTrigger only, and most dialogs here are
+  // opened from state. Without this the keyboard lands back at the top of the page.
   const opener = React.useRef<HTMLElement | null>(null);
 
   return (
@@ -64,7 +71,7 @@ const DialogContent = React.forwardRef<
       <DialogPrimitive.Content
         ref={ref}
         onOpenAutoFocus={(event) => {
-          opener.current = currentControl();
+          opener.current = openedFrom((event.currentTarget as HTMLElement).id);
           onOpenAutoFocus?.(event);
         }}
         onCloseAutoFocus={(event) => {
