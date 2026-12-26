@@ -32,66 +32,9 @@ env:
   IMAGE_NAME_WORKER: cosmic-dolphin-worker
 
 jobs:
+  # The same job that pull requests run, so a deploy never skips it.
   build-and-test:
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Setup Bun
-        uses: oven-sh/setup-bun@v2
-        with:
-          bun-version: ${{ env.BUN_VERSION }}
-
-      - name: Install dependencies
-        run: bun install --frozen-lockfile
-
-      - name: Compile API contract
-        run: bun run apispec:compile
-
-      - name: Build generated API client
-        run: bun run apispec:build
-
-      - name: Build shared package
-        run: bun run --cwd packages/shared build
-
-      - name: Build API
-        run: bun run --cwd apps/api build
-
-      - name: Build Worker
-        run: bun run --cwd apps/worker build
-
-      - name: Verify API deployment secret serialization
-        run: bun test scripts/search-release/api-spec.test.ts
-
-      - name: Verify real Lightpanda extraction and isolation
-        env:
-          LIGHTPANDA_BINARY_PATH: ${{ runner.temp }}/lightpanda
-        run: |
-          sh scripts/install-lightpanda.sh "$LIGHTPANDA_BINARY_PATH"
-          bun scripts/test-lightpanda.mjs
-
-      # Tests run against a throwaway supabase/postgres container, not a hosted
-      # project. This job therefore needs no secrets at all: schema changes are
-      # applied to production by the `supabase-migrations` job below, which is
-      # the only place the Supabase CLI and its access token are used.
-      - name: Start test database
-        run: bun run db:test:up
-
-      - name: Load schema
-        run: bun run db:test:reset
-
-      - name: Run tests
-        env:
-          DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5433/postgres
-          NODE_ENV: test
-          COMPOSE_PROJECT_NAME: cosmic-dolphin
-        run: bun run test:backend -- --env-mode=loose --concurrency=1
-
-      - name: Stop test database
-        if: always()
-        run: bun run db:test:down
+    uses: ./.github/workflows/backend-tests.yml
 
   supabase-migrations:
     runs-on: ubuntu-latest

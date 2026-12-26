@@ -51,14 +51,18 @@ describe("compiled type classes", () => {
   it("sets family, size, line, weight and tracking in one class", () => {
     expect(base("type-title-1")).toEqual({
       "font-family": 'var(--cd-font-serif),Georgia,"Times New Roman",serif',
-      "font-size": "44px",
+      "font-size": "2.75rem",
       "line-height": "1.1",
       "font-weight": "600",
       "letter-spacing": "-0.022em",
     });
     expect(base("type-quote")["font-style"]).toBe("italic");
-    expect(base("type-label")).toMatchObject({ "font-size": "12px", "letter-spacing": "normal" });
-    expect(base("type-lead-narrow")).toEqual({ "font-size": "28px" });
+    expect(base("type-label")).toMatchObject({ "font-size": "0.75rem", "letter-spacing": "normal" });
+    expect(base("type-lead-narrow")).toEqual({ "font-size": "1.75rem" });
+  });
+
+  it("sets every size in rem, so text follows the browser's text size", () => {
+    root.walkDecls("font-size", (decl) => expect(decl.value).toMatch(/^[\d.]+rem$/));
   });
 
   it("generates no class for a retired role", () => {
@@ -71,7 +75,7 @@ describe("compiled type classes", () => {
       expect(media.params).toBe("not all and (min-width: 640px)");
       media.walkRules((rule) => { narrow[rule.selector] = declarations(rule)["font-size"]; });
     });
-    expect(narrow).toEqual({ ".type-title-1": "32px", ".type-lead": "28px", ".type-page": "24px", ".type-reader": "17px" });
+    expect(narrow).toEqual({ ".type-title-1": "2rem", ".type-lead": "1.75rem", ".type-page": "1.5rem", ".type-reader": "1.0625rem" });
   });
 
   it("puts every role, narrow sizes too, before the utilities that may override it", () => {
