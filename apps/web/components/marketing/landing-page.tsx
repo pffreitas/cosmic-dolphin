@@ -12,15 +12,18 @@ import {
 import { ReadingDemo } from "./reading-demo";
 import { readingSamples } from "./reading-samples";
 
-function StartLink() {
+function StartLink({ className }: { className?: string }) {
   return (
-    <Button variant="primary" size="lg" asChild>
+    <Button variant="primary" size="lg" className={className} asChild>
       <Link href="/sign-up">
         Get started <ArrowRight aria-hidden="true" />
       </Link>
     </Button>
   );
 }
+
+/** The page's two large calls to action. Behind a variant, so it wins over the button's own size. */
+const heroCta = "[&]:type-body [&]:font-medium [&]:leading-none";
 
 /**
  * The order is the pitch: what it is and what you get (hero), why it exists,
@@ -38,10 +41,10 @@ export function LandingPage() {
         brand={<LandingBrand />}
         action={
           <>
-            <a className={`landing-nav-link ${focusRing}`} href="#how-it-works">
+            <a className={`landing-nav-link type-body-sm ${focusRing}`} href="#how-it-works">
               How it works
             </a>
-            <Link className={`landing-nav-link ${focusRing}`} href="/sign-in">
+            <Link className={`landing-nav-link type-body-sm ${focusRing}`} href="/sign-in">
               Sign in
             </Link>
             <StartLink />
@@ -64,9 +67,9 @@ export function LandingPage() {
               sourced brief, and the best of your saves back every morning.
             </p>
             <div className="landing-actions">
-              <StartLink />
+              <StartLink className={heroCta} />
               <a
-                className={`landing-text-link ${focusRing}`}
+                className={`landing-text-link type-body ${focusRing}`}
                 href="#how-it-works"
               >
                 See how it works
@@ -120,7 +123,7 @@ export function LandingPage() {
               Home ranks your unread saves by what you are likely to finish and
               puts one first. Read it, skip it, or stop there.
             </p>
-            <ul>
+            <ul className="type-body">
               <li>
                 <Check aria-hidden="true" />
                 Ordered for reading, not for scrolling
@@ -144,7 +147,7 @@ export function LandingPage() {
               Every save is sorted into a collection for you and searchable by
               what it is about, not only by its title.
             </p>
-            <ul>
+            <ul className="type-body">
               <li>
                 <Check aria-hidden="true" />
                 Search by meaning across everything you saved
@@ -159,7 +162,7 @@ export function LandingPage() {
         </section>
 
         <section className="landing-wrap" aria-label="What you can count on">
-          <ul className="landing-principles">
+          <ul className="landing-principles type-body">
             <li>
               <b>Private by default.</b>
               Your library is yours until you choose to share a save.
@@ -185,11 +188,11 @@ export function LandingPage() {
             <br />
             <span>More wonder.</span>
           </h2>
-          <StartLink />
-          <p>Cosmic Dolphin is in private launch.</p>
+          <StartLink className={heroCta} />
+          <p className="type-meta">Cosmic Dolphin is in private launch.</p>
         </section>
       </main>
-      <footer className="landing-footer dark">
+      <footer className="landing-footer dark type-meta">
         <div className="landing-wrap">
           <LandingBrand />
           <span>Made for the joy of finding out.</span>

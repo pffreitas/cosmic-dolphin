@@ -2657,6 +2657,7 @@ p {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
+  /* cd-type-allow: the wordmark is identity artwork, sized by the brand kit */
   font-size: var(--cd-brand-nav-name-size);
   line-height: var(--cd-brand-nav-name-line);
   font-weight: var(--cd-brand-nav-name-weight);

@@ -182,7 +182,7 @@ describe("the reading demo", () => {
   });
 
   it("says the briefs are hand-written examples", () => {
-    expect(html).toMatch(/class="reading-demo-note"[^>]*>[^<]*written by hand/);
+    expect(html).toMatch(/class="reading-demo-note[^"]*"[^>]*>[^<]*written by hand/);
   });
 });
 

@@ -29,10 +29,10 @@ export function CaptureVisual() {
       aria-label={`Example: a pasted link to ${article.author}’s essay “${article.title}” is saved, then returned with a short brief, three key points and a suggested collection.`}
     >
       <div {...INERT} className="pointer-events-none select-none">
-        <div className="landing-capture-url">
+        <div className="landing-capture-url type-body-sm">
           <Link2 aria-hidden="true" size={17} />
           <span>{article.displayUrl}</span>
-          <span className="landing-capture-saved">
+          <span className="landing-capture-saved type-meta font-medium">
             <Check aria-hidden="true" size={14} /> Saved
           </span>
         </div>
@@ -52,7 +52,7 @@ export function CaptureVisual() {
             attribution={article.author}
             timestamp="just now"
           />
-          <p className="landing-capture-title">{article.title}</p>
+          <p className="type-page">{article.title}</p>
           <AiCallout
             label="Cosmic brief"
             meta={`From a ${article.length.toLowerCase()}`}
@@ -63,7 +63,7 @@ export function CaptureVisual() {
               />
             }
           >
-            <p className="landing-capture-summary">{article.summary}</p>
+            <p className="landing-capture-summary type-body">{article.summary}</p>
             <AiKeyPoints className="mt-3.5">
               {article.points.map((point) => (
                 <AiKeyPoint key={point.term} term={point.term}>
@@ -72,7 +72,7 @@ export function CaptureVisual() {
               ))}
             </AiKeyPoints>
           </AiCallout>
-          <div className="landing-capture-filing">
+          <div className="landing-capture-filing type-meta">
             <span>
               <Folder aria-hidden="true" size={15} />
               Filed in <b>{article.collection}</b>
@@ -96,10 +96,10 @@ export function EditionVisual() {
     >
       <div className="flex flex-col gap-6 px-7 pb-6 pt-7 max-sm:px-5">
         <div className="flex flex-col gap-1.5">
-          <p className="m-0 font-serif text-[28px] font-semibold leading-[1.12] tracking-[-.022em] text-fg">
+          <p className="m-0 type-page text-fg">
             Good morning
           </p>
-          <p className="m-0 font-sans text-[13.5px] leading-[1.5] text-fg-secondary">
+          <p className="m-0 type-body-sm text-fg-secondary">
             Ranked for what you’re likely to finish
           </p>
         </div>
@@ -143,7 +143,7 @@ export function EditionVisual() {
             tags={post.tags}
           />
         </div>
-        <p className="m-0 font-sans text-[12.5px] leading-[1.5] text-fg-tertiary">
+        <p className="m-0 type-meta text-fg-tertiary">
           That’s everything for now.
         </p>
       </div>
@@ -159,7 +159,7 @@ export function LibraryVisual() {
       className="landing-library"
     >
       <div className="flex flex-col gap-3 p-5">
-        <div className="flex h-10 items-center gap-2.5 rounded-md border border-[color:var(--cd-accent)] bg-bg-panel px-3 font-sans text-[14px] text-fg">
+        <div className="flex h-10 items-center gap-2.5 rounded-md border border-[color:var(--cd-accent)] bg-bg-panel px-3 type-body-sm text-fg">
           <Search
             aria-hidden="true"
             className="size-4 text-fg-tertiary [stroke-width:1.8]"
@@ -191,7 +191,7 @@ export function LibraryVisual() {
             badge={<Tag variant="neutral">Related</Tag>}
           />
         </LibraryList>
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-line px-3 pt-4 font-sans text-[12.5px] text-fg-secondary">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-line px-3 pt-4 type-meta text-fg-secondary">
           <span className="font-semibold text-fg-tertiary">Collections</span>
           {readingSamples.map((sample) => (
             <span key={sample.id} className="flex items-center gap-1.5">
