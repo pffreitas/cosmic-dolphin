@@ -17,6 +17,7 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "@cosmic-dolphin/api-client": "workspace:*",
     "@ai-sdk/provider-utils": "^3.0.20",
     "@supabase/supabase-js": "^2.38.0",
     "cheerio": "^1.0.0-rc.12",

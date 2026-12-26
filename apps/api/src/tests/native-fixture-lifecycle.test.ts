@@ -8,7 +8,7 @@ it("native fixture shutdown removes its bookmarks and auth account while preserv
   const root = resolve(__dirname, "../../../..");
   const db = createDatabase(process.env.DATABASE_URL!);
   await new DatabaseTestUtils(db).waitForConnection();
-  const child = Bun.spawn(["bun", "apps/mobile/ios/ShareQueueTests/local-api-fixture.mjs"], { cwd: root, env: process.env, stdout: "ignore", stderr: "pipe" });
+  const child = Bun.spawn(["bun", "--tsconfig-override", "apps/api/tsconfig.json", "apps/mobile/ios/ShareQueueTests/local-api-fixture.mjs"], { cwd: root, env: process.env, stdout: "ignore", stderr: "pipe" });
   let owner: string | undefined; let article: string | undefined; let stopped = false;
   try {
     let fixture: any;

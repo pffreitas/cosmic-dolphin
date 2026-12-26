@@ -1,0 +1,22 @@
+bun test v1.3.11 (af24e281)
+
+apps/api/src/tests/search-alert-prefix.test.ts:
+29 |       await response.text();
+30 |     }
+31 |     expect(statuses.filter((status) => status === 503)).toHaveLength(60);
+32 |     expect(statuses.filter((status) => status === 429)).toHaveLength(41);
+33 |     const alerts = logs.filter((entry) => entry.event === "search_failure_rate_alert");
+34 |     expect(alerts).toHaveLength(1);
+                        ^
+error: expect(received).toHaveLength(expected)
+
+Expected length: 1
+Received length: 0
+
+      at <anonymous> (/Users/paulo.freitas/.t3/worktrees/cosmic-dolphin/feat-search-redesign-0601978deaab7f4d/apps/api/src/tests/search-alert-prefix.test.ts:34:20)
+(fail) records production-prefixed HTTP outcomes once and alerts at the real request window [51.83ms]
+
+ 0 pass
+ 1 fail
+ 3 expect() calls
+Ran 1 test across 1 file. [1257.00ms]

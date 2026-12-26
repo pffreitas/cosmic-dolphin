@@ -10,15 +10,18 @@ this checkout. If they disagree, report the difference rather than rebuilding a 
 
 | Change | Read first | Requirements / code entry points | Verify |
 | --- | --- | --- | --- |
+| Search redesign | [Current implementation](specs/2026-11-28-search-redesign/implementation.md) | [Approved r13](specs/2026-11-28-search-redesign.md), Search API/shared services and web/native Search adapters | Contract generation, serial DB, client ownership/transport, platform render and whole-feature review |
 | API, database, worker | [Backend](agents/backend.md) | Relevant `packages/apispec/*.tsp`, `apps/api/src/routes`, `packages/shared/src`, `apps/worker/src/queue`; [extraction](content-extraction.md) for scraping | [Verification](agents/verification.md), serial backend gate |
 | Summary quality / output language | [Backend](agents/backend.md), [extraction](content-extraction.md) | [Approved quality requirements](specs/ai-pipeline/2026-11-26-save-summary-quality.md), [dated English-output amendment](monitoring/youtube-summary-language.md), shared prompt/summary services | Affected prompt/provider tests and shared build; live rollout is separate |
 | Mobile UI / capture / reader | [Mobile](agents/mobile.md), [mobile setup](../apps/mobile/README.md) | [Mobile feature map](#mobile-feature-map), `apps/mobile/app`, `apps/mobile/contexts`, `apps/mobile/lib` | Mobile types/lint/Jest; native proofs only where affected |
 | Native web parity / renderer adaptation | [Parity contract](design-system/parity.md), [dated handoff](design-system/native-parity-handoff.md) | [Current source inventory](design-system/inventory.md), [adaptation workflow](design-system/implementation.md), affected feature record | Matched final-source renders; physical/session and signed-binary proof remain separate |
 | Web UI / landing | [Web](agents/web.md), [design overview](design-system/README.md) | Relevant component/pattern/page section; `apps/web/app`, `apps/web/components` | Web types/lint/Vitest, token check for token changes |
+| Signed-in Home feed | [Home Stream](specs/2026-12-20-home-feed.md) | [Feed behaviour](functional-spec/05-feed.md), [prototype](specs/2026-12-20-home-feed/prototype.html), [coverage](specs/2026-12-20-home-feed/coverage.md), [copy review](specs/2026-12-20-home-feed/copy-review.md) | Shared, API, web and mobile Home tests; source-matched copy review after a prompt change |
 | Contract / generated client | [Backend contract section](agents/backend.md#contract-and-generation) | `packages/apispec`, [client guide](../packages/api-client/README.md) | Full `bun run apispec`, affected consumers |
 | Production logs | [Log search runbook](runbooks/digitalocean-logs.md) | `scripts/log-forwarding`, [activation evidence](monitoring/digitalocean-logs/activation-2026-11-25.md) | Bridge tests; live claims need live receipts |
 | Save monitoring / queue incident | [Monitoring runbook](runbooks/save-bookmark-monitoring.md) | [Monitor task](monitoring/save-bookmark/tasks.md), [repair state](monitoring/save-bookmark/repair-tasks.md), `scripts/monitoring` | Isolated monitoring tests, no shared DB reset |
 | Merge / backend / TestFlight release | [Release runbook](runbooks/backend-and-testflight-release.md) | Current task summary, exact candidate and live workflows | Runbook stages; historical grants do not extend scope |
+| Parallel worktrees / local ports | [Worktrees](agents/worktrees.md) | `scripts/init-worktree.sh`, `scripts/configure-worktree.mjs` | `bun run worktree:test` |
 | Documentation / agent context | [Maintenance policy](agents/documentation.md) | [Context map](context-map.json), relevant document | `bun run docs:check` and `bun run docs:test` |
 
 ## Mobile feature map

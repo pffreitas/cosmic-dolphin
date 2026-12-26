@@ -26,7 +26,7 @@ import {
 import { toDigestWithSources } from "./digest.service";
 import { PublicProfileRow } from "../repositories/social.repository";
 import { SocialService } from "./social.service";
-import { mapDatabaseRowToBookmark, stripPrivateCaptureFields } from "./bookmark.service";
+import { findHeroPages, toHomeFeedItem, type BookmarkItemType, type PageImages } from "./home-item";
 import {
   DEFAULT_FEED_RANKING_CONFIG,
   FEED_SIGNAL_NAMES,
@@ -179,7 +179,7 @@ export interface FeedRankingService {
 // ---------------------------------------------------------------------------
 
 interface Candidate {
-  type: FeedItemType;
+  type: BookmarkItemType;
   bookmark: BookmarkRow;
   actor: PublicProfileRow | null;
   /** Own unread from the last 90 days, or a followed public save. */
@@ -232,10 +232,23 @@ type OrderedItem = {
 );
 
 /** One entry of a materialised ranking session. */
-interface SessionEntry {
-  item: FeedItem;
-  itemType: FeedImpressionItemType;
+type SessionEntry = BookmarkEntry | DigestEntry;
+
+/** The raw row, not a built card: every page builds its cards from current rows. */
+interface BookmarkEntry {
+  itemType: "bookmark";
   itemId: string;
+  type: BookmarkItemType;
+  row: BookmarkRow;
+  actor?: FeedActor;
+  reason?: string;
+  signals?: RankingSignal[];
+}
+
+interface DigestEntry {
+  itemType: "digest";
+  itemId: string;
+  item: FeedItem;
 }
 
 interface RankedSession {
@@ -1141,7 +1154,7 @@ export class FeedRankingServiceImpl implements FeedRankingService {
       session.entries = [...additions, ...session.entries];
       if (scope === "unread") {
         session.entries.sort((a, b) =>
-          (b.item.bookmark?.createdAt.getTime() ?? 0) - (a.item.bookmark?.createdAt.getTime() ?? 0)
+          entrySavedAt(b) - entrySavedAt(a)
           || b.itemId.localeCompare(a.itemId)
         );
       }
@@ -1509,11 +1522,12 @@ export class FeedRankingServiceImpl implements FeedRankingService {
     if (scope === "for_you") {
       const identities = new Set<string>();
       for (let i = 0; i < entries.length;) {
-        const identity = entries[i].item.bookmark?.sourceUrl;
+        const entry = entries[i];
+        const identity = entry.itemType === "bookmark" && entry.row.source_url;
         if (identity && identities.has(identity)) entries.splice(i, 1);
         else { if (identity) identities.add(identity); i++; }
       }
-      const firstReadable = entries.findIndex(e => e.item.bookmark && e.item.type !== "pending");
+      const firstReadable = entries.findIndex(isReadable);
       const reservation = (options.headLimit ?? parameters.pageSize) - 1;
       if (firstReadable > reservation) entries.splice(reservation, 0, entries.splice(firstReadable, 1)[0]);
     }
@@ -1828,23 +1842,21 @@ export class FeedRankingServiceImpl implements FeedRankingService {
   }
 
   private toSessionEntry(
-    type: FeedItemType,
+    type: BookmarkItemType,
     row: BookmarkRow,
     author: PublicProfileRow | null,
     reason?: string,
     signals?: RankingSignal[]
-  ): SessionEntry {
-    const item: FeedItem = {
+  ): BookmarkEntry {
+    return {
+      itemType: "bookmark",
+      itemId: row.id,
       type,
-      bookmark: type === "followed_save" || type === "reshare" ? stripPrivateCaptureFields(mapDatabaseRowToBookmark(row)) : mapDatabaseRowToBookmark(row),
+      row,
+      actor: author ? toFeedActor(author) : undefined,
+      reason,
+      signals,
     };
-
-    if (author) item.actor = toFeedActor(author);
-    // `pending` is pinned rather than ranked, so it has nothing to explain.
-    if (reason && type !== "pending") item.rankingReason = reason;
-    if (signals) item.signals = signals;
-
-    return { item, itemType: "bookmark", itemId: row.id };
   }
 
   private async pageFrom(
@@ -1859,44 +1871,49 @@ export class FeedRankingServiceImpl implements FeedRankingService {
     const start = Math.max(0, position);
     // Cached ordering is stable; mutable owner state is read independently.
     // Keep original cursor positions even when a slot is temporarily hidden.
-    const ownIds = session.entries.filter(entry => entry.item.type === "own_save" || entry.item.type === "pending").map(entry => entry.itemId);
+    const bookmarkIds = session.entries.filter(e => e.itemType === "bookmark").map(e => e.itemId);
     const liveRows = scope === "for_you"
-      ? await this.feedRepository.findLiveForYouBookmarks(userId, session.entries.filter(e => e.itemType === "bookmark").map(e => e.itemId), now)
-      : this.feedRepository.findOwnState ? await this.feedRepository.findOwnState(userId, ownIds) : undefined;
-    const live = liveRows ? new Map(liveRows.map(row => [row.id, row])) : undefined;
+      ? await this.feedRepository.findLiveForYouBookmarks(userId, bookmarkIds, now)
+      : await this.feedRepository.findLiveState(userId, bookmarkIds);
+    const live = new Map(liveRows.map(row => [row.id, row]));
     const liveDigests = scope === "for_you" ? new Set(await this.feedRepository.findLiveForYouDigestIds(userId,
       session.entries.filter(e => e.itemType === "digest").map(e => e.itemId))) : undefined;
     const slice: SessionEntry[] = [];
     let end = start;
     while (end < session.entries.length && slice.length < limit) {
-      let entry = session.entries[end++];
-      if (liveDigests && entry.itemType === "digest" && !liveDigests.has(entry.itemId)) continue;
-      if (scope === "for_you" && entry.itemType === "bookmark" && entry.item.type !== "pending") {
-        const row = live?.get(entry.itemId);
-        if (!row || row.processing_status === "processing") continue;
+      const entry = session.entries[end++];
+      if (entry.itemType === "digest") {
+        if (!liveDigests || liveDigests.has(entry.itemId)) slice.push(entry);
+        continue;
+      }
+      const row = live.get(entry.itemId);
+      if (!row) continue;
+      if (scope === "for_you" && entry.type !== "pending") {
+        if (row.processing_status === "processing") continue;
         if (session.publicFetched && (!row.title?.trim() || !row.cosmic_brief_summary?.trim() || row.processing_status !== "completed" || row.created_at < new Date(now.getTime() - 30 * DAY_MS))) continue;
-        entry = this.toSessionEntry(entry.item.type, row, null, entry.item.rankingReason, entry.item.signals);
-        entry.item.actor = session.entries[end - 1].item.actor;
       }
-      if (live && (entry.item.type === "own_save" || entry.item.type === "pending")) {
-        const row = live.get(entry.itemId);
-        if (!row || row.is_archived || row.read_at || row.later_until && row.later_until > now) continue;
-        entry = this.toSessionEntry(row.processing_status === "processing" ? "pending" : "own_save", row, null,
-          entry.item.rankingReason ?? `You saved this and haven't opened it yet.`);
+      if (entry.type === "own_save" || entry.type === "pending") {
+        if (row.is_archived || row.read_at || row.later_until && row.later_until > now) continue;
+        slice.push(this.toSessionEntry(row.processing_status === "processing" ? "pending" : "own_save", row, null,
+          entry.reason ?? `You saved this and haven't opened it yet.`));
+      } else {
+        slice.push({ ...entry, row });
       }
-      slice.push(entry);
     }
 
-    const truth = slice.length
-      ? await this.feedRepository.findPageLikeState(
-          userId,
-          slice.map((entry) => ({ type: entry.itemType, id: entry.itemId }))
-        )
-      : [];
+    const [truth, heroPages] = await Promise.all([
+      slice.length
+        ? this.feedRepository.findPageLikeState(
+            userId,
+            slice.map((entry) => ({ type: entry.itemType, id: entry.itemId }))
+          )
+        : [],
+      findHeroPages(this.feedRepository, slice.flatMap((entry) => entry.itemType === "bookmark" ? [entry.row] : [])),
+    ]);
     const byKey = new Map(truth.map((state) => [`${state.type}:${state.id}`, state]));
     const outgoing = slice.flatMap((entry) => {
       const state = byKey.get(`${entry.itemType}:${entry.itemId}`);
-      return state ? [{ ...entry, item: withLikeState(entry.item, state) }] : [];
+      return state ? [{ entry, item: withLikeState(toFeedItem(entry, heroPages), state) }] : [];
     });
 
     if (outgoing.length > 0) {
@@ -1906,7 +1923,7 @@ export class FeedRankingServiceImpl implements FeedRankingService {
       try {
         await this.feedRepository.recordImpressions(
           userId,
-          outgoing.map((entry) => ({
+          outgoing.map(({ entry }) => ({
             itemType: entry.itemType,
             itemId: entry.itemId,
           }))
@@ -1917,7 +1934,7 @@ export class FeedRankingServiceImpl implements FeedRankingService {
     }
 
     if (scope === "for_you" && start === 0) {
-      const readable = outgoing.filter(e => e.item.bookmark && e.item.type !== "pending");
+      const readable = outgoing.map(({ entry }) => entry).filter(isReadable);
       metrics.readableCount = readable.length;
       metrics.tierCounts = {
         primary: session.publicFetched ? 0 : readable.filter(e => !session.resurfacedIds?.has(e.itemId)).length,
@@ -1929,7 +1946,7 @@ export class FeedRankingServiceImpl implements FeedRankingService {
       metrics.outcome = readable.length ? "readable" : "exhausted";
     }
     return {
-      items: outgoing.map((entry) => entry.item),
+      items: outgoing.map(({ item }) => item),
       nextCursor:
         end < session.entries.length
           ? { scope, session: session.token, position: end }
@@ -1957,7 +1974,7 @@ function toDigestSessionEntry(
   row: EligibleDigestRow,
   reason: string,
   signals: RankingSignal[]
-): SessionEntry {
+): DigestEntry {
   return {
     item: {
       type: "digest",
@@ -1970,6 +1987,24 @@ function toDigestSessionEntry(
   };
 }
 
+function toFeedItem(entry: SessionEntry, heroPages: Map<string, PageImages>): FeedItem {
+  if (entry.itemType === "digest") return entry.item;
+  const item = toHomeFeedItem(entry.type, entry.row, heroPages.get(entry.itemId));
+  if (entry.actor) item.actor = entry.actor;
+  // `pending` is pinned rather than ranked, so it has nothing to explain.
+  if (entry.reason && entry.type !== "pending") item.rankingReason = entry.reason;
+  if (entry.signals) item.signals = entry.signals;
+  return item;
+}
+
+function isReadable(entry: SessionEntry): boolean {
+  return entry.itemType === "bookmark" && entry.type !== "pending";
+}
+
+function entrySavedAt(entry: SessionEntry): number {
+  return entry.itemType === "bookmark" ? entry.row.created_at.getTime() : 0;
+}
+
 function withLikeState(item: FeedItem, state: PageLikeState): FeedItem {
   const like = { likeCount: state.likeCount, isLikedByCurrentUser: state.isLikedByCurrentUser };
   return item.digest
@@ -1978,7 +2013,7 @@ function withLikeState(item: FeedItem, state: PageLikeState): FeedItem {
 }
 
 function toCandidate(
-  type: FeedItemType,
+  type: BookmarkItemType,
   row: BookmarkRow,
   author: PublicProfileRow | null
 ): Candidate {

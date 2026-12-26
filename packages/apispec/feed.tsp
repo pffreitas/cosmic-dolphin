@@ -107,17 +107,21 @@ model FeedRailResponse {
 @doc("""
     Which shelf a Home section is - docs/functional-spec/05-feed.md § Sections.
 
-    A stable identity for React keys and analytics. Clients never branch on
-    it: every section renders the same way, so a new kind ships as one server
-    registry entry and no client change.
+    The kind decides where the client places the shelf. `recent_saves` opens
+    the Stream. `topic` sections go between ranked stories. A client skips a
+    kind it does not know.
     """)
 enum HomeSectionKind {
+    @doc("The viewer's newest saves. At most one, always first.")
     recent_saves,
+
+    @doc("The viewer's own saves with one tag. Sent only with `include=topics`.")
+    topic,
 }
 
 @doc("""
-    One shelf above the ranked For you feed: a server-authored title and the
-    items under it, in the order the server put them.
+    One Home shelf: a server-authored title and the items under it, in the
+    order the server put them.
     """)
 model HomeSection {
     kind: HomeSectionKind;
@@ -128,18 +132,41 @@ model HomeSection {
     @doc("""
         The shelf's items. The same `FeedItem` as the ranked feed, so the
         client's existing link, title, domain and age rules apply unchanged.
-        Never empty: a section with nothing in it is omitted.
+        Never empty: a section with nothing in it is omitted. A `topic` section
+        can hold more items than the client shows, so that the client can skip
+        the ones already on screen.
         """)
     items: FeedItem[];
+
+    @doc("""
+        The normalized tag, `lower(trim(tag))`. Present on every `topic`
+        section and absent on the others. It is unique within a response, so it
+        is also the shelf's key.
+        """)
+    topic?: string;
+
+    @doc("""
+        How many of the viewer's eligible saves have the topic. Present on
+        every `topic` section and absent on the others. It counts recent and
+        read saves too, so it can be larger than `items`.
+        """)
+    matchingCount?: int32;
 }
 
 @doc("""
-    Home's sections - For you only.
+    Home's sections.
 
-    The server owns which sections exist and their order. A section with no
-    items is omitted, and a section that failed to load is omitted rather than
-    failing the others. Clients render every returned section, in order, as
-    one generic shelf, and drop any ranked row already shown in a shelf.
+    The server owns which sections exist, their order, their titles and their
+    counts. A section with no items is omitted, and a section that failed to
+    load is omitted rather than failing the others.
+
+    The client owns placement. It shows the first 5 `recent_saves` items above
+    the ranked feed. After the first and third ranked bookmark stories it tries
+    the `topic` sections in the order returned. It shows the first 6 items not
+    yet on screen, or skips the topic when fewer than 2 are left. It shows at
+    most two topics, although the response can hold three, and drops any ranked
+    row already shown in a shelf. `packages/apispec/fixtures/home-placement.json`
+    holds the exact cases.
     """)
 model HomeSectionsResponse {
     sections: HomeSection[];
@@ -201,17 +228,24 @@ interface Feed {
     };
 
     @doc("""
-        Home's sections, shown above the ranked For you feed and only there -
-        docs/functional-spec/05-feed.md § Sections.
+        Home's sections - docs/functional-spec/05-feed.md § Sections.
 
-        Ordered by the server, empty sections omitted. Clients render every
-        returned section generically as a shelf. Not load-bearing: a client
+        `recent_saves` opens Home, and `topic` sections go between ranked
+        stories as `HomeSectionsResponse` describes. Not load-bearing: a client
         that cannot reach this route shows the ranked feed alone.
+
+        Topics are opt-in. Installed clients render every returned section
+        above the feed and do not send `include`, so without it the response is
+        unchanged: `recent_saves` alone, at its existing length.
         """)
     @useAuth(BearerAuth)
     @get
     @route("/sections")
-    sections(): HomeSectionsResponse | {
+    sections(
+        @doc("`topics` adds the viewer's topic sections and limits `recent_saves` to 5 items.")
+        @query
+        include?: "topics",
+    ): HomeSectionsResponse | {
         @statusCode statusCode: 500;
         @body body: FeedError;
     };

@@ -177,7 +177,7 @@ export const MobileAPI = {
     return new DigestsApi(await configuration(userId)).digestsShare({ id });
   },
   async sections(userId: string) {
-    return (await new FeedApi(await configuration(userId)).feedSections()).sections;
+    return (await new FeedApi(await configuration(userId)).feedSections({ include: "topics" })).sections;
   },
   async resume() {
     return new ReadingApi(await configuration()).readingContinueReading({

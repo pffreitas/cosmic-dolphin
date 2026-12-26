@@ -8,6 +8,7 @@ import { MobileAPI } from "@/lib/mobile-api";
 
 let mockUserId = "reader";
 const mockAuthListeners = new Set<() => void>();
+jest.mock('@/contexts/SearchContext', () => ({ useNativeSearch: () => ({ controller: { fresh: jest.fn() } }) }));
 jest.mock("@/contexts/AuthContext", () => ({ useAuth: () => {
   const id = require("react").useSyncExternalStore((listener: () => void) => { mockAuthListeners.add(listener); return () => { mockAuthListeners.delete(listener); }; }, () => mockUserId, () => mockUserId);
   return { user: { id } };

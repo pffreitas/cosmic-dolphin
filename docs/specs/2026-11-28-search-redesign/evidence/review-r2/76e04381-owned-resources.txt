@@ -1,0 +1,5 @@
+cosmic-search-worker-startup-0601978d cosmic-search-worker:76e04381 Up About a minute 3001/tcp, 0.0.0.0:5487->3000/tcp, [::]:5487->3000/tcp
+cosmic-search-api-startup-0601978d cosmic-search-api:76e04381 Up About a minute 0.0.0.0:5488->3000/tcp, [::]:5488->3000/tcp
+cosmic-search-transport-db-0601978d supabase/postgres:15.19.0.004 Up 17 hours (healthy) 127.0.0.1:5461->5432/tcp
+cosmic-search-capacity-db-0601978d supabase/postgres:15.19.0.004 Up 17 hours (healthy) 127.0.0.1:5460->5432/tcp
+cosmic-search-redesign-db-0601978d supabase/postgres:15.19.0.004 Up 17 hours (healthy) 127.0.0.1:5458->5432/tcp

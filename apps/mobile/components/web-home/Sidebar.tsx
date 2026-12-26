@@ -23,7 +23,6 @@ import {
   Layers,
   LogOut,
   Plus,
-  Search,
   UserRound,
   X,
   type LucideIcon,
@@ -242,11 +241,6 @@ function SidebarContent({
             label="Explore"
             icon={Compass}
             onPress={() => onDestination("/explore")}
-          />
-          <SidebarRow
-            label="Search"
-            icon={Search}
-            onPress={() => onDestination("/search")}
           />
           <SidebarRow
             label="Save a link"

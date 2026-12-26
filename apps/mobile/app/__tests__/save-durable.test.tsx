@@ -32,7 +32,7 @@ jest.mock("expo-clipboard", () => ({
   },
 }));
 jest.mock("expo-crypto", () => ({ randomUUID: () => require("crypto").randomUUID() }));
-jest.mock("react-native-reanimated", () => ({}));
+jest.mock("react-native-reanimated", () => require("react-native-reanimated/mock"));
 jest.mock("expo-font", () => ({ useFonts: () => [true], isLoaded: () => true, loadAsync: jest.fn() }));
 jest.mock("expo-linking", () => ({
   addEventListener: () => ({ remove: jest.fn() }), getInitialURL: async () => null,
@@ -56,7 +56,8 @@ jest.mock("expo-router", () => {
     return <Screen />;
   }
   Stack.Screen = function StackScreen() { return null; };
-  return { Stack, useLocalSearchParams: () => mockSaveParams, useNavigation: () => ({ navigate: (path: string) => mockNavigate("/" + path) }), useRouter: () => router, usePathname: () => mockPath,
+  const navigation = { navigate: (path: string) => mockNavigate("/" + path), getParent: () => undefined, addListener: () => () => {} };
+  return { Stack, useLocalSearchParams: () => mockSaveParams, useNavigation: () => navigation, useRouter: () => router, usePathname: () => mockPath,
     useSegments: () => [mockPath.startsWith("/(auth)") ? "(auth)" : "(tabs)"], useFocusEffect: (effect: any) => React.useEffect(effect, [effect]) };
 });
 

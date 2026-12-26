@@ -4,6 +4,7 @@ import { AccessibilityInfo, StyleSheet, Text as MockText } from "react-native";
 import { PreferencesProvider } from "@/contexts/PreferencesContext";
 import BookmarkDetailScreen from "../bookmark/[id]";
 import ReaderScreen from "../reader/[id]";
+import { homeRemovals } from "@/lib/home-removals";
 import { MobileAPI } from "@/lib/mobile-api";
 import { openBrowserAsync } from "expo-web-browser";
 
@@ -985,6 +986,22 @@ it("offers Delete through the generated owner contract and does not navigate aft
   view.rerender(<BookmarkDetailScreen />);
   await act(async () => finish({}));
   expect(mockRouter.replace).not.toHaveBeenCalled();
+});
+it("takes a deleted save off Home, even when the reader has already left", async () => {
+  homeRemovals.clear();
+  let finish!: () => void;
+  (MobileAPI.remove as jest.Mock).mockReturnValue(
+    new Promise<void>((resolve) => {
+      finish = resolve;
+    }),
+  );
+  const view = render(<BookmarkDetailScreen />);
+  await more(view, "Delete");
+  await waitFor(() => expect(MobileAPI.remove).toHaveBeenCalled());
+  expect(homeRemovals.of("owner").size).toBe(0);
+  view.unmount();
+  await act(async () => finish());
+  expect(homeRemovals.of("owner").get("article")?.reach).toBe("everywhere");
 });
 
 it("tracks the default continuous article without opening a separate reading mode and flushes with its owner", async () => {

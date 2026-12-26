@@ -1,0 +1,69 @@
+Page: com.cosmicdolphin.searchproof
+App: com.cosmicdolphin.searchproof
+Snapshot: 15 visible nodes (33 total)
+Collapsed 18 Android helper nodes from the agent-facing text snapshot; use --raw or --json for the full hierarchy.
+@e1 [scroll-area] [scrollable]
+@e2 [button] "Go back"
+@e3 [text] ""
+@e4 [text-field] "starter" [editable]
+@e5 [button] "Clear search"
+@e6 [text] ""
+@e7 [button] "Find"
+@e9 [scroll-area] "All your saves · bread-starter · Including Archive, From your saves, Answer for “starter” · All your saves · bread-starter · Including Archive, This is a deterministic transport fixture with an original passage citation. [1], Answer complete, 1 matches loaded for “starter”, Literal match, example.invalid · 12/1/2026, A sourdough notebook, Evaluation · Unread, URL, https://example.invalid/search-evaluation/bread-starter" [scrollable]
+  [content below scroll-area hidden]
+@e11 [button] "Filters"
+@e13 [button] "Ask your saves"
+@e18 [button] "Inspect citation [1]"
+@e21 [button] "Retry Ask"
+@e23 [button] "Remove answer"
+@e25 [button] "[1] A sourdough notebook · example.invalid"
+@e26 [text] [same label as parent]
+
+Tapped @e21 (226, 1432)
+
+Page: com.cosmicdolphin.searchproof
+App: com.cosmicdolphin.searchproof
+Snapshot: 16 visible nodes (35 total)
+Collapsed 19 Android helper nodes from the agent-facing text snapshot; use --raw or --json for the full hierarchy.
+@e1 [scroll-area] [scrollable]
+@e2 [button] "Go back"
+@e3 [text] ""
+@e4 [text-field] "starter" [editable]
+@e5 [button] "Clear search"
+@e6 [text] ""
+@e7 [button] "Find"
+@e9 [scroll-area] "All your saves · bread-starter · Including Archive, From your saves, Answer for “starter” · All your saves · bread-starter · Including Archive, Answering…, 1 matches loaded for “starter”, Literal match, example.invalid · 12/1/2026, A sourdough notebook, Evaluation · Unread, URL, https://example.invalid/search-evaluation/bread-starter, evaluation · bread-starter" [scrollable]
+  [content below scroll-area hidden]
+@e11 [button] "Filters"
+@e13 [button] "Ask your saves" [disabled]
+@e18 [button] "Stop answer"
+@e20 [button] "Remove answer"
+@e22 [button] "[1] A sourdough notebook · example.invalid"
+@e23 [text] [same label as parent]
+@e32 [button] "Open save"
+@e34 [button] "Preview match"
+
+Tapped @e18 (251, 1115)
+
+Page: com.cosmicdolphin.searchproof
+App: com.cosmicdolphin.searchproof
+Snapshot: 16 visible nodes (35 total)
+Collapsed 19 Android helper nodes from the agent-facing text snapshot; use --raw or --json for the full hierarchy.
+@e1 [scroll-area] [scrollable]
+@e2 [button] "Go back"
+@e3 [text] ""
+@e4 [text-field] "starter" [editable]
+@e5 [button] "Clear search"
+@e6 [text] ""
+@e7 [button] "Find"
+@e9 [scroll-area] "All your saves · bread-starter · Including Archive, From your saves, Answer for “starter” · All your saves · bread-starter · Including Archive, Stopped · received answer is incomplete, 1 matches loaded for “starter”, Literal match, example.invalid · 12/1/2026, A sourdough notebook, Evaluation · Unread, URL, https://example.invalid/search-evaluation/bread-starter, evaluation · bread-starter" [scrollable]
+  [content below scroll-area hidden]
+@e11 [button] "Filters"
+@e13 [button] "Ask your saves"
+@e18 [button] "Retry Ask"
+@e20 [button] "Remove answer"
+@e22 [button] "[1] A sourdough notebook · example.invalid"
+@e23 [text] [same label as parent]
+@e32 [button] "Open save"
+@e34 [button] "Preview match"
+

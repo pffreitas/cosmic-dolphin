@@ -11,6 +11,7 @@ import HomeScreen from "../(tabs)/index";
 
 let mockSession: any;
 let mockAuthChange: (event: string, session: any) => void;
+jest.mock('@/contexts/SearchContext', () => ({ useNativeSearch: () => ({ controller: { fresh: jest.fn() } }) }));
 jest.mock("@/lib/supabase", () => ({ supabase: { auth: {
   getSession: jest.fn(async () => ({ data: { session: mockSession } })),
   onAuthStateChange: jest.fn(callback => { mockAuthChange = callback; return { data: { subscription: { unsubscribe: jest.fn() } } }; }),
@@ -24,14 +25,14 @@ const session = (id: string) => ({ access_token: `fixture-${id}`, user: { id, em
 const bookmark = (id: string, owner: string, tag: string) => ({ id, userId: owner, title: `Article ${id}`, cosmicTags: [tag],
   sourceUrl: `https://example.invalid/${id}`, createdAt: "2026-11-12T10:00:00Z", updatedAt: "2026-11-12T10:00:00Z", processingStatus: "completed" });
 const response = (value: unknown) => new Response(JSON.stringify(value), { status: 200, headers: { "Content-Type": "application/json" } });
-let commits: { owner?: string; oldTopic: boolean; oldContent: boolean; allSelected?: boolean }[];
+let commits: { owner?: string; oldTopic: boolean; oldContent: boolean }[];
 function CommitAudit() {
   const { user } = useAuth();
   useLayoutEffect(() => {
     if (user?.id !== "b") return;
     commits.push({ owner: user.id, oldTopic: !!screen.queryByRole("button", { name: "Private A" }),
       oldContent: screen.queryAllByText(/^(Article (a|pick-a|resume-a|shelf-a)|Private A reason|91 unread saves are in your Library\.)$/).length > 0,
-      allSelected: screen.queryByRole("radio", { name: "For you" })?.props.accessibilityState.checked });
+    });
   });
   return null;
 }
@@ -58,12 +59,11 @@ beforeEach(async () => {
 });
 afterEach(() => { global.fetch = originalFetch; });
 
-it("fences selected scopes and content synchronously at A→B, including an open sheet and held A refresh", async () => {
+it("fences content synchronously at A→B, including an open sheet and held A refresh", async () => {
   renderRouter({ _layout: Layout, index: HomeScreen });
   await act(async () => {});
   await screen.findByText("Article a");
   expect(screen.getByText("Article shelf-a")).toBeTruthy();
-  fireEvent.press(screen.getByRole("radio", { name: "Following" }));
   await screen.findByTestId("feed-card-a");
   const transport = global.fetch;
   let finish!: (value: Response) => void;
@@ -78,20 +78,19 @@ it("fences selected scopes and content synchronously at A→B, including an open
   await screen.findByText("Article b");
   expect(screen.getByText("Article shelf-b")).toBeTruthy();
   expect(commits.length).toBeGreaterThan(0);
-  expect(commits).toEqual(expect.arrayContaining([{ owner: "b", oldTopic: false, oldContent: false, allSelected: true }]));
-  expect(commits.every(commit => !commit.oldTopic && !commit.oldContent && commit.allSelected)).toBe(true);
+  expect(commits).toEqual(expect.arrayContaining([{ owner: "b", oldTopic: false, oldContent: false }]));
+  expect(commits.every(commit => !commit.oldTopic && !commit.oldContent)).toBe(true);
   expect(screen.queryByText("Tomorrow morning")).toBeNull();
   await act(async () => finish(response({ items: [{ type: "own_save", bookmark: bookmark("a", "a", "Private A") }] })));
   expect(screen.queryByText("Article a")).toBeNull();
   expect(screen.queryByRole("button", { name: "Private A" })).toBeNull();
-  expect(screen.getByRole("radio", { name: "For you" }).props.accessibilityState.checked).toBe(true);
   expect(screen.getByText("Article b")).toBeTruthy();
   const feedCalls = jest.mocked(transport).mock.calls.filter(([url]) => String(url).includes("/bookmarks/feed"));
-  expect(feedCalls).toHaveLength(3); // A initial, A scope change, B initial; held refresh bypasses this fixture.
+  expect(feedCalls).toHaveLength(2); // A initial, B initial; held refresh bypasses this fixture.
   for (const [url] of feedCalls) {
     const query = new URL(String(url), "https://fixture.invalid").searchParams;
-    expect(["for_you", "following"]).toContain(query.get("scope"));
-    expect(query.get("limit")).toBe(query.get("scope") === "for_you" ? "15" : "30");
+    expect(query.get("scope")).toBe("for_you");
+    expect(query.get("limit")).toBe("15");
     expect(query.get("cursor")).toBeNull();
   }
 });
@@ -99,7 +98,6 @@ it("ignores held old-owner action and Move-list completions without changing B o
   renderRouter({ _layout: Layout, index: HomeScreen });
   await act(async () => {});
   await screen.findByText("Article a");
-  fireEvent.press(screen.getByRole("radio", { name: "Following" }));
   await screen.findByTestId("feed-card-a");
   const transport = global.fetch;
   let finishRead!: (value: Response) => void;
@@ -131,7 +129,6 @@ it("ignores held old-owner action and Move-list completions without changing B o
   expect(screen.queryByText("Private A collection")).toBeNull();
   expect(screen.queryByText("Article a")).toBeNull();
   expect(screen.queryByText("Marked done")).toBeNull();
-  expect(screen.getByRole("radio", { name: "For you" }).props.accessibilityState.checked).toBe(true);
   expect(screen.getByText("Article b")).toBeTruthy();
   expect(writes).toEqual(["Bearer fixture-a"]);
 });

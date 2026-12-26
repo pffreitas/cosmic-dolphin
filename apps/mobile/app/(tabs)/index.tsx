@@ -1,15 +1,17 @@
-import React, { useCallback, useContext, useEffect, useRef, useState } from "react";
+import React, { useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { HomeFeedFixtureContext } from "@/hooks/HomeFeedFixtureContext";
-import { FlatList, Platform, RefreshControl, ScrollView, StatusBar, Text, TextInput, View, useWindowDimensions } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { useFocusEffect, useRouter, type Href } from "expo-router";
-import type { ContinueReadingItem, FeedItem, FeedScope, LikeResponse } from "@cosmic-dolphin/api-client";
+import { FlatList, Platform, RefreshControl, StatusBar, Text, TextInput, View } from "react-native";
+import { useFocusEffect, useRouter } from "expo-router";
+import type { FeedItem, LikeResponse } from "@cosmic-dolphin/api-client";
 import { Inbox, Link2, FileText, FolderTree } from "lucide-react-native";
 import { radius } from "@/constants/theme";
 import { useAuth } from "@/contexts/AuthContext";
 import { useCaptures } from "@/contexts/CaptureContext";
 import { useHomeFeed } from "@/hooks/useHomeFeed";
+import { HomeMeasure, useHomeReturn } from "@/hooks/useHomeReturn";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { useBookmarkActions } from "@/lib/bookmark-actions";
+import { homeRemovals, removalReach } from "@/lib/home-removals";
 import { MobileAPI, nativeBookmark } from "@/lib/mobile-api";
 import { bookmarkRoute } from "@/lib/bookmark-route";
 import { nextReadingSequence } from "@/lib/reading-sequence";
@@ -19,36 +21,42 @@ import { BookmarkActionSheets, type ActionSheet } from "@/components/BookmarkAct
 import { Toast } from "@/components/Toast";
 import { HomeComments } from "@/components/web-home/Comments";
 import { FloatingNavigation } from "@/components/web-home/FloatingNavigation";
-import { HomeToolbar } from "@/components/web-home/Chrome";
-import { Action, Copy, Segmented } from "@/components/web-home/Primitives";
+import { AppShell } from "@/components/AppShell";
+import { Action, Copy } from "@/components/web-home/Primitives";
 import { NativeFeedItem } from "@/components/web-home/FeedItem";
-import { HOME_SCOPES, captureUrl, greeting, homeKey, homeList, homeRow, resolveHeart, scopeCopy, updatedAt, type HomeLikeRecord, type HomeRow } from "@/components/web-home/data";
+import { HomeShelf } from "@/components/web-home/HomeShelf";
+import { captureUrl, homeKey, resolveHeart, type HomeLikeRecord } from "@/components/web-home/data";
+import { isSaving, placeHome, visibleBlocks, withResume, withoutResumed, type HomeBlock, type RemovalReach } from "@/components/web-home/placement";
 import { useWebTheme, webText } from "@/components/web-home/theme";
 
 /** Key every private field/request/confirmation by owner before the next paint. */
 export default function HomeScreen() {
   const { user, ownerEpoch } = useAuth();
-  return <HomeEdition key={`${user?.id ?? "signed-out"}:${ownerEpoch}`} />;
+  return <Home key={`${user?.id ?? "signed-out"}:${ownerEpoch}`} />;
 }
-function HomeEdition() {
+const bookmarkIds = (items: FeedItem[]) => items.flatMap(item => item.bookmark ? [item.bookmark.id] : []);
+const isOwn = (item: FeedItem) => item.type === "own_save" || item.type === "pending";
+function Home() {
   const { user } = useAuth();
   const { colors } = useWebTheme();
-  const [scope, setScope] = useState<FeedScope>("for_you");
-  const feed = useHomeFeed(scope, { edition: true });
+  const router = useRouter();
+  const reducedMotion = useReducedMotion();
+  const feed = useHomeFeed();
   const { controller, state: actionState } = useBookmarkActions(user?.id);
   const [commentsFor, setCommentsFor] = useState<FeedItem>();
   const [selection, setSelection] = useState<ActionSheet>();
   const [error, setError] = useState<string>();
   const fixture = useContext(HomeFeedFixtureContext);
+  const owner = (__DEV__ && fixture?.owner) || user?.id;
+  const record = useSyncExternalStore(homeRemovals.subscribe, () => homeRemovals.of(owner));
   const [clock, setNow] = useState(() => new Date());
   const now = __DEV__ && fixture?.now ? fixture.now : clock;
-  const list = useRef<FlatList<FeedItem>>(null);
-  const { drain, changeError, captures } = useCaptures();
+  const { drain, changeError, captures, revision } = useCaptures();
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(() => new Set());
+  const [saved, setSaved] = useState<ReadonlySet<string>>(() => new Set());
   const [likes, setLikes] = useState<Record<string, HomeLikeRecord>>({});
-  const pendingLikes = useRef(new Map<string, number>());
-  const operations = useRef(0);
-  const scopeGeneration = useRef(0);
+  const pendingLikes = useRef(new Set<string>());
+  const strips = useRef(new Map<string, number>());
   const alive = useRef(true);
   useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
   useEffect(() => { const timer = setInterval(() => setNow(new Date()), 60000); return () => clearInterval(timer); }, []);
@@ -60,6 +68,54 @@ function HomeEdition() {
   useEffect(() => {
     if (feed.serverRead) controller.synchronize(feed.serverRead.bookmarks, feed.serverRead.sequence);
   }, [controller, feed.serverRead]);
+
+  const { pages } = feed.edition;
+  const placed = useMemo(() => feed.loading ? [] : withResume(placeHome(feed.edition), feed.resume), [feed.edition, feed.loading, feed.resume]);
+  const visible = useMemo(() => {
+    const removals = new Map<string, { reach: RemovalReach }>(record);
+    for (const item of [...feed.edition.pages.flat(), ...feed.edition.sections.flatMap(section => section.items)]) {
+      if (!item.bookmark) continue;
+      const pending = controller.pendingReach(item.bookmark);
+      if (pending) removals.set(item.bookmark.id, { reach: pending });
+      else if (!removals.has(item.bookmark.id) && isOwn(item) && removalReach(item.bookmark)) removals.set(item.bookmark.id, { reach: "story" });
+    }
+    return withoutResumed(visibleBlocks(placed, removals));
+    // actionState carries the writes that pendingReach reads.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [placed, record, controller, actionState, feed.edition]);
+  const rows = visible.flatMap(block => block.type === "row" ? [block.item] : []);
+  const hasStory = rows.some(item => item.bookmark);
+  const { refresh, loadMore } = feed;
+
+  // A page can hold nothing new. The list would never ask again, because its length stays the same.
+  const lastPage = pages.at(-1);
+  const checkedPage = useRef<FeedItem[]>();
+  useEffect(() => {
+    if (!lastPage || checkedPage.current === lastPage) return;
+    checkedPage.current = lastPage;
+    if (feed.hasMore && !rows.some(item => lastPage.includes(item))) void loadMore();
+  });
+  // When the last story is removed, fetch once and keep the removed rows for Undo.
+  const newestRemoval = Math.max(0, ...[...record.values()].map(entry => entry.sequence));
+  const refilled = useRef(0);
+  useEffect(() => {
+    if (feed.loading || actionState.pendingRemoval || newestRemoval <= refilled.current) return;
+    refilled.current = newestRemoval;
+    if (hasStory) return;
+    void refresh({ retainItems: true, accepts: () => homeRemovals.of(owner) === record });
+  }, [feed.loading, actionState.pendingRemoval, newestRemoval, hasStory, refresh, record, owner]);
+  // A finished capture waits for the next rebuild, unless there is no place to lose.
+  const joinIfEmpty = useRef(() => {});
+  joinIfEmpty.current = () => { if (!hasStory && !feed.loading) void refresh(); };
+  const seenRevision = useRef(revision);
+  useEffect(() => {
+    if (seenRevision.current === revision) return;
+    seenRevision.current = revision;
+    joinIfEmpty.current();
+  }, [revision]);
+  const onCaptureCompleted = useCallback(() => joinIfEmpty.current(), []);
+
+  const place = useHomeReturn(placed, visible);
   const actions = (item: FeedItem) => ({
     done: item.bookmark ? () => controller.done(item.bookmark!, true) : undefined,
     later: () => setSelection({ item, mode: "later" }),
@@ -67,162 +123,89 @@ function HomeEdition() {
     more: () => setSelection({ item, mode: "menu" }),
     save: () => controller.save(item),
   });
-  const visible = feed.items.filter(item => controller.isVisible(item)).map(item => ({ ...item, bookmark: item.bookmark ? controller.view(item.bookmark) : undefined }))
-    .filter(item => (item.type !== "own_save" && item.type !== "pending") || !item.bookmark?.readAt);
-  const lastRefill = useRef<number>();
-  useEffect(() => {
-    const id = actionState.acknowledgedRemoval;
-    if (!id || id === lastRefill.current) return;
-    lastRefill.current = id;
-    if (scope !== "for_you" || visible.some(item => item.bookmark && item.type !== "pending")) return;
-    void feed.refresh({ retainItems: true, accepts: () => controller.acceptsAcknowledgement(id) });
-  }, [actionState.acknowledgedRemoval, scope, visible, controller, feed.refresh]);
-  const edition = homeList(visible);
-  const hasCaptures = captures?.some(capture => !capture.bookmark || capture.bookmark.processingStatus === "processing" || !feed.items.some(item => item.bookmark?.id === capture.bookmark?.id)) || edition.saving.length > 0;
-  const firstRun = scope === "for_you" && !actionState.pendingRemoval && !feed.refreshing && !hasCaptures && !visible.some(item => item.bookmark && item.type !== "pending") && !feed.loading && !feed.error && feed.counts?.all === 0 && feed.counts.archived === 0;
-  const readerName = feed.readerName ?? user?.user_metadata?.full_name ?? user?.user_metadata?.name ?? user?.email?.split("@")[0];
-  const refresh = () => { void drain().catch(() => {}).then(() => feed.refresh()); };
-  const entries = feed.loading ? [] : edition.rows;
-  const shelves = feed.sections.flatMap(section => {
-    const cards = section.items.flatMap(item => {
-      const row = homeRow(item, now);
-      return row && row.opens !== "unavailable" ? [{ row, href: bookmarkRoute(item) }] : [];
-    });
-    return cards.length ? [{ kind: section.kind, title: section.title, cards }] : [];
-  });
-  const shelved = new Set(shelves.flatMap(section => section.cards.map(({ row }) => row.key)));
-  const listed = entries.filter(item => !shelved.has(homeKey(item)!));
-  const openScope = (next: FeedScope) => { if (next === scope) return; scopeGeneration.current++; setLikes(current => Object.fromEntries(Object.entries(current).filter(([, record]) => record.pending).map(([key, record]) => [key, { pending: record.pending }]))); setCommentsFor(undefined); setSelection(undefined); setError(undefined); setExpanded(new Set()); setScope(next); list.current?.scrollToOffset({ offset: 0, animated: false }); };
+  const held = [...pages.flat(), ...feed.edition.sections.flatMap(section => section.items)];
+  const saving = [...new Map(held.filter(isSaving).map(item => [homeKey(item), item])).values()].filter(item => item.bookmark && !record.has(item.bookmark.id));
+  const finished = bookmarkIds(held.filter(item => !isSaving(item)));
+  const hasCaptures = saving.length > 0 || !!captures?.some(capture => !capture.bookmark || capture.bookmark.processingStatus === "processing" || !finished.includes(capture.bookmark.id));
+  const settling = feed.loading || actionState.pendingRemoval || feed.refreshing && !rows.length;
+  const firstRun = !settling && !hasCaptures && !hasStory && !feed.error && feed.counts?.all === 0 && feed.counts.archived === 0;
+  const hasStrips = !firstRun && (feed.offline || hasCaptures);
+  const pullToRefresh = () => { void drain().catch(() => {}).then(() => refresh()); };
   const heartFor = (item: FeedItem) => {
     const key = homeKey(item)!;
     const subject = item.bookmark ?? item.digest!;
     const read = subject.isLikedByCurrentUser === undefined ? { known: false as const, count: subject.likeCount ?? 0 } : { known: true as const, liked: subject.isLikedByCurrentUser, count: subject.likeCount ?? 0 };
-    return resolveHeart(read, feed.readSeq[key], likes[key], scopeGeneration.current);
+    return resolveHeart(read, feed.readSeq[key], likes[key]);
   };
   const toggle = (key: string) => setExpanded(current => { const next = new Set(current); if (!next.delete(key)) next.add(key); return next; });
   const like = async (item: FeedItem) => {
     const key = homeKey(item)!;
     const heart = heartFor(item);
     if (!user || !heart.known || heart.pending || feed.offline || pendingLikes.current.has(key)) return;
-    const opId = ++operations.current;
     const liked = !heart.liked;
-    const generation = scopeGeneration.current;
     const base = { liked: heart.liked, count: heart.count };
-    pendingLikes.current.set(key, opId);
-    setLikes(current => ({ ...current, [key]: { pending: { opId, generation, base, liked, count: Math.max(0, heart.count + (liked ? 1 : -1)) }, confirmed: current[key]?.confirmed } }));
+    pendingLikes.current.add(key);
+    setLikes(current => ({ ...current, [key]: { pending: { liked, count: Math.max(0, heart.count + (liked ? 1 : -1)) } } }));
     let reply: LikeResponse | undefined;
     try { reply = item.digest ? await MobileAPI.digestLike(item.digest.id, liked, user.id) : await MobileAPI.like(item.bookmark!.id, liked, user.id); }
     catch { reply = undefined; }
-    if (!alive.current || pendingLikes.current.get(key) !== opId) return;
+    if (!alive.current) return;
     pendingLikes.current.delete(key);
-    if (generation !== scopeGeneration.current) {
-      setLikes(current => { const next = { ...current }; delete next[key]; return next; });
-      return;
-    }
     const seq = nextReadingSequence();
     setLikes(current => ({ ...current, [key]: { confirmed: reply ? { liked: reply.isLikedByCurrentUser, count: reply.likeCount, seq } : { ...base, seq } } }));
     if (!reply) setError("Couldn't update that like.");
   };
-  return <SafeAreaView edges={["top", "left", "right"]} style={{ flex: 1, backgroundColor: colors.bg }}>
-    <HomeToolbar onError={setError} />
-    <FlatList ref={list} data={listed} keyExtractor={item => homeKey(item)!} extraData={{ expanded, likes, offline: feed.offline }}
-      style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: firstRun ? 48 : 40, paddingBottom: 112, backgroundColor: colors.bg }}
-      refreshControl={<RefreshControl refreshing={feed.refreshing && !feed.loading} onRefresh={refresh} tintColor={colors.accent} />}
-      onEndReached={() => { if (!feed.error) void feed.loadMore(); }} onEndReachedThreshold={0.5}
-      ListHeaderComponent={<>
-        {firstRun ? <FirstSave /> : <View style={{ gap: 28 }}>
+  const renderBlock = ({ item: block }: { item: HomeBlock }) => {
+    if (block.type === "shelf") return <HomeShelf block={block} now={now} offset={strips.current.get(block.key)} onOffset={x => strips.current.set(block.key, x)}
+      onHeading={block.kind === "recent_saves" ? () => router.push("/library") : undefined}
+      onOpen={card => { place.leave({ block: block.key, card: homeKey(card) }); router.push(fixture?.reader?.(card) ?? (block.progress?.has(card.bookmark!.id) ? `/reader/${card.bookmark!.id}` : bookmarkRoute(card))); }} cardRef={card => place.cardRef(homeKey(card)!)} />;
+    const { key } = block;
+    const item = block.item.bookmark ? { ...block.item, bookmark: controller.view(block.item.bookmark) } : block.item;
+    return <NativeFeedItem item={item} onComment={() => setCommentsFor(item)} actions={actions(item)} offline={feed.offline} onError={setError}
+      saved={saved.has(key)} onSaved={() => setSaved(current => new Set(current).add(key))} openRef={place.cardRef(key)} onOpen={() => place.leave({ block: key })}
+      heart={heartFor(item)} expanded={expanded.has(key)} onToggle={() => toggle(key)} onLike={() => { void like(item); }} />;
+  };
+  return <AppShell place="home">
+    <HomeMeasure value={place.measure}>
+      <FlatList {...place.listProps} data={visible} keyExtractor={block => block.key} renderItem={renderBlock}
+        extraData={{ expanded, likes, saved, now, offline: feed.offline, changes: actionState.changes }}
+        style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: firstRun ? 48 : 0, paddingBottom: 112, backgroundColor: colors.bg }}
+        refreshControl={<RefreshControl refreshing={feed.refreshing && !feed.loading} onRefresh={pullToRefresh} tintColor={colors.accent} />}
+        onEndReached={() => { if (!feed.error) void loadMore(); }} onEndReachedThreshold={0.5}
+        ListHeaderComponent={firstRun ? <FirstSave /> : hasStrips ? <View style={{ gap: 28, paddingTop: 20, paddingBottom: 12 }}>
           {feed.offline ? <InlineNotice message="You're offline. These are the items already loaded. Nothing new arrives, and likes and saves wait until you're back." /> : null}
-          <View style={{ gap: 16, alignItems: "flex-start" }}>
-            <View style={{ gap: 6, width: "100%" }}>
-              <Copy style={{ fontFamily: "InterMedium", fontSize: 13, lineHeight: 13, minHeight: 14, color: colors.fgTertiary }}>{new Intl.DateTimeFormat(undefined, { weekday: "long", day: "numeric", month: "long" }).format(now)}</Copy>
-              <Text accessibilityRole="header" style={[webText("edition"), { color: colors.fg }]}>{greeting(now, readerName)}</Text>
-              <Copy style={{ fontSize: 13.5, lineHeight: 20.25 }}>{scopeCopy(scope)}{updatedAt(feed.computedAt, now) ? ` · ${updatedAt(feed.computedAt, now)}`.replaceAll(" ", "\u00a0") : ""}</Copy>
-            </View>
-            <Segmented value={scope} options={HOME_SCOPES} onChange={openScope} />
-          </View>
-          {hasCaptures ? <CaptureStatus appearance="web" loadedIds={feed.items.flatMap(item => item.bookmark ? [item.bookmark.id] : [])}
-            pendingBookmarks={edition.saving.flatMap(item => item.bookmark ? [nativeBookmark(item.bookmark)] : [])}
-            onCompleted={feed.refresh} failedActions={bookmark => actions({ type: "own_save", bookmark })} /> : null}
-          {feed.resume.length ? <ContinueReading items={feed.resume.slice(0, 3)} /> : null}
-          {shelves.map(section => <HomeShelf key={section.kind} section={section} />)}
-          <View style={{ borderTopWidth: 1, borderColor: colors.border, paddingTop: feed.loading || !entries.length ? 28 : 0 }}>
-            {(feed.loading || actionState.pendingRemoval || feed.refreshing && !entries.length) ? <HomeSkeleton /> : !entries.length && !feed.error ? <ScopeEmpty pending={!!hasCaptures} scope={scope} onReset={() => openScope("for_you")} /> : null}
-          </View>
-        </View>}
-      </>}
-      renderItem={({ item }) => <NativeFeedItem item={item} onComment={() => setCommentsFor(item)} actions={actions(item)} offline={feed.offline} onError={setError}
-        heart={heartFor(item)} expanded={expanded.has(homeKey(item)!)} onToggle={() => toggle(homeKey(item)!)} onLike={() => { void like(item); }} />}
-      ListFooterComponent={<View>
-        {feed.error ? <InlineNotice message={feed.error} retry={feed.refresh} /> : null}
-        {error ? <InlineNotice message={error} retry={() => setError(undefined)} /> : null}
-        {feed.more ? <HomeSkeleton /> : !feed.loading && !firstRun && !feed.hasMore && !feed.error && entries.length ? <Copy role="meta" style={{ paddingTop: 24, color: colors.fgTertiary }}>{"That's everything for now."}</Copy> : null}
-      </View>} />
+          {hasCaptures ? <CaptureStatus appearance="web" loadedIds={finished}
+            pendingBookmarks={saving.map(item => nativeBookmark(item.bookmark!))}
+            onCompleted={onCaptureCompleted} failedActions={bookmark => actions({ type: "own_save", bookmark })} /> : null}
+        </View> : null}
+        ListFooterComponent={<View style={{ gap: 16, paddingTop: 24 }}>
+          {settling || feed.more ? <HomeSkeleton /> : firstRun || feed.hasMore || feed.error ? null
+            : rows.length ? <Copy role="meta" style={{ color: colors.fgTertiary }}>{"That's everything for now."}</Copy>
+              : <CaughtUp pending={hasCaptures} />}
+          {feed.error ? <InlineNotice message={feed.error} retry={() => { void feed.retry(); }} /> : null}
+          {error ? <InlineNotice message={error} retry={() => setError(undefined)} /> : null}
+        </View>} />
+    </HomeMeasure>
     {commentsFor?.bookmark ? <HomeComments key={commentsFor.bookmark.id} item={commentsFor} offline={feed.offline} onClose={() => setCommentsFor(undefined)} /> : null}
-    <FloatingNavigation counts={feed.counts ?? null} />
+    <FloatingNavigation counts={feed.counts ?? null} onHome={() => place.toTop(!reducedMotion)} />
     <CaptureFailureToast message={changeError} />
     <Toast message={actionState.toast?.message} undo={actionState.toast?.undo} close={controller.closeToast} />
     <BookmarkActionSheets selection={selection} accountId={user?.id} controller={controller} onChange={setSelection} onClose={() => setSelection(undefined)} />
-  </SafeAreaView>;
-}
-function ContinueReading({ items }: { items: ContinueReadingItem[] }) {
-  const { colors } = useWebTheme();
-  const { width } = useWindowDimensions();
-  const router = useRouter();
-  return <View style={{ gap: 12 }}>
-    <Copy role="section" style={{ color: colors.fg }}>Pick up where you left off</Copy>
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} snapToInterval={(width - 32) * 0.78 + 12} decelerationRate="fast" style={{ marginHorizontal: -16 }} contentContainerStyle={{ paddingHorizontal: 16, gap: 12 }}>
-      {items.map(item => {
-        const percent = Math.max(0, Math.min(100, item.progress.percent));
-        const minutes = item.bookmark.metadata?.readingTime;
-        const left = minutes ? Math.max(1, Math.ceil(minutes * (1 - percent / 100))) : undefined;
-        return <View key={item.bookmark.id} style={{ flexShrink: 0, width: (width - 32) * 0.78, minWidth: (width - 32) * 0.78, maxWidth: (width - 32) * 0.78, minHeight: 102, borderWidth: 1, borderRadius: radius.md, borderColor: colors.border, backgroundColor: colors.bgPanel, paddingHorizontal: 16, paddingVertical: 14, gap: 14 }}>
-          <Action label={`Continue reading: ${item.bookmark.title}`} onPress={() => router.push(`/reader/${item.bookmark.id}`)} style={{ width: "100%", paddingHorizontal: 0, justifyContent: "flex-start", minHeight: 0 }}><Text numberOfLines={2} style={[webText("title3"), { flexShrink: 1, color: colors.fg }]}>{item.bookmark.title}</Text></Action>
-          <View style={{ marginTop: "auto", flexDirection: "row", alignItems: "center", gap: 10 }}>
-            <View accessible accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 100, now: percent }} style={{ flex: 1, height: 4, borderRadius: radius.pill, backgroundColor: colors.bgInset }}><View style={{ height: 4, borderRadius: radius.pill, width: `${percent}%`, backgroundColor: colors.accent }} /></View>
-            <Copy role="meta" style={{ lineHeight: 12.5, color: colors.fgTertiary }}>{left ? `${left} min left` : `${percent}% read`}</Copy>
-          </View>
-        </View>;
-      })}
-    </ScrollView>
-  </View>;
-}
-function HomeShelf({ section }: { section: {
-  title: string;
-  cards: { row: HomeRow; href: Href }[];
-} }) {
-  const { colors } = useWebTheme();
-  const { width } = useWindowDimensions();
-  const router = useRouter();
-  const card = (width - 32) * 0.68;
-  return <View style={{ gap: 12 }}>
-    <Text accessibilityRole="header" style={[webText("section"), { color: colors.fg }]}>{section.title}</Text>
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} snapToInterval={card + 12} decelerationRate="fast" style={{ marginHorizontal: -16 }} contentContainerStyle={{ paddingHorizontal: 16, gap: 12 }}>
-      {section.cards.map(({ row, href }) => <View key={row.key} style={{ flexShrink: 0, width: card, borderWidth: 1, borderRadius: radius.md, borderColor: colors.border, backgroundColor: colors.bgPanel }}>
-        <Action label={[row.title, row.source.label, row.age].filter(Boolean).join(", ")} onPress={() => router.push(href)} hitSlop={0}
-          style={{ flex: 1, minHeight: 100, flexDirection: "column", alignItems: "stretch", justifyContent: "flex-start", gap: 14, paddingHorizontal: 16, paddingVertical: 14, borderRadius: radius.md }}>
-          <Text numberOfLines={2} style={[webText("title3"), { color: colors.fg }]}>{row.title}</Text>
-          <View style={{ marginTop: "auto", flexDirection: "row", alignItems: "center", gap: 8 }}>
-            <Copy role="meta" lines={1} style={{ flexShrink: 1, lineHeight: 12.5, color: colors.fgTertiary }}>{row.source.label}</Copy>
-            {row.age ? <><View style={{ width: 3, height: 3, borderRadius: radius.pill, backgroundColor: colors.fgTertiary }} /><Copy role="meta" lines={1} style={{ flexShrink: 0, lineHeight: 12.5, color: colors.fgTertiary }}>{row.age}</Copy></> : null}
-          </View>
-        </Action>
-      </View>)}
-    </ScrollView>
-  </View>;
+  </AppShell>;
 }
 function InlineNotice({ message, retry }: { message: string; retry?: () => void }) {
   const { colors } = useWebTheme();
   return <View accessibilityRole="alert" style={{ padding: 14, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, backgroundColor: colors.bgSubtle, gap: 8 }}><Copy>{message}</Copy>{retry ? <Action label="Retry" onPress={retry}>Retry</Action> : null}</View>;
 }
-function ScopeEmpty({ scope, onReset, pending }: { scope: FeedScope; onReset: () => void; pending?: boolean }) {
-  const router = useRouter();
+function CaughtUp({ pending }: { pending: boolean }) {
   const { colors } = useWebTheme();
-  const title = scope === "following" ? "Nobody you follow has shared anything yet." : scope === "unread" ? "You're caught up." : pending ? "Your link is being prepared." : "You're caught up for now.";
-  const description = scope === "following" ? "Following shows public saves from the people you follow. Explore is where you find them." : scope === "unread" ? "Unread is every save you haven't opened, newest first. Read ones stay in your library." : pending ? "Reading picks will appear when available." : "No more reading picks right now. Save a link to bring something new into your library.";
   return <View style={{ paddingHorizontal: 24, paddingVertical: 48, backgroundColor: colors.bgSubtle, borderRadius: radius.md, gap: 12, alignItems: "center" }}>
     <Inbox size={20} strokeWidth={1.7} color={colors.fgTertiary} />
-    <View style={{ gap: 6 }}><Copy role="title3" style={{ color: colors.fg, textAlign: "center" }}>{title}</Copy><Copy style={{ textAlign: "center" }}>{description}</Copy></View>
-    {scope !== "for_you" ? <View style={{ paddingTop: 4 }}><Action primary label={scope === "following" ? "Find people on Explore" : "Back to For you"} onPress={scope === "following" ? () => router.push("/explore") : onReset}>{scope === "following" ? "Find people on Explore" : "Back to For you"}</Action></View> : !pending ? <FirstSave compact /> : null}
+    <View style={{ gap: 6 }}>
+      <Copy role="title3" style={{ color: colors.fg, textAlign: "center" }}>{pending ? "Your link is being prepared." : "You're caught up for now."}</Copy>
+      <Copy style={{ textAlign: "center" }}>{pending ? "Reading picks will appear when available." : "No more reading picks right now. Save a link to bring something new into your library."}</Copy>
+    </View>
+    {pending ? null : <FirstSave compact />}
   </View>;
 }
 function FirstSave({ compact = false }: { compact?: boolean }) {

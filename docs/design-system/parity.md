@@ -50,7 +50,7 @@ named adapter, not a duplicate visual system.
 Do not change an existing screen from `type`/`colors` by accident. New parity renderers opt into
 web exports; migrating the current native screen set and retiring compatibility values is separate
 work. The compact type set is not a global font-size mode: web title/page/reader switch below 640,
-while Home edition/lead/display use ≤640. Preserve these distinctions in layout adapters.
+while Home display uses ≤640 and Home `lead` follows its column (≤36rem). Preserve these distinctions in layout adapters.
 
 Native generation leaves CSS gradients and shadows out; reproduce them deliberately from canonical
 JSON/source with native effects or shared assets. Brand gradient, thumbnail fallback, translucent

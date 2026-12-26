@@ -1,0 +1,28 @@
+{
+  "corpusHash": "9122cedea52109e3754c9640b22939374f3600425312b294004c2bc78a83db37",
+  "provenance": {
+    "author": "Lead agent independent of implementation owner",
+    "createdBeforeResults": true,
+    "synthetic": true,
+    "humanGroundingJudgments": false,
+    "limits": "Synthetic corpus checks model behavior, not production success. Human grounding, representative corpus and physical/AT gates remain open.",
+    "freezeRule": "Freeze before execution. Do not change labels or split after observing results."
+  },
+  "policyActive": false,
+  "split": "development",
+  "relatedThreshold": 0.415063554376844,
+  "relatedDevelopment": {
+    "precision": 0.9090909090909091,
+    "emitted": 55,
+    "relevant": 50,
+    "recovered": 14,
+    "pass": false
+  },
+  "relatedHeldout": null,
+  "observedAskCandidates": [
+    -1
+  ],
+  "selectedAskThreshold": null,
+  "mode": "Exploratory candidate observations until human-only development selection is frozen",
+  "activationHold": "Runtime policy remains inactive. Missing human judgments/candidate observations and physical/proxy gates are not waived."
+}

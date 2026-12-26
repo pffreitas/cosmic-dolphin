@@ -1,0 +1,9 @@
+bun test v1.3.11 (af24e281)
+
+apps/api/src/tests/search-alert-prefix.test.ts:
+(pass) records production-prefixed HTTP outcomes once and alerts at the real request window [51.00ms]
+
+ 1 pass
+ 0 fail
+ 4 expect() calls
+Ran 1 test across 1 file. [1248.00ms]

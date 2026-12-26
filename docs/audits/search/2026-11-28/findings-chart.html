@@ -1,0 +1,32 @@
+<section id="search-audit-findings" data-viz-composition>
+  <div data-viz-container></div>
+  <script type="application/json" data-viz-chart>
+    {
+      "id": "search-audit-findings",
+      "title": "45 grouped search findings",
+      "description": "25 defects, 19 design or capability gaps, 1 account-state risk. Runtime verification targets are listed separately.",
+      "height": 200,
+      "spec": {
+        "type": "horizontalBar",
+        "y": "Category",
+        "x": "Findings",
+        "xLabel": "Grouped findings",
+        "showValues": true,
+        "showLegend": false,
+        "sortOrder": "original"
+      },
+      "columns": ["Category", "Findings"],
+      "rows": [
+        ["Defects", 25],
+        ["Design / capability gaps", 19],
+        ["Account-state risk", 1]
+      ]
+    }
+  </script>
+</section>
+<script type="module">
+  import { mountChart } from "https://persistent.oaistatic.com/plugins/visualize/charts/1.2.3/element.js";
+  const root = document.getElementById("search-audit-findings");
+  const config = JSON.parse(root.querySelector("[data-viz-chart]").textContent);
+  mountChart(root.querySelector("[data-viz-container]"), config);
+</script>

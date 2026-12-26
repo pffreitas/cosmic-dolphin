@@ -1,0 +1,30 @@
+{
+  "findings": [
+    "S8",
+    "S10",
+    "S11"
+  ],
+  "commits": [
+    "4539dfb2",
+    "310789b2"
+  ],
+  "proof": "Focused regressions failed before the fixes and passed afterward; native13 tests and real HTTP prefixed API1 test",
+  "files": [
+    {
+      "file": "lead-small-r1-native-red.log",
+      "sha256": "9b105d6395e70f8a24eaf67531fbc6ba0174d5882021c3f1e7cb7301c2148b01"
+    },
+    {
+      "file": "lead-small-r1-native-green.log",
+      "sha256": "41d3ccef1bf26f27a276244ee42825607e6b178c3908f9e50c5408b71d960721"
+    },
+    {
+      "file": "lead-small-r1-alert-red.log",
+      "sha256": "25df033f35e483b31856ca0bb73cd93f04be92fd1d9c84f75959e34edaa7b481"
+    },
+    {
+      "file": "lead-small-r1-alert-green.log",
+      "sha256": "bf00d481a2674835b2fd040aafc4c08be96362ac6ed16686da541f7d24550cd7"
+    }
+  ]
+}

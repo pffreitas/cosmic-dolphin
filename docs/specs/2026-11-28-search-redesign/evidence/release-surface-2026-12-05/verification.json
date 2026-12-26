@@ -1,0 +1,41 @@
+{
+  "verdict": "PASS+NOTES",
+  "head": "db52bf4ceab882d8f33d4158d7b6e94b49e6d4e0",
+  "base": "ef06f4dcbb5eb13182a1ed27728add881434f888",
+  "allRetainedManifestFilesChecked": 81,
+  "mismatches": 0,
+  "physical": "waived; not passed",
+  "limits": "Synthetic auth/model/embedding; real Next and current native simulator/emulator JS; not quality/spoken/production qualification",
+  "sourceManifestSha256": "8896caee9d703113435c1cfe0d82d0c14c358bef920ba53802ef7feffd17c766",
+  "sourceVerdictSha256": "bfb2aa0d0de3c8c1c4a4c105980d4e5fb6ca5cfaf318a2550a7fdfab1b91908e",
+  "files": [
+    {
+      "path": "desktop-proof.json",
+      "sha256": "0066a083bb9b46039b82471b8af67d8fb34f557fa5793e795653045a191a4150"
+    },
+    {
+      "path": "touch-run-r5.json",
+      "sha256": "35511d5cd14b827167d75551a5b8799db701257d3948647bbdf7a9d6186afe1b"
+    },
+    {
+      "path": "touch-navigation.json",
+      "sha256": "5895114414d88b865168329f6418ea7b4e8bbef83b793b75920bc2531fd48d90"
+    },
+    {
+      "path": "android-blank.txt",
+      "sha256": "e2ed3a5e6043b1c7fcd276c7f6c46f301b3f9c7c7c1449d493ed4e15e718cabc"
+    },
+    {
+      "path": "ios-blank.txt",
+      "sha256": "24de7c4ba77e4222009416ce143fd971f210b1d9acc6b5497f60c0211b7427cc"
+    },
+    {
+      "path": "android-answer.txt",
+      "sha256": "c1f9476a7d0f6f895fea01b99080eb445d51bcb85d4b8a29bd7881c4ba051069"
+    },
+    {
+      "path": "ios-answer.txt",
+      "sha256": "adcc5eb1ea680983fca1a5f6aeecfd957f038043019813ecd476a5b583e8b793"
+    }
+  ]
+}

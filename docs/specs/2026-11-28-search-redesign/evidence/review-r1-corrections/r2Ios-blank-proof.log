@@ -1,0 +1,146 @@
+Page: com.cosmicdolphin.app
+App: com.cosmicdolphin.app
+Snapshot: 21 visible nodes
+@e1 [application] "Cosmic Dolphin"
+@e2 [button] "Go back"
+@e3 [text] "Search"
+@e4 [text-field] "starter" [editable]
+@e5 [button] "Clear search"
+@e6 [button] "Find"
+@e7 [scroll-area] [scrollable]
+  [content below scroll-area hidden]
+@e8 [text] "All your saves · Including Archive"
+@e9 [button] "Filters"
+@e10 [button] "Ask your saves"
+@e11 [text] "From your saves"
+@e12 [text] "Answer for “starter” · All your saves · Including Archive"
+@e13 [text] "This is a deterministic transport fixture with an original passage citation. [1]"
+@e14 [button] "Inspect citation [1]"
+@e15 [text] "Answer complete"
+@e16 [button] "Retry Ask"
+@e17 [button] "Remove answer"
+@e18 [button] "[1] A cell aging experiment · example.invalid"
+@e19 [button] "[2] A review checklist · example.invalid"
+@e20 [button] "[3] A quieter room · example.invalid"
+@e21 [button] "[4] A weekly spending plan · example.invalid"
+
+Tapped @e16 (86, 555)
+
+Page: com.cosmicdolphin.app
+App: com.cosmicdolphin.app
+Snapshot: 21 visible nodes
+@e1 [application] "Cosmic Dolphin"
+@e2 [button] "Go back"
+@e3 [text] "Search"
+@e4 [text-field] "starter" [editable]
+@e5 [button] "Clear search"
+@e6 [button] "Find"
+@e7 [scroll-area] [scrollable]
+  [content below scroll-area hidden]
+@e8 [text] "All your saves · Including Archive"
+@e9 [button] "Filters"
+@e10 [button] "Ask your saves" [disabled]
+@e11 [text] "From your saves"
+@e12 [text] "Answer for “starter” · All your saves · Including Archive"
+@e13 [text] "Answering…"
+@e14 [button] "Stop answer"
+@e15 [button] "Remove answer"
+@e16 [button] "[1] A cell aging experiment · example.invalid"
+@e17 [button] "[2] A review checklist · example.invalid"
+@e18 [button] "[3] A quieter room · example.invalid"
+@e19 [button] "[4] A weekly spending plan · example.invalid"
+@e20 [button] "[5] A lighter walking pack · example.invalid"
+@e21 [button] "[6] Spaced vocabulary practice · example.invalid"
+
+Filled 0 chars
+settled after 384ms: +10 -13 (~8 unchanged)
+- @e4 [text-field] "starter"
+- @e5 [button] "Clear search"
++ @e4~s422804 [text-field] "Find a saved idea"
+- @e11 [text] "From your saves"
+- @e12 [text] "Answer for “starter” · All your saves · Including Archive"
+- @e13 [text] "Answering…"
+- @e14 [button] "Stop answer"
+- @e15 [button] "Remove answer"
+- @e16 [button] "[1] A cell aging experiment · example.invalid"
++ @e10~s422804 [text] "Find a saved idea"
++ @e11~s422804 [text] "Search a title, phrase, note or URL. Find comes first. Ask when you want an answer from original articles."
++ @e12~s422804 [button] "Clear recent searches"
++ @e13~s422804 [text] "Recent searches"
++ @e14~s422804 [button] "starter"
++ @e15~s422804 [button] "Remove starter"
++ @e16~s422804 [text] "All your saves · Including Archive"
++ @e20~s422804 [scroll-area]
++ @e22~s422804 [keyboard]
+… changed lines truncated
+
+Page: com.cosmicdolphin.app
+App: com.cosmicdolphin.app
+Snapshot: 64 visible nodes
+@e1 [application] "Cosmic Dolphin"
+@e2 [button] "Go back"
+@e3 [text] "Search"
+@e4 [text-field] "Find a saved idea" [focused] [editable]
+@e5 [button] "Find"
+@e6 [scroll-area] [scrollable]
+  [content below scroll-area hidden]
+@e7 [text] "All your saves · Including Archive"
+@e8 [button] "Filters"
+@e9 [button] "Ask your saves" [disabled]
+@e10 [text] "Find a saved idea"
+@e11 [text] "Search a title, phrase, note or URL. Find comes first. Ask when you want an answer from original articles."
+@e12 [button] "Clear recent searches"
+@e13 [text] "Recent searches"
+@e14 [button] "starter"
+@e15 [button] "Remove starter"
+@e16 [text] "All your saves · Including Archive"
+@e17 [other] "inputView"
+@e18 [other] "SystemInputAssistantView"
+@e19 [other] "CenterPageView"
+@e20 [scroll-area] [scrollable]
+@e21 [other] "Typing Predictions"
+@e22 [keyboard]
+@e23 [other] "UIKeyboardLayoutStar Preview"
+@e24 [key] "Padding-Left" [unmeasured]
+@e25 [key] "q"
+@e26 [key] "w"
+@e27 [key] "e"
+@e28 [key] "r"
+@e29 [key] "t"
+@e30 [key] "y"
+@e31 [key] "u"
+@e32 [key] "i"
+@e33 [key] "o"
+@e34 [key] "p"
+@e35 [key] "Padding-Right" [unmeasured]
+@e36 [key] "Padding-Left" [unmeasured]
+@e37 [key] "a"
+@e38 [key] "s"
+@e39 [key] "d"
+@e40 [key] "f"
+@e41 [key] "g"
+@e42 [key] "h"
+@e43 [key] "j"
+@e44 [key] "k"
+@e45 [key] "l"
+@e46 [key] "Padding-Right" [unmeasured]
+@e47 [key] "maiúsculas"
+@e48 [key] "Padding-Left" [unmeasured]
+@e49 [key] "z"
+@e50 [key] "x"
+@e51 [key] "c"
+@e52 [key] "v"
+@e53 [key] "b"
+@e54 [key] "n"
+@e55 [key] "m"
+@e56 [key] "Padding-Right" [unmeasured]
+@e57 [key] "apagar"
+@e58 [key] "números"
+@e59 [key] "Emoji"
+@e60 [key] "space"
+@e61 [key] "buscar"
+@e62 [button] "Next keyboard"
+@e63 [button] "Dictate"
+@e64 [button] "Dictate"
+
+PASS: active-before-delete; blank idle after; no stale rows/answer

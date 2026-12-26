@@ -1,18 +1,16 @@
 import React, { useEffect, useState } from "react";
-import { ScrollView, Text } from "react-native";
+import { ScrollView, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import {
-  Screen,
-  PageHeading,
-  layout,
-  EmptyState,
-  SkeletonRows,
-  Button,
-} from "@/components/ui/Signal";
+import { AppShell } from "@/components/AppShell";
+import { Copy } from "@/components/ui/Copy";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { ListRow } from "@/components/ui/ListRow";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { Skeleton } from "@/components/ui/Skeleton";
+import { GUTTER, NAV_CLEARANCE } from "@/components/ui/theme";
 import { Recommendation } from "@/components/Recommendation";
 import { useAuth } from "@/contexts/AuthContext";
-import { useTheme } from "@/hooks/useTheme";
-import { textStyle } from "@/constants/fonts";
+import { space } from "@/constants/theme";
 import { MobileAPI } from "@/lib/mobile-api";
 import { buildEditions, type Edition } from "@/lib/home-editions";
 import { recalledEdition } from "@/lib/edition-store";
@@ -21,7 +19,6 @@ export default function TopicScreen() {
   const { user } = useAuth();
   const userId = user?.id;
   const router = useRouter();
-  const { colors } = useTheme();
   const [edition, setEdition] = useState<Edition>();
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
@@ -71,66 +68,35 @@ export default function TopicScreen() {
     };
   }, [id, userId, attempt]);
   return (
-    <Screen title="For you" onBack={() => router.back()}>
-      <ScrollView contentContainerStyle={layout.content}>
+    <AppShell contained>
+      <ScrollView contentContainerStyle={{ gap: space.s4, padding: GUTTER, paddingTop: space.s5, paddingBottom: NAV_CLEARANCE }}>
         {loading ? (
-          <SkeletonRows />
+          <Skeleton />
         ) : !edition ? (
           <EmptyState
-            title={
-              failed
-                ? "This reading list could not be loaded"
-                : "This reading list has changed"
-            }
-            description="Return to Home for your latest topics."
+            title={failed ? "This reading list could not be loaded" : "This reading list has changed"}
+            description={failed ? "Check your connection and try again." : "Return to Home for your latest topics."}
             action={failed ? "Try again" : "Go to Home"}
-            onAction={() =>
-              failed ? setAttempt((v) => v + 1) : router.replace("/(tabs)")
-            }
+            onAction={() => failed ? setAttempt((v) => v + 1) : router.replace("/(tabs)")}
           />
         ) : (
           <>
-            <PageHeading title={edition.title} subtitle={edition.description} />
+            <PageHeader title={edition.title} description={edition.description} />
             {edition.digest ? (
               <>
-                <Text
-                  style={[textStyle("bodySm"), { color: colors.fgSecondary }]}
-                >
-                  The connection
-                </Text>
-                {edition.digest.keyPoints.map((point, i) => (
-                  <Text
-                    key={i}
-                    style={[textStyle("body"), { color: colors.fg }]}
-                  >
-                    {point.term ? `${point.term} ` : ""}
-                    {point.text}
-                  </Text>
-                ))}
-                {edition.digest.sources.map((source) => (
-                  <Button
-                    key={source.bookmarkId}
-                    title={`${source.title} · ${source.domain}`}
-                    onPress={() =>
-                      router.push(`/bookmark/${source.bookmarkId}`)
-                    }
-                  />
-                ))}
-                <Text style={[textStyle("meta"), { color: colors.fgTertiary }]}>
-                  Sources:{" "}
-                  {edition.digest.sources
-                    .map((source) => source.domain)
-                    .join(" · ")}
-                </Text>
+                {edition.digest.keyPoints.length ? <Copy role="section">The connection</Copy> : null}
+                {edition.digest.keyPoints.map((point, i) => <Copy key={i} role="body">{point.term ? `${point.term} ` : ""}{point.text}</Copy>)}
+                {edition.digest.sources.length ? <View>
+                  <Copy role="section">Sources</Copy>
+                  {edition.digest.sources.map((source) => <ListRow key={source.bookmarkId} title={source.title} detail={source.domain} chevron onPress={() => router.push(`/bookmark/${source.bookmarkId}`)} />)}
+                </View> : null}
               </>
             ) : (
-              edition.bookmarks.map((bookmark) => (
-                <Recommendation key={bookmark.id} bookmark={bookmark} />
-              ))
+              <View>{edition.bookmarks.map((bookmark) => <Recommendation key={bookmark.id} bookmark={bookmark} />)}</View>
             )}
           </>
         )}
       </ScrollView>
-    </Screen>
+    </AppShell>
   );
 }

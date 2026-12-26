@@ -17,9 +17,12 @@ import { Client } from "pg";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
+/** 5433, or the port worktree setup assigned. */
+const TEST_PORT = process.env.TEST_DB_ALLOWED_PORT || "5433";
+
 const ADMIN_URL =
   process.env.TEST_DB_ADMIN_URL ??
-  "postgres://supabase_admin:postgres@127.0.0.1:5433/postgres";
+  `postgres://supabase_admin:postgres@127.0.0.1:${TEST_PORT}/postgres`;
 
 const MIGRATIONS_DIR = join(import.meta.dirname, "..", "supabase", "migrations");
 
@@ -42,7 +45,7 @@ function assertTestTarget(url) {
   const target = new URL(url);
   if (
     LOOPBACK.has(target.hostname) &&
-    target.port === "5433" &&
+    target.port === TEST_PORT &&
     target.pathname === "/postgres" &&
     target.username === "supabase_admin"
   ) return;
@@ -50,7 +53,7 @@ function assertTestTarget(url) {
   throw new Error(
     `Refusing to reset a database at ${target.host}${target.pathname}: ` +
       `this drops the public schema. Expected the local test container on ` +
-      `port 5433, database postgres, user supabase_admin. Set ` +
+      `port ${TEST_PORT}, database postgres, user supabase_admin. Set ` +
       `TEST_DB_ALLOW_NONLOCAL=1 only for a disposable database in CI.`,
   );
 }

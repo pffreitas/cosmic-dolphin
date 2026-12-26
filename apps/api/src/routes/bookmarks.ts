@@ -724,7 +724,7 @@ export async function registerBookmarkRoutes(fastify: FastifyInstance, services:
         const user_id = request.userId!;
 
         fastify.log.info(
-          { query, limit, offset, user_id },
+          { limit, offset },
           "Search bookmarks request"
         );
 
@@ -744,7 +744,7 @@ export async function registerBookmarkRoutes(fastify: FastifyInstance, services:
 
         return reply.send({ bookmarks });
       } catch (error) {
-        fastify.log.error({ error }, "Search bookmarks error");
+        fastify.log.error({ code:"SEARCH_FAILED" }, "Search bookmarks error");
         return reply.status(500).send({ error: "Internal server error" });
       }
     }

@@ -62,6 +62,16 @@ describe("BookmarkProcessorService", () => {
 
   beforeEach(() => {
     mockBookmarkService = {
+      captureSearchWriterFence: jest.fn<any>().mockImplementation(async () => ({ ownerId:testBookmark.userId,sourceUrl:testBookmark.sourceUrl,enrichmentRevision:"1",sourceVersion:"test-source-version" })),
+      finalizeSearchWriter: jest.fn<any>().mockImplementation(async (id:any,_fence:any,data:any,outcome:any,within:any) => {
+        if (Object.keys(data).length) await mockBookmarkService.update(id,data);
+        try { if (within) await within({}); }
+        finally {
+          if (outcome.status === "failed") await mockBookmarkService.updateProcessingStatus(id,outcome.status,outcome.message);
+          else await mockBookmarkService.updateProcessingStatus(id,outcome.status);
+        }
+        return "applied";
+      }),
       createAndQueue: jest.fn(),
       createPrivateLinkAndQueue: jest.fn(),
       updateByOwner: jest.fn(),
@@ -104,7 +114,7 @@ describe("BookmarkProcessorService", () => {
       const fields = input.schema.shape
         ? Object.keys(input.schema.shape).sort().join(",")
         : Object.keys(input.schema.jsonSchema.properties).sort().join(",");
-      if (fields === "brief,contentStatus,keyPoints,overview,sections,title,unusableReason") {
+      if (fields === "brief,contentStatus,headline,keyPoints,opener,overview,sections,title,unusableReason") {
         return {
           contentStatus: "ok",
           unusableReason: null,
@@ -114,7 +124,7 @@ describe("BookmarkProcessorService", () => {
           sections: [],
         };
       }
-      if (fields === "brief,contentStatus,keyPoints,title,unusableReason") {
+      if (fields === "brief,contentStatus,headline,keyPoints,opener,title,unusableReason") {
         return {
           contentStatus: "ok",
           unusableReason: null,
@@ -248,6 +258,8 @@ describe("BookmarkProcessorService", () => {
     } as any;
 
     mockContentChunkRepository = {
+      stageTextGeneration: jest.fn<any>().mockImplementation(async (_source:any,_text:any,chunks:any[]) => ({ generation:"test-generation",sourceVersion:"test-source-version",chunkIds:chunks.map((_,index) => `chunk-${index+1}`) })),
+      publishTextGeneration: jest.fn<any>().mockResolvedValue(true),
       createTextChunk: jest.fn(),
       updateTextChunkEmbedding: jest.fn(),
       findByScrapedContentId: jest.fn(),
@@ -311,7 +323,8 @@ describe("BookmarkProcessorService", () => {
       mockAI,
       mockBookmarkProcessingRepository,
       mockChunkingService,
-      mockEmbeddingService
+      mockEmbeddingService,
+      () => mockBookmarkProcessingRepository
     );
 
     testBookmark = {
@@ -453,11 +466,8 @@ describe("BookmarkProcessorService", () => {
           .filter(([event]) => event.kind === "phase")
           .map(([event]) => event.phase)
       ).toEqual(["fetch", "extract", "summarise", "tag", "file", "embed"]);
-      // Embedding is retryable, so it replaces this bookmark's chunks rather
-      // than appending a second set of them.
-      expect(
-        mockContentChunkRepository.deleteByScrapedContentId
-      ).toHaveBeenCalledWith(testScrapedContent.id);
+      expect(mockContentChunkRepository.stageTextGeneration).toHaveBeenCalledWith(testScrapedContent.id,expect.any(String),expect.any(Array),"test-source-version",testBookmark.userId);
+      expect(mockContentChunkRepository.deleteByScrapedContentId).not.toHaveBeenCalled();
       expect(mockBookmarkProcessingRepository.updateRun).toHaveBeenCalledWith(
         "run-1",
         expect.objectContaining({
@@ -507,7 +517,7 @@ describe("BookmarkProcessorService", () => {
       testScrapedContent.images = [];
       (mockAI.generateObjectWithUsage as jest.Mock<any>).mockResolvedValue({ value: { contentStatus: "unusable", unusableReason: reason, brief: "GUESS", overview: "GUESS", keyPoints: ["GUESS"], sections: [] } });
       await service.process(existing.id, existing.userId);
-      expect(mockBookmarkService.update).toHaveBeenCalledWith(existing.id, { cosmicBriefSummary: "", cosmicSummary: "", cosmicKeyPoints: [], processingFailureCode: code });
+      expect(mockBookmarkService.finalizeSearchWriter).toHaveBeenLastCalledWith(existing.id, expect.anything(), { cosmicBriefSummary: "", cosmicSummary: "", cosmicKeyPoints: [], homeLead: null, processingFailureCode: code }, { status: "failed", message: "Unusable source" });
       expect(mockBookmarkService.updateProcessingStatus).toHaveBeenLastCalledWith(existing.id, "failed", "Unusable source");
       expect(mockAI.generateObjectWithUsage).toHaveBeenCalledTimes(1);
       expect(mockContentChunkRepository.deleteByScrapedContentId).not.toHaveBeenCalled();
@@ -657,6 +667,7 @@ describe("BookmarkProcessorService", () => {
           usage: { inputTokens: 1, outputTokens: 1, totalTokens: 2 },
         })
       );
+      mockBookmarkService.captureSearchWriterFence.mockResolvedValue({ ownerId:privateBookmark.userId,sourceUrl:privateBookmark.sourceUrl,enrichmentRevision:"1",sourceVersion:null });
       await service.process(privateBookmark.id, privateBookmark.userId);
 
       expect(mockBookmarkService.ensureScrapedContent).not.toHaveBeenCalled();
@@ -1678,7 +1689,6 @@ describe("BookmarkProcessorService", () => {
 
       await service.process(testBookmark.id, testBookmark.userId);
 
-      expect(mockChunkingService.stripHtml).toHaveBeenCalledTimes(1);
       const calls = mockAI.generateObjectWithUsage.mock.calls.map(([input]) => input as any);
       const summary = calls.find((input) => input.schema.shape && "overview" in input.schema.shape)!;
       const tags = calls.find((input) => input.schema.shape && "tags" in input.schema.shape)!;
@@ -1740,7 +1750,6 @@ describe("BookmarkProcessorService", () => {
         .map(([input]) => input as any)
         .find((input) => input.schema.shape && "overview" in input.schema.shape)!;
       expect(summaryCall.prompt).toContain(`Kind: ${kind}`);
-      expect(mockChunkingService.stripHtml).not.toHaveBeenCalled();
     });
 
     describe("final write contains only produced fields", () => {
@@ -1779,7 +1788,7 @@ describe("BookmarkProcessorService", () => {
           "cosmicKeyPoints",
           "cosmicSummary",
           "cosmicTags",
-          "searchDocument",
+          "homeLead",
         ]);
       });
 
@@ -1788,7 +1797,7 @@ describe("BookmarkProcessorService", () => {
 
         await service.process(owned.id, owned.userId);
 
-        expect(writtenKeys()).toEqual(["cosmicImages", "cosmicTags", "searchDocument"]);
+        expect(writtenKeys()).toEqual(["cosmicImages", "cosmicTags"]);
       });
 
       it("leaves tags untouched when tagging fails", async () => {
@@ -1801,7 +1810,7 @@ describe("BookmarkProcessorService", () => {
           "cosmicImages",
           "cosmicKeyPoints",
           "cosmicSummary",
-          "searchDocument",
+          "homeLead",
         ]);
       });
 
@@ -1862,6 +1871,7 @@ describe("BookmarkProcessorService", () => {
           "cosmicBriefSummary",
           "cosmicKeyPoints",
           "cosmicSummary",
+          "homeLead",
           "processingFailureCode",
         ]);
       });
@@ -1996,7 +2006,7 @@ describe("BookmarkProcessorService", () => {
 
   it("T9 restricts both summary schemas to the five unusable reasons", () => {
     for (const schema of [SUMMARY_SCHEMA, BRIEF_ONLY_SCHEMA]) {
-      const base = { contentStatus: "unusable", unusableReason: "cookie wall", title: "", brief: "", overview: "", keyPoints: [], sections: [] };
+      const base = { contentStatus: "unusable", unusableReason: "cookie wall", title: "", headline: "", opener: "", brief: "", overview: "", keyPoints: [], sections: [] };
       expect(schema.safeParse(base).success).toBe(false);
       for (const reason of ["paywall", "consent", "error_page", "empty", "other"]) expect(schema.safeParse({ ...base, unusableReason: reason }).success).toBe(true);
       expect(schema.safeParse({ ...base, contentStatus: "ok", unusableReason: null }).success).toBe(true);
@@ -2040,6 +2050,13 @@ describe("BookmarkProcessorService", () => {
 
     beforeEach(() => {
       log = [];
+      mockBookmarkService.finalizeSearchWriter.mockImplementation(async (id,_fence,data,outcome,within) => {
+        if (Object.keys(data).length) await mockBookmarkService.update(id,data);
+        log.push(`status:${outcome.status}`);
+        await within?.(trx);
+        log.push("commit");
+        return "applied";
+      });
       dispose = jest.fn(async (_trx: any, how: string) => {
         log.push(`dispose:${how}`);
       });
@@ -2070,8 +2087,9 @@ describe("BookmarkProcessorService", () => {
 
     it("closes the run, sets the status and deletes the message in one transaction on success", async () => {
       await build().process(testBookmark.id, testBookmark.userId, { dispose });
-      // The first status write ("processing") has no transaction work.
+      // Starting has its own fenced transaction; disposal stays in the terminal transaction.
       expect(log).toEqual([
+        "status:processing", "commit",
         "status:completed",
         "repo-for:trx",
         "run:completed",
@@ -2088,7 +2106,7 @@ describe("BookmarkProcessorService", () => {
       await expect(
         build().process(testBookmark.id, testBookmark.userId, { dispose })
       ).rejects.toMatchObject({ shouldRetry: false, terminalPersisted: true });
-      expect(log).toEqual(["status:failed", "repo-for:trx", "run:failed", "dispose:archive", "commit"]);
+      expect(log).toEqual(["status:processing", "commit", "status:failed", "repo-for:trx", "run:failed", "dispose:archive", "commit"]);
     });
 
     it("deletes the message with a soft phase failure, in the same transaction", async () => {
@@ -2098,7 +2116,7 @@ describe("BookmarkProcessorService", () => {
         return original(input);
       });
       await build().process(testBookmark.id, testBookmark.userId, { dispose });
-      expect(log).toEqual(["status:failed", "repo-for:trx", "run:failed", "dispose:delete", "commit"]);
+      expect(log).toEqual(["status:processing", "commit", "status:failed", "repo-for:trx", "run:failed", "dispose:delete", "commit"]);
     });
 
     it("does not touch the message for a retryable failure with attempts left", async () => {
@@ -2112,15 +2130,10 @@ describe("BookmarkProcessorService", () => {
     });
 
     it("does not mark a failure persisted when the terminal write fails, so the message is kept", async () => {
-      mockBookmarkService.updateProcessingStatus.mockImplementation((async (
-        _id: string,
-        status: string,
-        _e?: string,
-        within?: unknown
-      ) => {
-        if (within) throw new Error("status write failed");
-        return testBookmark;
-      }) as any);
+      mockBookmarkService.finalizeSearchWriter.mockImplementation(async (_id, _fence, _data, outcome) => {
+        if (outcome.status === "processing") return "applied";
+        throw new Error("status write failed");
+      });
       mockBookmarkService.ensureScrapedContent.mockRejectedValue(
         new ContentExtractionError("Transcript not retrieved", "unavailable", true)
       );
@@ -2622,6 +2635,8 @@ describe("BookmarkProcessorService", () => {
         contentStatus: "ok",
         unusableReason: null,
         title: "",
+        headline: "",
+        opener: "",
         brief: "Brief",
         overview: "",
         keyPoints: [],
@@ -2635,6 +2650,8 @@ describe("BookmarkProcessorService", () => {
         contentStatus: "ok",
         unusableReason: null,
         title: "",
+        headline: "",
+        opener: "",
         brief: "Short brief",
         overview: "Overview.",
         keyPoints: ["First finding"],
@@ -2672,7 +2689,7 @@ describe("BookmarkProcessorService", () => {
         extraction: { status: "complete", provider: "fxtwitter", linked: { url: "https://essay.example.org/a", status, title: "On bottlenecks" } },
       },
     });
-    const xBookmark = (): Bookmark => ({ ...testBookmark, title: "Ann / Status / 1", metadata: { openGraph: { site_name: X } } });
+    const xBookmark = (): Bookmark => ({ ...testBookmark, title: "Ann / Status / 1", metadata: { titleOrigin:"pipeline",openGraph: { site_name: X } } });
     let summaries: any[];
     let respond: (input: any, index: number) => any;
     let processor: BookmarkProcessorServiceImpl;
@@ -2693,6 +2710,7 @@ describe("BookmarkProcessorService", () => {
       processor = new BookmarkProcessorServiceImpl(
         mockBookmarkService, mockContentChunkRepository, mockCollectionRepository, mockAI,
         mockBookmarkProcessingRepository, new ChunkingServiceImpl(), mockEmbeddingService,
+        () => mockBookmarkProcessingRepository,
       );
     });
 
@@ -2719,9 +2737,9 @@ describe("BookmarkProcessorService", () => {
       expect(summaries[0].prompt).toContain("\\u003e This essay misreads the data.");
       expect(summaries[0].prompt).toContain("# On bottlenecks");
       expect(summaryTurns()[0].metadata).toMatchObject({ kind: "link_post", linkedUrl: "https://essay.example.org/a", linkedStatus: "used", contentStatus: "ok" });
-      expect(mockBookmarkService.replacePipelineTitle).toHaveBeenCalledWith(expect.anything(), "On bottlenecks");
+      expect(mockBookmarkService.finalizeSearchWriter).toHaveBeenCalledWith(testBookmark.id,expect.anything(),expect.objectContaining({ title:"On bottlenecks" }),expect.anything());
       // Filing and indexing read the title the run just chose.
-      expect(mockBookmarkService.update.mock.calls.at(-1)![1].searchDocument).toMatch(/^On bottlenecks\n/);
+      expect(mockBookmarkService.update.mock.calls.at(-1)![1].title).toBe("On bottlenecks");
       expect(mockBookmarkService.downgradeLinkedSource).not.toHaveBeenCalled();
     });
 
@@ -2746,7 +2764,7 @@ describe("BookmarkProcessorService", () => {
       expect(summaries[1].prompt).not.toContain("Every queue hides a constraint");
       expect(summaryTurns().map((turn) => [turn.metadata.kind, turn.metadata.linkedStatus, turn.metadata.contentStatus]))
         .toEqual([["link_post", "used", "unusable"], ["tweet", "unreadable", "ok"]]);
-      expect(mockBookmarkService.replacePipelineTitle).toHaveBeenCalledWith(expect.anything(), "Ann disputes an essay on queues");
+      expect(mockBookmarkService.update.mock.calls.at(-1)![1].title).toBe("Ann disputes an essay on queues");
       expect(mockBookmarkService.updateProcessingStatus).toHaveBeenLastCalledWith(testBookmark.id, "completed");
       const patch = mockBookmarkService.update.mock.calls.at(-1)![1];
       expect(patch.cosmicBriefSummary).toBe("Ann disputes the essay's reading of the data.");
@@ -2803,7 +2821,6 @@ describe("BookmarkProcessorService", () => {
       const patch = mockBookmarkService.update.mock.calls.at(-1)![1];
       expect(patch).not.toHaveProperty("cosmicSummary");
       expect(patch.cosmicBriefSummary).toBe("Post-only brief.");
-      expect(patch.searchDocument).not.toContain("Article overview");
     });
 
     it.each([
@@ -2818,7 +2835,7 @@ describe("BookmarkProcessorService", () => {
 
       expect(summaries[0].prompt).toContain("Kind: tweet");
       expect(summaries[0].prompt).toContain("Title: Tweet by Ann (@ann)");
-      expect(mockBookmarkService.replacePipelineTitle).toHaveBeenCalledWith(expect.anything(), expected);
+      expect(mockBookmarkService.update.mock.calls.at(-1)![1].title).toBe(expected);
     });
 
     it("never replaces an article's page title with the model's", async () => {

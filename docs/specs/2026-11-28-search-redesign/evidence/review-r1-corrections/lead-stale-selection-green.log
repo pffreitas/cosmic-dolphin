@@ -1,0 +1,20 @@
+bun test v1.3.11 (af24e281)
+
+scripts/evaluation.test.ts:
+(pass) chooses Related candidates from development and keeps heldout observations outside selection [4.47ms]
+(pass) requires real hash-bound human judgments and resolves the lowest passing development Ask candidate [2.37ms]
+
+scripts/search-release/qualification.test.ts:
+(pass) rejects development Related recovery failure at qualification [8.26ms]
+(pass) rejects development Related recovery failure at judge-only [290.93ms]
+(pass) rejects development Related recovery failure at judge-only-existing [203.44ms]
+(pass) rejects unsigned, stale, foreign-candidate and tampered evidence intake [2.24ms]
+(pass) keeps simulator, incomplete human observations and missing numeric capacity receipts closed [0.12ms]
+
+scripts/search-release/readiness.test.ts:
+(pass) Search publication fails closed > rejects missing, mismatched and stale receipts before any live publication [0.63ms]
+
+ 8 pass
+ 0 fail
+ 41 expect() calls
+Ran 8 tests across 3 files. [915.00ms]

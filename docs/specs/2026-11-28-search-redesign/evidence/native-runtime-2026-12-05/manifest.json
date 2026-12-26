@@ -1,0 +1,36 @@
+{
+  "observedOn": "2026-12-05",
+  "uiCommit": "44932079724f23b4076528f9b96a1c9642f97139",
+  "fixture": "Actual Fastify/SDK/PostgreSQL; synthetic auth, embeddings, answer model and original documents",
+  "devices": [
+    "iPhone 17 Pro / iOS 26.5 simulator",
+    "Pixel 7 / Android 14 ARM64 emulator, isolated com.cosmicdolphin.searchproof debug identity"
+  ],
+  "proofLimit": "Diagnostic native JS and simulator/emulator behavior, not physical, spoken AT, production proxy or distribution signing",
+  "files": [
+    {
+      "file": "lead-ios-stop-proof.txt",
+      "sha256": "cd1b88440e7eff5c7dedbc6f80cbb5f3408fbd1fc3f2aa8b6fc8747dff1f00f9"
+    },
+    {
+      "file": "lead-android-stop-proof.txt",
+      "sha256": "7487739d1f0ad8db960efaffd7a6c0f284fa73c65cbf8b825cb98683d246b433"
+    },
+    {
+      "file": "lead-ios-filters-dark-ax3.png",
+      "sha256": "8c8e95bd1a2f6b956bae7af21833de56e0664cee0df6dfad2a8bca8e0ac918df"
+    },
+    {
+      "file": "lead-android-filters-dark-ax3.png",
+      "sha256": "1e83df8228498f587040fd1196f5085214735b81607e2fe47e424a8283659025"
+    },
+    {
+      "file": "lead-android-offline-metadata.png",
+      "sha256": "2d57fd603300b5a34b1cd0523185909d7a3ef6c868438faed52602edc8315d3d"
+    },
+    {
+      "file": "lead-ios-post-signout-reentry.txt",
+      "sha256": "d63caef7f9dc2d8499f1dc6eb53263058bda2236e6a8b50f6b01ed03a5db7f00"
+    }
+  ]
+}

@@ -1,7 +1,14 @@
 import { createContext } from "react";
-import type { FeedItem, ContinueReadingItem, BookmarkLibraryCounts, Collection, HomeSection } from "@cosmic-dolphin/api-client";
+import type { Href } from "expo-router";
+import type { BookmarkLibraryCounts, Collection, ContinueReadingItem, FeedItem } from "@cosmic-dolphin/api-client";
+import type { HomeEdition } from "./useHomeFeed";
+
 /** Development gallery data only. Production never mounts this provider. */
 export const HomeFeedFixtureContext = createContext<{
-  items: FeedItem[]; resume: ContinueReadingItem[]; sections?: HomeSection[]; counts: BookmarkLibraryCounts; collections?: Collection[]; readerEmail?: string;
-  computedAt: Date; readerName: string; loading?: boolean; now?: Date;
+  edition: HomeEdition; resume: ContinueReadingItem[]; counts: BookmarkLibraryCounts;
+  loading?: boolean; offline?: boolean; hasMore?: boolean; error?: string; now?: Date;
+  owner: string;
+  /** Stands in for the reader, which needs a session. */
+  reader?: (item: FeedItem) => Href;
+  readerName: string; readerEmail?: string; collections?: Collection[];
 } | undefined>(undefined);

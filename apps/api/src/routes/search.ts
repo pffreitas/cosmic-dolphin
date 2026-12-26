@@ -11,6 +11,8 @@ import {
 import { createClient } from "@supabase/supabase-js";
 import { config, resolveFrontendOrigin } from "../config/environment";
 import { authMiddleware } from "../middleware/auth";
+import { registerSearchV2 } from "./search-v2";
+import { privateSearchResponse } from "../search-privacy";
 
 const READ_STATUSES: SearchReadStatus[] = ["all", "unread", "read"];
 const DATE_RANGES: SearchDateRange[] = ["any", "week", "month", "year"];
@@ -38,6 +40,7 @@ export function toSearchResultItem(result: HybridSearchResult) {
 }
 
 export default async function searchRoutes(fastify: FastifyInstance) {
+  await registerSearchV2(fastify);
   const supabase = createClient(
     config.SUPABASE_URL,
     config.SUPABASE_SERVICE_ROLE_KEY
@@ -55,7 +58,7 @@ export default async function searchRoutes(fastify: FastifyInstance) {
       readStatus?: string;
       dateRange?: string;
     };
-  }>("/search", { preHandler: authMiddleware }, async (request, reply) => {
+  }>("/search", { onRequest:privateSearchResponse,preHandler: authMiddleware }, async (request, reply) => {
     try {
       const { q, limit = 20, collectionId, tag } = request.query;
       const userId = request.userId!;
@@ -74,14 +77,14 @@ export default async function searchRoutes(fastify: FastifyInstance) {
 
       return reply.send({ results: results.map(toSearchResultItem) });
     } catch (error) {
-      fastify.log.error({ error }, "Hybrid search error");
+      fastify.log.error({ code:"SEARCH_FAILED" }, "Hybrid search error");
       return reply.status(500).send({ error: "Internal server error" });
     }
   });
 
   fastify.post<{
     Body: { query: string };
-  }>("/search/ask", { preHandler: authMiddleware }, async (request, reply) => {
+  }>("/search/ask", { onRequest:privateSearchResponse,preHandler: authMiddleware }, async (request, reply) => {
     try {
       const { query } = request.body;
       const userId = request.userId!;
@@ -92,7 +95,7 @@ export default async function searchRoutes(fastify: FastifyInstance) {
 
       reply.raw.writeHead(200, {
         "Content-Type": "text/event-stream",
-        "Cache-Control": "no-cache",
+        "Cache-Control": "private, no-store",
         Connection: "keep-alive",
         "X-Accel-Buffering": "no",
         "Access-Control-Allow-Origin": resolveFrontendOrigin(
@@ -130,7 +133,7 @@ export default async function searchRoutes(fastify: FastifyInstance) {
       sendSSE("done", {});
       reply.raw.end();
     } catch (error) {
-      fastify.log.error({ error }, "Search ask error");
+      fastify.log.error({ code:"ASK_FAILED" }, "Search ask error");
 
       if (!reply.raw.headersSent) {
         return reply.status(500).send({ error: "Internal server error" });

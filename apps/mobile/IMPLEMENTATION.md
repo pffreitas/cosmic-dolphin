@@ -15,6 +15,32 @@ topic-chip and Brief/Read descriptions are historical UI context. For current Ho
 [feed sections](../../docs/functional-spec/05-feed.md#sections). The [saved-detail contract](../../docs/design-system/bookmark-detail-parity/README.md)
 owns the migrated reader. Inspect current renderers rather than reconstructing the old prototype.
 
+## Search and reader return
+
+Every page sits in the [shared shell](components/AppShell.tsx), which owns the
+[header](components/AppHeader.tsx). Home and Library show the mark; other pages show
+Back in the same slot. Pages never render their own header. Its search field opens
+[Search](app/search.tsx) with `from=home`, `library` or `page`. Search types into the
+same header frame, so the field stays in place while the content below changes. The
+transition starts after layout and respects Reduce Motion. This parameter controls
+presentation only. A fresh search starts across all saves, including Archive. Opening a result
+pushes the reader and preserves the search, filters, loaded rows and scroll position.
+The [reader frame](components/web-bookmark/Frame.tsx) shows Back to search when
+Search is the previous screen in the navigation stack.
+
+The [search controller](lib/search-controller.ts) keeps draft text separate from
+the submitted query. Idle suggestions request three collections. The filter sheet loads
+the full, paginated collection and tag lists. A staged filter change can preview a
+count using the submitted query after 300 ms. The preview cancels superseded
+requests, skips incomplete counts and leaves matches and history alone. Apply
+runs Find. Only an explicit Ask or retry starts an answer.
+
+[Search components](components/search) distinguish a result preview from a citation.
+Both validate evidence before showing it. Only result previews can move between
+loaded matches. Closing a citation returns to the same answer. The
+[Search requirements](../../docs/specs/2026-11-28-search-redesign.md) define account
+isolation, offline coverage and stale evidence handling.
+
 ## Original connected behavior boundaries
 
 - Home uses the existing ranked feed, public discovery and continue-reading endpoints through the generated API client. AI-generated digests retain their complete server-authored source sets. Pipeline-generated tags form topic sections, including normalized AI and self-improvement topics. Topic headings and generic descriptions are UI copy; the client does not invent an AI thesis. Topic detail opens the complete available list. Reading preferences can prioritize interests or hide a topic with Undo.

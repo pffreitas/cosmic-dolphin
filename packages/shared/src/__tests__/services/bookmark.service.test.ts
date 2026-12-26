@@ -13,6 +13,9 @@ describe("BookmarkService", () => {
 
   beforeEach(() => {
     mockRepository = {
+      captureSearchWriterFence:jest.fn(),
+      storeFetchedContent:jest.fn(),
+      finalizeSearchWriter:jest.fn(),
       createAndQueue: jest.fn(),
       updateOwned: jest.fn(),
       replaceProvisionalTitle: jest.fn(),
@@ -244,6 +247,16 @@ describe("BookmarkService", () => {
       updatedAt: new Date(),
     } as any;
 
+    beforeEach(() => {
+      mockRepository.captureSearchWriterFence.mockResolvedValue({ ownerId: bookmark.userId, sourceUrl: bookmark.sourceUrl, enrichmentRevision: "1", sourceVersion: null, titleOrigin: "pipeline" });
+      mockRepository.storeFetchedContent.mockImplementation(async (id, _fence, contents) => {
+        const { extraction: _extraction, ...metadata } = contents.metadata;
+        mockRepository.findByIdAndUser.mockResolvedValue({ id, user_id: bookmark.userId, source_url: bookmark.sourceUrl, title: contents.title,
+          metadata: { ...metadata, originalUrl: bookmark.metadata.originalUrl } } as any);
+        return (await mockRepository.getScrapedUrlContent(id)) ?? { id: "scraped-1", ...contents } as ScrapedUrlContents;
+      });
+    });
+
     it("recovers a legacy YouTube placeholder in place", async () => {
       const existing = {
         id: "scraped-1", title: "Video", content: "YouTube Video: Video\nNo transcript available for this video.",
@@ -256,7 +269,7 @@ describe("BookmarkService", () => {
       mockRepository.getScrapedUrlContent.mockResolvedValueOnce(existing).mockResolvedValueOnce({ ...existing, ...recovered });
       mockWebScrapingService.scrape.mockResolvedValue(recovered);
       const result = await service.ensureScrapedContent({ ...bookmark });
-      expect(mockRepository.updateScrapedUrlContents).toHaveBeenCalledWith(existing.id, recovered);
+      expect(mockRepository.storeFetchedContent).toHaveBeenCalledWith(bookmark.id, expect.objectContaining({ ownerId: bookmark.userId, sourceUrl: bookmark.sourceUrl }), recovered, bookmark.title);
       expect(mockRepository.insertScrapedUrlContents).not.toHaveBeenCalled();
       expect(result?.id).toBe(existing.id);
       expect(result?.content).toContain("Actual useful content");
@@ -271,9 +284,8 @@ describe("BookmarkService", () => {
       mockRepository.getScrapedUrlContent.mockResolvedValue(null);
       mockWebScrapingService.scrape.mockResolvedValue(pending);
       await expect(service.ensureScrapedContent({ ...bookmark })).rejects.toMatchObject({ code: "pending", shouldRetry: true });
-      expect(mockRepository.insertScrapedUrlContents).toHaveBeenCalledWith(bookmark.id, pending);
-      expect(mockRepository.replaceProvisionalTitle).toHaveBeenCalledWith(bookmark.id, bookmark.title, "Saved video", expect.any(String));
-      const metadata = mockRepository.update.mock.calls[0][1].metadata;
+      expect(mockRepository.storeFetchedContent).toHaveBeenCalledWith(bookmark.id, expect.objectContaining({ ownerId: bookmark.userId }), pending, bookmark.title);
+      const metadata = (await mockRepository.findByIdAndUser(bookmark.id, bookmark.userId))!.metadata;
       expect(metadata).not.toHaveProperty("extraction");
     });
 
@@ -290,7 +302,7 @@ describe("BookmarkService", () => {
       mockRepository.getScrapedUrlContent.mockResolvedValue({ id: "scraped-1", content: "", metadata: { extraction: { status: "pending", jobId: "job-1" } } } as any);
       mockWebScrapingService.scrape.mockRejectedValue(new Error("Network failure"));
       await expect(service.ensureScrapedContent({ ...bookmark })).rejects.toThrow("Network failure");
-      expect(mockRepository.updateScrapedUrlContents).not.toHaveBeenCalled();
+      expect(mockRepository.storeFetchedContent).not.toHaveBeenCalled();
       expect(mockRepository.deleteScrapedUrlContents).not.toHaveBeenCalled();
     });
 
@@ -325,15 +337,11 @@ describe("BookmarkService", () => {
       expect(mockWebScrapingService.scrape).toHaveBeenCalledWith(
         bookmark.sourceUrl
       );
-      expect(mockRepository.insertScrapedUrlContents).toHaveBeenCalledWith(
+      expect(mockRepository.storeFetchedContent).toHaveBeenCalledWith(
         bookmark.id,
-        scraped
-      );
-      expect(mockRepository.replaceProvisionalTitle).toHaveBeenCalledWith(
-        bookmark.id,
+        expect.objectContaining({ ownerId: bookmark.userId, sourceUrl: bookmark.sourceUrl }),
+        scraped,
         bookmark.title,
-        "How agent memory actually works",
-        expect.any(String)
       );
       expect(target.title).toBe("How agent memory actually works");
       expect(result).toBe(persisted);
@@ -350,16 +358,9 @@ describe("BookmarkService", () => {
       } as any);
       mockRepository.update.mockResolvedValue({} as any);
 
-      await service.ensureScrapedContent({ ...bookmark });
-
-      expect(mockRepository.update).toHaveBeenCalledWith(
-        bookmark.id,
-        expect.objectContaining({
-          metadata: expect.objectContaining({
-            originalUrl: "https://every.to/p/agent-memory/?ref=hn",
-          }),
-        })
-      );
+      const target = { ...bookmark };
+      await service.ensureScrapedContent(target);
+      expect(target.metadata.originalUrl).toBe("https://every.to/p/agent-memory/?ref=hn");
     });
   });
 

@@ -63,6 +63,21 @@ model GetReadingProgressResponse {
 model ContinueReadingItem {
     bookmark: Bookmark;
     progress: ReadingProgress;
+
+    @doc("""
+        The generated copy for this card, by the same rule as `FeedItem.lead`.
+        Absent when the save has no generated pair, is not completed, failed,
+        or is a private link. The client then shows the stored title.
+        """)
+    lead?: HomeLead;
+
+    @doc("""
+        The hero image, an absolute `https:` URL, by the same rule as
+        `FeedItem.image`: only when the source has one unambiguous lead image.
+        Absent means the card has no picture. The client never picks another
+        image.
+        """)
+    image?: string;
 }
 
 model ContinueReadingResponse {

@@ -2,10 +2,11 @@ import {
   BookmarksApi,
   DigestsApi,
   FeedApi,
-  FeedFeedbackKind,
+  FeedFeedbackRequest,
   FeedFeedbackResponse,
   FeedResponse,
   FeedScope,
+  HomeSection,
   LikeResponse,
 } from "@cosmic-dolphin/api-client";
 
@@ -26,22 +27,13 @@ export namespace FeedClientAPI {
     return new FeedApi(await (ownerId ? configurationFor(ownerId) : getConfiguration()));
   }
 
-  export function notInterested(
-    bookmarkId: string,
-    ownerId?: string
-  ): Promise<FeedFeedbackResponse> {
-    return send({ kind: FeedFeedbackKind.NotInterested, bookmarkId }, ownerId);
+  export async function send(request: FeedFeedbackRequest, ownerId?: string): Promise<FeedFeedbackResponse> {
+    return await (await api(ownerId)).feedFeedback({ feedFeedbackRequest: request });
   }
 
-  export function fewerFromDomain(
-    domain: string,
-    ownerId?: string
-  ): Promise<FeedFeedbackResponse> {
-    return send({ kind: FeedFeedbackKind.FewerDomain, domain }, ownerId);
-  }
-
-  export function muteTopic(topic: string, ownerId?: string): Promise<FeedFeedbackResponse> {
-    return send({ kind: FeedFeedbackKind.MuteTopic, topic }, ownerId);
+  /** Home's shelves for a rebuild, with the failure kept for the caller. */
+  export async function sections(ownerId: string): Promise<HomeSection[]> {
+    return (await (await api(ownerId)).feedSections({ include: "topics" })).sections;
   }
 
   /**
@@ -80,16 +72,5 @@ export namespace FeedClientAPI {
     }
     const bookmarks = new BookmarksApi(configuration);
     return liked ? bookmarks.bookmarksLike({ id: subject.id }) : bookmarks.bookmarksUnlike({ id: subject.id });
-  }
-
-  async function send(request: {
-    kind: FeedFeedbackKind;
-    bookmarkId?: string;
-    domain?: string;
-    topic?: string;
-  }, ownerId?: string): Promise<FeedFeedbackResponse> {
-    return await (
-      await api(ownerId)
-    ).feedFeedback({ feedFeedbackRequest: request });
   }
 }

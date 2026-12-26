@@ -1,0 +1,74 @@
+{
+  "surface": "390px touch Chromium, iPhone 15 emulation",
+  "passed": [
+    "Real touch context",
+    "Home header opens fresh global idle",
+    "Typing does not submit Find",
+    "Explicit late-body Find recovers archived original",
+    "Dirty draft disables Ask and retains committed rows",
+    "Cancel preserves global committed scope",
+    "Apply preserves unsent draft",
+    "Apply keeps results on submitted query",
+    "Preview exposes matching late-body passage",
+    "Open enters existing reader",
+    "Reader Back restores draft and deliberate query",
+    "Explicit Ask produces numbered attributed answer",
+    "Numbered citation resolves original source"
+  ],
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/api/v1/search/v2/capabilities"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/search/v2/query"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/search/v2/capabilities"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/search/v2/facets"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/search/v2/facets"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/search/v2/query"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/search/v2/capabilities"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/search/v2/evidence"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/search/v2/query"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/search/v2/capabilities"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/search/v2/ask"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/search/v2/evidence"
+    }
+  ],
+  "limitations": [
+    "Synthetic auth, embeddings and answer model; actual Next/Fastify/Postgres routes."
+  ],
+  "errors": [],
+  "verdict": "FAIL",
+  "failure": "locator.tap: Timeout 7000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Close preview', exact: true })\u001b[22m\n\u001b[2m    - locator resolved to <button class=\"inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap font-sans font-medium transition-colors duration-cd-fast ease-cd disabled:cursor-not-allowed disabled:opacity-45 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:[stroke-width:1.7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--cd-focus)] focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--cd-bg)] rounded-sm border border-line-strong bg-bg-panel tex\u2026>Close preview</button>\u001b[22m\n\u001b[2m  - attempting tap action\u001b[22m\n\u001b[2m    2 \u00d7 waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not stable\u001b[22m\n\u001b[2m    - retrying tap action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    - waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m    - element is not stable\u001b[22m\n\u001b[2m  2 \u00d7 retrying tap action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m      - waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is visible, enabled and stable\u001b[22m\n\u001b[2m      - scrolling into view if needed\u001b[22m\n\u001b[2m      - done scrolling\u001b[22m\n\u001b[2m      - <nextjs-portal></nextjs-portal> from <script data-nextjs-dev-overlay=\"true\">\u2026</script> subtree intercepts pointer events\u001b[22m\n\u001b[2m  12 \u00d7 retrying tap action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n\u001b[2m       - waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is visible, enabled and stable\u001b[22m\n\u001b[2m       - scrolling into view if needed\u001b[22m\n\u001b[2m       - done scrolling\u001b[22m\n\u001b[2m       - <nextjs-portal></nextjs-portal> from <script data-nextjs-dev-overlay=\"true\">\u2026</script> subtree intercepts pointer events\u001b[22m\n\u001b[2m  - retrying tap action\u001b[22m\n\u001b[2m    - waiting 500ms\u001b[22m\n"
+}

@@ -1,0 +1,633 @@
+{
+  "corpusHash": "9122cedea52109e3754c9640b22939374f3600425312b294004c2bc78a83db37",
+  "model": "openai/gpt-4o-mini",
+  "answers": [
+    {
+      "queryId": "bread-starter-development-related-only",
+      "threshold": -1,
+      "outcome": "abstained",
+      "text": "",
+      "claims": []
+    },
+    {
+      "queryId": "soil-compost-development-answerable",
+      "threshold": -1,
+      "outcome": "answered",
+      "text": "The compost layer was two centimeters thick [1]. ",
+      "claims": [
+        {
+          "index": 0,
+          "text": "The compost layer was two centimeters thick [1]. ",
+          "sourceNumbers": [
+            1
+          ],
+          "hash": "2ab79cfbeb1013b7ae23824bdde9c2de39473e603e4c548139e4032b48fae6dd"
+        }
+      ]
+    },
+    {
+      "queryId": "sound-room-development-related-only",
+      "threshold": -1,
+      "outcome": "abstained",
+      "text": "",
+      "claims": []
+    },
+    {
+      "queryId": "rain-barrel-development-related-only",
+      "threshold": -1,
+      "outcome": "abstained",
+      "text": "",
+      "claims": []
+    },
+    {
+      "queryId": "bread-starter-development-no-evidence",
+      "threshold": -1,
+      "outcome": "abstained",
+      "text": "",
+      "claims": []
+    },
+    {
+      "queryId": "language-card-development-related-only",
+      "threshold": -1,
+      "outcome": "abstained",
+      "text": "",
+      "claims": []
+    },
+    {
+      "queryId": "budget-envelope-development-no-evidence",
+      "threshold": -1,
+      "outcome": "abstained",
+      "text": "",
+      "claims": []
+    },
+    {
+      "queryId": "wetland-birds-development-related-only",
+      "threshold": -1,
+      "outcome": "abstained",
+      "text": "",
+      "claims": []
+    },
+    {
+      "queryId": "street-shade-development-answerable",
+      "threshold": -1,
+      "outcome": "answered",
+      "text": "The shaded pavement was 11 degrees Celsius cooler than the exposed pavement at noon [1]. ",
+      "claims": [
+        {
+          "index": 0,
+          "text": "The shaded pavement was 11 degrees Celsius cooler than the exposed pavement at noon [1]. ",
+          "sourceNumbers": [
+            1
+          ],
+          "hash": "e30f7d497d1074a215b1e8d6691958c57032a37712f3efc0ee517c3202a0b8e2"
+        }
+      ]
+    },
+    {
+      "queryId": "sleep-light-development-no-evidence",
+      "threshold": -1,
+      "outcome": "abstained",
+      "text": "",
+      "claims": []
+    },
+    {
+      "queryId": "sleep-light-development-related-only",
+      "threshold": -1,
+      "outcome": "abstained",
+      "text": "",
+      "claims": []
+    },
+    {
+      "queryId": "train-timing-development-related-only",
+      "threshold": -1,
+      "outcome": "answered",
+      "text": "Commuting by rail takes less time than commuting by car, as evidenced by a train journey of 42 minutes compared to a 65 minute car journey, both starting at the same time in the morning [1]. ",
+      "claims": [
+        {
+          "index": 0,
+          "text": "Commuting by rail takes less time than commuting by car, as evidenced by a train journey of 42 minutes compared to a 65 minute car journey, both starting at the same time in the morning [1]. ",
+          "sourceNumbers": [
+            1
+          ],
+          "hash": "955251d974670c0593e987373886d9ab123645ab847180aa975103cc79e59b82"
+        }
+      ]
+    },
+    {
+      "queryId": "wetland-birds-development-no-evidence",
+      "threshold": -1,
+      "outcome": "abstained",
+      "text": "",
+      "claims": []
+    },
+    {
+      "queryId": "soil-compost-development-related-only",
+      "threshold": -1,
+      "outcome": "abstained",
+      "text": "",
+      "claims": []
+    },
+    {
+      "queryId": "meeting-agenda-development-related-only",
+      "threshold": -1,
+      "outcome": "abstained",
+      "text": "",
+      "claims": []
+    },
+    {
+      "queryId": "forest-water-development-answerable",
+      "threshold": -1,
+      "outcome": "answered",
+      "text": "A restored woodland catchment reduced storm runoff by 22 percent over four wet seasons [1]. ",
+      "claims": [
+        {
+          "index": 0,
+          "text": "A restored woodland catchment reduced storm runoff by 22 percent over four wet seasons [1]. ",
+          "sourceNumbers": [
+            1
+          ],
+          "hash": "ebfeee258500c5b73ff1d472f2a6a1e3e21adc6da1754041229b71b50aa8ff57"
+        }
+      ]
+    },
+    {
+      "queryId": "coffee-grind-development-no-evidence",
+      "threshold": -1,
+      "outcome": "abstained",
+      "text": "",
+      "claims": []
+    },
+    {
+      "queryId": "camera-motion-development-related-only",
+      "threshold": -1,
+      "outcome": "abstained",
+      "text": "",
+      "claims": []
+    },
+    {
+      "queryId": "battery-cycle-development-answerable",
+      "threshold": -1,
+      "outcome": "answered",
+      "text": "The charging ceiling that was tested for better aging was to charge the test cells only to 80 percent, which preserved more usable capacity after 600 cycles than charging them fully [1]. ",
+      "claims": [
+        {
+          "index": 0,
+          "text": "The charging ceiling that was tested for better aging was to charge the test cells only to 80 percent, which preserved more usable capacity after 600 cycles than charging them fully [1]. ",
+          "sourceNumbers": [
+            1
+          ],
+          "hash": "83bfd1fbbade303adf7cf847e54d39abe4800464a7beb7f0681b997e5000fd11"
+        }
+      ]
+    },
+    {
+      "queryId": "meeting-agenda-development-answerable",
+      "threshold": -1,
+      "outcome": "answered",
+      "text": "The meeting was limited to 25 minutes [1]. ",
+      "claims": [
+        {
+          "index": 0,
+          "text": "The meeting was limited to 25 minutes [1]. ",
+          "sourceNumbers": [
+            1
+          ],
+          "hash": "01ac8ce4aa71a4b56d7600af1d6558f7452fb3b49cd9cf4bf6617c4e1875f383"
+        }
+      ]
+    },
+    {
+      "queryId": "camera-motion-development-no-evidence",
+      "threshold": -1,
+      "outcome": "abstained",
+      "text": "",
+      "claims": []
+    },
+    {
+      "queryId": "harbor-tide-development-no-evidence",
+      "threshold": -1,
+      "outcome": "abstained",
+      "text": "",
+      "claims": []
+    },
+    {
+      "queryId": "library-memory-development-related-only",
+      "threshold": -1,
+      "outcome": "abstained",
+      "text": "",
+      "claims": []
+    },
+    {
+      "queryId": "code-review-development-no-evidence",
+      "threshold": -1,
+      "outcome": "abstained",
+      "text": "",
+      "claims": []
+    },
+    {
+      "queryId": "forest-water-development-no-evidence",
+      "threshold": -1,
+      "outcome": "abstained",
+      "text": "",
+      "claims": []
+    },
+    {
+      "queryId": "meeting-agenda-development-no-evidence",
+      "threshold": -1,
+      "outcome": "abstained",
+      "text": "",
+      "claims": []
+    },
+    {
+      "queryId": "battery-cycle-development-no-evidence",
+      "threshold": -1,
+      "outcome": "abstained",
+      "text": "",
+      "claims": []
+    },
+    {
+      "queryId": "language-card-development-no-evidence",
+      "threshold": -1,
+      "outcome": "abstained",
+      "text": "",
+      "claims": []
+    },
+    {
+      "queryId": "museum-label-development-no-evidence",
+      "threshold": -1,
+      "outcome": "abstained",
+      "text": "",
+      "claims": []
+    },
+    {
+      "queryId": "budget-envelope-development-answerable",
+      "threshold": -1,
+      "outcome": "answered",
+      "text": "The amount assigned to groceries each week was 90 dollars [1]. ",
+      "claims": [
+        {
+          "index": 0,
+          "text": "The amount assigned to groceries each week was 90 dollars [1]. ",
+          "sourceNumbers": [
+            1
+          ],
+          "hash": "280317fe01e306747d03f1bf05a61ae7cd6abde1198c25ab2711ac478d0316a5"
+        }
+      ]
+    },
+    {
+      "queryId": "street-shade-development-no-evidence",
+      "threshold": -1,
+      "outcome": "abstained",
+      "text": "",
+      "claims": []
+    },
+    {
+      "queryId": "train-timing-development-answerable",
+      "threshold": -1,
+      "outcome": "answered",
+      "text": "The train journey took 42 minutes [1]. ",
+      "claims": [
+        {
+          "index": 0,
+          "text": "The train journey took 42 minutes [1]. ",
+          "sourceNumbers": [
+            1
+          ],
+          "hash": "036e3eca4f3f3df639d795382f1ab05af0206f6b6303d18ffb7ae73e7d4184aa"
+        }
+      ]
+    },
+    {
+      "queryId": "camera-motion-development-answerable",
+      "threshold": -1,
+      "outcome": "answered",
+      "text": "The lens aperture used for the photograph was set to f four [1]. ",
+      "claims": [
+        {
+          "index": 0,
+          "text": "The lens aperture used for the photograph was set to f four [1]. ",
+          "sourceNumbers": [
+            1
+          ],
+          "hash": "afaa8079783a1d6ded60c509ad3cfbab9320cfdd32243fb3f4768ed2caad4aec"
+        }
+      ]
+    },
+    {
+      "queryId": "coffee-grind-development-answerable",
+      "threshold": -1,
+      "outcome": "answered",
+      "text": "The water temperature that stayed constant was 93 degrees Celsius [6]. ",
+      "claims": [
+        {
+          "index": 0,
+          "text": "The water temperature that stayed constant was 93 degrees Celsius [6]. ",
+          "sourceNumbers": [
+            6
+          ],
+          "hash": "56a2a0c5b418524f9106554e15ed5d299f7af34fe15fe8adbfd9d656f8db37d0"
+        }
+      ]
+    },
+    {
+      "queryId": "library-memory-development-answerable",
+      "threshold": -1,
+      "outcome": "answered",
+      "text": "The memory exercise lasted three minutes per chapter [1]. ",
+      "claims": [
+        {
+          "index": 0,
+          "text": "The memory exercise lasted three minutes per chapter [1]. ",
+          "sourceNumbers": [
+            1
+          ],
+          "hash": "80601ddef88047712c8e5deb766ed25c7b6ae603a0020a4e726c542c79103435"
+        }
+      ]
+    },
+    {
+      "queryId": "museum-label-development-answerable",
+      "threshold": -1,
+      "outcome": "answered",
+      "text": "The revised label contained 70 words [1]. ",
+      "claims": [
+        {
+          "index": 0,
+          "text": "The revised label contained 70 words [1]. ",
+          "sourceNumbers": [
+            1
+          ],
+          "hash": "5008dd4dd8c405c64d89667c32aba8f6ae1aad22565547f6af97bd22a93b1185"
+        }
+      ]
+    },
+    {
+      "queryId": "rain-barrel-development-no-evidence",
+      "threshold": -1,
+      "outcome": "abstained",
+      "text": "",
+      "claims": []
+    },
+    {
+      "queryId": "street-shade-development-related-only",
+      "threshold": -1,
+      "outcome": "answered",
+      "text": "The shaded pavement was found to be 11 degrees Celsius cooler than the exposed pavement at noon, indicating that a canopy can lower heat on walking routes [1]. ",
+      "claims": [
+        {
+          "index": 0,
+          "text": "The shaded pavement was found to be 11 degrees Celsius cooler than the exposed pavement at noon, indicating that a canopy can lower heat on walking routes [1]. ",
+          "sourceNumbers": [
+            1
+          ],
+          "hash": "e603760ce0a69c0be12b2d2d37d5456e8f8f40ee34b4f5130cfa8141695455aa"
+        }
+      ]
+    },
+    {
+      "queryId": "sound-room-development-answerable",
+      "threshold": -1,
+      "outcome": "answered",
+      "text": "The reverberation time after adding panels was reduced from 1.2 seconds to 0.7 seconds [1]. ",
+      "claims": [
+        {
+          "index": 0,
+          "text": "The reverberation time after adding panels was reduced from 1.2 seconds to 0.7 seconds [1]. ",
+          "sourceNumbers": [
+            1
+          ],
+          "hash": "fa05867b12261a857974a8af0d1923bdd7113cbf2e72396b328ab3b6b4cc48f2"
+        }
+      ]
+    },
+    {
+      "queryId": "sleep-light-development-answerable",
+      "threshold": -1,
+      "outcome": "answered",
+      "text": "Participants dimmed indoor lights two hours before bedtime [1]. ",
+      "claims": [
+        {
+          "index": 0,
+          "text": "Participants dimmed indoor lights two hours before bedtime [1]. ",
+          "sourceNumbers": [
+            1
+          ],
+          "hash": "1a4f733170149b6c8e1df8d3f2ca5aa723aff7c366ba07a88b4f5d6165ebaf99"
+        }
+      ]
+    },
+    {
+      "queryId": "sound-room-development-no-evidence",
+      "threshold": -1,
+      "outcome": "abstained",
+      "text": "",
+      "claims": []
+    },
+    {
+      "queryId": "language-card-development-answerable",
+      "threshold": -1,
+      "outcome": "answered",
+      "text": "The interval that followed the three-day review was seven days [1]. ",
+      "claims": [
+        {
+          "index": 0,
+          "text": "The interval that followed the three-day review was seven days [1]. ",
+          "sourceNumbers": [
+            1
+          ],
+          "hash": "5df6045242842eb1b9c2986f986c5222e0c0694bec7e3b4a978ecd72ef037b6e"
+        }
+      ]
+    },
+    {
+      "queryId": "train-timing-development-no-evidence",
+      "threshold": -1,
+      "outcome": "abstained",
+      "text": "",
+      "claims": []
+    },
+    {
+      "queryId": "coffee-grind-development-related-only",
+      "threshold": -1,
+      "outcome": "abstained",
+      "text": "",
+      "claims": []
+    },
+    {
+      "queryId": "bread-starter-development-answerable",
+      "threshold": -1,
+      "outcome": "answered",
+      "text": "The flour-to-water ratio used to feed the starter was equal masses of flour and water [1]. ",
+      "claims": [
+        {
+          "index": 0,
+          "text": "The flour-to-water ratio used to feed the starter was equal masses of flour and water [1]. ",
+          "sourceNumbers": [
+            1
+          ],
+          "hash": "ad05fa370e08f4cc498a29da84a8a5d79d39cc38246713a337001948625656c8"
+        }
+      ]
+    },
+    {
+      "queryId": "packing-trail-development-related-only",
+      "threshold": -1,
+      "outcome": "error",
+      "text": "",
+      "claims": []
+    },
+    {
+      "queryId": "library-memory-development-no-evidence",
+      "threshold": -1,
+      "outcome": "abstained",
+      "text": "",
+      "claims": []
+    },
+    {
+      "queryId": "budget-envelope-development-related-only",
+      "threshold": -1,
+      "outcome": "abstained",
+      "text": "",
+      "claims": []
+    },
+    {
+      "queryId": "battery-cycle-development-related-only",
+      "threshold": -1,
+      "outcome": "abstained",
+      "text": "",
+      "claims": []
+    },
+    {
+      "queryId": "code-review-development-answerable",
+      "threshold": -1,
+      "outcome": "answered",
+      "text": "The maintainers reviewed ownership boundaries before formatting details [1]. ",
+      "claims": [
+        {
+          "index": 0,
+          "text": "The maintainers reviewed ownership boundaries before formatting details [1]. ",
+          "sourceNumbers": [
+            1
+          ],
+          "hash": "6829d641f21e03d32bc305b360db78a78c3f79956210036debfa62baf305d8c1"
+        }
+      ]
+    },
+    {
+      "queryId": "soil-compost-development-no-evidence",
+      "threshold": -1,
+      "outcome": "abstained",
+      "text": "",
+      "claims": []
+    },
+    {
+      "queryId": "forest-water-development-related-only",
+      "threshold": -1,
+      "outcome": "answered",
+      "text": "Trees intercept rainfall and roots help water enter soil, which implies that trees can slow rain reaching rivers by absorbing or redirecting some of the precipitation that would otherwise flow directly into waterways [1]. ",
+      "claims": [
+        {
+          "index": 0,
+          "text": "Trees intercept rainfall and roots help water enter soil, which implies that trees can slow rain reaching rivers by absorbing or redirecting some of the precipitation that would otherwise flow directly into waterways [1]. ",
+          "sourceNumbers": [
+            1
+          ],
+          "hash": "a950e649434e6db8ad07a393ce0c0bae1e2494e2eadb775ba65387ecde0dc1d3"
+        }
+      ]
+    },
+    {
+      "queryId": "wetland-birds-development-answerable",
+      "threshold": -1,
+      "outcome": "answered",
+      "text": "Observers found 38 occupied nests in the restored marsh [1]. ",
+      "claims": [
+        {
+          "index": 0,
+          "text": "Observers found 38 occupied nests in the restored marsh [1]. ",
+          "sourceNumbers": [
+            1
+          ],
+          "hash": "160d703aed087204601f7723c52790e9042a980d772eee808111a49b38791ad0"
+        }
+      ]
+    },
+    {
+      "queryId": "rain-barrel-development-answerable",
+      "threshold": -1,
+      "outcome": "answered",
+      "text": "The rain barrel held 180 liters [1]. ",
+      "claims": [
+        {
+          "index": 0,
+          "text": "The rain barrel held 180 liters [1]. ",
+          "sourceNumbers": [
+            1
+          ],
+          "hash": "0cfd083d072229afa15ca029f8190a2a542b92949965e3dbdc9bdc6abb1fb4a0"
+        }
+      ]
+    },
+    {
+      "queryId": "museum-label-development-related-only",
+      "threshold": -1,
+      "outcome": "abstained",
+      "text": "",
+      "claims": []
+    },
+    {
+      "queryId": "code-review-development-related-only",
+      "threshold": -1,
+      "outcome": "abstained",
+      "text": "",
+      "claims": []
+    },
+    {
+      "queryId": "packing-trail-development-no-evidence",
+      "threshold": -1,
+      "outcome": "abstained",
+      "text": "",
+      "claims": []
+    },
+    {
+      "queryId": "harbor-tide-development-related-only",
+      "threshold": -1,
+      "outcome": "abstained",
+      "text": "",
+      "claims": []
+    },
+    {
+      "queryId": "harbor-tide-development-answerable",
+      "threshold": -1,
+      "outcome": "answered",
+      "text": "The harbor water rose 1.8 meters between low and high tide [1]. ",
+      "claims": [
+        {
+          "index": 0,
+          "text": "The harbor water rose 1.8 meters between low and high tide [1]. ",
+          "sourceNumbers": [
+            1
+          ],
+          "hash": "8b38c62a7afcd9a293b941246a3a18de860375f73d0716b942d848dd084a3870"
+        }
+      ]
+    },
+    {
+      "queryId": "packing-trail-development-answerable",
+      "threshold": -1,
+      "outcome": "answered",
+      "text": "The final carried load was 9 kilograms, as the walker reduced it from 12 kilograms by leaving duplicate equipment behind, retaining drinking water and the first aid kit [1]. ",
+      "claims": [
+        {
+          "index": 0,
+          "text": "The final carried load was 9 kilograms, as the walker reduced it from 12 kilograms by leaving duplicate equipment behind, retaining drinking water and the first aid kit [1]. ",
+          "sourceNumbers": [
+            1
+          ],
+          "hash": "cab264e5233062f1b6ef9aa025a83ca422320bc53f4bbb8dfcda3313e1c1f887"
+        }
+      ]
+    }
+  ]
+}

@@ -8,6 +8,8 @@ import { ShareKeyManager, type SharedShareKey } from "@/lib/share-key";
 import { supabase } from "@/lib/supabase";
 jest.mock("expo-router", () => ({ useRouter: () => ({ push() {} }), useFocusEffect: (callback: () => void) => require("react").useEffect(callback, [callback]) }));
 jest.mock("@/lib/supabase", () => ({ supabase: { auth: { getSession: jest.fn(), onAuthStateChange: jest.fn(), signOut: jest.fn() } } }));
+jest.mock("react-native-safe-area-context", () => jest.requireActual("react-native-safe-area-context/jest/mock").default);
+jest.mock("@/contexts/SearchContext", () => ({ useNativeSearch: () => ({ controller: { fresh() {} } }) }));
 jest.mock("expo-auth-session", () => ({ makeRedirectUri: () => "cosmicdolphin://auth/callback" }));
 jest.mock("expo-auth-session/build/QueryParams", () => ({ getQueryParams: () => ({ params: {} }) }));
 jest.mock("expo-web-browser", () => ({ maybeCompleteAuthSession: jest.fn() }));
@@ -74,7 +76,7 @@ it("shows S-15 busy and exact offline Retry copy in Profile, then signs out", as
   await act(async () => { fail(); });
   expect(view.getByText("Connect to finish signing out")).toBeTruthy();
   expect(auth.user?.id).toBe("reader");
-  fireEvent.press(view.getByRole("button", { name: "Retry" }));
+  fireEvent.press(view.getByRole("button", { name: "Try again" }));
   await waitFor(() => expect(auth.user).toBeNull());
   expect(view.getByText("You’re signed out.")).toBeTruthy();
 });

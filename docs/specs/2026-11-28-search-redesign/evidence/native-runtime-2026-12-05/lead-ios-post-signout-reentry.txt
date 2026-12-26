@@ -1,0 +1,15 @@
+Page: com.cosmicdolphin.app
+App: com.cosmicdolphin.app
+Snapshot: 11 visible nodes
+@e1 [application] "Cosmic Dolphin"
+@e2 [button] "Go back"
+@e3 [text] "Search"
+@e4 [text-field] "Find a saved idea" [editable]
+@e5 [button] "Find"
+@e6 [scroll-area] [scrollable]
+  [content below scroll-area hidden]
+@e7 [text] "All your saves · Including Archive"
+@e8 [button] "Filters"
+@e9 [button] "Ask your saves" [disabled]
+@e10 [text] "Find a saved idea"
+@e11 [text] "Search a title, phrase, note or URL. Find comes first. Ask when you want an answer from original articles."

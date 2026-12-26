@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Human Search grounding judgments",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["queryId", "threshold", "claimIndex", "claimHash", "supported", "reviewer", "reviewerKind", "reviewedAt"],
+    "properties": {
+      "queryId": { "type": "string" },
+      "threshold": { "type": "number", "minimum": -1, "maximum": 1 },
+      "claimIndex": { "type": "integer", "minimum": 0 },
+      "claimHash": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+      "supported": { "type": "boolean" },
+      "reviewer": { "type": "string", "minLength": 1 },
+      "reviewerKind": { "const": "human" },
+      "reviewedAt": { "type": "string", "format": "date-time" }
+    }
+  }
+}

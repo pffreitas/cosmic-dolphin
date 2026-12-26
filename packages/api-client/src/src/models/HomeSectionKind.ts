@@ -16,13 +16,14 @@
 /**
  * Which shelf a Home section is - docs/functional-spec/05-feed.md § Sections.
  * 
- * A stable identity for React keys and analytics. Clients never branch on
- * it: every section renders the same way, so a new kind ships as one server
- * registry entry and no client change.
+ * The kind decides where the client places the shelf. `recent_saves` opens
+ * the Stream. `topic` sections go between ranked stories. A client skips a
+ * kind it does not know.
  * @export
  */
 export const HomeSectionKind = {
-    RecentSaves: 'recent_saves'
+    RecentSaves: 'recent_saves',
+    Topic: 'topic'
 } as const;
 export type HomeSectionKind = typeof HomeSectionKind[keyof typeof HomeSectionKind];
 

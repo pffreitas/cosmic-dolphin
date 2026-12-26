@@ -13,44 +13,67 @@ Routes below map to `apps/web/app/`.
 
 ## Home · `/my/dashboard`
 
-The algorithmically ranked social feed. See
-[functional-spec/05-feed.md](../functional-spec/05-feed.md) for ranking behaviour.
+One Stream of stories from the reader's saves and the people they follow. Behaviour is settled in
+[the Home feed spec](../specs/2026-12-20-home-feed.md), ranking in
+[functional-spec/05-feed.md](../functional-spec/05-feed.md).
 
-**The morning edition.** Home reads top-down like an edition: what's arriving, what you were halfway
-through, the one thing most worth your time, then the rest. Every block answers *what should I read
-now* before the next one is asked.
+There is no greeting, date, scope copy or scope control. A screen reader hears the heading "Home".
+An old `?scope=` link opens the same Stream.
 
-**Layout** — app shell; then a single 1100px column, holding, in order:
+**Layout.** App shell, then one 1100px column, in order:
 
-1. **Edition header** — a 13px/500 `--cd-fg-tertiary` kicker with the reader's date ("Friday, 2
-   October"), a 34px serif greeting (28px at ≤640px) by time of day ("Good morning, Paulo"), and one `body-sm` line saying how the
-   scope is ordered plus "updated *n* min ago". The scope segmented control (For you / Following /
-   Unread) sits on the right, bottom-aligned. Date, greeting and the updated time are the reader's
-   clock, so they render after mount.
-2. **Saving now** — one `--cd-bg-subtle` bordered strip, a hairline between rows: each in-flight
-   save (optimistic captures and the feed's `pending` items, de-duplicated) as favicon · `title-3`
-   title (clamp 1) · time, with staged AI progress laid out inline on the right. Absent when nothing
-   is in flight. On Home this replaces the global pending rows above the page.
-3. **Pick up where you left off** — up to 3 in-progress saves as bordered cards in an auto-fit grid
-   (`minmax(240px,1fr)`): `title-3` title (clamp 2) and a progress meter with the time left. A
-   horizontally scrolling, snapping strip below 640px. Absent when nothing is part-read.
-4. **The feed and its rail** — below a hairline, a grid of `minmax(0,720px) 260px`, 40px gap. The
-   first ranked bookmark renders as the feed item's `lead` variant; digests stay callouts; every
-   other bookmark is a `row`. Infinite scroll with a skeleton row as the sentinel; no pagination
-   controls. At ≤900px the rail drops entirely; nothing in it is unique.
+1. **Saving now**: one `--cd-bg-subtle` bordered strip with a hairline between rows. Each save in
+   flight (optimistic captures and the feed's `pending` items, de-duplicated) shows favicon ·
+   `title-3` title (clamp 1) · time, with staged progress inline on the right. A finished save reads
+   Saved and joins the Stream at the next rebuild. Absent when nothing is in flight.
+2. **The Stream and its rail**: a grid of `minmax(0,720px) 260px` with a 40px gap from 900px up.
+   Below 900px the rail is not shown, and nothing in it is unique.
 
-**Rail** — Your topics this week (rows of topic · "*n* saves", linking into search) · People you
-follow (up to 5, with weekly save counts).
+**The Stream** is one column, separated by hairlines:
 
-**States**
+- **Jump back in** (amended 2026-12-22): up to 3 part-read saves lead the first shelf, then the 5
+  newest saves minus those. The heading reads "Jump back in" with "*n* in progress · *m* newest" while
+  a part-read card shows, else "Your last saves" with no subline. Each bordered tile is picture first:
+  a 16:9 hero, or a panel in the source's identity colour with its initial in serif and its name.
+  Below that come source and age and a `title-3` headline (17px, clamp 2). No opener. A part-read
+  tile has a 4px meter under the picture and "*k* min left · *p*% read". Other tiles show a New pill
+  (unread, saved under 24 hours ago), a Read pill, or "*n* min read". Failed and private saves have
+  no picture and no status.
+- **Stories**: source initial, linked source name and age, then a `lead` headline, a 17px opener,
+  attribution, and an optional 16:9 hero. **Brief** or **Description** opens the whole original text
+  under both, and reads **Less** while open. Like, comments, Save, Share and the overflow menu sit on
+  the right of the same line.
+- **Topic shelves** after the first and third stories: the topic, "Based on *n* saves", and up to 6
+  bordered tiles with a `title-2` headline and an opener.
+- **Digests** stay callouts.
+- Infinite scroll with a skeleton story as the sentinel. The end reads "That's everything for now."
+
+Widths follow the Stream column in rem, not the window. A story's hero sits beside its copy from 36rem
+and stacks below it on phones and at large text sizes. A hero that fails to load leaves a text story
+with no gap. Shelves scroll sideways, take arrow keys, and have previous and next buttons that are
+disabled at each end. Phones swipe and show no buttons.
+
+**The edition holds still.** Pages, shelves, expanded stories, shelf offsets and the reading position
+live in `homeSlice` for one account. A return finds the same rows at the same place, with the opened
+card focused. Only a reload, an account change, a retry after a failed first load, or losing the last
+story rebuilds it. Saves removed in Library or the reader leave the held rows, and the next story takes
+the removed one's place and focus.
+
+**Rail**: Your topics this week (topic · "*n* saves", linking into search) · People you follow (up to
+5, with weekly save counts).
+
+**States.** `/dev/home?state=` opens each one.
 
 | State | Treatment |
 | --- | --- |
-| Loading | The edition header with the scope control live, a skeleton `lead`, and three skeleton rows. The rail renders its labels immediately with skeleton rows beneath. |
-| Empty (new user) | Two columns from 1024px. Left: a 44px `display` hero, "Save your first link.", a URL input with the primary CTA, and three suggested sources. Right: a bordered `--cd-bg-subtle` list of what the first save sets in motion — lands in the library, gets a brief, gets filed. The rail is hidden. |
-| Empty (scope filter) | Inline empty state inside the feed column; the segmented control stays. |
-| Error | Inline panel with the reason and a **Retry** button. Never replace the whole page. |
-| Offline | A persistent `--cd-warning` strip under the header; cached items stay readable. |
+| Loading | Four skeleton stories and no shelves. The rail shows its labels with skeleton rows. A held edition stays on screen instead. |
+| First save | Two columns from 1024px. Left: a 44px `display` hero, "Save your first link.", a URL input with the primary action, and three suggested sources. Right: a bordered `--cd-bg-subtle` list of what the first save sets in motion. No shelves and no rail. |
+| Caught up | "You're caught up for now." with the compact save form, under Your last saves. While a save is being prepared it reads "Your link is being prepared." |
+| Error | Rows stay, with an inline panel, the reason and **Retry**. A failed later page retries only that page. |
+| Shelves unavailable | The Stream without shelves. |
+| No generated copy | The stored title and the first sentence of the brief or page description. |
+| Failed or private source | The stored title, source and age, with today's note on the story. |
+| Offline | A persistent strip with a `--cd-warning` icon. Loaded stories stay readable, likes and saves are disabled. |
 
 ---
 

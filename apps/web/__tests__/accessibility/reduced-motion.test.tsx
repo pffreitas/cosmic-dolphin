@@ -113,8 +113,6 @@ describe("the spinner becomes a static ring at 60%", () => {
     // has *an* answer; this is what pins the answer to 60%.
     for (const file of [
       "../../components/ui/button.tsx",
-      "../../components/search/search-view.tsx",
-      "../../components/global-command-dialog.tsx",
       "../../components/social/handle-claim-prompt.tsx",
     ]) {
       const source = read(file);

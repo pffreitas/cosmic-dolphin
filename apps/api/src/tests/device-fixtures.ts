@@ -5,7 +5,7 @@ const LOOPBACK = new Set(["localhost", "127.0.0.1", "::1", "[::1]"]);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export async function assertDeviceFixtureTarget(databaseUrl: string, nodeEnv: string | undefined, accountIds: string, hasMarker: () => Promise<boolean>): Promise<string[]> {
   const target = new URL(databaseUrl);
-  if (nodeEnv !== "test" || !["postgres:", "postgresql:"].includes(target.protocol) || !LOOPBACK.has(target.hostname) || target.port !== "5433" || target.pathname !== "/postgres" || target.username !== "postgres") throw new Error("Device fixtures require NODE_ENV=test and the loopback disposable Postgres on 5433");
+  if (nodeEnv !== "test" || !["postgres:", "postgresql:"].includes(target.protocol) || !LOOPBACK.has(target.hostname) || target.port !== (process.env.TEST_DB_ALLOWED_PORT || "5433") || target.pathname !== "/postgres" || target.username !== "postgres") throw new Error("Device fixtures require NODE_ENV=test and the loopback disposable Postgres on its assigned port (default 5433)");
   const ids = [...new Set(accountIds.split(",").map(value => value.trim()))];
   if (!ids.length || ids.some(id => !UUID.test(id))) throw new Error("DEVICE_TEST_USER_IDS must contain authenticated test-account UUIDs");
   if (!(await hasMarker())) throw new Error("Refusing to seed a database without the __test_database_marker");

@@ -54,7 +54,7 @@ function ranker() {
   return new FeedRankingServiceImpl(new FeedRepositoryImpl(db), new SocialServiceImpl(new SocialRepositoryImpl(db)), "test");
 }
 it("recovers old and repeatedly served own reading, reserving limit one ahead of pending", async () => {
-  const db = getTestDatabase(); const user = await reader(); const now = new Date();
+  const db = getTestDatabase(); const user = await reader(); const now = (await sql<{ now: Date }>`SELECT now() AS now`.execute(db)).rows[0].now;
   const old = new Date(now.getTime() - 200 * 86400000);
   const [saved] = await db.insertInto("bookmarks").values({ user_id: user, source_url: "https://old.example/recover", title: "Old reading", processing_status: "completed", created_at: old, updated_at: old }).returningAll().execute();
   await db.insertInto("feed_impressions").values({ user_id: user, item_type: "bookmark", item_id: saved.id, served_count: 12 }).execute();
@@ -71,7 +71,7 @@ it("recovers old and repeatedly served own reading, reserving limit one ahead of
   expect(expired.items).toEqual([]); expect(expired.nextCursor).toBeNull();
 });
 it("applies complete dismissal before caps and keeps own partitions disjoint", async () => {
-  const db = getTestDatabase(); const user = await reader(); const now = new Date();
+  const db = getTestDatabase(); const user = await reader(); const now = (await sql<{ now: Date }>`SELECT now() AS now`.execute(db)).rows[0].now;
   const rows = await db.insertInto("bookmarks").values(Array.from({ length: 602 }, (_, index) => ({ user_id: user, source_url: `https://dismissed.example/${index}`, processing_status: "completed" as const, created_at: new Date(now.getTime() - index * 1000), updated_at: new Date(now.getTime() - index * 1000) }))).returningAll().execute();
   await db.insertInto("feed_feedback").values(rows.slice(0, 601).map(row => ({ user_id: user, kind: "not_interested" as const, bookmark_id: row.id }))).execute();
   const repo = new FeedRepositoryImpl(db);
@@ -80,7 +80,7 @@ it("applies complete dismissal before caps and keeps own partitions disjoint", a
   expect((await ranker().getFeed(user, { now, limit: 1 })).items[0].bookmark?.id).toBe(rows[601].id);
 });
 it("selects one public identity, suppresses library identities in every state, and rechecks privacy", async () => {
-  const db = getTestDatabase(); const user = await reader(); const author = await reader(); const otherAuthor = await reader(); const now = new Date();
+  const db = getTestDatabase(); const user = await reader(); const author = await reader(); const otherAuthor = await reader(); const now = (await sql<{ now: Date }>`SELECT now() AS now`.execute(db)).rows[0].now;
   const pub = (url: string) => ({ user_id: author, source_url: url, is_public: true, share_slug: crypto.randomUUID().slice(0, 12), title: "Public reading", cosmic_brief_summary: "Ready brief", processing_status: "completed" as const });
   const rows = await db.insertInto("bookmarks").values([pub("https://public.example/read"), pub("https://public.example/available"), { ...pub("https://public.example/available"), user_id: otherAuthor }]).returningAll().execute();
   await db.insertInto("bookmarks").values({ user_id: user, source_url: rows[0].source_url, read_at: now, is_archived: true }).execute();
@@ -93,7 +93,7 @@ it("selects one public identity, suppresses library identities in every state, a
   expect((await feed.getFeed(user, { now: new Date(now.getTime() + 1000), limit: 1 })).items).toEqual([]);
 });
 it("warm limit changes create a new reserved head while issued continuation positions stay finite", async () => {
-  const db = getTestDatabase(); const user = await reader(); const now = new Date();
+  const db = getTestDatabase(); const user = await reader(); const now = (await sql<{ now: Date }>`SELECT now() AS now`.execute(db)).rows[0].now;
   await db.insertInto("bookmarks").values([
     { user_id: user, source_url: "https://limit.example/pending", processing_status: "processing" },
     { user_id: user, source_url: "https://limit.example/ready", processing_status: "completed" },
@@ -107,7 +107,7 @@ it("warm limit changes create a new reserved head while issued continuation posi
 });
 
 it("filters unsafe followed prefixes before the cap and rechecks bilateral blocking", async () => {
-  const db = getTestDatabase(); const user = await reader(); const author = await reader(); const now = new Date();
+  const db = getTestDatabase(); const user = await reader(); const author = await reader(); const now = (await sql<{ now: Date }>`SELECT now() AS now`.execute(db)).rows[0].now;
   await db.insertInto("follows").values({ follower_id: user, following_id: author }).execute();
   const unsafe = Array.from({ length: 601 }, (_, index) => ({ user_id: author, source_url: `https://unsafe-followed.example/${index}`, is_public: true, processing_status: "completed" as const, created_at: new Date(now.getTime() - index), share_slug: null }));
   const safe = await db.insertInto("bookmarks").values({ user_id: author, source_url: "https://safe-followed.example/article", is_public: true, share_slug: "safe-follow", processing_status: "completed", created_at: new Date(now.getTime() - 1000) }).returningAll().executeTakeFirstOrThrow();
@@ -120,7 +120,7 @@ it("filters unsafe followed prefixes before the cap and rechecks bilateral block
   expect((await feed.getFeed(user, { now, limit: 1 })).items).toEqual([]);
 });
 it("suppresses every viewer-library state and non-own dismissed identities without hiding deliberate own copies", async () => {
-  const db = getTestDatabase(); const user = await reader(); const author = await reader(); const other = await reader(); const now = new Date();
+  const db = getTestDatabase(); const user = await reader(); const author = await reader(); const other = await reader(); const now = (await sql<{ now: Date }>`SELECT now() AS now`.execute(db)).rows[0].now;
   const shared = (url: string, userId = author) => ({ user_id: userId, source_url: url, is_public: true, share_slug: crypto.randomUUID().slice(0, 12), title: "Ready", cosmic_brief_summary: "Ready brief", processing_status: "completed" as const });
   const rows = await db.insertInto("bookmarks").values([shared("https://identity.example/read"), shared("https://identity.example/archive"), shared("https://identity.example/later"), shared("https://identity.example/dismiss"), shared("https://identity.example/dismiss", other)]).returningAll().execute();
   await db.insertInto("bookmarks").values([
@@ -139,7 +139,7 @@ it("suppresses every viewer-library state and non-own dismissed identities witho
   expect(partitions.primary.map(row => row.id)).toEqual([own.id]);
 });
 it("keeps current personal picks before resurfaced own and public inactive", async () => {
-  const db = getTestDatabase(); const user = await reader(); const now = new Date(); const old = new Date(now.getTime() - 200 * 86400000);
+  const db = getTestDatabase(); const user = await reader(); const now = (await sql<{ now: Date }>`SELECT now() AS now`.execute(db)).rows[0].now; const old = new Date(now.getTime() - 200 * 86400000);
   const rows = await db.insertInto("bookmarks").values([
     { user_id: user, source_url: "https://tier.example/current", processing_status: "completed" },
     { user_id: user, source_url: "https://tier.example/old", processing_status: "completed", created_at: old, updated_at: old },
@@ -150,7 +150,7 @@ it("keeps current personal picks before resurfaced own and public inactive", asy
   expect(page.metrics.tierCounts).toEqual({ primary: 1, resurfaced: 1, public: 0 });
 });
 it("pending does not prevent public fallback and warm public heads yield to new personal supply", async () => {
-  const db = getTestDatabase(); const user = await reader(); const author = await reader(); const now = new Date();
+  const db = getTestDatabase(); const user = await reader(); const author = await reader(); const now = (await sql<{ now: Date }>`SELECT now() AS now`.execute(db)).rows[0].now;
   await db.insertInto("bookmarks").values({ user_id: user, source_url: "https://pending-public.example/pending", processing_status: "processing" }).execute();
   const shared = await db.insertInto("bookmarks").values({ user_id: author, source_url: "https://pending-public.example/ready", processing_status: "completed", is_public: true, share_slug: "public-ready", title: "Public", cosmic_brief_summary: "Ready brief" }).returningAll().executeTakeFirstOrThrow();
   const feed = ranker(); const first = await feed.getFeed(user, { now: new Date(now.getTime() + 1000), limit: 1 });
@@ -160,4 +160,80 @@ it("pending does not prevent public fallback and warm public heads yield to new 
   expect(refreshed.items[0].bookmark?.id).toBe(own.id); expect(refreshed.metrics.publicFetched).toBe(false);
   const tail = await feed.getFeed(user, { now: new Date(now.getTime() + 2000), limit: 15, cursor: first.nextCursor! });
   expect(tail.items.some(item => item.bookmark?.id === own.id)).toBe(false);
+});
+
+describe("leads and hero images on ranked pages", () => {
+  const HERO = "https://cdn.example.com/hero.jpg";
+  const paired = (user: string, name: string, overrides = {}) => ({
+    user_id: user, source_url: `https://lead.example/${name}`, title: `Stored ${name}`, processing_status: "completed" as const,
+    home_headline: `Headline ${name}`, home_opener: `Opener ${name}.`, metadata: { titleOrigin: "pipeline" as const, openGraph: { image: HERO } }, ...overrides,
+  });
+  const withPage = async (ids: string[]) => {
+    await getTestDatabase().insertInto("scraped_url_contents").values(ids.map((id) => ({ bookmark_id: id, title: "Page", content: "Body", metadata: {}, images: JSON.stringify([{ url: HERO, alt: "" }]) as any }))).execute();
+  };
+  const clock = async () => (await sql<{ now: Date }>`SELECT now() AS now`.execute(getTestDatabase())).rows[0].now;
+
+  it("looks up page images once, for the page's eligible saves only", async () => {
+    const db = getTestDatabase(); const user = await reader(); const now = await clock();
+    const rows = await db.insertInto("bookmarks").values([
+      paired(user, "ready"),
+      paired(user, "failed", { processing_status: "failed" as const }),
+      paired(user, "private", { is_private_link: true }),
+      paired(user, "poster", { metadata: { openGraph: { site_name: "YouTube", image: "https://i.ytimg.com/vi/a/0.jpg" } } }),
+      paired(user, "plain", { metadata: {}, home_headline: null, home_opener: null }),
+    ]).returning(["id", "source_url"]).execute();
+    await withPage(rows.map((row) => row.id));
+    const repository = new FeedRepositoryImpl(db);
+    const lookup = jest.spyOn(repository, "findPageImages");
+    const feed = new FeedRankingServiceImpl(repository, new SocialServiceImpl(new SocialRepositoryImpl(db)), "test");
+
+    const { items } = await feed.getFeed(user, { now, limit: 20 });
+
+    expect(lookup.mock.calls).toEqual([[[rows[0].id]]]);
+    const sent = Object.fromEntries(items.map((item) => [new URL(item.bookmark!.sourceUrl).pathname.slice(1), [item.lead?.headline, item.image]]));
+    expect(sent).toEqual({
+      ready: ["Headline ready", HERO], failed: [undefined, undefined], private: [undefined, undefined],
+      poster: ["Headline poster", "https://i.ytimg.com/vi/a/0.jpg"], plain: [undefined, undefined],
+    });
+  });
+
+  it.each(["for_you", "following"] as const)("never serves a cached lead after the save is renamed, fails or turns private (%s)", async (scope) => {
+    const db = getTestDatabase(); const user = await reader(); const author = await reader(); const now = await clock();
+    await db.insertInto("follows").values({ follower_id: user, following_id: author }).execute();
+    const saves = await db.insertInto("bookmarks").values([
+      paired(author, "followed", { is_public: true, share_slug: crypto.randomUUID().slice(0, 12) }),
+      ...(scope === "for_you" ? [paired(user, "own")] : []),
+    ]).returning("id").execute();
+    await withPage(saves.map((row) => row.id));
+    const feed = ranker();
+    const cards = async () => {
+      const page = await feed.getFeed(user, { scope, now, limit: 20 });
+      expect(page.metrics.cacheHit).toBe(warm);
+      warm = true;
+      return page.items.map((item) => [item.bookmark?.title, item.lead?.headline, item.image]);
+    };
+    let warm = false;
+    const change = (values: object) => db.updateTable("bookmarks").set(values).where("id", "in", saves.map((row) => row.id)).execute();
+
+    expect((await cards()).sort()).toEqual([["Stored followed", "Headline followed", HERO], ...(scope === "for_you" ? [["Stored own", "Headline own", HERO]] : [])]);
+    await change({ title: "The owner's words", metadata: { titleOrigin: "owner", openGraph: { image: HERO } } });
+    expect(await cards()).toEqual(saves.map(() => ["The owner's words", "The owner's words", HERO]));
+    await change({ processing_status: "failed" });
+    expect(await cards()).toEqual(saves.map(() => ["The owner's words", undefined, undefined]));
+    await change({ processing_status: "completed", is_private_link: true });
+    for (const [, headline, image] of await cards()) expect([headline, image]).toEqual([undefined, undefined]);
+  });
+
+  it("keeps the page, without heroes, when the image lookup fails", async () => {
+    const db = getTestDatabase(); const user = await reader(); const now = await clock();
+    await db.insertInto("bookmarks").values(paired(user, "ready")).execute();
+    const repository = new FeedRepositoryImpl(db);
+    jest.spyOn(repository, "findPageImages").mockRejectedValue(new Error("statement timeout"));
+    const log = jest.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      const { items } = await new FeedRankingServiceImpl(repository, new SocialServiceImpl(new SocialRepositoryImpl(db)), "test").getFeed(user, { now });
+      expect(items.map((item) => [item.lead?.headline, item.image])).toEqual([["Headline ready", undefined]]);
+      expect(log).toHaveBeenCalledWith("Home hero lookup failed", { error: "statement timeout" });
+    } finally { log.mockRestore(); }
+  });
 });

@@ -32,12 +32,8 @@ const WEB_ROOT = fileURLToPath(new URL("..", import.meta.url));
 const ROOTS = ["app", "components"];
 const EXTENSIONS = [".ts", ".tsx", ".css"];
 
-/** Never checked: not product surfaces. */
+/** Never checked. */
 const IGNORED = [
-  "app/(private)/design-system",
-  "app/(private)/my/dashboard/prototype",
-  "components/design-system-prototype",
-  "components/home-brief-prototype",
   // Signal's own token file is the one place raw values are allowed to live.
   "app/tokens.css",
 ];

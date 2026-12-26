@@ -1,12 +1,13 @@
 import { expect, it } from "bun:test";
 import { createDatabase } from "@cosmic-dolphin/shared";
 import { assertDeviceFixtureTarget, seedDeviceFixtures } from "./device-fixtures";
-const local = "postgres://postgres:postgres@127.0.0.1:5433/postgres";
+const port = process.env.TEST_DB_ALLOWED_PORT || "5433";
+const local = `postgres://postgres:postgres@127.0.0.1:${port}/postgres`;
 const ids = "11111111-1111-4111-8111-111111111111,22222222-2222-4222-8222-222222222222";
 it("device seeding refuses non-test, non-loopback, nonmarker targets and malformed account UUIDs before a write", async () => {
   let checks = 0;
   const marker = async () => { checks++; return true; };
-  for (const [url, env, users] of [["postgres://postgres:postgres@host.example:5433/postgres", "test", ids], [local, "production", ids], [local, "test", "not-a-uuid"], [local, "test", ""], [local.replace("5433", "5432"), "test", ids]]) {
+  for (const [url, env, users] of [[`postgres://postgres:postgres@host.example:${port}/postgres`, "test", ids], [local, "production", ids], [local, "test", "not-a-uuid"], [local, "test", ""], [local.replace(port, "5432"), "test", ids]]) {
     await expect(assertDeviceFixtureTarget(url, env, users, marker)).rejects.toThrow();
   }
   expect(checks).toBe(0);

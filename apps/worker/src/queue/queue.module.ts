@@ -5,6 +5,8 @@ import { QueueProcessor } from "./queue.processor";
 import { DefaultMessageHandler } from "./handlers/default-message.handler";
 import { BookmarkProcessorHandler } from "./handlers/bookmark-processor.handler";
 import { DigestGeneratorHandler } from "./handlers/digest-generator.handler";
+import { SearchIndexRepairHandler } from "./handlers/search-index-repair.handler";
+import { SearchEmbeddingHandler } from "./handlers/search-embedding.handler";
 import { DigestSchedulerService } from "../digest/digest-scheduler.service";
 import { MessageHandler } from "./interfaces/message-handler.interface";
 import {
@@ -19,6 +21,8 @@ import {
   createDatabase,
   Database,
   ContentChunkRepositoryImpl,
+  EmbeddingServiceImpl,
+  SearchEmbeddingService,
   BookmarkProcessingRepositoryImpl,
   DigestRepository,
   DigestRepositoryImpl,
@@ -33,6 +37,7 @@ import {
   WEB_SCRAPING_SERVICE,
   DIGEST_REPOSITORY,
   DIGEST_SERVICE,
+  SEARCH_EMBEDDING_SERVICE,
 } from "./tokens";
 import { Kysely } from "kysely";
 
@@ -112,27 +117,45 @@ import { Kysely } from "kysely";
         new DigestServiceImpl(digestRepository, ai),
       inject: [DIGEST_REPOSITORY, AI],
     },
+    {
+      provide: SEARCH_EMBEDDING_SERVICE,
+      useFactory: (db: Kysely<Database>) =>
+        new SearchEmbeddingService(
+          db,
+          new ContentChunkRepositoryImpl(db),
+          new EmbeddingServiceImpl(),
+        ),
+      inject: [DATABASE_INSTANCE],
+    },
     DigestSchedulerService,
     QueueService,
     QueueProcessor,
     DefaultMessageHandler,
     BookmarkProcessorHandler,
     DigestGeneratorHandler,
+    SearchIndexRepairHandler,
+    SearchEmbeddingHandler,
     {
       provide: "MESSAGE_HANDLERS",
       useFactory: (
         defaultHandler: DefaultMessageHandler,
         bookmarkHandler: BookmarkProcessorHandler,
         digestHandler: DigestGeneratorHandler,
+        searchIndexHandler: SearchIndexRepairHandler,
+        searchEmbeddingHandler: SearchEmbeddingHandler,
       ): MessageHandler[] => [
         bookmarkHandler,
         digestHandler,
+        searchIndexHandler,
+        searchEmbeddingHandler,
         defaultHandler, // Keep default handler last as fallback
       ],
       inject: [
         DefaultMessageHandler,
         BookmarkProcessorHandler,
         DigestGeneratorHandler,
+        SearchIndexRepairHandler,
+        SearchEmbeddingHandler,
       ],
     },
   ],

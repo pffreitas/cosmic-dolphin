@@ -1,11 +1,9 @@
 import { sql } from "kysely";
 import { getTestDatabase, closeTestDatabase } from "../../test-utils/database";
 import { FeedRepositoryImpl } from "../../repositories/feed.repository";
-import {
-  HomeSectionDefinition,
-  HomeSectionsServiceImpl,
-} from "../../services/home-sections.service";
-import { FeedItem, HomeSectionKind } from "../../types";
+import { NewBookmark } from "../../database/schema";
+import { HomeSectionsServiceImpl } from "../../services/home-sections.service";
+import { HomeSection } from "../../types";
 
 const users: string[] = [];
 afterAll(async () => {
@@ -50,7 +48,7 @@ describe("Your last saves", () => {
       { user_id: other, source_url: "https://other.example/a", processing_status: "completed", is_public: true, created_at: at(3), updated_at: at(3) },
     ]).execute();
 
-    const { sections, failures } = await new HomeSectionsServiceImpl(new FeedRepositoryImpl(db)).getSections(viewer, now);
+    const { sections, failures } = await new HomeSectionsServiceImpl(new FeedRepositoryImpl(db)).getSections(viewer);
 
     expect(failures).toEqual([]);
     expect(sections.map(({ kind, title }) => ({ kind, title }))).toEqual([{ kind: "recent_saves", title: "Your last saves" }]);
@@ -94,26 +92,98 @@ describe("Your last saves", () => {
   });
 });
 
-describe("the section registry", () => {
-  const item = (id: string): FeedItem => ({ type: "own_save", bookmark: { id } as FeedItem["bookmark"] });
-  const kind = (name: string) => name as HomeSectionKind;
-  const repository = { findRecentSaves: async () => [] };
+describe("topic sections", () => {
+  const HERO = "https://cdn.example.com/hero.jpg";
 
-  it("keeps registry order, drops empty sections, and drops a failing one without failing the rest", async () => {
-    const failure = new Error("shelf query failed");
-    const definitions: HomeSectionDefinition[] = [
-      { kind: kind("slow"), title: "Slow", load: () => new Promise((resolve) => setTimeout(() => resolve([item("s1"), item("s2")]), 20)) },
-      { kind: kind("broken"), title: "Broken", load: async () => { throw failure; } },
-      { kind: kind("empty"), title: "Empty", load: async () => [] },
-      { kind: kind("fast"), title: "Fast", load: async () => [item("f1")] },
-    ];
+  /** Saves for one viewer, newest first, one minute apart. */
+  async function library(viewer: string, rows: Partial<NewBookmark>[]) {
+    const now = Date.now();
+    return getTestDatabase().insertInto("bookmarks").values(rows.map((row, index) => ({
+      user_id: viewer, source_url: `https://topic.example/${viewer}/${index}`, title: `Save ${index}`,
+      processing_status: "completed" as const, created_at: new Date(now - index * MINUTE), ...row,
+    }))).returning("id").execute().then((saved) => saved.map((row) => row.id));
+  }
+  const sections = (viewer: string) => new HomeSectionsServiceImpl(new FeedRepositoryImpl(getTestDatabase())).getSections(viewer, { topics: true });
+  const idsOf = (section: HomeSection) => section.items.map((item) => item.bookmark!.id);
+  const memory = (count: number, extra: Partial<NewBookmark> = {}) => Array.from({ length: count }, () => ({ cosmic_tags: ["ai-memory"], ...extra }));
 
-    const result = await new HomeSectionsServiceImpl(repository, definitions).getSections("viewer");
+  it("opens with 5 recent saves and bases AI Memory on all 8 matches (FR-5)", async () => {
+    const viewer = await reader();
+    const ids = await library(viewer, [...memory(2), {}, {}, {}, ...memory(6, { read_at: new Date() })]);
 
-    expect(result.sections).toEqual([
-      { kind: "slow", title: "Slow", items: [item("s1"), item("s2")] },
-      { kind: "fast", title: "Fast", items: [item("f1")] },
+    const { sections: [recent, topic, ...rest], failures } = await sections(viewer);
+
+    expect(failures).toEqual([]);
+    expect(rest).toEqual([]);
+    expect(idsOf(recent)).toEqual(ids.slice(0, 5));
+    expect(recent).not.toHaveProperty("topic");
+    expect(recent).not.toHaveProperty("matchingCount");
+    expect(topic).toMatchObject({ kind: "topic", title: "AI Memory", topic: "ai-memory", matchingCount: 8 });
+    expect(idsOf(topic)).toEqual(ids.slice(5));
+  });
+
+  it("puts a multi-tag save on one shelf only", async () => {
+    const viewer = await reader();
+    const ids = await library(viewer, [...Array(5).fill({}), ...Array(3).fill({ cosmic_tags: ["rust", "systems"] }), ...Array(3).fill({ cosmic_tags: ["rust"] }), ...Array(2).fill({ cosmic_tags: ["systems"] })]);
+    const { sections: [, rust, systems] } = await sections(viewer);
+    expect([rust.topic, rust.matchingCount, idsOf(rust)]).toEqual(["rust", 6, ids.slice(5, 11)]);
+    expect([systems.topic, systems.matchingCount, idsOf(systems)]).toEqual(["systems", 5, ids.slice(11)]);
+  });
+
+  it("neither counts nor shows archived, unfinished, failed, private, dismissed, muted or other people's saves", async () => {
+    const viewer = await reader();
+    const stranger = await reader();
+    const db = getTestDatabase();
+    const ids = await library(viewer, [
+      ...Array(5).fill({}), ...memory(4),
+      ...memory(1, { is_archived: true }), ...memory(1, { processing_status: "processing" }), ...memory(1, { processing_status: "idle" }),
+      ...memory(1, { processing_status: "failed" }), ...memory(1, { processing_failure_code: "paywall" }), ...memory(1, { is_private_link: true }),
+      ...memory(1), { cosmic_tags: ["ai-memory", "Crypto"] }, ...Array(6).fill({ cosmic_tags: ["crypto"] }),
     ]);
-    expect(result.failures).toEqual([{ kind: "broken", error: failure }]);
+    await library(stranger, memory(6, { is_public: true }));
+    await db.insertInto("feed_feedback").values([
+      { user_id: viewer, kind: "not_interested", bookmark_id: ids[15] },
+      { user_id: viewer, kind: "mute_topic", topic: "crypto" },
+    ]).execute();
+
+    const result = await sections(viewer);
+
+    expect(result.sections.slice(1).map((section) => [section.topic, section.matchingCount, idsOf(section)])).toEqual([["ai-memory", 4, ids.slice(5, 9)]]);
+  });
+
+  it("sends leads and heroes from one image lookup, and only with topics", async () => {
+    const viewer = await reader();
+    const db = getTestDatabase();
+    const paired = { cosmic_tags: ["ai-memory"], home_headline: "A headline", home_opener: "An opener.", metadata: { openGraph: { image: HERO } } };
+    const ids = await library(viewer, Array(8).fill(paired));
+    await db.insertInto("scraped_url_contents").values(ids.map((id) => ({ bookmark_id: id, title: "Page", content: "Body", metadata: {}, images: JSON.stringify([{ url: HERO, alt: "" }]) as any }))).execute();
+    const repository = new FeedRepositoryImpl(db);
+    const lookup = jest.spyOn(repository, "findPageImages");
+    const service = new HomeSectionsServiceImpl(repository);
+
+    const { sections: shown } = await service.getSections(viewer, { topics: true });
+
+    expect(shown.flatMap((section) => section.items).map((item) => [item.lead, item.image])).toEqual(Array(8).fill([{ headline: "A headline", opener: "An opener." }, HERO]));
+    expect(lookup).toHaveBeenCalledTimes(1);
+    const { sections: [legacy] } = await service.getSections(viewer);
+    expect(legacy.items.map((item) => Object.keys(item))).toEqual(Array(8).fill(["type", "bookmark"]));
+    expect(lookup).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ["findTopicCandidates", "topic", ["recent_saves"]],
+    ["findLiveState", "topic", ["recent_saves"]],
+    ["findRecentSaves", "recent_saves", ["topic"]],
+  ] as const)("keeps the other sections when %s fails", async (method, kind, kept) => {
+    const viewer = await reader();
+    await library(viewer, memory(8));
+    const repository = new FeedRepositoryImpl(getTestDatabase());
+    const failure = new Error("statement timeout");
+    jest.spyOn(repository, method).mockRejectedValue(failure);
+
+    const result = await new HomeSectionsServiceImpl(repository).getSections(viewer, { topics: true });
+
+    expect(result.sections.map((section) => section.kind)).toEqual(kept);
+    expect(result.failures).toEqual([{ kind, error: failure }]);
   });
 });

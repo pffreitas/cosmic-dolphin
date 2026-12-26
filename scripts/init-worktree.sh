@@ -4,9 +4,15 @@
 #
 # Env files are gitignored, so a freshly-created worktree starts without them
 # and without installed dependencies. Run this from inside the worktree to:
-#   1. Copy every .env* file (recursively, preserving relative paths) from the
-#      main worktree into this one.
-#   2. Install dependencies for the whole monorepo (bun install).
+#   1. Copy the .env* files (recursively, preserving relative paths) from the
+#      main worktree into this one. Tracked *.example files and .env.test* are
+#      left out: each worktree gets a generated .env.test instead.
+#   2. Give the worktree its own ports and test database, with the queue worker
+#      off (scripts/configure-worktree.mjs).
+#   3. Install dependencies for the whole monorepo and compile the API spec that
+#      the contract tests read.
+#
+# Running it again copies the env files afresh and keeps the same ports.
 #
 # Usage:
 #   scripts/init-worktree.sh [source-repo]
@@ -50,15 +56,19 @@ else
   done < <(
     find "$SOURCE_ROOT" \
       \( -name node_modules -o -name .git -o -name .worktrees -o -name dist -o -name .next -o -name .turbo \) -prune -o \
-      -type f -name '.env*' -print0
+      -type f -name '.env*' ! -name '*.example' ! -name '.env.test*' -print0
   )
   echo "Copied ${copied} .env* file(s)."
 fi
 
 echo
+node "$TARGET_ROOT/scripts/configure-worktree.mjs" "$TARGET_ROOT"
+
+echo
 echo "Installing dependencies (bun install)..."
 cd "$TARGET_ROOT"
 bun install
+bun run apispec:compile
 
 echo
 echo "Worktree initialized: $TARGET_ROOT"

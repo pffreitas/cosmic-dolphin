@@ -5,7 +5,7 @@ import { FeedItemFromJSON } from "@cosmic-dolphin/api-client";
 
 import cases from "../../../../mobile/dev/home-row-cases.json";
 import { previewBrief } from "../brief-preview";
-import { homeRows, toHomeEntries, type HomeBookmarkEntry, type HomeDigestEntry } from "../home-data";
+import { toHomeEntries, type HomeBookmarkEntry, type HomeDigestEntry } from "../home-data";
 
 
 const ROOT = path.resolve(__dirname, "../../../../..");
@@ -80,25 +80,6 @@ describe("Home rows from the feed payload", () => {
     );
     expect(entry.sources.every((source) => source.title.startsWith("Source title"))).toBe(true);
     expect(entry.like).toEqual(cases.digest.expect.like);
-  });
-
-  it("promotes the first finished bookmark without moving anything else", () => {
-    const entries = toHomeEntries(cases.order.items.map((item) => FeedItemFromJSON(item)), NOW);
-    expect(homeRows(entries).rows.map((entry) => entry.key)).toEqual(cases.order.expect);
-  });
-
-  it("sends saves still in the pipeline to Saving now", () => {
-    const entries = toHomeEntries(
-      [
-        FeedItemFromJSON({ ...cases.rows[0].item, type: "pending", bookmark: { ...cases.rows[0].item.bookmark, id: "p", processingStatus: "processing" } }),
-        FeedItemFromJSON(cases.rows[1].item),
-      ],
-      NOW
-    );
-    const { saving, rows } = homeRows(entries);
-    expect(saving.map((entry) => entry.bookmarkId)).toEqual(["p"]);
-    expect(saving[0].text).toEqual({ kind: "processing" });
-    expect(rows.map((entry) => entry.key)).toEqual(["bookmark:followed-single"]);
   });
 
   it("stamps the read that produced each entry", () => {

@@ -203,6 +203,10 @@ export const feedRailQuerySchema = z.object({
   peopleLimit: z.coerce.number().int().min(1).max(20).optional().default(5),
 });
 
+export const feedSectionsQuerySchema = z.object({
+  include: z.enum(["topics"]).optional(),
+});
+
 export default async function feedRoutes(fastify: FastifyInstance) {
   const supabase = createClient(
     config.SUPABASE_URL,
@@ -384,14 +388,23 @@ export async function registerFeedRoutes(
   });
 
   /**
-   * Home's sections, the shelves above the ranked For you feed. A section
-   * that failed to load is omitted and logged by kind; the rest still arrive.
+   * Home's shelves. A section that failed to load is omitted and logged by
+   * kind; the rest still arrive. Topics are opt-in, because installed clients
+   * stack every section they receive above the feed.
    */
   fastify.get<{
+    Querystring: { include?: string };
     Reply: { sections: HomeSection[] } | { error: string };
   }>("/feed/sections", { preHandler: authenticate }, async (request, reply) => {
     try {
-      const { sections, failures } = await services.homeSections.getSections(request.userId!);
+      const parsed = feedSectionsQuerySchema.safeParse(request.query ?? {});
+      if (!parsed.success) {
+        return reply.status(400).send({ error: firstZodMessage(parsed.error) });
+      }
+
+      const { sections, failures } = await services.homeSections.getSections(request.userId!, {
+        topics: parsed.data.include === "topics",
+      });
       for (const { kind, error } of failures) {
         const errorMessage = error instanceof Error ? error.message : String(error);
         fastify.log.error({ kind, user_id: request.userId, errorMessage }, "Home section dropped");

@@ -43,6 +43,10 @@ export interface FeedRailRequest {
     peopleLimit?: number;
 }
 
+export interface FeedSectionsRequest {
+    include?: FeedSectionsIncludeEnum;
+}
+
 /**
  * 
  */
@@ -135,10 +139,14 @@ export class FeedApi extends runtime.BaseAPI {
     }
 
     /**
-     * Home\'s sections, shown above the ranked For you feed and only there - docs/functional-spec/05-feed.md § Sections.  Ordered by the server, empty sections omitted. Clients render every returned section generically as a shelf. Not load-bearing: a client that cannot reach this route shows the ranked feed alone.
+     * Home\'s sections - docs/functional-spec/05-feed.md § Sections.  `recent_saves` opens Home, and `topic` sections go between ranked stories as `HomeSectionsResponse` describes. Not load-bearing: a client that cannot reach this route shows the ranked feed alone.  Topics are opt-in. Installed clients render every returned section above the feed and do not send `include`, so without it the response is unchanged: `recent_saves` alone, at its existing length.
      */
-    async feedSectionsRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<HomeSectionsResponse>> {
+    async feedSectionsRaw(requestParameters: FeedSectionsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<HomeSectionsResponse>> {
         const queryParameters: any = {};
+
+        if (requestParameters['include'] != null) {
+            queryParameters['include'] = requestParameters['include'];
+        }
 
         const headerParameters: runtime.HTTPHeaders = {};
 
@@ -161,11 +169,19 @@ export class FeedApi extends runtime.BaseAPI {
     }
 
     /**
-     * Home\'s sections, shown above the ranked For you feed and only there - docs/functional-spec/05-feed.md § Sections.  Ordered by the server, empty sections omitted. Clients render every returned section generically as a shelf. Not load-bearing: a client that cannot reach this route shows the ranked feed alone.
+     * Home\'s sections - docs/functional-spec/05-feed.md § Sections.  `recent_saves` opens Home, and `topic` sections go between ranked stories as `HomeSectionsResponse` describes. Not load-bearing: a client that cannot reach this route shows the ranked feed alone.  Topics are opt-in. Installed clients render every returned section above the feed and do not send `include`, so without it the response is unchanged: `recent_saves` alone, at its existing length.
      */
-    async feedSections(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<HomeSectionsResponse> {
-        const response = await this.feedSectionsRaw(initOverrides);
+    async feedSections(requestParameters: FeedSectionsRequest = {}, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<HomeSectionsResponse> {
+        const response = await this.feedSectionsRaw(requestParameters, initOverrides);
         return await response.value();
     }
 
 }
+
+/**
+ * @export
+ */
+export const FeedSectionsIncludeEnum = {
+    Topics: 'topics'
+} as const;
+export type FeedSectionsIncludeEnum = typeof FeedSectionsIncludeEnum[keyof typeof FeedSectionsIncludeEnum];

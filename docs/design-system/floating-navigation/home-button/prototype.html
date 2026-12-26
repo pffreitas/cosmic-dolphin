@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Floating Home Button</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+/* Tokens copied from main:apps/mobile/constants/theme.ts (webColors + webEffects). */
+.screen, .screen[data-theme="light"] {
+  --bg:#FFFFFF; --bg-subtle:#F8F6F3; --bg-panel:#FFFFFF; --bg-inset:#F2EFEC;
+  --fg:#191714; --fg-2:#53514E; --fg-3:#6A6764;
+  --border:#E6E3E0; --border-strong:#D3D0CC;
+  --accent:#25221F; --accent-hover:#3E3B37; --accent-fg:#FDFBFA; --accent-soft:#EEEAE6;
+  --focus:#25221F; --overlay:rgba(24,20,16,.45);
+  --nav-surface:rgba(37,34,31,.95);
+  --shadow-nav:0 4px 14px -2px rgba(28,22,16,.16), 0 1px 4px 0 rgba(28,22,16,.06);
+  --shadow-popover:0 12px 32px -12px rgba(28,22,16,.2), 0 2px 6px -3px rgba(28,22,16,.1);
+  --id5:#0D6866; --id5-bg:#D1F1EF; --id4:#296A3B; --id4-bg:#DAF0DE;
+}
+.screen[data-theme="dark"] {
+  --bg:#12100E; --bg-subtle:#171513; --bg-panel:#1A1816; --bg-inset:#252220;
+  --fg:#F2F0ED; --fg-2:#BDBAB6; --fg-3:#9B9894;
+  --border:#2E2B29; --border-strong:#423F3C;
+  --accent:#EAE7E4; --accent-hover:#D4D0CC; --accent-fg:#181613; --accent-soft:#302D29;
+  --focus:#EAE7E4; --overlay:rgba(0,0,0,.55);
+  --nav-surface:rgba(234,231,228,.95);
+  --shadow-nav:0 4px 14px -2px rgba(0,0,0,.4), 0 1px 4px 0 rgba(0,0,0,.2);
+  --shadow-popover:0 12px 32px -12px rgba(0,0,0,.7), 0 2px 6px -3px rgba(0,0,0,.5);
+  --id5:#82D9D5; --id5-bg:#113A39; --id4:#A0D7AA; --id4-bg:#213926;
+}
+:root {
+  --sky:#080710; --sky-fg:#F5F3FA; --sky-muted:#C4C0D0; --sky-field:rgba(18,16,27,.86); --sky-border:#625B75;
+  --ease:cubic-bezier(.2,.6,.3,1); --dur:220ms;
+  --sans:"Inter",system-ui,-apple-system,sans-serif; --serif:"Source Serif 4",Georgia,serif;
+  /* Page chrome (outside the phone) */
+  --page:#EFECE8; --page-fg:var(--foreground,#191714); --page-2:var(--muted-foreground,#53514E); --page-line:var(--border,#D3D0CC); --page-panel:var(--card,#FFFFFF);
+}
+@media (prefers-color-scheme: dark) { :root:not([data-page="light"]) { --page:#0B0A09; --page-fg:#F2F0ED; --page-2:#BDBAB6; --page-line:#423F3C; --page-panel:#1A1816; } }
+:root[data-page="dark"] { --page:#0B0A09; --page-fg:#F2F0ED; --page-2:#BDBAB6; --page-line:#423F3C; --page-panel:#1A1816; }
+
+* { box-sizing:border-box; }
+html, body { margin:0; }
+body { background:transparent; color:var(--page-fg); font-family:var(--sans); -webkit-font-smoothing:antialiased; }
+button { font:inherit; color:inherit; }
+
+.layout { display:flex; gap:40px; justify-content:center; align-items:flex-start; padding:32px 16px 48px; flex-wrap:wrap; }
+
+/* ---------- Controls ---------- */
+.panel { width:340px; max-width:100%; display:flex; flex-direction:column; gap:22px; }
+.panel h1 { font-family:var(--serif); font-weight:600; font-size:28px; line-height:1.15; letter-spacing:-.02em; margin:0; }
+.panel p.lede { margin:6px 0 0; color:var(--page-2); font-size:13.5px; line-height:1.55; }
+.group { display:flex; flex-direction:column; gap:8px; }
+.group > .label { font-size:11.5px; font-weight:600; color:var(--page-2); letter-spacing:.02em; }
+.seg { display:flex; flex-wrap:wrap; gap:4px; padding:3px; border-radius:999px; background:var(--page-panel); border:1px solid var(--page-line); width:max-content; max-width:100%; }
+.seg button { border:0; background:transparent; padding:7px 13px; border-radius:999px; font-size:13px; font-weight:500; cursor:pointer; color:var(--page-2); }
+.seg button[aria-pressed="true"] { background:var(--page-fg); color:var(--page); }
+.variants { display:flex; flex-direction:column; gap:8px; }
+.variant { text-align:left; border:1px solid var(--page-line); background:var(--page-panel); border-radius:8px; padding:12px 14px; cursor:pointer; display:grid; grid-template-columns:auto 1fr; gap:2px 10px; }
+.variant[aria-pressed="true"] { outline:2px solid var(--page-fg); outline-offset:-1px; }
+.variant .key { grid-row:span 2; font-family:var(--serif); font-weight:600; font-size:20px; line-height:1; padding-top:2px; }
+.variant b { font-size:13.5px; font-weight:600; }
+.variant span { font-size:12.5px; color:var(--page-2); line-height:1.45; }
+.variant .rec { font-size:11px; font-weight:600; margin-left:6px; padding:1px 6px; border-radius:999px; border:1px solid var(--page-line); color:var(--page-2); vertical-align:1px; }
+.notes { font-size:12.5px; color:var(--page-2); line-height:1.55; border-top:1px solid var(--page-line); padding-top:14px; }
+.notes ul { margin:6px 0 0; padding-left:18px; }
+.notes li { margin:3px 0; }
+
+/* ---------- Phone ---------- */
+.phone { width:390px; height:844px; border-radius:54px; padding:10px; background:#0C0B0A; box-shadow:0 30px 60px -30px rgba(0,0,0,.5), inset 0 0 0 1px #2a2826; flex:none; }
+.screen { position:relative; width:100%; height:100%; border-radius:44px; overflow:hidden; background:var(--bg); color:var(--fg); }
+.scroller { position:absolute; inset:0; overflow-y:auto; scrollbar-width:none; padding-bottom:112px; scroll-behavior:smooth; }
+.scroller::-webkit-scrollbar { display:none; }
+.view { display:none; animation:fade var(--dur) var(--ease); }
+.view.on { display:block; }
+@keyframes fade { from { opacity:0; transform:translateY(4px);} to { opacity:1; transform:none; } }
+
+.status { position:absolute; top:0; left:0; right:0; height:50px; display:flex; justify-content:space-between; align-items:center; padding:6px 30px 0 36px; font-size:15px; font-weight:600; z-index:5; pointer-events:none; color:var(--fg); }
+.status.sky { color:var(--sky-fg); }
+.island { position:absolute; top:11px; left:50%; transform:translateX(-50%); width:120px; height:34px; background:#000; border-radius:20px; z-index:6; }
+.homebar { position:absolute; bottom:8px; left:50%; transform:translateX(-50%); width:134px; height:5px; border-radius:3px; background:var(--fg); opacity:.85; z-index:60; }
+
+.masthead { background:radial-gradient(120% 80% at 70% 0%, #2a2140 0%, #0d0b16 55%, var(--sky) 100%); border-radius:0 0 24px 24px; padding:62px 16px 16px; display:flex; align-items:center; gap:10px; }
+.mark { width:28px; height:28px; border-radius:50%; background:conic-gradient(from 200deg, #6dd6ff, #7a5cff, #ff7ad9, #6dd6ff); -webkit-mask:radial-gradient(circle at 60% 40%, transparent 6px, #000 7px); flex:none; }
+.omni { flex:1; height:38px; border-radius:8px; background:var(--sky-field); border:1px solid var(--sky-border); display:flex; align-items:center; gap:8px; padding:0 12px; color:var(--sky-muted); font-size:14px; }
+
+.page { padding:20px 16px 0; }
+.date { font-size:12.5px; color:var(--fg-3); }
+.greet { font-family:var(--serif); font-weight:600; font-size:28px; letter-spacing:-.02em; margin:4px 0 2px; line-height:1.15; }
+.sub { font-size:13px; color:var(--fg-2); }
+.chips { display:inline-flex; gap:2px; padding:3px; border-radius:999px; background:var(--bg-inset); margin:14px 0 18px; }
+.chips span { font-size:12.5px; padding:6px 12px; border-radius:999px; color:var(--fg-2); }
+.chips span:first-child { background:var(--bg-panel); color:var(--fg); box-shadow:0 1px 2px rgba(0,0,0,.06); }
+.h-sec { font-size:13px; font-weight:600; margin:0 0 10px; }
+.cards { display:flex; gap:10px; margin-right:-16px; overflow:hidden; }
+.mini { min-width:270px; border:1px solid var(--border); border-radius:8px; padding:16px; }
+.mini h3 { font-family:var(--serif); font-weight:600; font-size:16px; margin:0 0 18px; }
+.bar { height:3px; background:var(--bg-inset); border-radius:2px; position:relative; }
+.bar::after { content:""; position:absolute; inset:0 45% 0 0; background:var(--fg); border-radius:2px; }
+hr.rule { border:0; border-top:1px solid var(--border); margin:22px 0 20px; }
+.item { cursor:pointer; padding-bottom:22px; margin-bottom:22px; border-bottom:1px solid var(--border); }
+.prov { display:flex; align-items:center; gap:6px; font-size:12.5px; color:var(--fg-2); }
+.av { width:20px; height:20px; border-radius:50%; font-size:8px; font-weight:600; display:grid; place-items:center; }
+.item h2 { font-family:var(--serif); font-weight:600; font-size:24px; line-height:1.15; letter-spacing:-.02em; margin:12px 0 8px; }
+.item p { margin:0; font-size:14.5px; line-height:1.6; color:var(--fg-2); }
+.tags { display:flex; gap:6px; margin-top:12px; font-size:12px; color:var(--fg-2); align-items:center; }
+.tags span { border:1px solid var(--border-strong); border-radius:999px; padding:2px 9px; }
+
+.ptitle { font-family:var(--serif); font-weight:600; font-size:28px; letter-spacing:-.02em; margin:66px 0 4px; }
+.lib-row { display:flex; justify-content:space-between; align-items:center; padding:14px 0; border-bottom:1px solid var(--border); font-size:15px; }
+.lib-row small { color:var(--fg-3); font-variant-numeric:tabular-nums; }
+.lib-item { padding:16px 0; border-bottom:1px solid var(--border); }
+.lib-item h4 { font-family:var(--serif); font-weight:600; font-size:17px; margin:0 0 4px; }
+.lib-item div { font-size:12.5px; color:var(--fg-3); }
+.reader { padding:66px 20px 0; }
+.reader .kicker { font-size:12.5px; color:var(--fg-3); }
+.reader h1 { font-family:var(--serif); font-weight:600; font-size:30px; line-height:1.12; letter-spacing:-.02em; margin:10px 0 14px; }
+.reader p { font-family:var(--serif); font-size:17px; line-height:1.72; margin:0 0 1.1em; color:var(--fg); }
+.back { position:absolute; top:56px; left:14px; width:36px; height:36px; display:grid; place-items:center; border-radius:50%; background:var(--bg-inset); border:0; cursor:pointer; z-index:4; color:var(--fg); }
+
+/* ---------- Floating control ---------- */
+.dock { position:absolute; left:16px; bottom:50px; z-index:40; display:flex; align-items:center; }
+.dock button { border:0; background:transparent; cursor:pointer; color:var(--accent-fg); display:flex; align-items:center; justify-content:center; height:48px; -webkit-tap-highlight-color:transparent; }
+.dock button:focus-visible { outline:2px solid var(--focus); outline-offset:3px; }
+.dock svg { width:20px; height:20px; flex:none; }
+.dock .hlabel { font-size:13.5px; font-weight:600; letter-spacing:-.005em; white-space:nowrap; }
+
+/* A: joined capsule */
+.dock[data-v="A"] { background:var(--nav-surface); border-radius:999px; box-shadow:var(--shadow-nav); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); overflow:hidden; }
+.dock[data-v="A"] button { width:48px; border-radius:999px; }
+.dock[data-v="A"] button:active, .dock[data-v="A"] button.pressing { background:var(--accent-hover); }
+.dock[data-v="A"] .home-wrap { display:flex; align-items:center; width:48px; overflow:hidden; transition:width var(--dur) var(--ease); }
+.dock[data-v="A"] .divider { width:1px; height:22px; background:var(--accent-fg); opacity:.2; flex:none; transition:opacity var(--dur) var(--ease); }
+.dock[data-v="A"] .home-wrap button { width:47px; flex:none; transition:opacity var(--dur) var(--ease), transform var(--dur) var(--ease); }
+.dock[data-v="A"].collapsed .home-wrap { width:0; }
+.dock[data-v="A"].collapsed .home-wrap button, .dock[data-v="A"].collapsed .divider { opacity:0; }
+.dock[data-v="A"].collapsed .home-wrap button { transform:scale(.6); }
+.dock[data-v="A"] .hlabel { display:none; }
+
+/* B: two orbs */
+.dock[data-v="B"] { gap:0; }
+.dock[data-v="B"] button { width:48px; border-radius:50%; background:var(--nav-surface); box-shadow:var(--shadow-nav); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); }
+.dock[data-v="B"] button:active, .dock[data-v="B"] button.pressing { background:var(--accent-hover); }
+.dock[data-v="B"] .divider, .dock[data-v="B"] .hlabel { display:none; }
+.dock[data-v="B"] .home-wrap { display:flex; width:56px; padding-left:8px; transition:width var(--dur) var(--ease), padding var(--dur) var(--ease); overflow:visible; }
+.dock[data-v="B"] .home-wrap button { flex:none; transition:transform var(--dur) var(--ease), opacity var(--dur) var(--ease); }
+.dock[data-v="B"].collapsed .home-wrap { width:0; padding-left:0; }
+.dock[data-v="B"].collapsed .home-wrap button { transform:translateX(-48px) scale(.7); opacity:0; }
+
+/* C: labelled capsule */
+.dock[data-v="C"] { background:var(--nav-surface); border-radius:999px; box-shadow:var(--shadow-nav); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); overflow:hidden; }
+.dock[data-v="C"] > button { width:48px; border-radius:999px; }
+.dock[data-v="C"] button:active, .dock[data-v="C"] button.pressing { background:var(--accent-hover); }
+.dock[data-v="C"] .home-wrap { display:flex; align-items:center; width:93px; overflow:hidden; transition:width var(--dur) var(--ease); }
+.dock[data-v="C"] .divider { width:1px; height:22px; background:var(--accent-fg); opacity:.2; flex:none; transition:opacity var(--dur) var(--ease); }
+.dock[data-v="C"] .home-wrap button { flex:none; width:92px; gap:7px; padding:0 16px 0 12px; border-radius:999px; justify-content:flex-start; transition:opacity var(--dur) var(--ease); }
+.dock[data-v="C"].collapsed .home-wrap { width:0; }
+.dock[data-v="C"].collapsed .home-wrap button, .dock[data-v="C"].collapsed .divider { opacity:0; }
+
+/* "Keep on Home" active state: dimmed glyph, tap scrolls to top */
+.dock .home-btn.current svg { opacity:.55; }
+.dock .home-btn.current .hlabel { opacity:.55; }
+
+.reduced .dock *, .reduced .dock { transition-duration:0ms !important; }
+@media (prefers-reduced-motion: reduce) { .dock *, .dock { transition-duration:0ms !important; } .view { animation:none; } }
+
+/* Drawer */
+.scrim { position:absolute; inset:0; background:var(--overlay); z-index:50; opacity:0; pointer-events:none; transition:opacity var(--dur) var(--ease); }
+.drawer { position:absolute; top:0; bottom:0; left:0; width:288px; background:var(--bg-subtle); border-right:1px solid var(--border); z-index:51; transform:translateX(-100%); transition:transform var(--dur) var(--ease); padding:64px 12px 24px; display:flex; flex-direction:column; gap:18px; }
+.open .scrim { opacity:1; pointer-events:auto; }
+.open .drawer { transform:none; }
+.drawer .brand { display:flex; align-items:center; gap:8px; font-weight:600; font-size:15px; padding:0 8px; }
+.drawer .grp { display:flex; flex-direction:column; gap:2px; }
+.drawer .gl { font-size:11.5px; font-weight:600; color:var(--fg-3); padding:0 8px 4px; }
+.drawer a { display:flex; justify-content:space-between; height:36px; align-items:center; padding:0 8px; border-radius:6px; font-size:13.5px; color:var(--fg-2); cursor:pointer; text-decoration:none; }
+.drawer a.cur { background:var(--bg-inset); color:var(--fg); font-weight:500; }
+.drawer a small { font-size:11.5px; color:var(--fg-3); font-variant-numeric:tabular-nums; }
+
+.toast { position:absolute; left:50%; bottom:112px; transform:translateX(-50%) translateY(8px); background:var(--bg-panel); color:var(--fg); border:1px solid var(--border); box-shadow:var(--shadow-popover); padding:8px 12px; border-radius:8px; font-size:12.5px; opacity:0; transition:all var(--dur) var(--ease); z-index:45; pointer-events:none; white-space:nowrap; }
+.toast.show { opacity:1; transform:translateX(-50%); }
+
+@media (max-width: 760px) { .layout { gap:24px; } .layout > .phone { order:-1; } .phone { transform:scale(.88); transform-origin:top center; margin-bottom:-100px; } }
+@media (max-width: 420px) { .phone { transform:scale(.82); margin:0 -36px -150px; } }
+</style>
+</head>
+<body>
+<div class="layout">
+  <section class="panel" aria-label="Prototype controls">
+    <div>
+      <h1>Floating Home button</h1>
+      <p class="lede">The bottom-left menu gains a Home control. Same ink surface, 48 px targets, blur and shadow as the shipped hamburger. Tap the hamburger, the Home control, or a feed story to move around.</p>
+    </div>
+
+    <div class="group">
+      <div class="label">Variant</div>
+      <div class="variants" id="variants">
+        <button class="variant" data-v="A" aria-pressed="true"><span class="key">A</span><b>Joined capsule <em class="rec">recommended</em></b><span>One pill, two 48 px segments, hairline divider. The circle grows into a capsule when you leave Home.</span></button>
+        <button class="variant" data-v="B" aria-pressed="false"><span class="key">B</span><b>Two orbs</b><span>A second 48 px circle 8 px to the right, like the detached search orb beside an iOS 26 tab bar.</span></button>
+        <button class="variant" data-v="C" aria-pressed="false"><span class="key">C</span><b>Labelled capsule</b><span>The Home segment carries a "Home" label. Most explicit, widest, covers more content.</span></button>
+      </div>
+    </div>
+
+    <div class="group">
+      <div class="label">Screen</div>
+      <div class="seg" id="screens">
+        <button data-s="home" aria-pressed="true">Home</button>
+        <button data-s="library" aria-pressed="false">Library</button>
+        <button data-s="article" aria-pressed="false">Saved article</button>
+      </div>
+    </div>
+
+    <div class="group">
+      <div class="label">On Home, the Home control</div>
+      <div class="seg" id="onhome">
+        <button data-h="hide" aria-pressed="true">Morphs away</button>
+        <button data-h="keep" aria-pressed="false">Stays, scrolls to top</button>
+      </div>
+    </div>
+
+    <div class="group">
+      <div class="label">Appearance</div>
+      <div class="seg" id="theme">
+        <button data-t="light" aria-pressed="true">Light</button>
+        <button data-t="dark" aria-pressed="false">Dark</button>
+      </div>
+      <label style="font-size:13px;color:var(--page-2);display:flex;gap:8px;align-items:center;margin-top:4px"><input type="checkbox" id="rm"> Reduce motion</label>
+    </div>
+
+    <div class="notes">
+      <b style="color:var(--page-fg)">Taken from Liquid Glass</b>
+      <ul>
+        <li>Controls float above content instead of sitting in a bar.</li>
+        <li>The control changes shape with context. The circle becomes a capsule when Home is useful.</li>
+        <li>Related actions share one surface.</li>
+      </ul>
+      <b style="color:var(--page-fg)">Kept from the design system</b>
+      <ul>
+        <li>Opaque <code>nav-surface</code> ink, not glass. Light mode is ink on paper, dark mode is stone on night.</li>
+        <li><code>shadow-floating-nav</code>, 10 px blur, 20 px lucide icons at stroke 1.8.</li>
+        <li>220 ms motion on the standard curve. No spring or wobble.</li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="phone">
+    <div class="screen" id="screen">
+      <div class="island"></div>
+      <div class="status sky" id="status"><span>9:41</span><span style="font-size:13px">●●● ▮</span></div>
+
+      <div class="scroller" id="scroller">
+        <div class="view on" data-view="home">
+          <div class="masthead"><div class="mark"></div><div class="omni"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Paste a link or search</div></div>
+          <div class="page">
+            <div class="date">Sunday, December 6</div>
+            <div class="greet">Good morning, Paulo</div>
+            <div class="sub">Ranked for what you're likely to finish</div>
+            <div class="chips"><span>For you</span><span>Following</span><span>Unread</span></div>
+            <div class="h-sec">Pick up where you left off</div>
+            <div class="cards"><div class="mini"><h3>What agents forget, and when</h3><div class="bar"></div></div><div class="mini"><h3>A short history of augmented reading</h3><div class="bar"></div></div></div>
+            <hr class="rule">
+            <div class="item" data-open="article">
+              <div class="prov"><span class="av" style="background:var(--id4-bg);color:var(--id4)">MO</span>Maya Okafor · shared · every.to · 2d ago</div>
+              <h2>The Bottleneck Was Never Retrieval</h2>
+              <p>Agents don't fail because they can't find the right document. They fail because they can't remember what they already tried.</p>
+              <div class="tags"><span>agent memory</span><span>retrieval</span>9 min read</div>
+            </div>
+            <div class="item" data-open="article">
+              <div class="prov"><span class="av" style="background:var(--id5-bg);color:var(--id5)">JL</span>Jun Li · saved · stratechery.com · 3d ago</div>
+              <h2>Interfaces That Get Out of the Way</h2>
+              <p>The best navigation is the one you stop noticing. A short argument for fewer, steadier controls.</p>
+              <div class="tags"><span>design</span>6 min read</div>
+            </div>
+            <div class="item" data-open="article">
+              <div class="prov"><span class="av" style="background:var(--id4-bg);color:var(--id4)">AK</span>Ada Kim · saved · lesswrong.com · 4d ago</div>
+              <h2>Reading Slowly on Purpose</h2>
+              <p>On the case for finishing fewer things, and why a reading queue should shrink.</p>
+              <div class="tags"><span>reading</span>11 min read</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="view" data-view="library">
+          <div class="page">
+            <div class="ptitle">Library</div>
+            <div class="sub" style="margin-bottom:12px">Everything you've saved</div>
+            <div class="lib-row">All saves <small>248</small></div>
+            <div class="lib-row">Inbox <small>12</small></div>
+            <div class="lib-row">Read later <small>31</small></div>
+            <div class="lib-row" style="margin-bottom:16px">Archive <small>205</small></div>
+            <div class="lib-item" data-open="article"><h4>The Bottleneck Was Never Retrieval</h4><div>every.to · 9 min</div></div>
+            <div class="lib-item" data-open="article"><h4>Interfaces That Get Out of the Way</h4><div>stratechery.com · 6 min</div></div>
+            <div class="lib-item" data-open="article"><h4>Reading Slowly on Purpose</h4><div>lesswrong.com · 11 min</div></div>
+            <div class="lib-item" data-open="article"><h4>Notes on Durable Capture</h4><div>cosmicdolphin.app · 4 min</div></div>
+            <div class="lib-item" data-open="article"><h4>A short history of augmented reading</h4><div>aeon.co · 14 min</div></div>
+            <div class="lib-item" data-open="article"><h4>Why the inbox should be small</h4><div>every.to · 5 min</div></div>
+          </div>
+        </div>
+
+        <div class="view" data-view="article">
+          <button class="back" aria-label="Back" id="back"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
+          <div class="reader">
+            <div class="kicker" style="margin-top:44px">every.to · 9 min read</div>
+            <h1>The Bottleneck Was Never Retrieval</h1>
+            <p>Agents don't fail because they can't find the right document. They fail because they can't remember what they already tried, and so they try it again, and again, with the same confidence each time.</p>
+            <p>Bigger context windows hide the problem for a while. They let an agent carry more of its own history, but carrying is not the same as remembering. What matters is which attempts it can recall, and when.</p>
+            <p>Episodic memory changes the shape of the loop. Instead of retrieving more, the agent retrieves less, but it retrieves the right failure at the right moment.</p>
+            <p>That is a harder engineering problem than search. It is also the one worth solving.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="dock" id="dock" data-v="A" role="group" aria-label="Navigation">
+        <button id="menuBtn" aria-label="Open navigation" aria-expanded="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M4 6h16M4 18h16"/></svg>
+        </button>
+        <span class="divider" aria-hidden="true"></span>
+        <span class="home-wrap">
+          <button id="homeBtn" class="home-btn" aria-label="Go to Home">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+            <span class="hlabel">Home</span>
+          </button>
+        </span>
+      </div>
+
+      <div class="toast" id="toast"></div>
+      <div class="scrim" id="scrim"></div>
+      <nav class="drawer" id="drawer" aria-label="Primary">
+        <div class="brand"><div class="mark" style="width:22px;height:22px"></div>Cosmic Dolphin</div>
+        <div class="grp"><a data-go="home">Home</a><a>Explore</a><a>Search</a></div>
+        <div class="grp"><div class="gl">Library</div><a data-go="library">All saves <small>248</small></a><a data-go="library">Inbox <small>12</small></a><a data-go="library">Read later <small>31</small></a><a data-go="library">Archive <small>205</small></a></div>
+        <div class="grp"><div class="gl">Collections</div><a>Agent memory <small>18</small></a><a>Design <small>9</small></a><a>Reading <small>14</small></a></div>
+      </nav>
+      <div class="homebar"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const state = { v: "A", screen: "library", onHome: "hide", theme: "light" };
+const screen = $("#screen"), dock = $("#dock"), scroller = $("#scroller"), homeBtn = $("#homeBtn"), toast = $("#toast");
+let history = [];
+
+function press(group, attr, val) { $$(`${group} [${attr}]`).forEach(b => b.setAttribute("aria-pressed", String(b.getAttribute(attr) === val))); }
+function flash(msg) { toast.textContent = msg; toast.classList.add("show"); clearTimeout(flash.t); flash.t = setTimeout(() => toast.classList.remove("show"), 1400); }
+
+function render() {
+  screen.dataset.theme = state.theme;
+  dock.dataset.v = state.v;
+  $$(".view").forEach(v => v.classList.toggle("on", v.dataset.view === state.screen));
+  $("#status").classList.toggle("sky", state.screen === "home");
+  const onHome = state.screen === "home";
+  dock.classList.toggle("collapsed", onHome && state.onHome === "hide");
+  homeBtn.classList.toggle("current", onHome && state.onHome === "keep");
+  homeBtn.tabIndex = onHome && state.onHome === "hide" ? -1 : 0;
+  homeBtn.setAttribute("aria-hidden", String(onHome && state.onHome === "hide"));
+  homeBtn.setAttribute("aria-label", onHome ? "Home, current. Scroll to top" : "Go to Home");
+  press("#variants", "data-v", state.v);
+  press("#screens", "data-s", state.screen);
+  press("#onhome", "data-h", state.onHome);
+  press("#theme", "data-t", state.theme);
+}
+function go(s, { remember = true } = {}) {
+  if (s === state.screen) return;
+  if (remember) history.push(state.screen);
+  state.screen = s; scroller.style.scrollBehavior = "auto"; scroller.scrollTop = 0; scroller.style.scrollBehavior = ""; render();
+}
+function closeDrawer() { screen.classList.remove("open"); $("#menuBtn").setAttribute("aria-expanded", "false"); }
+
+$("#variants").onclick = e => { const b = e.target.closest("[data-v]"); if (b) { state.v = b.dataset.v; render(); } };
+$("#screens").onclick = e => { const b = e.target.closest("[data-s]"); if (b) go(b.dataset.s); };
+$("#onhome").onclick = e => { const b = e.target.closest("[data-h]"); if (b) { state.onHome = b.dataset.h; render(); } };
+$("#theme").onclick = e => { const b = e.target.closest("[data-t]"); if (b) { state.theme = b.dataset.t; render(); } };
+$("#rm").onchange = e => document.body.classList.toggle("reduced", e.target.checked);
+
+$("#menuBtn").onclick = () => { screen.classList.add("open"); $("#menuBtn").setAttribute("aria-expanded", "true"); };
+$("#scrim").onclick = closeDrawer;
+$("#drawer").onclick = e => { const a = e.target.closest("a"); if (!a) return; closeDrawer(); if (a.dataset.go) go(a.dataset.go); else flash(`${a.firstChild.textContent.trim()} (not in prototype)`); };
+homeBtn.onclick = () => {
+  if (state.screen === "home") { scroller.scrollTo({ top: 0 }); flash("Scrolled to top"); return; }
+  history = []; go("home", { remember: false });
+};
+$("#back").onclick = () => go(history.pop() || "home", { remember: false });
+scroller.onclick = e => { const t = e.target.closest("[data-open]"); if (t) go(t.dataset.open); };
+document.addEventListener("keydown", e => {
+  if (e.target.closest("input")) return;
+  if ("abc".includes(e.key.toLowerCase()) && e.key.length === 1) { state.v = e.key.toUpperCase(); render(); }
+  if (e.key === "Escape") closeDrawer();
+});
+const qs = new URLSearchParams(location.search);
+["v", "screen", "onHome", "theme"].forEach(k => { if (qs.get(k)) state[k] = qs.get(k); });
+render();
+</script>
+</body>
+</html>

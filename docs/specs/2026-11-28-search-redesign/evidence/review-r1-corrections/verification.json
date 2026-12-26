@@ -1,0 +1,43 @@
+{
+  "codeCandidate": "a58e0f90c06b537d2a4fb6dc20c45b1ee35470f3",
+  "correctionCandidate": "1f7cb19cf446463edf46f473cc66073323f73c9d",
+  "status": "Implemented and locally checked; independent round2 pending",
+  "checks": {
+    "shared": 627,
+    "api": 449,
+    "worker": 49,
+    "web": 586,
+    "webExistingSkipped": 1,
+    "native": "Both currentJS simulator/emulator valid attributed stream and active-before-delete\u2192idle/no stale state",
+    "nativeExistingSkipped": 2,
+    "harness": 8,
+    "types": "8 workspaces plus scripts; generated contract unchanged",
+    "freshHeader": "Real Next navigation passes after prior answer",
+    "staleSelection": "Existing prior frozen file removed after failed current controls; red then green"
+  },
+  "limits": "Synthetic local originals/auth/model; no physical/spoken/real-provider prose or heldout-human qualification",
+  "files": [
+    {
+      "file": "lead-r2-fresh-entry.log",
+      "sha256": "b124db992980a559deebcd7f65a238d4992d76f2f5c1e686208b904545188794"
+    },
+    {
+      "file": "r2Ios-blank-proof.log",
+      "sha256": "d5c4c827fe365ed2dbf9be919ad1c9f84a3abd89ee184c7ecc4e4bbdbd6fc793"
+    },
+    {
+      "file": "r2Android-blank-proof.log",
+      "sha256": "e2d9ea1a1ac6acf7603ae0ef17dae8d5c20d0c7e418d15b217cc465952f79dc6"
+    },
+    {
+      "file": "lead-stale-selection-red.log",
+      "sha256": "d805cf1f336488e3ded1b8bce550704d8d64777707c3eb8370be7a722525f627",
+      "originalSha256": "a62c74e8ae53055998076b5192c233f206239feffc4ab9140d41450047b5a590",
+      "normalization": "Trailing log-line whitespace removed; original source hash retained"
+    },
+    {
+      "file": "lead-stale-selection-green.log",
+      "sha256": "bb824417b9e426aa6926d01afcc9bae60caa05088c29569a6e3f836c63f983d4"
+    }
+  ]
+}

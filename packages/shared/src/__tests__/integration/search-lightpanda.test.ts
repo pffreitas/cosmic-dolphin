@@ -1,0 +1,31 @@
+import { it, expect } from "@jest/globals";
+import { randomUUID } from "node:crypto";
+import { getTestDatabase } from "../../test-utils/database";
+import { BookmarkRepositoryImpl } from "../../repositories/bookmark.repository";
+import { CollectionRepositoryImpl } from "../../repositories/collection.repository";
+import { ContentChunkRepositoryImpl } from "../../repositories/content-chunk.repository";
+import { BookmarkProcessingRepositoryImpl } from "../../repositories/bookmark-processing.repository";
+import { BookmarkServiceImpl } from "../../services/bookmark.service";
+import { BookmarkProcessorServiceImpl } from "../../services/bookmark.processor.service";
+import type { AI } from "../../ai";
+import type { WebScrapingService } from "../../services/web-scraping.service";
+import type { EmbeddingService } from "../../services/embedding.service";
+
+it("processes validated private Lightpanda originals through the existing whole-generation pipeline", async () => {
+  const db = getTestDatabase(), owner = randomUUID(), repository = new BookmarkRepositoryImpl(db);
+  const row = await repository.create({ user_id: owner, source_url: "https://example.com/private-original", title: "Saved original", is_private_link: true });
+  await repository.insertScrapedUrlContents(row.id, { title: "Original", content: "<p>Private Lightpanda original body.</p>", metadata: { extraction: { status: "complete", provider: "lightpanda" } } } as any);
+  let fetches = 0, calls = 0;
+  const service = new BookmarkServiceImpl(repository, { scrape: async () => { fetches++; throw new Error("Stored source must be reused"); } } as unknown as WebScrapingService);
+  const chunks = new ContentChunkRepositoryImpl(db);
+  const embeddings = { getModelId: () => "openai/text-embedding-3-small", embedTextsWithUsage: async (texts: string[]) => { calls++; return { value: texts.map(() => [1, ...Array(1535).fill(0)]), usage: { inputTokens: 1, outputTokens: 0, totalTokens: 1 } }; } } as unknown as EmbeddingService;
+  const processor = new BookmarkProcessorServiceImpl(service, chunks, new CollectionRepositoryImpl(db), { newSession: async () => ({}) } as unknown as AI, new BookmarkProcessingRepositoryImpl(db), undefined, embeddings);
+  await processor.process(row.id, owner, { phase: "embed" });
+  const source = await db.selectFrom("scraped_url_contents").selectAll().where("bookmark_id", "=", row.id).executeTakeFirstOrThrow();
+  expect(source.active_chunk_generation).not.toBeNull();
+  expect(source.search_origin).toBe("extracted_article");
+  expect(source.metadata.extraction.provider).toBe("lightpanda");
+  expect(fetches).toBe(0);
+  expect(calls).toBe(1);
+  expect(await service.getContentByOwner(row.id, owner)).toBeNull();
+});

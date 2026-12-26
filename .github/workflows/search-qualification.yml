@@ -1,0 +1,48 @@
+name: Validate Search candidate qualification
+on:
+  workflow_dispatch:
+    inputs:
+      proof_artifact:
+        description: Same-SHA artifact containing manifest.json and immutable signed human/runtime receipts
+        required: true
+permissions:
+  contents: read
+  actions: read
+  id-token: write
+  attestations: write
+jobs:
+  qualification:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.3.11"
+      - name: Require same-SHA proof provenance
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PROOF_ARTIFACT: ${{ inputs.proof_artifact }}
+        run: |
+          case "$PROOF_ARTIFACT" in ''|*[!0-9]*) exit 1;; esac
+          mkdir proof
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$PROOF_ARTIFACT" > proof/provenance.json
+          jq -e --arg sha "$GITHUB_SHA" '.expired == false and .workflow_run.head_sha == $sha and .size_in_bytes <= 33554432' proof/provenance.json
+          PROOF_RUN=$(jq -r '.workflow_run.id' proof/provenance.json)
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$PROOF_RUN" --jq '{head_sha,head_branch,conclusion}' > proof/run.json
+          jq -e --arg sha "$GITHUB_SHA" '.head_sha == $sha and .head_branch == "main" and .conclusion == "success"' proof/run.json
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$PROOF_ARTIFACT/zip" > proof/input.zip
+          unzip -Z1 proof/input.zip | awk '/(^\/|(^|\/)\.\.\/)/ {bad=1} END {exit bad}'
+          unzip -q proof/input.zip -d proof/input
+      - name: Validate trusted human signatures, actual receipts and independently frozen quality
+        env:
+          SEARCH_PROOF_REVIEWER_PUBLIC_KEYS: ${{ vars.SEARCH_PROOF_REVIEWER_PUBLIC_KEYS }}
+        run: bun --no-env-file scripts/search-release/qualify.ts proof/input/manifest.json qualification.json
+      - uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: qualification.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: search-qualification-${{ github.sha }}
+          path: qualification.json
+          retention-days: 7

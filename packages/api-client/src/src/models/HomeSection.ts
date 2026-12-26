@@ -29,8 +29,8 @@ import {
 } from './FeedItem';
 
 /**
- * One shelf above the ranked For you feed: a server-authored title and the
- * items under it, in the order the server put them.
+ * One Home shelf: a server-authored title and the items under it, in the
+ * order the server put them.
  * @export
  * @interface HomeSection
  */
@@ -50,11 +50,29 @@ export interface HomeSection {
     /**
      * The shelf's items. The same `FeedItem` as the ranked feed, so the
      * client's existing link, title, domain and age rules apply unchanged.
-     * Never empty: a section with nothing in it is omitted.
+     * Never empty: a section with nothing in it is omitted. A `topic` section
+     * can hold more items than the client shows, so that the client can skip
+     * the ones already on screen.
      * @type {Array<FeedItem>}
      * @memberof HomeSection
      */
     items: Array<FeedItem>;
+    /**
+     * The normalized tag, `lower(trim(tag))`. Present on every `topic`
+     * section and absent on the others. It is unique within a response, so it
+     * is also the shelf's key.
+     * @type {string}
+     * @memberof HomeSection
+     */
+    topic?: string;
+    /**
+     * How many of the viewer's eligible saves have the topic. Present on
+     * every `topic` section and absent on the others. It counts recent and
+     * read saves too, so it can be larger than `items`.
+     * @type {number}
+     * @memberof HomeSection
+     */
+    matchingCount?: number;
 }
 
 
@@ -82,6 +100,8 @@ export function HomeSectionFromJSONTyped(json: any, ignoreDiscriminator: boolean
         'kind': HomeSectionKindFromJSON(json['kind']),
         'title': json['title'],
         'items': ((json['items'] as Array<any>).map(FeedItemFromJSON)),
+        'topic': json['topic'] == null ? undefined : json['topic'],
+        'matchingCount': json['matchingCount'] == null ? undefined : json['matchingCount'],
     };
 }
 
@@ -99,6 +119,8 @@ export function HomeSectionFromJSONTyped(json: any, ignoreDiscriminator: boolean
         'kind': HomeSectionKindToJSON(value['kind']),
         'title': value['title'],
         'items': ((value['items'] as Array<any>).map(FeedItemToJSON)),
+        'topic': value['topic'],
+        'matchingCount': value['matchingCount'],
     };
 }
 

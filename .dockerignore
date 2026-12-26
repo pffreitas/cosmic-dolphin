@@ -7,7 +7,6 @@ yarn-error.log*
 
 # Production builds
 packages/*/dist/
-!packages/api-client/dist/
 packages/shared/dist/
 
 # Environment files
@@ -16,6 +15,8 @@ packages/shared/dist/
 .env.development.local
 .env.test.local
 .env.production.local
+**/.env*
+**/node_modules/
 
 # Logs
 logs

@@ -7,13 +7,19 @@ import { useWebTheme, webSansFont } from "@/components/web-home/theme";
 
 const artwork = require("@/assets/images/brand-mark.png");
 
+/** The flat symbol, on the page or on the contrasting navigation chrome. */
+export function NavigationMark({ on = "page", width }: { on?: "page" | "chrome"; width: number }) {
+  const { scheme } = useWebTheme();
+  return <Image source={(scheme === "dark") === (on === "page") ? require("@/assets/images/navigation-mark-white.png") : require("@/assets/images/navigation-mark-charcoal.png")}
+    resizeMode="contain" accessible={false} style={{ width, height: width / navigationBrand.symbolAspectRatio }} />;
+}
+
 /** Flat identity-kit navigation lockup, with name-ink centering from Inter 600 metrics. */
 export function NavigationBrandSignature() {
-  const { scheme, colors } = useWebTheme();
+  const { colors } = useWebTheme();
   const fontScale = Math.min(PixelRatio.getFontScale(), 1.3);
   return <View style={{ flexDirection: "row", alignItems: "center", gap: navigationBrand.nameGap, flexShrink: 1 }}>
-    <Image source={scheme === "dark" ? require("@/assets/images/navigation-mark-white.png") : require("@/assets/images/navigation-mark-charcoal.png")}
-      resizeMode="contain" accessible={false} style={{ width: navigationBrand.symbolWidth, height: navigationBrand.symbolWidth / navigationBrand.symbolAspectRatio }} />
+    <NavigationMark width={navigationBrand.symbolWidth} />
     <Text accessible={false} numberOfLines={1} maxFontSizeMultiplier={1.3}
       style={{ flexShrink: 1, fontFamily: webSansFont(navigationBrand.nameWeight), fontSize: navigationBrand.nameSize, lineHeight: navigationBrand.nameLine, color: colors.fg, includeFontPadding: false,
         letterSpacing: navigationBrand.nameTrackingEm * navigationBrand.nameSize * fontScale,
@@ -46,11 +52,9 @@ export function BrandMark({
 export function BrandSignature({
   size = 36,
   heading = false,
-  appearance,
 }: {
   size?: number;
   heading?: boolean;
-  appearance?: "home";
 }) {
   const { colors } = useTheme();
   return (
@@ -67,9 +71,8 @@ export function BrandSignature({
         accessible={false}
       />
       <Text
-        style={[textStyle("bodySm"), styles.name, { color: appearance === "home" ? colors.homeHeaderFg : colors.fg }]}
-        numberOfLines={appearance === "home" ? undefined : 1}
-        maxFontSizeMultiplier={appearance === "home" ? 1.3 : undefined}
+        style={[textStyle("bodySm"), styles.name, { color: colors.fg }]}
+        numberOfLines={1}
         accessible={false}
       >
         Cosmic Dolphin

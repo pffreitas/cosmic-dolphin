@@ -21,7 +21,7 @@ specs. All component paths below are under `apps/web/components`. Detailed visua
 | Reader | [Reader](../../apps/web/components/bookmark/detail/reader.tsx), [ReaderProse](../../apps/web/components/bookmark/detail/reader-prose.tsx), [SelectionPopover](../../apps/web/components/bookmark/detail/selection-popover.tsx) | rich text, scroll progress, highlights and selection; private/public permissions |
 | Social | [ActionRow](../../apps/web/components/social/action-row.tsx), [CommentThread](../../apps/web/components/social/comment-thread.tsx), [CommentDrawer](../../apps/web/components/social/comment-drawer.tsx), [ReportDialog](../../apps/web/components/social/report-dialog.tsx) | optimistic like/save, share failure, zero/abbreviated counts; replies/edit/delete/report/block; inline/drawer |
 | Identity/profile | [ProfileView](../../apps/web/components/profile/profile-view.tsx), [FollowButton](../../apps/web/components/profile/follow-button.tsx), [EditProfileDialog](../../apps/web/components/profile/edit-profile-dialog.tsx), [HandleClaimPrompt](../../apps/web/components/social/handle-claim-prompt.tsx) | self/other/blocked, save/collection/like tabs, follow states, validation and claim prompt |
-| Search | [SearchView](../../apps/web/components/search/search-view.tsx), [SearchRow](../../apps/web/components/search/search-row.tsx), [SearchAnswer](../../apps/web/components/search/search-answer.tsx), [GlobalCommandDialog](../../apps/web/components/global-command-dialog.tsx) | literal/semantic, filters, source-first streaming answer, independent list/answer errors, palette actions |
+| Search | [SearchView](../../apps/web/components/search/search-view.tsx), [SearchV2Row](../../apps/web/components/search/search-v2-row.tsx), [SearchV2Answer](../../apps/web/components/search/search-v2-answer.tsx), [GlobalCommandDialog](../../apps/web/components/global-command-dialog.tsx) | literal/Related results, deliberate filters, explicit numbered-source Ask, independent recovery and global header launcher |
 | Explore | [ExploreView](../../apps/web/components/explore/explore-view.tsx), [ExploreRail](../../apps/web/components/explore/explore-rail.tsx) | topic selection including outside top four, empty graph/topic, pagination and comment drawer |
 | Compact nav | [AppShell](../../apps/web/components/shell/app-shell.tsx) | floating menu control, active routes and safe areas; replaces historical bottom navigation |
 | Brand | [Logo](../../apps/web/components/brand/logo.tsx), [Logo CSS](../../apps/web/components/brand/logo.module.css), [asset guide](../../assets/branding/README.md) | capsule/tile, compact public header, both themes, native assets |
@@ -41,16 +41,8 @@ vocabulary but must not all be promoted to native production primitives indiscri
 | Primitive | Source | Observed contract / caveat |
 | --- | --- | --- |
 | DropdownMenu | [dropdown-menu.tsx](../../apps/web/components/ui/dropdown-menu.tsx) | panel/border/md/popover shadow; portal, focus/keyboard menu semantics, checkbox/radio/submenu parts. Copy actual item classes for an adapter, not OS default menu styling. |
-| Checkbox | [checkbox.tsx](../../apps/web/components/ui/checkbox.tsx) | 16px visible box, sm radius, primary border/checked fill, 16px check; disabled .5. Library's selection gutter is a separate caller implementation; do not replace it with this default size. |
-| Separator | [separator.tsx](../../apps/web/components/ui/separator.tsx) | 1px line; horizontal or vertical; decorative by default. |
+| Checkbox | [checkbox.tsx](../../apps/web/components/ui/checkbox.tsx) | 32px target, 18px box, xs radius, accent fill when checked; disabled .5. The Library selection gutter uses it. Contract in [components](./components.md#checkbox). |
 | Label | [label.tsx](../../apps/web/components/ui/label.tsx) | sans 14px/500 line 1; disabled peer opacity .7. Distinct from 11.5px group-label type role. |
-| ScrollArea | [scroll-area.tsx](../../apps/web/components/ui/scroll-area.tsx) | Radix viewport with 10px scrollbar, 1px padding and pill border-strong thumb; app also uses CSS thin quiet scrollbars; preserve actual scroll owner. |
-| Breadcrumb | [breadcrumb.tsx](../../apps/web/components/ui/breadcrumb.tsx) | Generic primitive. LibraryRow and detail own collection breadcrumb composition; use those patterns for parity. |
-| Card | [card.tsx](../../apps/web/components/ui/card.tsx) | Legacy shadcn rounded-xl/shadow styling. Feed/Library do not use this as their visual frame. Not a replacement for FeedItem or Callout. |
-| Progress | [progress.tsx](../../apps/web/components/ui/progress.tsx) | Generic 8px/pill track with primary/20 and translated primary fill; not the reader's 2px hairline. |
-| Collapsible | [collapsible.tsx](../../apps/web/components/ui/collapsible.tsx) | Behavioral Radix exports, no independent visual style. |
-| HoverCard | [hover-card.tsx](../../apps/web/components/ui/hover-card.tsx) | Desktop hover behavior; native must expose necessary information without hover. |
-| Carousel | [carousel.tsx](../../apps/web/components/ui/carousel.tsx) | Generic Embla wrapper. Home continue-reading is its own snapping layout; do not infer matching visuals from the name. |
 | Focus | [focus-ring.ts](../../apps/web/components/ui/focus-ring.ts) | 2px focus token, 2px outward offset/bg backing; field inset ring; composite focus-within wrapper. |
 | Inline code | [inline-code.tsx](../../apps/web/components/typography/inline-code.tsx) | UI inline code; reader has its own rich-text rule. |
 
@@ -74,9 +66,8 @@ rollback, public-slug isolation) remain governed by AGENTS.md and the approved f
 
 ## Historical and excluded material
 
-`docs/design-system/prototypes/*`, `components/design-system-prototype/*`,
-`components/home-brief-prototype/*`, `components/ui/shadcn-io/rotating-text/*`, vendored
-`components/ai-elements/*`, and dead pre-revamp `components/realtime/ConnectionStatus.tsx` are not
+`docs/design-system/prototypes/*` and dead pre-revamp
+`components/realtime/ConnectionStatus.tsx` are not
 blanket authority for new product components. Confirm route reachability before adopting one.
 User-owned untracked logo studies/mobile concepts are not part of this reconciliation. Keep
 historical experiments available without allowing them to override the current production reference.

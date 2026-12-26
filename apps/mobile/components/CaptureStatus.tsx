@@ -4,16 +4,16 @@ import { Pressable, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useCaptures, type Capture } from "@/contexts/CaptureContext";
 import { useTheme } from "@/hooks/useTheme";
-import { textStyle } from "@/constants/fonts";
 import { MobileAPI } from "@/lib/mobile-api";
-import { Button, layout } from "./ui/Signal";
+import { Button } from "./ui/Button";
+import { Copy as PartCopy } from "./ui/Copy";
 import type { Bookmark } from "@/lib/api";
 import { FeedCard, type FeedCardActions } from "./FeedCard";
 import { Copy, Action } from "./web-home/Primitives";
 import { Favicon } from "./web-home/FeedItem";
 import { domainFor } from "./web-home/data";
 import { useWebTheme } from "./web-home/theme";
-import { radius } from "@/constants/theme";
+import { radius, space } from "@/constants/theme";
 import { PendingPhases } from "./PendingPhases";
 import { webText } from "./web-home/theme";
 function CaptureRow({ capture, onCompleted, failedActions, appearance }: { appearance?: "web"; capture: Capture; onCompleted?: () => void; failedActions?: (bookmark: ContractBookmark) => FeedCardActions }) {
@@ -23,8 +23,10 @@ function CaptureRow({ capture, onCompleted, failedActions, appearance }: { appea
   const router = useRouter();
   const [filingPath, setFilingPath] = useState<string>();
   const [events, setEvents] = useState<BookmarkProcessingEvent[]>([]);
+  /** The held row stays as Home was built, so the strip itself remembers that its save finished. */
+  const [finished, setFinished] = useState<Bookmark>();
   const id = capture.bookmark?.id;
-  const processing = capture.bookmark?.processingStatus === "processing";
+  const processing = !finished && capture.bookmark?.processingStatus === "processing";
   useEffect(() => {
     if (!id || !processing) return;
     const controller = new AbortController();
@@ -36,7 +38,7 @@ function CaptureRow({ capture, onCompleted, failedActions, appearance }: { appea
         setEvents(timeline.events);
         setFilingPath(timeline.bookmark.collectionPath?.map(part => part.name).join(" › "));
         if (onCompleted) {
-          if (timeline.bookmark.processingStatus !== "processing") onCompleted();
+          if (timeline.bookmark.processingStatus !== "processing") { setFinished(timeline.bookmark); onCompleted(); }
         } else updateBookmark(capture.id, timeline.bookmark);
         if (timeline.bookmark.processingStatus === "processing") timer = setTimeout(load, Math.max(250, timeline.pollAfterMs));
       } catch { if (!controller.signal.aborted) timer = setTimeout(load, 5000); }
@@ -45,7 +47,7 @@ function CaptureRow({ capture, onCompleted, failedActions, appearance }: { appea
     return () => { controller.abort(); clearTimeout(timer); };
   }, [id, processing, capture.id, capture.entry.userId, updateBookmark, onCompleted]);
   if (appearance === "web") {
-    const title = capture.bookmark?.title || capture.entry.title || capture.entry.url;
+    const title = finished?.title || capture.bookmark?.title || capture.entry.title || capture.entry.url;
     const active = [...events].reverse().find(event => event.kind === "phase" && (event.status === "running" || event.status === "failed"));
     const label = active?.phase === "summarise" ? "Summarising…" : active?.phase === "extract" ? "Extracting content…" : active?.phase === "tag" ? "Tagging…" : active?.phase === "file" ? "Filing into a collection…" : "Saving…";
     return <View accessibilityLiveRegion="polite" style={{ borderWidth: 1, borderRadius: radius.md, borderColor: webColors.border, backgroundColor: webColors.bgSubtle, paddingHorizontal: 16, paddingVertical: 12, gap: 10 }}>
@@ -66,19 +68,20 @@ function CaptureRow({ capture, onCompleted, failedActions, appearance }: { appea
     return <FeedCard item={{ type: "own_save", bookmark }} actions={failedActions?.(bookmark)} />;
   }
   const failed = capture.status === "failed";
-  const queued = capture.status === "queued";
   const path = capture.bookmark?.collectionPath?.map(part => part.name).join(" › ");
-  return <View style={[layout.panel, { backgroundColor: colors.bgSubtle, borderColor: colors.border }]} accessibilityLiveRegion="polite" accessibilityLabel={failed ? "Unsent save" : processing ? "Saving now" : undefined}>
-    <Text style={[textStyle("title1"), { color: colors.fg }]}>{capture.bookmark?.title || capture.entry.title || capture.entry.url}</Text>
-    <Text style={[textStyle("bodySm"), { color: failed ? colors.danger : colors.fgSecondary }]}>
-      {failed ? "Couldn't save this link" : queued ? "Saved on this phone. Cosmic reads it when you open the app." : capture.status === "saving" ? "Saving…" : capture.alreadySaved ? "Already in your Library" : processing ? "Cosmic is reading it" : "Saved privately to your Library"}
-    </Text>
+  return <View style={{ gap: space.s2, padding: space.s4, borderWidth: 1, borderColor: colors.border, borderRadius: radius.lg, backgroundColor: colors.bgSubtle }} accessibilityLiveRegion="polite" accessibilityLabel={failed ? "Unsent save" : processing ? "Saving now" : undefined}>
+    <PartCopy role="title3">{capture.bookmark?.title || capture.entry.title || capture.entry.url}</PartCopy>
+    <PartCopy tone={failed ? "danger" : "secondary"}>
+      {failed ? "Couldn't save this link" : capture.status === "queued" ? "Saved on this phone. Cosmic reads it when you open the app." : capture.status === "saving" ? "Saving…" : capture.alreadySaved ? "Already in your Library" : processing ? "Cosmic is reading it" : "Saved privately to your Library"}
+    </PartCopy>
     {processing ? <PendingPhases events={events} privateLink={capture.entry.isPrivateLink} /> : null}
-    {path ? <Text style={[textStyle("meta"), { color: colors.fgSecondary }]}>{path}</Text> : null}
-    {failed ? <>
-      {capture.entry.failure !== "rejected" ? <Button title="Retry" onPress={() => retry(capture.id)} /> : null}
-      <Button title="Remove" onPress={() => remove(capture.id)} />
-    </> : capture.bookmark ? <Button title="Open save" onPress={() => router.push(`/bookmark/${capture.bookmark!.id}`)} /> : null}
+    {path ? <PartCopy role="meta" tone="secondary">{path}</PartCopy> : null}
+    <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space.s3 }}>
+      {failed ? <>
+        {capture.entry.failure !== "rejected" ? <Button size="small" onPress={() => retry(capture.id)}>Retry</Button> : null}
+        <Button size="small" onPress={() => remove(capture.id)}>Remove</Button>
+      </> : capture.bookmark ? <Button size="small" onPress={() => router.push(`/bookmark/${capture.bookmark!.id}`)}>Open save</Button> : null}
+    </View>
   </View>;
 }
 export function CaptureStatus({ loadedIds = [], pendingBookmarks = [], onCompleted, failedActions, appearance }: { appearance?: "web"; loadedIds?: string[]; pendingBookmarks?: Bookmark[]; onCompleted?: () => void; failedActions?: (bookmark: ContractBookmark) => FeedCardActions }) {

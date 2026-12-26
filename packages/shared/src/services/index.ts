@@ -17,6 +17,7 @@ export * from "./processing-budget.service";
 export * from "./bookmark.model-ids";
 export * from "./chunking.service";
 export * from "./embedding.service";
+export * from "./search-embedding.service";
 export * from "./search.service";
 export * from "./reading.service";
 export * from "./social.service";
@@ -27,6 +28,7 @@ export * from "./digest.prompt";
 export * from "./digest.service";
 export * from "./feed-ranking.config";
 export * from "./feed-ranking.service";
+export * from "./home-item";
 export * from "./home-sections.service";
 export * from "./picks.service";
 export * from "./http-client";
@@ -79,6 +81,12 @@ import { AI } from "../ai";
 
 import { PicksServiceImpl } from "./picks.service";
 import { PicksRepositoryImpl } from "../repositories/picks.repository";
+
+export * from "./search-v2.domain";
+export * from "./search-v2.service";
+export * from "./search-v2.config";
+export * from "./search-claims";
+export * from "../repositories/search-projection";
 
 export interface ServiceContainer {
   picks: PicksServiceImpl;
@@ -156,7 +164,7 @@ export function createServiceContainer(
       collectionRepository
     ),
     bookmarkProcessing: bookmarkProcessingRepository,
-    reading: new ReadingServiceImpl(bookmarkReadingRepository),
+    reading: new ReadingServiceImpl(bookmarkReadingRepository, feedRepository),
     social: socialService,
     comment: new CommentServiceImpl(commentRepository),
     // The ranker asks the social graph about each distinct author it got back,

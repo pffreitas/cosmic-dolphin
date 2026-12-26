@@ -1,10 +1,12 @@
 import Script from "next/script";
+import { SAFE_ANALYTICS_BOOTSTRAP } from "@/lib/search/telemetry";
 import { Inter, Source_Serif_4 } from "next/font/google";
 import "./globals.css";
 import Body from "./body";
 import ReduxProvider from "@/components/providers/redux-provider";
 import { AccountObserver } from "@/components/providers/account-observer";
 import { ThemeProvider } from "@/components/providers/theme-provider";
+import { SearchProvider } from "@/components/providers/search-provider";
 import { CommandDialogProvider } from "@/components/providers/command-dialog-provider";
 import { GlobalCommandDialog } from "@/components/global-command-dialog";
 import { GlobalKeyboardShortcuts } from "@/components/global-keyboard-shortcuts";
@@ -95,6 +97,7 @@ export default async function RootLayout({
       suppressHydrationWarning
     >
       <head>
+        <meta name="referrer" content="no-referrer" />
         <meta
           name="viewport"
           content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes"
@@ -107,14 +110,7 @@ export default async function RootLayout({
         {process.env.NODE_ENV === "production" && (
           <>
             <script
-              dangerouslySetInnerHTML={{
-                __html: `
-                  window.dataLayer = window.dataLayer || [];
-                  function gtag(){dataLayer.push(arguments);}
-                  gtag('js', new Date());
-                  gtag('config', 'G-Z7RBS9TF0F');
-                `,
-              }}
+              dangerouslySetInnerHTML={{ __html: SAFE_ANALYTICS_BOOTSTRAP }}
             />
             <Script
               src="https://www.googletagmanager.com/gtag/js?id=G-Z7RBS9TF0F"
@@ -133,32 +129,29 @@ export default async function RootLayout({
             the omnibox's save — lives in the header, above every route.
           */}
           <ToastProvider>
-            <CommandDialogProvider>
-              <Body>
-                <ThemeProvider>
-                  <AppChrome
-                    isLoggedIn={isLoggedIn}
-                    user={shellUser}
-                    collections={collections}
-                    counts={counts}
-                  >
-                    {children}
-                  </AppChrome>
+            <SearchProvider>
+              <CommandDialogProvider>
+                <Body>
+                  <ThemeProvider>
+                    <AppChrome
+                      isLoggedIn={isLoggedIn}
+                      user={shellUser}
+                      collections={collections}
+                      counts={counts}
+                    >
+                      {children}
+                    </AppChrome>
 
-                  <HandleClaimPrompt isLoggedIn={isLoggedIn} />
+                    <HandleClaimPrompt isLoggedIn={isLoggedIn} />
 
-                  {/*
-                    The Save a link dialog, without a trigger of its own: the
-                    omnibox saves directly, and the navigation drawer's Save and the
-                    omnibox's *Behind a login* open it (lib/chrome-actions.ts).
-                  */}
-                  {isLoggedIn && <NewBookmarkButton showTrigger={false} />}
+                    {isLoggedIn && <NewBookmarkButton showTrigger={false} />}
 
-                  <GlobalCommandDialog />
-                  <GlobalKeyboardShortcuts />
-                </ThemeProvider>
-              </Body>
-            </CommandDialogProvider>
+                    <GlobalCommandDialog />
+                    <GlobalKeyboardShortcuts />
+                  </ThemeProvider>
+                </Body>
+              </CommandDialogProvider>
+            </SearchProvider>
           </ToastProvider>
         </ReduxProvider>
       </body>

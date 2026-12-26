@@ -1,27 +1,55 @@
-import React from "react";
-import { Text, View } from "react-native";
-import { useLocalSearchParams } from "expo-router";
+import React, { useContext } from "react";
+import { ScrollView, Text, View } from "react-native";
+import { useLocalSearchParams, useRouter } from "expo-router";
+import { AppShell } from "@/components/AppShell";
+import { Button, layout, PageHeading } from "@/components/ui/Signal";
+import { FloatingNavigation } from "@/components/web-home/FloatingNavigation";
+import { CaptureContext } from "@/contexts/CaptureContext";
 import { HomeFeedFixtureContext } from "@/hooks/HomeFeedFixtureContext";
+import { homeRemovals } from "@/lib/home-removals";
 import HomeScreen from "../(tabs)/index";
-import { FeedItemFromJSON, HomeSectionFromJSON, type Bookmark, type ContinueReadingItem, type FeedItem } from "@cosmic-dolphin/api-client";
-import rowCases from "../../dev/home-row-cases.json";
 import data from "../../dev/home-fixture.json";
+import { homeStates, NOW, OWNER, storyTitle, type HomeState } from "../../dev/home-states";
 
-const bookmark = (value: typeof data.items[number]["bookmark"]): Bookmark => ({
-  ...value, createdAt: new Date(value.createdAt), updatedAt: new Date(value.updatedAt), processingStatus: "completed",
-});
-const items = data.items.map(item => ({ ...item, bookmark: bookmark(item.bookmark) })) as FeedItem[];
-const resume = data.resume.map(item => ({ ...item, bookmark: bookmark(item.bookmark), progress: { ...item.progress, updatedAt: new Date(item.progress.updatedAt) } })) as ContinueReadingItem[];
-/** "Your last saves" as the API sends it: the row cases' own saves, newest first. */
-const sections = [HomeSectionFromJSON({ kind: "recent_saves", title: "Your last saves", items: rowCases.rows.map(row => row.item)
-  .filter(item => item.type === "own_save").sort((a, b) => Date.parse(b.bookmark!.createdAt) - Date.parse(a.bookmark!.createdAt)).slice(0, 15) })];
-/** Matched sample content. No session or production-data proof is implied. */
+/**
+ * Matched sample content. No session or production-data proof is implied.
+ * `/dev/home?state=<name>` opens a state of dev/home-states.ts, `library` the Library header,
+ * and a story opens `reader`, whose buttons write what the real reader would.
+ */
 export default function HomeGallery() {
-  const { state, nav } = useLocalSearchParams<{ state?: string; nav?: string }>();
+  const { state = "populated", id = "" } = useLocalSearchParams<{ state?: string; id?: string }>();
   if (!__DEV__) return <Text>Not found</Text>;
-  const empty = state === "empty" || state === "new-user";
-  const fixture = { collections: nav === "populated" ? data.navigation.collections : [], readerEmail: data.navigation.email, items: empty ? [] : state === "rows" || state === "sections" ? [...rowCases.rows.map(row => row.item), rowCases.digest.item].map(FeedItemFromJSON) : state === "full" ? data.fullItems.map(FeedItemFromJSON) : items, resume: empty ? [] : resume, sections: state === "sections" ? sections : undefined,
-    computedAt: new Date(data.computedAt), now: new Date(state === "rows" || state === "sections" ? rowCases.now : data.now), readerName: data.readerName,
-    counts: state === "new-user" ? { ...data.counts, all: 0, unread: 0 } : nav === "populated" ? data.navigation.counts : data.counts, loading: state === "loading" };
-  return <HomeFeedFixtureContext.Provider value={fixture}><View style={{ flex: 1 }}><HomeScreen key={state ?? "populated"} /></View></HomeFeedFixtureContext.Provider>;
+  if (state === "reader") return <ReaderStandIn id={id} />;
+  if (state === "library") return <AppShell place="library" contained>
+    <View style={layout.content}><PageHeading title="All saves" subtitle="Your private archive." /></View>
+    <FloatingNavigation homeActive={false} counts={data.counts} />
+  </AppShell>;
+  return <Gallery key={state} state={homeStates[state] ?? homeStates.populated} />;
+}
+
+function Gallery({ state: { edition, resume = [], captures = [], firstSave, ...state } }: { state: HomeState }) {
+  const capture = useContext(CaptureContext);
+  return <CaptureContext.Provider value={{ ...capture, captures, acknowledge: () => {} }}>
+    <HomeFeedFixtureContext.Provider value={{
+      ...state, edition, resume, owner: OWNER, now: NOW, readerName: data.readerName, readerEmail: data.navigation.email, collections: data.navigation.collections,
+      counts: firstSave ? { ...data.counts, all: 0, unread: 0, archived: 0 } : data.navigation.counts,
+      reader: item => ({ pathname: "/dev/home", params: { state: "reader", id: item.bookmark!.id } }),
+    }}>
+      <View style={{ flex: 1 }}><HomeScreen /></View>
+    </HomeFeedFixtureContext.Provider>
+  </CaptureContext.Provider>;
+}
+
+function ReaderStandIn({ id }: { id: string }) {
+  const router = useRouter();
+  const leave = (reach?: "everywhere" | "story") => () => { homeRemovals.record(OWNER, id, reach); router.back(); };
+  return <AppShell>
+    <ScrollView contentContainerStyle={layout.content}>
+      <PageHeading title={storyTitle(id)} subtitle="Stands in for the reader. Each button returns to Home." />
+      <Button title="Not for me" onPress={leave("everywhere")} />
+      <Button title="Mark done" onPress={leave("story")} />
+      <Button title="Restore" onPress={leave()} />
+    </ScrollView>
+    <FloatingNavigation homeActive={false} counts={data.counts} />
+  </AppShell>;
 }

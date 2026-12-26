@@ -1,0 +1,33 @@
+{
+  "implementationCommit": "68e6c065dc20ea6870d536d2196318cad4702eb9",
+  "runtime": "Bun1.3.11",
+  "tests": 38,
+  "assertions": 102,
+  "sharedBuild": "pass",
+  "toolsBuild": "pass",
+  "workflowStructure": "pass",
+  "APIResolvedEnvTypes": "exact string flags/JSON tokens pass",
+  "commentCleanup": "One redundant test line removed; no MUST KILL",
+  "review": "pending round3; existing ledger2/3",
+  "qualification": "unqualified, authorized documented exception; no live rollout yet",
+  "files": [
+    {
+      "file": "pinned-release-tests.log",
+      "sha256": "2b0ad8b7a97f423432ab83c078181fbcbe187a9ecb3e0deef469fcbc95985ca8",
+      "originalSha256": "2b0ad8b7a97f423432ab83c078181fbcbe187a9ecb3e0deef469fcbc95985ca8",
+      "normalization": "Trailing whitespace only"
+    },
+    {
+      "file": "pinned-shared-build.log",
+      "sha256": "dcbd7d1f7e4fd458351cffb91066dd8dd37b4c451798dcaaa0bb7b7e2603b20f",
+      "originalSha256": "dcbd7d1f7e4fd458351cffb91066dd8dd37b4c451798dcaaa0bb7b7e2603b20f",
+      "normalization": "Trailing whitespace only"
+    },
+    {
+      "file": "pinned-tools-build.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "originalSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalization": "Trailing whitespace only"
+    }
+  ]
+}

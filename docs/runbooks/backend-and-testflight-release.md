@@ -32,12 +32,12 @@ Run the complete `bun run apispec` pipeline when TypeSpec changes. It requires t
 Use only the disposable local database. Coordinate its ownership before reset or teardown:
 
 ```bash
-COMPOSE_PROJECT_NAME=cosmic-dolphin bun run db:test:up
-DATABASE_URL=postgres://postgres:postgres@127.0.0.1:5433/postgres NODE_ENV=test COMPOSE_PROJECT_NAME=cosmic-dolphin bun run db:test:reset
-DATABASE_URL=postgres://postgres:postgres@127.0.0.1:5433/postgres NODE_ENV=test COMPOSE_PROJECT_NAME=cosmic-dolphin bun run test:backend -- --env-mode=loose --concurrency=1 --force
+bun run db:test:up
+bun run db:test:reset
+node scripts/with-test-db.mjs bun run test:backend --concurrency=1 --force
 ```
 
-Shared/API/worker tests truncate the same database. Run them serially, without native/API fixtures using it. Explicit local environment values avoid inherited production settings and Turbo environment filtering. A local SQL connection does not redirect Supabase SDK/pgmq RPCs; a local worker proof must isolate those separately. Never change production auth or queue code to make a fixture pass.
+Shared/API/worker tests truncate the same database. Run them serially, without native/API fixtures using it. `scripts/with-test-db.mjs` sets explicit local values, which avoids inherited hosted settings and Turbo environment filtering. A local SQL connection does not redirect Supabase SDK/pgmq RPCs; a local worker proof must isolate those separately. Never change production auth or queue code to make a fixture pass.
 
 `db:test:down` discards the database. Use it only when no other task owns a fixture or test session. Investigate memory/disk/kernel evidence before attributing a killed Postgres process to WAL, a particular test or a Bun version.
 

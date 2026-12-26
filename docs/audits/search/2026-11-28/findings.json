@@ -1,0 +1,641 @@
+{
+  "date": "2026-11-28",
+  "head": "775674e33316acd807d08ec41c21cea2be20a81e",
+  "findings": [
+    {
+      "id": "C01",
+      "group": "All clients",
+      "priority": "P1",
+      "kind": "Risk",
+      "evidence": "Source",
+      "title": "Search state lacks account ownership fences",
+      "detail": "A\u2192B while a query, modal, palette or request is active can retain A\u2019s draft/results or admit stale callbacks. Native quick search reruns by user ID but does not synchronously clear rows; Ask has no owner reset. Web guards use query/open/abort, not owner. This establishes missing safeguards; actual cross-account exposure is unverified. Server queries remain authenticated and owner-scoped.",
+      "refs": [
+        "apps/mobile/hooks/useSearch.ts:16",
+        "apps/mobile/hooks/useAISearch.ts:18",
+        "apps/mobile/app/_layout.tsx:128",
+        "apps/web/components/search/search-view.tsx:64",
+        "apps/web/components/global-command-dialog.tsx:79",
+        "apps/web/components/header-omnibox.tsx:50"
+      ]
+    },
+    {
+      "id": "C02",
+      "group": "All clients",
+      "priority": "P2",
+      "kind": "Gap",
+      "evidence": "Source",
+      "title": "Async search status is not announced explicitly",
+      "detail": "Loading, result availability/count, failure and answer completion lack search-specific live/status announcements or native focus handoff. Labels and button/radio roles exist. VoiceOver/TalkBack and browser screen-reader behavior still need testing; this is not a claim that the entire surface is inaccessible.",
+      "refs": [
+        "apps/mobile/app/search.tsx:214",
+        "apps/mobile/app/search.tsx:331",
+        "apps/web/components/search/search-view.tsx:367",
+        "apps/web/components/search/search-view.tsx:396",
+        "apps/web/components/search/search-answer.tsx:65"
+      ]
+    },
+    {
+      "id": "R01",
+      "group": "Shared retrieval",
+      "priority": "P1",
+      "kind": "Defect",
+      "evidence": "Source",
+      "title": "Archived saves cannot be found through search",
+      "detail": "The Library spec explicitly says archived saves remain searchable. Native quick route forces includeArchived=false; hybrid repositories default false and GET /search exposes no override. Ask inherits that exclusion.",
+      "refs": [
+        "docs/functional-spec/04-library.md:113",
+        "apps/api/src/routes/bookmarks.ts:804",
+        "packages/shared/src/repositories/bookmark.repository.ts:726",
+        "packages/shared/src/repositories/bookmark.repository.ts:753",
+        "packages/apispec/search.tsp:118"
+      ]
+    },
+    {
+      "id": "R02",
+      "group": "Shared retrieval",
+      "priority": "P1",
+      "kind": "Gap",
+      "evidence": "Source",
+      "title": "Private-link saves disappear from hybrid search and Ask",
+      "detail": "Hybrid SQL explicitly excludes is_private_link, although those saves belong to the reader. Native quick search can find them through quick_access, while web and native Ask cannot. Private links have no extracted body; owner-only title/description retrieval policy needs an explicit decision rather than blanket disappearance.",
+      "refs": [
+        "packages/shared/src/repositories/bookmark.repository.ts:734",
+        "packages/shared/src/repositories/bookmark.repository.ts:771",
+        "packages/shared/src/services/bookmark.service.ts:439"
+      ]
+    },
+    {
+      "id": "R03",
+      "group": "Shared retrieval",
+      "priority": "P1",
+      "kind": "Defect",
+      "evidence": "Source",
+      "title": "Search indexes are stale after manual edits",
+      "detail": "PATCH title/tags updates the displayed bookmark without recomputing quick_access or search_document. A renamed save can keep matching its old title and fail to match its new one until reprocessing. Tag filtering reads current tags, while literal retrieval uses the stale document.",
+      "refs": [
+        "apps/api/src/routes/bookmarks.ts:1069",
+        "packages/shared/src/services/bookmark.service.ts:171",
+        "packages/shared/src/services/bookmark.processor.service.ts:315"
+      ]
+    },
+    {
+      "id": "R04",
+      "group": "Shared retrieval",
+      "priority": "P1",
+      "kind": "Gap",
+      "evidence": "Source",
+      "title": "New and failed saves have uneven search coverage",
+      "detail": "Create seeds quick_access with provisional title+URL; search_document is populated only after the non-private processing path reaches its final write. Pending or fetch-failed saves can be found in native quick search yet omitted from web literal search, and semantic retrieval requires embedded chunks. The index migration adds a nullable column without backfill; whether older production saves remain null is unverified.",
+      "refs": [
+        "packages/shared/src/services/bookmark.service.ts:264",
+        "packages/shared/src/services/bookmark.processor.service.ts:200",
+        "packages/shared/src/services/bookmark.processor.service.ts:315",
+        "supabase/migrations/20260303000003_add_search_document.sql:1"
+      ]
+    },
+    {
+      "id": "R05",
+      "group": "Shared retrieval",
+      "priority": "P1",
+      "kind": "Defect",
+      "evidence": "Probe + source",
+      "title": "Filters can discard real matches before they are examined",
+      "detail": "Filters apply after each retrieval arm\u2019s candidate LIMIT. Overfetching six times is bounded, not exhaustive: a synthetic matching save at rank121 with limit20 and collection filter returned an empty list, even though the save matched. Large/narrow scopes can produce false emptiness.",
+      "refs": [
+        "packages/shared/src/services/search.service.ts:223",
+        "packages/shared/src/services/search.service.ts:414"
+      ]
+    },
+    {
+      "id": "R06",
+      "group": "Shared retrieval",
+      "priority": "P1",
+      "kind": "Defect",
+      "evidence": "Source",
+      "title": "Long documents can crowd other saves out of semantic candidates",
+      "detail": "Vector SQL limits chunk rows before deduplicating bookmark IDs. Many high-ranked chunks from one article can occupy the whole candidate window, returning one save while excluding other relevant saves. Dedup also retains only the first chunk per save, limiting multi-passage context. Actual corpus frequency is unmeasured.",
+      "refs": [
+        "packages/shared/src/repositories/bookmark.repository.ts:761",
+        "packages/shared/src/repositories/bookmark.repository.ts:790"
+      ]
+    },
+    {
+      "id": "R07",
+      "group": "Shared retrieval",
+      "priority": "P1",
+      "kind": "Defect",
+      "evidence": "Probe + source",
+      "title": "Retrieval outages become successful empty searches",
+      "detail": "Promise.allSettled converts failed arms to empty arrays and only logs. Both-arm failure was reproduced against source: hybridSearch resolved []. GET then returns success and Ask emits no answer, indistinguishable from no relevant saves. One-arm degradation is also invisible.",
+      "refs": [
+        "packages/shared/src/services/search.service.ts:244",
+        "apps/api/src/routes/search.ts:75"
+      ]
+    },
+    {
+      "id": "R08",
+      "group": "Shared retrieval",
+      "priority": "P2",
+      "kind": "Gap",
+      "evidence": "Probe + source",
+      "title": "There is no semantic relevance floor or abstention policy",
+      "detail": "Vector retrieval always returns nearest chunks; fusion uses rank, ignoring similarity magnitude. A synthetic negative-similarity candidate was accepted as Related with a positive RRF score. Unknown/unrelated queries can still retrieve sources and trigger an answer; live relevance quality is unmeasured.",
+      "refs": [
+        "packages/shared/src/repositories/bookmark.repository.ts:769",
+        "packages/shared/src/services/search.service.ts:386",
+        "packages/shared/src/services/search.service.ts:203"
+      ]
+    },
+    {
+      "id": "R09",
+      "group": "Shared retrieval",
+      "priority": "P2",
+      "kind": "Gap",
+      "evidence": "Source",
+      "title": "Literal matches lack server-selected evidence and full-text coverage",
+      "detail": "The literal document includes only the first5000 cleaned content characters, and fullTextSearch returns no matched passage. A match only in body/tags/URL can render with no visible title/summary highlight, while literal terms beyond the indexed prefix rely on semantic retrieval. Web copy promises the full text; notes are not in either normal-save index.",
+      "refs": [
+        "packages/shared/src/services/bookmark.processor.service.ts:732",
+        "packages/shared/src/repositories/bookmark.repository.ts:740",
+        "packages/shared/src/services/search.service.ts:378",
+        "apps/web/components/search/search-data.ts:247",
+        "apps/web/components/search/search-view.tsx:216"
+      ]
+    },
+    {
+      "id": "R10",
+      "group": "Shared retrieval",
+      "priority": "P2",
+      "kind": "Gap",
+      "evidence": "Source",
+      "title": "Result caps have no continuation or honest total",
+      "detail": "Native quick and Ask stop at10, full web route at20, palette at5. Hybrid contract has limit but no cursor/offset/hasMore/total; clients expose no continuation. Displayed counts describe only returned subsets, without explaining truncation. Older or lower-ranked matches become unreachable.",
+      "refs": [
+        "apps/mobile/hooks/useSearch.ts:37",
+        "packages/shared/src/services/search.service.ts:271",
+        "packages/apispec/search.tsp:123",
+        "apps/web/components/global-command-dialog.tsx:131",
+        "apps/web/components/search/search-view.tsx:396"
+      ]
+    },
+    {
+      "id": "R11",
+      "group": "Shared retrieval",
+      "priority": "P2",
+      "kind": "Gap",
+      "evidence": "Source",
+      "title": "Search has no explicit query, cost, or cancellation bounds",
+      "detail": "Routes check only nonblank text, with no search-specific maximum query/limit validation or Ask rate policy. Global rate limiting is opt-in and these routes do not opt in. Literal responses wait for embedding/vector completion; client disconnect is not wired to generation abort. This is an implementation gap, not a measured latency/load incident.",
+      "refs": [
+        "apps/api/src/routes/search.ts:58",
+        "apps/api/src/routes/search.ts:84",
+        "apps/api/src/plugins/rate-limit.ts:136",
+        "packages/shared/src/services/search.service.ts:238",
+        "packages/shared/src/services/search.service.ts:288"
+      ]
+    },
+    {
+      "id": "R12",
+      "group": "Shared retrieval",
+      "priority": "P2",
+      "kind": "Defect",
+      "evidence": "Source",
+      "title": "The streaming contract omits the results event sent on the wire",
+      "detail": "Server emits results before sources; clients consume it. TypeSpec documents sources as first and SearchAskEvent has no results property/discriminator. Generated types cannot describe the full actual stream, making future cross-client changes harder to validate. The valid existing guarantee is sources before prose.",
+      "refs": [
+        "apps/api/src/routes/search.ts:125",
+        "packages/shared/src/services/search.service.ts:272",
+        "packages/apispec/search.tsp:80",
+        "packages/apispec/search.tsp:94"
+      ]
+    },
+    {
+      "id": "W01",
+      "group": "Web shared",
+      "priority": "P1",
+      "kind": "Defect",
+      "evidence": "Browser + source",
+      "title": "Try again and identical-query submission do not rerun search",
+      "detail": "Retry pushes the same URL; the effect depends on unchanged query/filter values. Both web agents observed one GET+one POST before Retry and exactly the same request count afterward. Changing query/filter or hard reload is the workaround.",
+      "refs": [
+        "apps/web/components/search/search-view.tsx:161",
+        "apps/web/components/search/search-view.tsx:379"
+      ]
+    },
+    {
+      "id": "W02",
+      "group": "Desktop web",
+      "priority": "P1",
+      "kind": "Defect",
+      "evidence": "Browser + source",
+      "title": "Palette failure is reported as no matches",
+      "detail": "Failed GET empties items and logs; the palette then says Nothing saved matches. Reproduced with an unavailable transport. No error/retry/auth explanation distinguishes an outage from an empty result.",
+      "refs": [
+        "apps/web/components/global-command-dialog.tsx:140",
+        "apps/web/components/global-command-dialog.tsx:211"
+      ]
+    },
+    {
+      "id": "W03",
+      "group": "Desktop web",
+      "priority": "P1",
+      "kind": "Defect",
+      "evidence": "Browser DOM + source",
+      "title": "Palette input has an empty accessible name",
+      "detail": "Dialog Title gets the label, but inner cmdk Command does not. Its input references an empty generated cmdk-label. Browser DOM confirmed the empty label; dialog naming does not name its combobox. WCAG4.1.2 concern; screen-reader operation not tested.",
+      "refs": [
+        "apps/web/components/ui/command.tsx:74",
+        "apps/web/components/ui/command.tsx:99"
+      ]
+    },
+    {
+      "id": "W04",
+      "group": "Web shared",
+      "priority": "P1",
+      "kind": "Defect",
+      "evidence": "Source",
+      "title": "Answer scope silently differs from active result filters",
+      "detail": "GET respects collection/tag/read/date; parallel Ask uses only query over the entire eligible library. Answer has no scope disclosure. A filtered list can be empty while its answer cites excluded saves. This divergence is intentional in code comments, but remains an undisclosed product contract problem; desired scope is a design decision.",
+      "refs": [
+        "apps/web/components/search/search-view.tsx:93",
+        "apps/web/components/search/search-view.tsx:130",
+        "packages/apispec/search.tsp:55"
+      ]
+    },
+    {
+      "id": "W05",
+      "group": "Web shared",
+      "priority": "P1",
+      "kind": "Defect",
+      "evidence": "Source",
+      "title": "Failed or interrupted answers disappear or look complete",
+      "detail": "Answer errors only log and clear the streaming flag. No-text answers vanish; partial prose with sources stays without an incomplete/error label or answer retry. EOF without done also resolves the transport and finally clears answering. Partial successful-stream scenario remains unexercised.",
+      "refs": [
+        "apps/web/components/search/search-view.tsx:113",
+        "apps/web/components/search/search-answer.tsx:47",
+        "apps/web/lib/api/search-client.ts:117"
+      ]
+    },
+    {
+      "id": "W06",
+      "group": "Web shared",
+      "priority": "P1",
+      "kind": "Defect",
+      "evidence": "Source",
+      "title": "Citation labels discard article titles",
+      "detail": "Typed source titles are retained in data then dropped when rendering ProvenanceRow. Sources are named only by domain, so different articles from the same host look identical. Links exist, but bookmarks are not named as the functional spec requires; no claim-to-source mapping exists.",
+      "refs": [
+        "apps/web/components/search/search-data.ts:326",
+        "apps/web/components/search/search-answer.tsx:55"
+      ]
+    },
+    {
+      "id": "W07",
+      "group": "Desktop web",
+      "priority": "P2",
+      "kind": "Defect",
+      "evidence": "Source",
+      "title": "Old palette hits stay clickable under a new query",
+      "detail": "Input updates immediately; request debounces250ms and does not clear old items when fetching starts. Old rows are highlighted with the new raw query, which can send a fast user to the wrong save. Cleanup prevents some stale completions, not this visible window.",
+      "refs": [
+        "apps/web/components/global-command-dialog.tsx:80",
+        "apps/web/components/global-command-dialog.tsx:128",
+        "apps/web/components/global-command-dialog.tsx:299"
+      ]
+    },
+    {
+      "id": "W08",
+      "group": "Desktop web",
+      "priority": "P1",
+      "kind": "Defect",
+      "evidence": "Source; runtime outcome pending",
+      "title": "Palette options contain competing navigation links",
+      "detail": "cmdk option onSelect navigates to bookmark, while its nested full SearchRow contains title/source/collection links. Installed cmdk wrapper click and root Enter activation compete with descendant links. Structural interaction/accessibility fault confirmed; exact final navigation and screen-reader behavior require real results.",
+      "refs": [
+        "apps/web/components/global-command-dialog.tsx:287",
+        "apps/web/components/bookmark/library-row.tsx:125",
+        "apps/web/components/bookmark/library-row.tsx:201"
+      ]
+    },
+    {
+      "id": "W09",
+      "group": "Web shared",
+      "priority": "P2",
+      "kind": "Gap",
+      "evidence": "Source",
+      "title": "Ordinary searches and filter refinements automatically regenerate answers",
+      "detail": "Each committed query/filter starts GET plus Ask, each doing its own hybrid retrieval. Changing filters regenerates the same whole-library answer. GET is not passed an AbortSignal. Retrieval intent, answer placement/opt-in, stop/retry and redundant work need explicit decisions; no measured performance figures.",
+      "refs": [
+        "apps/web/components/search/search-view.tsx:98",
+        "apps/web/components/search/search-view.tsx:130",
+        "apps/web/lib/api/search-client.ts:57"
+      ]
+    },
+    {
+      "id": "W10",
+      "group": "Web shared",
+      "priority": "P2",
+      "kind": "Gap",
+      "evidence": "Source",
+      "title": "Tag facets only reflect the currently returned subset",
+      "detail": "Tag options derive from capped current results plus the active tag. They are disabled before results and can lose other choices after filtering. No global facets/counts distinguish unavailable choices from no matching saves.",
+      "refs": [
+        "apps/web/components/search/search-view.tsx:193",
+        "apps/web/components/search/search-data.ts:289"
+      ]
+    },
+    {
+      "id": "W11",
+      "group": "Web shared",
+      "priority": "P2",
+      "kind": "Gap",
+      "evidence": "Source",
+      "title": "Collection selector loses parent context",
+      "detail": "Options show bare collection.name despite a two-level tree. Duplicate child names under different parents are indistinguishable; selection and breadcrumb hierarchy need a consistent contract. Hybrid result enrichment also supplies only the directly filed collection.",
+      "refs": [
+        "apps/web/components/search/search-view.tsx:201",
+        "apps/web/components/search/search-view.tsx:292",
+        "packages/shared/src/services/search.service.ts:330"
+      ]
+    },
+    {
+      "id": "W12",
+      "group": "Web shared",
+      "priority": "P2",
+      "kind": "Defect",
+      "evidence": "Browser + source",
+      "title": "Signed-out users are offered unusable private-library search",
+      "detail": "Unauthenticated /search returns200 with private-library controls/promises; queries fail generically without sign-in recovery. Middleware only protects /protected. Palette is available too. No server private-data leak is asserted; the API was unreachable during this browser proof.",
+      "refs": [
+        "apps/web/utils/supabase/middleware.ts:43",
+        "apps/web/app/(private)/search/page.tsx:25",
+        "apps/web/components/search/search-view.tsx:149"
+      ]
+    },
+    {
+      "id": "W13",
+      "group": "Web shared",
+      "priority": "P2",
+      "kind": "Gap",
+      "evidence": "Source",
+      "title": "Two independent search fields own different scope",
+      "detail": "Header omnibox clears after submit and resets filters; route field retains submitted query and filters. On desktop Cmd/Ctrl-K from the route field goes to blank omnibox, then blank palette. Users must infer which field refines the current search.",
+      "refs": [
+        "apps/web/components/header-omnibox.tsx:106",
+        "apps/web/components/search/search-view.tsx:243",
+        "apps/web/components/global-keyboard-shortcuts.tsx:43"
+      ]
+    },
+    {
+      "id": "W14",
+      "group": "Web shared",
+      "priority": "P2",
+      "kind": "Defect",
+      "evidence": "Browser + source",
+      "title": "Blank submit leaves the old submitted search visible",
+      "detail": "Clear route input and Enter: draft becomes blank, but URL and previous error/results remain. Reproduced on mobile web; submit returns early and has no clear/reset action. This is separate from native\u2019s held-request clear race.",
+      "refs": [
+        "apps/web/components/search/search-view.tsx:186"
+      ]
+    },
+    {
+      "id": "W15",
+      "group": "Desktop web",
+      "priority": "P2",
+      "kind": "Defect",
+      "evidence": "Source",
+      "title": "Shortcut labels are Mac-only despite Ctrl-K support",
+      "detail": "Visible hints and keyboard badge always say Cmd-K. Windows/Linux users are not shown the implemented Ctrl-K binding. No broken keybinding is claimed.",
+      "refs": [
+        "apps/web/components/header-omnibox.tsx:76",
+        "apps/web/components/header-omnibox.tsx:183",
+        "apps/web/components/global-keyboard-shortcuts.tsx:33"
+      ]
+    },
+    {
+      "id": "N01",
+      "group": "Native mobile",
+      "priority": "P1",
+      "kind": "Defect",
+      "evidence": "Parser probe + source",
+      "title": "SSE events disappear across ordinary network reads",
+      "detail": "currentEvent is recreated inside each reader.read iteration. When event line and data line arrive in different reads, results/chunks/done/error lose their event type. Exact production parser probe: whole frames emitted Chunk+Done; split event/data frames emitted zero callbacks. Server writes event and data separately. Physical runtime not reproduced.",
+      "refs": [
+        "apps/mobile/lib/api.ts:536",
+        "apps/api/src/routes/search.ts:105"
+      ]
+    },
+    {
+      "id": "N02",
+      "group": "Native mobile",
+      "priority": "P1",
+      "kind": "Defect",
+      "evidence": "Parser probe + source",
+      "title": "EOF without done leaves Ask streaming indefinitely",
+      "detail": "Transport breaks on EOF without terminal callback/decoder flush; hook stops only on done/error. Probe ending after a valid Partial chunk emitted no terminal callback. Missing/dropped done can leave permanent loading; native UI consequence is source-derived.",
+      "refs": [
+        "apps/mobile/lib/api.ts:532",
+        "apps/mobile/hooks/useAISearch.ts:62"
+      ]
+    },
+    {
+      "id": "N03",
+      "group": "Native mobile",
+      "priority": "P1",
+      "kind": "Defect",
+      "evidence": "Source",
+      "title": "Reset then restart can admit the previous Ask",
+      "detail": "One shared cancellation boolean becomes true on reset and false on the next request. Late old results/chunks/done can then overwrite or append to the new run. No request identity, actual abort, or unmount cleanup. Held-stream end-to-end proof is still needed.",
+      "refs": [
+        "apps/mobile/hooks/useAISearch.ts:25",
+        "apps/mobile/hooks/useAISearch.ts:37"
+      ]
+    },
+    {
+      "id": "N04",
+      "group": "Native mobile",
+      "priority": "P1",
+      "kind": "Defect",
+      "evidence": "Source",
+      "title": "Clearing query does not invalidate the running quick request",
+      "detail": "Blank branch clears rows without incrementing request ID. Held earlier success still passes the equality guard and repopulates blank search. Query edits also retain old rows through debounce/fetch. Screen always appends quickResults.",
+      "refs": [
+        "apps/mobile/hooks/useSearch.ts:24",
+        "apps/mobile/app/search.tsx:122"
+      ]
+    },
+    {
+      "id": "N05",
+      "group": "Native mobile",
+      "priority": "P1",
+      "kind": "Gap",
+      "evidence": "Source",
+      "title": "Search by meaning and keyboard Search invoke Ask",
+      "detail": "Default quick search uses title/URL-oriented quick_access, newest first. Search by meaning and keyboard Search POST /search/ask, adding answer generation. Native never calls hybrid GET /search. Retrieval-only semantic intent is unavailable; unification is deferred in the shipped mobile backlog.",
+      "refs": [
+        "apps/mobile/app/search.tsx:59",
+        "apps/mobile/app/search.tsx:104",
+        "apps/mobile/app/search.tsx:318",
+        "apps/mobile/lib/api.ts:327"
+      ]
+    },
+    {
+      "id": "N06",
+      "group": "Native mobile",
+      "priority": "P1",
+      "kind": "Defect",
+      "evidence": "Source",
+      "title": "Existing structured answer provenance is ignored",
+      "detail": "Native callbacks/parser omit sources; Answer card accepts only text/loading and cannot guarantee named, tappable answer sources. Candidate result cards are not explicit answer provenance. Prose title citations are probabilistic; markdown links open externally. Numbered paragraph citations are future work, but dropping the existing sources frame is current drift.",
+      "refs": [
+        "apps/mobile/lib/api.ts:498",
+        "apps/mobile/lib/api.ts:550",
+        "apps/mobile/components/AIResponseCard.tsx:10",
+        "apps/mobile/components/AIResponseCard.tsx:105"
+      ]
+    },
+    {
+      "id": "N07",
+      "group": "Native mobile",
+      "priority": "P2",
+      "kind": "Defect",
+      "evidence": "Source",
+      "title": "Ask failure also says no results; neither mode offers retry",
+      "detail": "Ask empty condition does not exclude error, so failure can show No results found/save more plus Something went wrong. Quick and Ask errors have no direct retry; user returns to quick view and submits again. Non-2xx Ask collapses server reasons to status.",
+      "refs": [
+        "apps/mobile/app/search.tsx:230",
+        "apps/mobile/app/search.tsx:262",
+        "apps/mobile/app/search.tsx:337",
+        "apps/mobile/lib/api.ts:518"
+      ]
+    },
+    {
+      "id": "N08",
+      "group": "Native mobile",
+      "priority": "P2",
+      "kind": "Gap",
+      "evidence": "Source",
+      "title": "No native narrowing or contextual search",
+      "detail": "No collection/tag/read/date filters, despite existing hybrid contract. Library entry carries no selected context. Ask-this-article/topic and suggested questions are explicitly deferred backlog features, not Save release regressions.",
+      "refs": [
+        "apps/mobile/app/search.tsx:304",
+        "apps/mobile/app/(tabs)/library.tsx:93",
+        "packages/apispec/search.tsp:127",
+        "docs/specs/mobile-reading-app/BACKLOG.md:12"
+      ]
+    },
+    {
+      "id": "N09",
+      "group": "Native mobile",
+      "priority": "P2",
+      "kind": "Gap",
+      "evidence": "Source",
+      "title": "Result cards do not explain matches or preserve reading context",
+      "detail": "Quick uses generic BookmarkCard without query highlights; Ask ignores match/Related and blindly clips first chunk at200 characters. Ask cards omit collection/read/reading-time/processing context that quick cards can show. Search results force opening detail to inspect or act on the save.",
+      "refs": [
+        "apps/mobile/app/search.tsx:117",
+        "apps/mobile/components/SearchResultCard.tsx:25",
+        "apps/mobile/components/SearchResultCard.tsx:38"
+      ]
+    },
+    {
+      "id": "N10",
+      "group": "Native mobile",
+      "priority": "P2",
+      "kind": "Gap",
+      "evidence": "Source",
+      "title": "Ask requires backtracking to edit or dismiss",
+      "detail": "Ask replaces editable input with a one-line label. Revise requires going back and resetting answer; no explicit Close/Stop in Ask. Reopening modal has no query/history restoration. Custom Back and system modal dismissal differ; gesture behavior remains unverified.",
+      "refs": [
+        "apps/mobile/app/search.tsx:66",
+        "apps/mobile/app/search.tsx:175",
+        "apps/mobile/app/search.tsx:187"
+      ]
+    },
+    {
+      "id": "MW01",
+      "group": "Mobile web",
+      "priority": "P1",
+      "kind": "Defect",
+      "evidence": "Browser geometry + source",
+      "title": "Refinement controls remain below the44px touch rule",
+      "detail": "Read segments and select triggers measure32px high; date choices about31\u201332px; Clear filters32px and Retry36px. Header omnibox36px by source. Repository requires44px touch targets; existing tests cover bottom nav only. This is not automatically a WCAG24px minimum violation.",
+      "refs": [
+        "apps/web/components/search/search-view.tsx:278",
+        "apps/web/components/search/search-view.tsx:330",
+        "apps/web/components/ui/segmented.tsx:169",
+        "apps/web/components/header-omnibox.tsx:129"
+      ]
+    },
+    {
+      "id": "MW02",
+      "group": "Mobile web",
+      "priority": "P2",
+      "kind": "Gap",
+      "evidence": "Source",
+      "title": "Bottom Search is an action with no current destination",
+      "detail": "Tab scrolls to top and focuses blank omnibox rather than opening/re-focusing the current /search query; never marks Search active. Submitting there resets filters. This is documented current behavior and a navigation-design gap, not an accidental implementation deviation.",
+      "refs": [
+        "apps/web/components/mobile/bottom-nav.tsx:62",
+        "apps/web/components/mobile/bottom-nav.tsx:76",
+        "apps/web/components/header-omnibox.tsx:106"
+      ]
+    },
+    {
+      "id": "MW03",
+      "group": "Mobile web",
+      "priority": "P2",
+      "kind": "Gap",
+      "evidence": "Browser DOM + source",
+      "title": "Results input lacks mobile submit/clear affordances",
+      "detail": "Measured type=text, no inputMode or enterKeyHint,15px text, autofocus. No on-screen submit or query-clear control; keyboard is the only submit path. Header has keyboard metadata, creating inconsistent behavior. Real Safari zoom/OS keyboard behavior is unverified, not an observed bug.",
+      "refs": [
+        "apps/web/components/search/search-view.tsx:243",
+        "apps/web/components/header-omnibox.tsx:145"
+      ]
+    },
+    {
+      "id": "MW04",
+      "group": "Mobile web",
+      "priority": "P2",
+      "kind": "Defect",
+      "evidence": "Source",
+      "title": "Narrow-screen hints point to a disabled palette",
+      "detail": "Hint still says Cmd-K again for everything else, but shortcut and palette are disabled below768px. Width also excludes hardware-keyboard users; mobile search has no equivalent collection/people palette surface.",
+      "refs": [
+        "apps/web/components/header-omnibox.tsx:76",
+        "apps/web/components/global-keyboard-shortcuts.tsx:29",
+        "apps/web/components/global-command-dialog.tsx:209"
+      ]
+    },
+    {
+      "id": "MW05",
+      "group": "Mobile web",
+      "priority": "P2",
+      "kind": "Gap",
+      "evidence": "Browser geometry + source",
+      "title": "Sticky controls take202\u2013242px before answers/results",
+      "detail": "At320/390px, default query+filters occupy202px; long active tag increases to242px. Entire block stays sticky beneath56px header, with bottom nav and automatic answer competing for remaining space. This is measured density, not observed keyboard occlusion.",
+      "refs": [
+        "apps/web/components/search/search-view.tsx:227",
+        "apps/web/components/search/search-view.tsx:253",
+        "apps/web/components/search/search-view.tsx:371"
+      ]
+    },
+    {
+      "id": "MW06",
+      "group": "Mobile web",
+      "priority": "P2",
+      "kind": "Gap",
+      "evidence": "Source",
+      "title": "Results and source links keep desktop interaction geometry",
+      "detail": "Article/summary/thumbnail are not whole-row links; one-line title, breadcrumbs and domain citations have no44px touch minimum. A tap on preview text does not open the result. Actual result geometry/physical touch awaits authenticated proof; do not infer every inline link fails WCAG.",
+      "refs": [
+        "apps/web/components/bookmark/library-row.tsx:180",
+        "apps/web/components/bookmark/library-row.tsx:201",
+        "apps/web/components/provenance-row.tsx:110"
+      ]
+    }
+  ]
+}

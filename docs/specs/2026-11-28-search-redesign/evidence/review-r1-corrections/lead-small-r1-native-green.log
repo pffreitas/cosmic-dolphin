@@ -1,0 +1,9 @@
+$ jest --passWithNoTests --runInBand --runTestsByPath lib/__tests__/search-controller.test.ts lib/__tests__/search-offline.test.ts
+PASS lib/__tests__/search-controller.test.ts
+PASS lib/__tests__/search-offline.test.ts
+
+Test Suites: 2 passed, 2 total
+Tests:       13 passed, 13 total
+Snapshots:   0 total
+Time:        0.794 s, estimated 1 s
+Ran all test suites within paths "lib/__tests__/search-controller.test.ts", "lib/__tests__/search-offline.test.ts".

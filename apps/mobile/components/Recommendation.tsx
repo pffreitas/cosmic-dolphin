@@ -1,14 +1,18 @@
 import React, { useState } from "react";
-import { Alert, Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, View } from "react-native";
 import { useRouter } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
+import { Check, Ellipsis, Plus } from "lucide-react-native";
 import { Bookmark } from "@/lib/api";
 import { MobileAPI } from "@/lib/mobile-api";
 import { useCaptures } from "@/contexts/CaptureContext";
 import { useAuth } from "@/contexts/AuthContext";
-import { textStyle } from "@/constants/fonts";
-import { space } from "@/constants/theme";
-import { useTheme } from "@/hooks/useTheme";
+import { radius, space } from "@/constants/theme";
+import { useControlFocus } from "@/hooks/useControlFocus";
+import { Copy } from "./ui/Copy";
+import { IconButton } from "./ui/IconButton";
+import { Notice } from "./ui/Notice";
+import { TARGET, useTheme } from "./ui/theme";
+
 export function domain(url: string) {
   try {
     return new URL(url).hostname.replace(/^www\./, "");
@@ -16,108 +20,45 @@ export function domain(url: string) {
     return url;
   }
 }
-export function Recommendation({
-  bookmark,
-  compact = false,
-}: {
-  bookmark: Bookmark;
-  compact?: boolean;
-}) {
+
+/** Someone else's link, with one button that keeps it. */
+export function Recommendation({ bookmark }: { bookmark: Bookmark }) {
   const { colors } = useTheme();
+  const { focusStyle, ...focusEvents } = useControlFocus();
   const { user } = useAuth();
   const { invalidate } = useCaptures();
   const router = useRouter();
   const [saved, setSaved] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
   const kept = saved || bookmark.userId === user?.id;
+  const site = domain(bookmark.sourceUrl);
+  const summary = bookmark.cosmicBriefSummary || bookmark.metadata?.openGraph?.description;
   const save = async () => {
     if (kept || busy) return;
     setBusy(true);
+    setFailed(false);
     try {
       await MobileAPI.saveRecommendation(bookmark.id);
       setSaved(true);
       invalidate();
     } catch {
-      Alert.alert("Link was not saved", "Check your connection and try again.");
+      setFailed(true);
     } finally {
       setBusy(false);
     }
   };
-  return (
-    <View style={[styles.row, { borderColor: colors.border }]}>
-      <Pressable
-        style={{ flex: 1, gap: space.s2, minHeight: 44 }}
-        accessibilityRole="button"
-        accessibilityLabel={`Read ${bookmark.title || domain(bookmark.sourceUrl)}`}
-        onPress={() => router.push(`/bookmark/${bookmark.id}`)}
-      >
-        <Text style={[textStyle("meta"), { color: colors.fgTertiary }]}>
-          {domain(bookmark.sourceUrl)}
-          {bookmark.metadata?.readingTime
-            ? ` · ${bookmark.metadata.readingTime} min`
-            : ""}
-          {kept ? " · In your library" : ""}
-        </Text>
-        <Text
-          style={[
-            textStyle(compact ? "title3" : "title2"),
-            { color: colors.fg },
-          ]}
-        >
-          {bookmark.title || domain(bookmark.sourceUrl)}
-        </Text>
-        {!compact &&
-        (bookmark.cosmicBriefSummary ||
-          bookmark.metadata?.openGraph?.description) ? (
-          <Text
-            numberOfLines={3}
-            style={[textStyle("bodySm"), { color: colors.fgSecondary }]}
-          >
-            {bookmark.cosmicBriefSummary ||
-              bookmark.metadata?.openGraph?.description}
-          </Text>
-        ) : null}
-        {bookmark.processingStatus === "processing" ? (
-          <Text
-            accessibilityLiveRegion="polite"
-            style={[textStyle("meta"), { color: colors.fgSecondary }]}
-          >
-            Cosmic is reading it…
-          </Text>
-        ) : null}
+  return <View style={{ gap: space.s3, paddingVertical: space.s4, borderBottomWidth: 1, borderColor: colors.border }}>
+    <View style={{ flexDirection: "row", alignItems: "flex-start", gap: space.s2 }}>
+      <Pressable {...focusEvents} accessibilityRole="button" accessibilityLabel={`Read ${bookmark.title || site}`} onPress={() => router.push(`/bookmark/${bookmark.id}`)}
+        style={({ pressed }) => [{ flex: 1, gap: 6, minHeight: TARGET, borderRadius: radius.sm, opacity: pressed ? 0.7 : 1 }, focusStyle]}>
+        <Copy role="meta" tone="tertiary">{site}{bookmark.metadata?.readingTime ? ` · ${bookmark.metadata.readingTime} min` : ""}{kept ? " · In your library" : ""}</Copy>
+        <Copy role="title2">{bookmark.title || site}</Copy>
+        {summary ? <Copy tone="secondary" lines={3}>{summary}</Copy> : null}
+        {bookmark.processingStatus === "processing" ? <Copy role="meta" tone="secondary">Cosmic is reading it…</Copy> : null}
       </Pressable>
-      <Pressable
-        onPress={save}
-        disabled={kept || busy}
-        accessibilityRole="button"
-        accessibilityLabel={
-          kept
-            ? "Saved to Library"
-            : `Save ${bookmark.title || "link"} to Library`
-        }
-        accessibilityState={{ disabled: kept || busy, busy }}
-        style={styles.save}
-      >
-        <Ionicons
-          name={kept ? "checkmark" : busy ? "ellipsis-horizontal" : "add"}
-          size={22}
-          color={colors.fgSecondary}
-        />
-      </Pressable>
+      <IconButton icon={kept ? Check : busy ? Ellipsis : Plus} label={kept ? "Saved to Library" : `Save ${bookmark.title || "link"} to Library`} disabled={kept || busy} onPress={() => void save()} />
     </View>
-  );
+    {failed ? <Notice tone="error">The link was not saved. Check your connection and try again.</Notice> : null}
+  </View>;
 }
-const styles = StyleSheet.create({
-  row: {
-    flexDirection: "row",
-    gap: space.s2,
-    paddingVertical: space.s4,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-  },
-  save: {
-    width: 44,
-    minHeight: 44,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-});

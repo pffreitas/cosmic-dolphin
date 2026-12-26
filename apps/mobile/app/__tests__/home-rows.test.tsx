@@ -15,6 +15,7 @@ import HomeScreen from "../(tabs)/index";
 
 let mockSession: { access_token: string; user: { id: string; email: string; user_metadata: object } } | null;
 let mockAuthChange: (event: string, session: unknown) => void;
+jest.mock('@/contexts/SearchContext', () => ({ useNativeSearch: () => ({ controller: { fresh: jest.fn() } }) }));
 jest.mock("@/lib/supabase", () => ({ supabase: { auth: {
   getSession: jest.fn(async () => ({ data: { session: mockSession } })),
   onAuthStateChange: jest.fn(callback => { mockAuthChange = callback; return { data: { subscription: { unsubscribe: jest.fn() } } }; }),
@@ -77,7 +78,7 @@ async function home(items: unknown[]) {
 }
 const card = (id: string) => screen.getByTestId(`feed-card-${id}`);
 const CONTROL: Record<string, (label: string) => boolean> = {
-  expand: label => /^(Expand|Collapse) (brief|page description): /.test(label),
+  expand: label => /^(Brief|Description|Less): /.test(label),
   like: label => label.startsWith("Like on ") || label === "Likes unavailable",
   comment: label => label.startsWith("Comments on "),
   save: label => label === "Save" || label === "Saved",
@@ -151,22 +152,11 @@ describe("every Home row case", () => {
     }
   });
 
-  it("keeps the complete compact row hierarchy in every scope", async () => {
-    await home([cases.rows[0].item, cases.rows[1].item]);
-    for (const scope of ["For you", "Following", "Unread"]) {
-      if (scope !== "For you") fireEvent.press(screen.getByRole("radio", { name: scope }));
-      await screen.findByTestId("feed-card-own-multi");
-      expect(controlsOf("own-multi")).toEqual(cases.rows[0].expect.controls);
-      expect(controlsOf("followed-single")).toEqual(cases.rows[1].expect.controls);
-      expect(within(card("own-multi")).getByText(cases.rows[0].expect.headline)).toBeTruthy();
-    }
-  });
-
   it("shows one list, the first finished bookmark first and the digest in place", async () => {
     await home(cases.order.items);
     await screen.findByText("Bookmark B");
-    const data = screen.UNSAFE_getByType(FlatList).props.data as { bookmark?: { id: string }; digest?: { id: string } }[];
-    expect(data.map(item => item.bookmark ? `bookmark:${item.bookmark.id}` : `digest:${item.digest!.id}`)).toEqual(cases.order.expect);
+    const data = screen.UNSAFE_getByType(FlatList).props.data as { key: string }[];
+    expect(data.map(block => block.key)).toEqual(cases.order.expect);
     expect(screen.queryByText("More for you")).toBeNull();
   });
 
@@ -195,12 +185,60 @@ describe("every Home row case", () => {
   });
 });
 
+describe("generated copy and heroes", () => {
+  const [own, followed] = [cases.rows[0].item, cases.rows[1].item];
+  const lead = { headline: "Shoppers stayed when the cars left", opener: "Eleven of fourteen streets sold more after closing to traffic." };
+  const image = "https://own-multi.example/hero.jpg";
+  const texts = (id: string) => within(card(id)).UNSAFE_getAllByType(Text).map(textOf);
+
+  it("shows the pair, and Brief swaps the opener for the whole original text", async () => {
+    await home([{ ...own, lead }]);
+    const story = within(await screen.findByTestId("feed-card-own-multi"));
+    expect(story.getByRole("button", { name: `Open ${lead.headline}` })).toBeTruthy();
+    expect(texts("own-multi")).toContain(lead.opener);
+    expect(texts("own-multi")).not.toContain(own.bookmark!.title);
+    fireEvent.press(story.getByRole("button", { name: `Brief: ${lead.headline}` }));
+    expect(texts("own-multi")).toContain(own.bookmark!.cosmicBriefSummary);
+    expect(texts("own-multi")).not.toContain(lead.opener);
+    fireEvent.press(story.getByRole("button", { name: `Less: ${lead.headline}` }));
+    expect(texts("own-multi")).toContain(lead.opener);
+  });
+
+  it("offers the original of a one-sentence brief when the opener replaced it, and names a page description", async () => {
+    const publisher = cases.rows.find(row => row.item.bookmark!.id === "publisher")!.item;
+    await home([{ ...followed, lead }, { ...publisher, lead: { ...lead, headline: "Maps mislead on purpose" } }]);
+    fireEvent.press(await screen.findByRole("button", { name: `Brief: ${lead.headline}` }));
+    expect(texts("followed-single")).toContain(followed.bookmark!.cosmicBriefSummary);
+    expect(texts("publisher").join(" ")).not.toContain("Page description");
+    fireEvent.press(screen.getByRole("button", { name: "Description: Maps mislead on purpose" }));
+    expect(texts("publisher")).toContain("Page description");
+  });
+
+  it("keeps a followed card's attribution, actions and source link under generated copy", async () => {
+    await home([{ ...followed, lead, bookmark: { ...followed.bookmark, metadata: { openGraph: { site_name: "The Daily Loaf" } } } }]);
+    const story = within(await screen.findByTestId("feed-card-followed-single"));
+    expect(story.getByRole("link", { name: "Maya Okafor shared" })).toBeTruthy();
+    expect(controlsOf("followed-single")).toEqual(["expand", "like", "comment", "save", "share", "more"]);
+    fireEvent.press(story.getByRole("link", { name: "Open original source: The Daily Loaf" }));
+    expect(openBrowserAsync).toHaveBeenCalledWith(followed.bookmark!.sourceUrl);
+  });
+
+  it("shows the server's hero, and a failed one leaves a text story", async () => {
+    await home([{ ...own, lead, image }]);
+    const hero = (await screen.findByTestId("home-hero", { includeHiddenElements: true }));
+    expect(hero.props.source).toEqual({ uri: image });
+    fireEvent(hero, "error");
+    expect(screen.queryByTestId("home-hero", { includeHiddenElements: true })).toBeNull();
+    expect(texts("own-multi")).toContain(lead.opener);
+  });
+});
+
 describe("Expand on native", () => {
   const ID = "own-multi";
   const FULL = cases.rows[0].expect.text.full!;
   const FIRST = cases.rows[0].expect.text.shown;
   const shown = () => within(card(ID)).UNSAFE_getAllByType(Text).map(textOf).find(text => text === FULL || text === FIRST);
-  const expand = () => fireEvent.press(within(card(ID)).getByRole("button", { name: /^(Expand|Collapse) brief: / }));
+  const expand = () => fireEvent.press(within(card(ID)).getByRole("button", { name: /^(Brief|Less): / }));
 
   it("reveals the rest in place with no request or disk write, and survives refresh, paging and open-return", async () => {
     nextCursor = "next-page";
@@ -212,7 +250,7 @@ describe("Expand on native", () => {
     expect(shown()).toBe(FIRST);
     expand();
     expect(shown()).toBe(FULL);
-    expect(within(card(ID)).getByRole("button", { name: /^Collapse brief: / }).props.accessibilityState.expanded).toBe(true);
+    expect(within(card(ID)).getByRole("button", { name: /^Less: / }).props.accessibilityState.expanded).toBe(true);
     expect(jest.mocked(global.fetch).mock.calls.length).toBe(calls);
     expect(writes).not.toHaveBeenCalled();
     expect(route.getPathname()).toBe("/");
@@ -233,19 +271,6 @@ describe("Expand on native", () => {
     await screen.findByTestId(`feed-card-${ID}`);
     expect(shown()).toBe(FULL);
     writes.mockRestore();
-  });
-
-  it("clears on a scope change and stays cleared on return", async () => {
-    await home([cases.rows[0].item]);
-    await screen.findByTestId(`feed-card-${ID}`);
-    expand();
-    fireEvent.press(screen.getByRole("radio", { name: "Following" }));
-    await screen.findByTestId(`feed-card-${ID}`);
-    expect(shown()).toBe(FIRST);
-    expand();
-    fireEvent.press(screen.getByRole("radio", { name: "For you" }));
-    await screen.findByTestId(`feed-card-${ID}`);
-    expect(shown()).toBe(FIRST);
   });
 
   it("retains expansion when the same owner refreshes their token", async () => {
@@ -353,24 +378,6 @@ describe("hearts on native", () => {
     expect(within(heart()).getByText("14")).toBeTruthy();
   });
 
-
-  it("clears scope-local optimism and rejects a held completion after For you → Following → For you", async () => {
-    holdWrites = true;
-    await home([cases.rows[1].item]);
-    await screen.findByTestId(`feed-card-${ID}`);
-    fireEvent.press(heart());
-    await waitFor(() => expect(likes()).toHaveLength(1));
-    fireEvent.press(screen.getByRole("radio", { name: "Following" }));
-    await screen.findByTestId(`feed-card-${ID}`);
-    expect(heart().props.accessibilityState).toMatchObject({ selected: false, disabled: true });
-    fireEvent.press(heart());
-    expect(likes()).toHaveLength(1);
-    fireEvent.press(screen.getByRole("radio", { name: "For you" }));
-    await screen.findByTestId(`feed-card-${ID}`);
-    await act(async () => likes()[0].resolve(json(500, { error: "late" })));
-    expect(heart().props.accessibilityState).toMatchObject({ selected: false, disabled: false });
-    expect(screen.queryByText("Couldn't update that like.")).toBeNull();
-  });
 
   it.each([200, 500])("drops a held Like completion after batched A → B → A, status=%s", async status => {
     holdWrites = true;

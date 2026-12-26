@@ -8,9 +8,11 @@ import { getTestDatabase, DatabaseTestUtils, closeTestDatabase } from "@cosmic-d
 import { registerBookmarkRoutes } from "../../../api/src/routes/bookmarks.ts";
 import { restrictShareKeyRoutes } from "../../../api/src/middleware/share-key.ts";
 import { registerRateLimiting } from "../../../api/src/plugins/rate-limit.ts";
-assert.equal(process.env.DATABASE_URL, "postgres://postgres:postgres@127.0.0.1:5433/postgres");
+const target = new URL(process.env.DATABASE_URL);
+assert.equal(target.hostname,"127.0.0.1");assert.equal(target.username,"postgres");assert.equal(target.pathname,"/postgres");
+assert.equal(target.port,process.env.TEST_DB_ALLOWED_PORT || "5433");
 assert.equal(process.env.NODE_ENV, "test");
-assert.equal(process.env.COMPOSE_PROJECT_NAME, "cosmic-dolphin");
+assert.ok(process.env.COMPOSE_PROJECT_NAME);
 const db = getTestDatabase();
 await new DatabaseTestUtils(db).waitForConnection();
 async function assertDisposableMarker() {

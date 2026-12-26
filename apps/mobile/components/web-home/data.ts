@@ -1,19 +1,6 @@
-import type { FeedItem, FeedScope } from "@cosmic-dolphin/api-client";
+import type { FeedItem } from "@cosmic-dolphin/api-client";
 import { previewBrief, type BriefPreview } from "./brief-preview";
 
-export const HOME_SCOPES: { value: FeedScope; label: string }[] = [
-  { value: "for_you", label: "For you" }, { value: "following", label: "Following" }, { value: "unread", label: "Unread" },
-];
-export function scopeCopy(scope: FeedScope) {
-  return scope === "following" ? "From people you follow, ranked for what you're likely to finish"
-    : scope === "unread" ? "Your unread saves, newest first" : "Ranked for what you're likely to finish";
-}
-export function greeting(date: Date, name?: string) {
-  const hour = date.getHours();
-  const hello = hour >= 5 && hour < 12 ? "Good morning" : hour >= 12 && hour < 18 ? "Good afternoon" : "Good evening";
-  const first = name?.trim().replace(/^@/, "").split(/\s+/)[0];
-  return first ? `${hello}, ${first}` : hello;
-}
 export function domainFor(url?: string) {
   try { return new URL(url!).hostname.replace(/^www\./, ""); } catch { return url ?? ""; }
 }
@@ -38,36 +25,21 @@ export function homeKey(item: FeedItem) {
   return item.bookmark ? `bookmark:${item.bookmark.id}` : item.digest ? `digest:${item.digest.id}` : undefined;
 }
 
-/**
- * Saving now, then one list in displayed order. The first finished bookmark
- * still moves ahead of anything ranked above it (D, B, C shows B, D, C); only
- * the lead's separate rendering is gone.
- */
-export function homeList(items: FeedItem[]) {
-  const saving: FeedItem[] = [], rest: FeedItem[] = [];
-  let first: FeedItem | undefined;
-  const seen = new Set<string>();
-  for (const item of items) {
-    const key = homeKey(item);
-    if (!key || seen.has(key)) continue;
-    seen.add(key);
-    if (item.type === "pending" || item.bookmark?.processingStatus === "processing") saving.push(item);
-    else if (!first && item.bookmark) first = item;
-    else rest.push(item);
-  }
-  return { saving, rows: first ? [first, ...rest] : rest };
-}
-
 export type HomeText =
   | { kind: "cosmic" | "publisher"; preview: BriefPreview }
   | { kind: "processing" | "failed" | "private" | "none" };
 
 export type HomeLikeRead = { known: false; count: number } | { known: true; liked: boolean; count: number };
 
-/** A Home bookmark row: docs/specs/2026-11-27-headline-brief-home.md §8.4. No image field exists. */
+/** A Home story or tile: docs/specs/2026-12-20-home-feed.md §8.4. */
 export interface HomeRow {
   key: string;
+  /** The generated headline when the server sent a pair, else the stored title. */
   title: string;
+  /** The pair's second half. Without it the card shows `text`'s preview. */
+  opener?: string;
+  /** The server's hero. The client never picks another one. */
+  image?: string;
   source: { label: string; url?: string };
   age?: string;
   text: HomeText;
@@ -100,8 +72,10 @@ export function homeRow(item: FeedItem, now?: Date): HomeRow | undefined {
   const actor = item.actor && !own ? { name: item.actor.name?.trim() || `@${item.actor.handle}`, handle: item.actor.handle, pictureUrl: item.actor.pictureUrl, action: item.type === "reshare" ? "reshared" as const : "shared" as const } : undefined;
   return {
     key: `bookmark:${bookmark.id}`,
-    title: bookmark.title?.trim() || domain || "Untitled",
-    source: { label: domain || bookmark.sourceUrl, url: originalUrl(bookmark.sourceUrl) },
+    title: item.lead?.headline || bookmark.title?.trim() || domain || "Untitled",
+    opener: item.lead?.opener,
+    image: item.image,
+    source: { label: bookmark.metadata?.openGraph?.siteName?.trim() || domain || bookmark.sourceUrl, url: originalUrl(bookmark.sourceUrl) },
     age: relativeTime(bookmark.createdAt, now),
     text, actor, own,
     like: bookmark.isLikedByCurrentUser === undefined ? { known: false, count: bookmark.likeCount ?? 0 } : { known: true, liked: bookmark.isLikedByCurrentUser, count: bookmark.likeCount ?? 0 },
@@ -112,15 +86,14 @@ export function homeRow(item: FeedItem, now?: Date): HomeRow | undefined {
 }
 
 export interface HomeLikeRecord {
-  pending?: { opId: number; generation: number; liked: boolean; count: number; base: { liked: boolean; count: number } };
+  pending?: { liked: boolean; count: number };
   confirmed?: { liked: boolean; count: number; seq: number };
 }
 export type HomeHeart = { known: false; count: number } | { known: true; liked: boolean; count: number; pending: boolean };
 
 /** A pending write wins over every read; a reply wins over any read not known to be newer. */
-export function resolveHeart(read: HomeLikeRead, readSeq: number | undefined, record?: HomeLikeRecord, generation = 0): HomeHeart {
-  if (record?.pending && record.pending.generation !== generation) return read.known ? { ...read, pending: true } : read;
-  if (record?.pending) return { known: true, liked: record.pending.liked, count: record.pending.count, pending: true };
+export function resolveHeart(read: HomeLikeRead, readSeq: number | undefined, record?: HomeLikeRecord): HomeHeart {
+  if (record?.pending) return { known: true, ...record.pending, pending: true };
   if (record?.confirmed && !(readSeq !== undefined && readSeq > record.confirmed.seq)) return { known: true, ...record.confirmed, pending: false };
   return read.known ? { ...read, pending: false } : read;
 }
@@ -140,17 +113,4 @@ export function captureUrl(input: string): string | null {
     const parsed = new URL(candidate);
     return ["https:", "http:"].includes(parsed.protocol) && parsed.hostname.includes(".") ? candidate : null;
   } catch { return null; }
-}
-
-export function updatedAt(date: Date | string | undefined, now: Date) {
-  if (!date) return undefined;
-  const ms = new Date(date).getTime();
-  if (!Number.isFinite(ms)) return undefined;
-  const minutes = Math.floor(Math.max(0, now.getTime() - ms) / 60000);
-  if (minutes < 1) return "updated just now";
-  if (minutes < 60) return `updated ${minutes} min ago`;
-  const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `updated ${hours} ${hours === 1 ? "hour" : "hours"} ago`;
-  const days = Math.floor(hours / 24);
-  return days === 1 ? "updated yesterday" : `updated ${days} days ago`;
 }

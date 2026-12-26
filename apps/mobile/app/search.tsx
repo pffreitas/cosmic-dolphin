@@ -1,449 +1,628 @@
-import React, { useCallback, useRef } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import {
-  View,
-  Text,
-  TextInput,
-  StyleSheet,
+  AccessibilityInfo,
+  BackHandler,
   FlatList,
-  Pressable,
-  ActivityIndicator,
-  ScrollView,
+  Keyboard,
   KeyboardAvoidingView,
   Platform,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+  findNodeHandle,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { Ionicons } from "@expo/vector-icons";
-import { useRouter } from "expo-router";
-
-import { useSearch } from "@/hooks/useSearch";
-import { useAISearch } from "@/hooks/useAISearch";
-import { Bookmark } from "@/lib/api";
-import { BookmarkCard } from "@/components/BookmarkCard";
-import { AIResponseCard } from "@/components/AIResponseCard";
-import { SearchResultCard } from "@/components/SearchResultCard";
-import { EmptyState, Notice } from "@/components/ui/Signal";
-import { TopBarAction } from "@/components/TopBar";
-import { textStyle } from "@/constants/fonts";
-import { radius, space } from "@/constants/theme";
+import { SearchX } from "lucide-react-native";
+import Animated, {
+  Easing,
+  ReduceMotion,
+  runOnJS,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withTiming,
+} from "react-native-reanimated";
+import {
+  SafeAreaView,
+  useSafeAreaInsets,
+} from "react-native-safe-area-context";
+import {
+  useFocusEffect,
+  useLocalSearchParams,
+  useNavigation,
+  useRouter,
+} from "expo-router";
+import type { SearchHitV2, SearchScopeV2 } from "@cosmic-dolphin/api-client";
+import { useNativeSearch } from "@/contexts/SearchContext";
+import { useAuth } from "@/contexts/AuthContext";
+import { globalSearchScope, normalizeSearchQuery } from "@/lib/search-history";
 import { useTheme } from "@/hooks/useTheme";
-
-type SearchView = "quick" | "ai";
+import { textStyle } from "@/constants/fonts";
+import { motion, radius, space } from "@/constants/theme";
+import { AppShell } from "@/components/AppShell";
+import { FloatingNavigation } from "@/components/web-home/FloatingNavigation";
+import { SearchHeader } from "@/components/search/SearchHeader";
+import {
+  activeFilterChips,
+  SearchSuggestions,
+  SearchFilterBar,
+} from "@/components/search/SearchSuggestions";
+import {
+  findingSavesMessage,
+  loadingMoreMatchesMessage,
+  SearchLoading,
+} from "@/components/search/SearchLoading";
+import { SearchSheets } from "@/components/search/SearchSheets";
+import {
+  SearchAnswer,
+  ASK_DOCK_SPACE,
+  askDockShown,
+  SearchAskDock,
+} from "@/components/search/SearchAnswer";
+import {
+  SearchControl as Control,
+  SearchCopy as Copy,
+  SearchRow,
+  searchStyles as styles,
+  relatedCoverageNote,
+  searchErrorMessage,
+} from "@/components/search/SearchUI";
 
 export default function SearchScreen() {
-  const router = useRouter();
-  const { colors } = useTheme();
-  const inputRef = useRef<TextInput>(null);
-
-  const [activeView, setActiveView] = React.useState<SearchView>("quick");
-
-  const {
-    query,
-    setQuery,
-    results: quickResults,
-    isLoading: isQuickLoading,
-    error: searchError,
-  } = useSearch();
-  const aiSearch = useAISearch();
-
-  const handleClose = useCallback(() => {
-    router.back();
-  }, [router]);
-
-  const handleBookmarkPress = useCallback(
-    (bookmark: Bookmark) => {
-      router.push(`/bookmark/${bookmark.id}`);
-    },
-    [router],
+  const { controller } = useNativeSearch();
+  const params = useLocalSearchParams<{ q?: string; from?: string }>();
+  const entry = useRef({
+    owner: controller.owner,
+    generation: controller.generation,
+    query: params.q,
+  });
+  return (
+    <SearchRoute
+      key={`${controller.owner}:${controller.generation}`}
+      from={params.from}
+      prefill={
+        entry.current.owner === controller.owner &&
+        entry.current.generation === controller.generation
+          ? entry.current.query
+          : undefined
+      }
+    />
   );
-
-  const handleAISearchPress = useCallback(() => {
-    const trimmed = query.trim();
-    if (!trimmed) return;
-    setActiveView("ai");
-    aiSearch.executeSearch(trimmed);
-  }, [query, aiSearch]);
-
-  const handleBackToQuick = useCallback(() => {
-    setActiveView("quick");
-    aiSearch.reset();
-    setTimeout(() => inputRef.current?.focus(), 100);
-  }, [aiSearch]);
-
-  const renderQuickItem = useCallback(
-    ({ item }: { item: Bookmark | "ai-search" }) => {
-      if (item === "ai-search") {
-        return (
-          <Pressable
-            accessibilityRole="button"
-            style={({ pressed }) => [
-              styles.aiSearchItem,
-              {
-                backgroundColor: pressed ? colors.bgInset : colors.bgSubtle,
-                borderBottomColor: colors.border,
-              },
-            ]}
-            onPress={handleAISearchPress}
-          >
-            <View
-              style={[styles.aiSearchIcon, { backgroundColor: colors.bgInset }]}
-            >
-              <Ionicons
-                name="chatbox-ellipses-outline"
-                size={14}
-                color={colors.fgSecondary}
-              />
-            </View>
-            <Text
-              style={[
-                textStyle("body"),
-                styles.aiSearchText,
-                { color: colors.fg },
-              ]}
-              numberOfLines={1}
-            >
-              Search by meaning:{" "}
-              <Text style={{ fontWeight: "400", color: colors.fgSecondary }}>
-                {query.trim()}
-              </Text>
-            </Text>
-            <Ionicons
-              name="chevron-forward"
-              size={16}
-              color={colors.fgTertiary}
-            />
-          </Pressable>
+}
+function SearchRoute({ prefill, from }: { prefill?: string; from?: string }) {
+  const { controller, state } = useNativeSearch();
+  const { user, isLoading, requireSignIn } = useAuth();
+  const { colors } = useTheme();
+  const router = useRouter();
+  const navigation = useNavigation();
+  const insets = useSafeAreaInsets();
+  const [headerReady, setHeaderReady] = useState(false);
+  const input = useRef<TextInput>(null);
+  const list = useRef<FlatList<SearchHitV2>>(null);
+  const filtersButton = useRef<View>(null);
+  const [filters, setFilters] = useState<SearchScopeV2>();
+  const [showAnswer, setShowAnswer] = useState(false);
+  const answerVisible = showAnswer && !!state.ask;
+  const modalVisible = !!(filters || state.preview || answerVisible);
+  const reducedMotion = useReducedMotion();
+  const inPlace = !!from;
+  const animateHeader = inPlace && !reducedMotion;
+  const progress = useSharedValue(animateHeader ? 0 : 1);
+  const contentStyle = useAnimatedStyle(() => ({
+    opacity: progress.value,
+    transform: [{ translateY: (1 - progress.value) * space.s3 }],
+  }));
+  const leaving = useRef(false);
+  const keyboard = useRef(false);
+  const initialized = useRef(false);
+  const returning = useRef(false);
+  const focusFilters = () =>
+    requestAnimationFrame(() => {
+      const node = findNodeHandle(filtersButton.current);
+      if (node) AccessibilityInfo.setAccessibilityFocus(node);
+    });
+  useLayoutEffect(() => {
+    if (!initialized.current) {
+      initialized.current = true;
+      controller.fresh(prefill || "");
+    }
+    const show = Keyboard.addListener("keyboardDidShow", () => {
+      keyboard.current = true;
+    });
+    const hide = Keyboard.addListener("keyboardDidHide", () => {
+      keyboard.current = false;
+    });
+    return () => {
+      show.remove();
+      hide.remove();
+      controller.stop();
+      controller.closePreview();
+    };
+  }, [controller, prefill]);
+  const focusSearch = useCallback(() => {
+    if (!leaving.current && !returning.current) input.current?.focus();
+  }, []);
+  useEffect(() => {
+    if (!inPlace || !headerReady || !user?.id || isLoading) return;
+    if (reducedMotion) {
+      focusSearch();
+      return;
+    }
+    progress.value = withTiming(
+      1,
+      {
+        duration: motion.duration,
+        easing: Easing.bezier(...motion.easing),
+        reduceMotion: ReduceMotion.System,
+      },
+      (finished) => {
+        if (finished) runOnJS(focusSearch)();
+      },
+    );
+  }, [
+    focusSearch,
+    headerReady,
+    inPlace,
+    isLoading,
+    progress,
+    reducedMotion,
+    user?.id,
+  ]);
+  useEffect(() => {
+    if (
+      !controller.owner ||
+      state.phase !== "idle" ||
+      state.draft ||
+      state.facets.phase !== "idle"
+    )
+      return;
+    const timer = setTimeout(
+      () => void controller.loadFacets("suggestions"),
+      250,
+    );
+    return () => clearTimeout(timer);
+  }, [controller, state.phase, state.draft, state.facets.phase]);
+  useEffect(() => {
+    if (state.phase === "loading")
+      list.current?.scrollToOffset({ offset: 0, animated: false });
+  }, [state.phase, state.intent]);
+  const pendingMessage =
+    state.phase === "loading"
+      ? findingSavesMessage
+      : state.pageLoading
+        ? loadingMoreMatchesMessage
+        : undefined;
+  const announcement =
+    pendingMessage ??
+    (state.ask
+      ? `Answer ${state.ask.phase}`
+      : state.phase === "ready"
+        ? `${state.hits.length} ${state.hits.length === 1 ? "match" : "matches"} loaded${state.offline ? " on this phone" : ""}`
+        : `Search ${state.phase}`);
+  useEffect(() => {
+    if (Platform.OS !== "android" || !pendingMessage) {
+      AccessibilityInfo.announceForAccessibility(announcement);
+    }
+  }, [announcement, pendingMessage]);
+  useFocusEffect(
+    useCallback(() => {
+      if (returning.current) {
+        returning.current = false;
+        requestAnimationFrame(() =>
+          list.current?.scrollToOffset({
+            offset: controller.getSnapshot().scrollOffset,
+            animated: false,
+          }),
         );
       }
-      return <BookmarkCard bookmark={item} onPress={handleBookmarkPress} />;
-    },
-    [colors, handleAISearchPress, handleBookmarkPress, query],
+      return () => {
+        Keyboard.dismiss();
+        controller.stop();
+      };
+    }, [controller]),
   );
-
-  const quickListData = React.useMemo(() => {
-    const items: (Bookmark | "ai-search")[] = [];
-    if (query.trim()) {
-      items.push("ai-search");
+  const closeFilters = () => {
+    setFilters(undefined);
+    focusFilters();
+  };
+  const closePreview = () => {
+    const node = controller.previewReturnNode();
+    controller.closePreview();
+    requestAnimationFrame(() => {
+      if (node) AccessibilityInfo.setAccessibilityFocus(node);
+    });
+  };
+  const consumeBack = () => {
+    if (keyboard.current || Keyboard.isVisible()) {
+      Keyboard.dismiss();
+      return true;
     }
-    items.push(...quickResults);
-    return items;
-  }, [query, quickResults]);
-
-  const keyExtractor = useCallback((item: Bookmark | "ai-search") => {
-    if (item === "ai-search") return "__ai-search__";
-    return item.id;
-  }, []);
-
-  const renderQuickEmpty = useCallback(() => {
-    if (isQuickLoading) return null;
-    if (!query.trim()) {
-      return (
-        <View style={styles.emptyContainer}>
-          <View
-            style={[styles.emptyIconWrap, { backgroundColor: colors.bgInset }]}
-          >
-            <Ionicons
-              name="search-outline"
-              size={space.s5}
-              color={colors.fgTertiary}
-            />
-          </View>
-          <Text style={[textStyle("title3"), { color: colors.fg }]}>
-            Search your saves
-          </Text>
-          <Text
-            style={[
-              textStyle("bodySm"),
-              styles.emptySubtitle,
-              { color: colors.fgSecondary },
-            ]}
-          >
-            Find a link. Rediscover an idea.
-          </Text>
-        </View>
-      );
+    if (filters) {
+      closeFilters();
+      return true;
     }
-    return null;
-  }, [isQuickLoading, query, colors]);
-
-  // AI Search view
-  if (activeView === "ai") {
-    return (
-      <SafeAreaView
-        style={[styles.container, { backgroundColor: colors.bg }]}
-        edges={["top"]}
-      >
-        <View style={[styles.searchBar, { borderBottomColor: colors.border }]}>
-          <TopBarAction
-            icon="arrow-back"
-            label="Back to quick search"
-            onPress={handleBackToQuick}
-          />
-          <View style={styles.aiQueryContainer}>
-            <Ionicons
-              name="chatbox-ellipses-outline"
-              size={14}
-              color={colors.fgSecondary}
-            />
-            <Text
-              style={[
-                textStyle("body"),
-                styles.aiQueryText,
-                { color: colors.fg },
-              ]}
-              numberOfLines={1}
-            >
-              {query.trim()}
-            </Text>
-          </View>
-        </View>
-
-        <ScrollView
-          style={styles.flex}
-          contentContainerStyle={styles.aiScrollContent}
-          showsVerticalScrollIndicator={false}
-          keyboardShouldPersistTaps="handled"
-        >
-          <AIResponseCard
-            response={aiSearch.aiResponse}
-            isStreaming={aiSearch.isStreaming}
-            isLoading={aiSearch.isSearching && !aiSearch.aiResponse}
-          />
-
-          {aiSearch.results.length > 0 && (
-            <View style={styles.aiResultsSection}>
-              <Text
-                style={[
-                  textStyle("label"),
-                  styles.aiResultsHeading,
-                  { color: colors.fgTertiary },
-                ]}
-              >
-                {aiSearch.results.length} result
-                {aiSearch.results.length !== 1 ? "s" : ""} found
-              </Text>
-              {aiSearch.results.map((result) => (
-                <SearchResultCard key={result.bookmark.id} result={result} />
-              ))}
-            </View>
-          )}
-
-          {aiSearch.hasSearched &&
-            !aiSearch.isSearching &&
-            !aiSearch.isStreaming &&
-            aiSearch.results.length === 0 && (
-              <View style={styles.emptyContainer}>
-                <View
-                  style={[
-                    styles.emptyIconWrap,
-                    { backgroundColor: colors.bgInset },
-                  ]}
-                >
-                  <Ionicons
-                    name="search-outline"
-                    size={space.s5}
-                    color={colors.fgTertiary}
-                  />
-                </View>
-                <Text style={[textStyle("title3"), { color: colors.fg }]}>
-                  No results found
-                </Text>
-                <Text
-                  style={[
-                    textStyle("bodySm"),
-                    styles.emptySubtitle,
-                    { color: colors.fgSecondary },
-                  ]}
-                >
-                  Try different keywords or save more content to your library.
-                </Text>
-              </View>
-            )}
-
-          {aiSearch.error && (
-            <View style={styles.emptyContainer}>
-              <Ionicons
-                name="alert-circle-outline"
-                size={space.s6}
-                color={colors.danger}
-              />
-              <Text style={[textStyle("title3"), { color: colors.fg }]}>
-                Something went wrong
-              </Text>
-              <Text
-                style={[
-                  textStyle("bodySm"),
-                  styles.emptySubtitle,
-                  { color: colors.fgSecondary },
-                ]}
-              >
-                {aiSearch.error}
-              </Text>
-            </View>
-          )}
-        </ScrollView>
-      </SafeAreaView>
+    if (state.preview) {
+      closePreview();
+      return true;
+    }
+    if (answerVisible) {
+      setShowAnswer(false);
+      return true;
+    }
+    return false;
+  };
+  const finishBack = () => router.back();
+  const back = () => {
+    if (consumeBack() || leaving.current) return;
+    controller.stop();
+    if (!animateHeader || !user || state.phase === "auth") {
+      finishBack();
+      return;
+    }
+    leaving.current = true;
+    progress.value = withTiming(
+      0,
+      {
+        duration: motion.durationFast,
+        easing: Easing.bezier(...motion.easing),
+        reduceMotion: ReduceMotion.System,
+      },
+      (finished) => {
+        if (finished) runOnJS(finishBack)();
+      },
     );
-  }
-
-  // Quick Search view (default)
+  };
+  useEffect(() => {
+    const subscription = BackHandler.addEventListener(
+      "hardwareBackPress",
+      () => {
+        if (returning.current) return false;
+        back();
+        return true;
+      },
+    );
+    const unsubscribe = navigation.addListener("beforeRemove", (event) => {
+      // The floating menu closes every screen at once. Only a step back stops here.
+      if (event.data.action.type === "POP_TO_TOP") return;
+      if (keyboard.current || modalVisible) {
+        event.preventDefault();
+        consumeBack();
+      }
+    });
+    return () => {
+      subscription.remove();
+      unsubscribe();
+    };
+  });
+  const open = (id: string) => {
+    Keyboard.dismiss();
+    returning.current = true;
+    setShowAnswer(false);
+    controller.closePreview();
+    controller.stop();
+    router.push(`/bookmark/${id}`);
+  };
+  const changedDraft =
+    !!state.intent && normalizeSearchQuery(state.draft) !== state.intent.query;
+  const activeAsk =
+    state.ask?.phase === "starting" || state.ask?.phase === "streaming";
+  const canAsk =
+    !!state.intent &&
+    !!state.page &&
+    !state.offline &&
+    !changedDraft &&
+    state.capabilities?.ask === "ready" &&
+    !activeAsk;
+  const menuBottom =
+    space.s4 + (askDockShown(state, canAsk) ? ASK_DOCK_SPACE : 0);
+  const filterCount = activeFilterChips(state.scope, state.facets).length;
+  const hasMore =
+    state.page?.hasMore ||
+    (state.offline && state.hits.length < state.offline.hits.length);
+  const coverageNote = relatedCoverageNote(state.page?.coverage);
+  const refresh = () => {
+    controller.closePreview();
+    controller.retry();
+  };
+  if (isLoading || !user || state.phase === "auth")
+    return (
+      <AppShell title="Search">
+        <View style={styles.body}>
+          <Copy heading>
+            {isLoading
+              ? "Checking your account"
+              : "Sign in to search your saves"}
+          </Copy>
+          {!isLoading ? (
+            <Control
+              title="Sign in"
+              onPress={() => {
+                requireSignIn();
+                router.replace("/(auth)/sign-in");
+              }}
+            />
+          ) : null}
+        </View>
+      </AppShell>
+    );
   return (
     <SafeAreaView
-      style={[styles.container, { backgroundColor: colors.bg }]}
-      edges={["top"]}
+      edges={["bottom", "left", "right"]}
+      style={[
+        styles.fill,
+        { backgroundColor: colors.bg, paddingTop: insets.top },
+      ]}
     >
       <KeyboardAvoidingView
-        style={styles.flex}
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
+        accessibilityElementsHidden={modalVisible}
+        importantForAccessibility={
+          modalVisible ? "no-hide-descendants" : "auto"
+        }
+        style={styles.fill}
+        behavior="padding"
       >
-        <View style={[styles.searchBar, { borderBottomColor: colors.border }]}>
-          <TopBarAction
-            icon="arrow-back"
-            label="Close search"
-            onPress={handleClose}
-          />
-          <TextInput
-            ref={inputRef}
-            style={[
-              textStyle("body"),
-              styles.searchInput,
-              { color: colors.fg },
-            ]}
-            accessibilityLabel="Search your saves or an idea"
-            placeholder="Search your saves or an idea"
-            placeholderTextColor={colors.fgTertiary}
-            value={query}
-            onChangeText={setQuery}
-            autoFocus
-            returnKeyType="search"
-            onSubmitEditing={handleAISearchPress}
-            autoCapitalize="none"
-            autoCorrect={false}
-          />
-          {query.length > 0 && (
-            <TopBarAction
-              icon="close-circle"
-              label="Clear search"
-              onPress={() => setQuery("")}
-            />
-          )}
-        </View>
-
-        {isQuickLoading && query.trim() ? (
-          <View style={styles.loadingContainer}>
-            <ActivityIndicator size="small" color={colors.accent} />
-          </View>
-        ) : null}
-
-        {searchError ? <Notice message={searchError} error /> : null}
-        {query.trim() &&
-        !isQuickLoading &&
-        !quickResults.length &&
-        !searchError ? (
-          <EmptyState
-            title="No matching saves"
-            description="Try a broader idea, or search by meaning below."
-            action="Clear search"
-            onAction={() => setQuery("")}
-          />
-        ) : null}
-        <FlatList
-          data={quickListData}
-          renderItem={renderQuickItem}
-          keyExtractor={keyExtractor}
-          ListEmptyComponent={renderQuickEmpty}
-          contentContainerStyle={
-            quickListData.length === 0 ? styles.emptyList : undefined
-          }
-          keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={false}
+        <SearchHeader
+          onReady={() => setHeaderReady(true)}
+          inputRef={input}
+          onBack={back}
+          from={from}
+          progress={progress}
         />
+        {/* The menu is placed in this box, which ends above the keyboard. */}
+        <View style={styles.fill}>
+          <Animated.View style={[styles.fill, contentStyle]}>
+            <FlatList
+              ref={list}
+              style={styles.fill}
+              data={state.hits}
+              renderItem={({ item }) => (
+                <SearchRow
+                  hit={item}
+                  open={() => open(item.bookmarkId)}
+                  preview={() => {
+                    Keyboard.dismiss();
+                    void controller.preview(
+                      item.bookmarkId,
+                      item.title,
+                      item.domain,
+                      item.evidence,
+                    );
+                  }}
+                />
+              )}
+              keyExtractor={(item) => item.bookmarkId}
+              keyboardShouldPersistTaps="handled"
+              onScroll={(e) => controller.place(e.nativeEvent.contentOffset.y)}
+              scrollEventThrottle={100}
+              contentContainerStyle={styles.body}
+              ListHeaderComponent={
+                <View style={{ gap: space.s2 }}>
+                  {state.phase !== "idle" || filterCount ? (
+                    <SearchFilterBar
+                      filtersRef={filtersButton}
+                      onFilters={() => {
+                        Keyboard.dismiss();
+                        setFilters({ ...state.scope });
+                        void controller.loadFacets();
+                      }}
+                    />
+                  ) : null}
+                  {changedDraft ? (
+                    <Copy>
+                      Showing matches for “{state.intent!.query}”. Submit your new
+                      search to Ask.
+                    </Copy>
+                  ) : null}
+                  {state.historyError ? (
+                    <View style={styles.notice}>
+                      <Copy>{state.historyError}</Copy>
+                      <Control
+                        title="Retry erasing recent searches"
+                        onPress={() => void controller.purgeHistory()}
+                      />
+                    </View>
+                  ) : null}
+                  {state.offline ? (
+                    <View
+                      style={[
+                        styles.notice,
+                        {
+                          backgroundColor: colors.bgSubtle,
+                          borderColor: colors.border,
+                        },
+                      ]}
+                    >
+                      <Copy heading>On this phone</Copy>
+                      <Copy>
+                        Only cached saves are searched. Results may be incomplete
+                        or out of date.
+                      </Copy>
+                      <Copy>
+                        Cached {new Date(state.offline.cachedAt).toLocaleString()}
+                        . Notes and article text are searched online.
+                      </Copy>
+                      {state.offline.missingMetadata ? (
+                        <Copy>
+                          {state.offline.missingMetadata} cached saves excluded
+                          because filter metadata is missing.
+                        </Copy>
+                      ) : null}
+                      <Control title="Retry online Find" onPress={refresh} />
+                    </View>
+                  ) : null}
+                  {state.phase === "loading" ? (
+                    <SearchLoading reducedMotion={reducedMotion} />
+                  ) : null}
+                  {state.error ? (
+                    <View style={styles.notice}>
+                      <Copy heading>
+                        {["RESULTS_CHANGED", "CURSOR_EXPIRED"].includes(
+                          state.error,
+                        )
+                          ? "These matches may have changed"
+                          : "Search is unavailable"}
+                      </Copy>
+                      <Copy>{searchErrorMessage(state.error)}</Copy>
+                      <Control
+                        title={
+                          ["RESULTS_CHANGED", "CURSOR_EXPIRED"].includes(
+                            state.error,
+                          )
+                            ? "Refresh results"
+                            : "Retry Find"
+                        }
+                        onPress={
+                          state.hits.length &&
+                          !["RESULTS_CHANGED", "CURSOR_EXPIRED"].includes(
+                            state.error,
+                          )
+                            ? () => void controller.more()
+                            : refresh
+                        }
+                      />
+                      {state.hits.length ? (
+                        <Copy>Earlier matches remain visible.</Copy>
+                      ) : null}
+                    </View>
+                  ) : null}
+                  {state.page && state.page.coverage.literal !== "ok" ? (
+                    <View style={local.incomplete}>
+                      <View style={styles.fill}>
+                        <Copy>
+                          Some saves could not be searched in full, so matches may
+                          be missing.
+                        </Copy>
+                      </View>
+                      <Control title="Try again" onPress={refresh} />
+                    </View>
+                  ) : null}
+                  {state.phase === "idle" ? <SearchSuggestions /> : null}
+                  {activeAsk && !answerVisible ? (
+                    <Control
+                      title="Stop answer"
+                      onPress={() => controller.stop()}
+                    />
+                  ) : null}
+                  {state.phase === "ready" && !state.hits.length ? (
+                    <View style={local.empty}>
+                      <View
+                        style={[
+                          local.symbol,
+                          { backgroundColor: colors.accentSoft },
+                        ]}
+                      >
+                        <SearchX color={colors.accent} size={space.s5} />
+                      </View>
+                      <Copy heading>
+                        {state.offline
+                          ? "No cached matches on this phone"
+                          : state.page?.coverage.status === "limited"
+                            ? "No matches in the available search coverage"
+                            : "No matches in this scope"}
+                      </Copy>
+                      <Copy>
+                        {state.offline
+                          ? "This does not mean your Library has no matches. Retry when connected."
+                          : filterCount
+                            ? "Try different words or remove your filters."
+                            : "Try a different title, phrase, note or URL."}
+                      </Copy>
+                      <Control
+                        primary
+                        title={
+                          filterCount ? "Reset filters" : "Try another search"
+                        }
+                        onPress={() => {
+                          if (filterCount) controller.apply(globalSearchScope());
+                          else {
+                            controller.clear();
+                            input.current?.focus();
+                          }
+                        }}
+                      />
+                    </View>
+                  ) : null}
+                </View>
+              }
+              ListFooterComponent={
+                <View
+                  style={{
+                    gap: space.s3,
+                    paddingTop: space.s5,
+                    paddingBottom: menuBottom + space.s7 + space.s4,
+                  }}
+                >
+                  {state.phase === "ready" && state.hits.length ? (
+                    <Text
+                      style={[
+                        textStyle("meta"),
+                        { color: colors.fgTertiary, textAlign: "center" },
+                      ]}
+                    >
+                      {state.hits.length}{" "}
+                      {state.hits.length === 1 ? "match" : "matches"}
+                      {hasMore || state.page?.coverage.status === "limited"
+                        ? " loaded"
+                        : ""}
+                      {coverageNote ? `\n${coverageNote}` : ""}
+                    </Text>
+                  ) : null}
+                  {state.pageLoading ? (
+                    <SearchLoading more reducedMotion={reducedMotion} />
+                  ) : hasMore ? (
+                    <Control
+                      title="Load more matches"
+                      disabled={
+                        state.error === "RESULTS_CHANGED" ||
+                        state.error === "CURSOR_EXPIRED"
+                      }
+                      onPress={() => void controller.more()}
+                    />
+                  ) : null}
+                  {state.error &&
+                  state.hits.length &&
+                  !["RESULTS_CHANGED", "CURSOR_EXPIRED"].includes(state.error) ? (
+                    <Control
+                      title="Retry this page"
+                      onPress={() => void controller.more()}
+                    />
+                  ) : null}
+                </View>
+              }
+            />
+            <SearchAskDock
+              canAsk={canAsk}
+              onShowAnswer={() => setShowAnswer(true)}
+            />
+          </Animated.View>
+          <FloatingNavigation homeActive={false} bottom={menuBottom} />
+        </View>
       </KeyboardAvoidingView>
+      <SearchSheets
+        answer={answerVisible ? <SearchAnswer canAsk={canAsk} /> : undefined}
+        closeAnswer={() => setShowAnswer(false)}
+        filters={filters}
+        setFilters={setFilters}
+        closeFilters={closeFilters}
+        closePreview={closePreview}
+        open={open}
+      />
     </SafeAreaView>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  flex: {
-    flex: 1,
-  },
-  searchBar: {
+const local = StyleSheet.create({
+  empty: { alignItems: "center", paddingVertical: space.s7, gap: space.s3 },
+  incomplete: {
     flexDirection: "row",
     alignItems: "center",
-    paddingHorizontal: space.s2,
-    gap: space.s2,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-  },
-  searchInput: {
-    flex: 1,
-    paddingVertical: space.s2,
-  },
-  aiSearchItem: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingHorizontal: space.s4,
-    paddingVertical: space.s3,
     gap: space.s3,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-  },
-  aiSearchIcon: {
-    width: space.s6,
-    height: space.s6,
-    borderRadius: radius.pill,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  aiSearchText: {
-    flex: 1,
-    fontWeight: "600",
-  },
-  aiQueryContainer: {
-    flex: 1,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: space.s2,
-  },
-  aiQueryText: {
-    fontWeight: "600",
-    flex: 1,
-  },
-  loadingContainer: {
     paddingVertical: space.s3,
-    alignItems: "center",
   },
-  emptyList: {
-    flexGrow: 1,
-  },
-  emptyContainer: {
-    flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
-    paddingHorizontal: space.s6,
-    paddingTop: space.s8,
-    gap: space.s2,
-  },
-  emptyIconWrap: {
-    width: space.s7 + space.s2,
-    height: space.s7 + space.s2,
-    borderRadius: radius.pill,
-    justifyContent: "center",
-    alignItems: "center",
-    marginBottom: space.s2,
-  },
-  emptySubtitle: {
-    textAlign: "center",
-    maxWidth: 280,
-  },
-  aiScrollContent: {
-    paddingBottom: space.s7,
-  },
-  aiResultsSection: {
-    marginTop: space.s2,
-  },
-  aiResultsHeading: {
-    paddingHorizontal: space.s4,
-    paddingVertical: space.s2,
-  },
+  symbol: { padding: space.s3, borderRadius: radius.md },
 });
