@@ -22,26 +22,26 @@ it("screen-reader status is announced and remains after exactly 8s with expired 
   const controller = new BookmarkActions("reader"); controller.setScreenReader(true);
   render(<Status controller={controller} />); await act(async () => {}); act(() => controller.done(b()));
   expect(screen.getByRole("button", { name: "Undo" })).toBeTruthy();
-  expect(announce).toHaveBeenCalledWith("Marked done");
+  expect(announce).toHaveBeenCalledWith("Marked as read");
   act(() => jest.advanceTimersByTime(8000));
   expect(screen.queryByRole("button", { name: "Undo" })).toBeNull();
-  expect(screen.getByText("Marked done")).toBeTruthy();
+  expect(screen.getByText("Marked as read")).toBeTruthy();
   expect(announce).toHaveBeenCalledTimes(1);
-  act(() => controller.navigationAway()); expect(screen.queryByText("Marked done")).toBeNull();
+  act(() => controller.navigationAway()); expect(screen.queryByText("Marked as read")).toBeNull();
 });
 it("a new toast replaces retained screen-reader status without restoring expired Undo", async () => {
   jest.useFakeTimers(); jest.spyOn(AccessibilityInfo, "isScreenReaderEnabled").mockResolvedValue(true); const controller = new BookmarkActions("reader"); controller.setScreenReader(true);
   render(<Status controller={controller} />); await act(async () => {}); act(() => controller.done(b())); act(() => jest.advanceTimersByTime(8000));
   act(() => controller.done(b()));
-  expect(screen.queryByText("Marked done")).toBeNull(); expect(screen.getByText("Marked not done")).toBeTruthy();
+  expect(screen.queryByText("Marked as read")).toBeNull(); expect(screen.getByText("Marked as unread")).toBeTruthy();
   expect(screen.getByRole("button", { name: "Undo" })).toBeTruthy();
-  fireEvent.press(screen.getByRole("button", { name: "Close message" })); expect(screen.queryByText("Marked not done")).toBeNull();
+  fireEvent.press(screen.getByRole("button", { name: "Close message" })); expect(screen.queryByText("Marked as unread")).toBeNull();
 });
 it("Reduce Motion has no fly-out, spinner rotation or countdown", async () => {
   jest.spyOn(AccessibilityInfo, "isReduceMotionEnabled").mockResolvedValue(true);
   const timing = jest.spyOn(Animated, "timing"); const loop = jest.spyOn(Animated, "loop");
   const done = jest.fn();
-  const view = render(<><Button loading onPress={() => {}}>Saving</Button><SwipeableCard id="one" done={done} tonight={() => {}}><Text>Fictional card</Text></SwipeableCard><Toast message="Marked done" action="Undo" onAction={() => {}} onClose={() => {}} /></>);
+  const view = render(<><Button loading onPress={() => {}}>Saving</Button><SwipeableCard id="one" done={done} tonight={() => {}}><Text>Fictional card</Text></SwipeableCard><Toast message="Marked as read" action="Undo" onAction={() => {}} onClose={() => {}} /></>);
   await act(async () => {});
   expect(view.UNSAFE_queryAllByType(ActivityIndicator).every(node => node.props.animating === false)).toBe(true);
   const card = screen.getByTestId("swipe-card-one");

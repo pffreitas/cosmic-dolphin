@@ -103,6 +103,11 @@ describe("sign up", () => {
   });
 });
 
+it("titles sign-up as the web does", () => {
+  const view = render(<SignUp />);
+  expect(view.getByRole("header", { name: "Create your account" })).toBeTruthy();
+});
+
 it("never shows the service's own words for an error it does not know", () => {
   expect(authFailure(new Error("AuthApiError: unexpected_failure at gotrue"), "sign-up")).toEqual({ message: "We couldn't create your account. Try again." });
   expect(authFailure(null, "link")).toEqual({ message: "We couldn't send the link. Try again." });

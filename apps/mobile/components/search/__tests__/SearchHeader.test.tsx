@@ -4,6 +4,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { useSharedValue } from "react-native-reanimated";
 import { SearchHeader } from "../SearchHeader";
 import { globalSearchScope } from "@/lib/search-history";
+import { colors } from "@/constants/theme";
 
 const mockController = {
   draft: jest.fn(),
@@ -120,4 +121,9 @@ it.each(["library", "page"])("keeps Back in view when %s already showed it", (fr
   const view = render(<Harness initial={0} from={from} />);
   expect(view.getByTestId("search-back")).toHaveStyle({ opacity: 1 });
   expect(view.queryByTestId("search-mark")).toBeNull();
+});
+
+it("draws the cursor and selection in the accent that reads on the night sky", () => {
+  const view = render(<Harness initial={1} />);
+  expect(view.getByLabelText("Search all your saves").props).toMatchObject({ cursorColor: colors.dark.accent, selectionColor: colors.dark.accent });
 });
