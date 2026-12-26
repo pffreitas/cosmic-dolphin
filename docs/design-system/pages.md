@@ -159,7 +159,7 @@ provider buttons. From 1024px a panel on the right shows a sample brief and one 
 account is for. The sign-up title is "Create your account" in both apps. `/protected/reset-password`
 uses the form column alone. On mobile the order is brand, title, fields, main button, Google. A field's
 message sits under it; other messages sit above the buttons, so the keyboard does not hide them.
-Sign-in also offers a link by email. An expired or broken email link opens sign-in and says so, with a
+Mobile sign-in also offers a link by email. An expired or broken link opens sign-in and says so, with a
 way to go on.
 
 A signed-out reader who opens Home, Library, Profile, Explore or a saved page goes to sign-in and comes

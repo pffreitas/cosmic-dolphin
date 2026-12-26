@@ -7,7 +7,7 @@ do. These headings are kept because code comments point to them.
 
 ## App shell
 
-[Layout: the frame](./guide/layout.html#frame) and [frame and navigation](./guide/patterns.html#shell).
+[Layout: the frame](./guide/layout.html#shell) and [frame and navigation](./guide/patterns.html#shell).
 
 ## Feed item
 
