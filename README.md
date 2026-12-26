@@ -225,6 +225,7 @@ bun run apispec
 | `bun run db:migrate` | Apply new migrations to the development database |
 | `bun run db:test:up` | Start the disposable local test Postgres (port 5433; own port in a worktree) |
 | `bun run db:test:reset` | Reapply all migrations to the local test database |
+| `bun run db:test:logs` | Show the test database log: lock waits, slow statements and errors |
 | `bun run db:test:down` | Stop and discard the local test database |
 | `bun run test:db` | Start, migrate, and run all backend tests |
 

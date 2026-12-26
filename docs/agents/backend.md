@@ -49,6 +49,8 @@ runs up, reset and the serial suites in one command. These commands pick this ch
 and never use the `DATABASE_URL` in `.env`: port 5433 in the main checkout, an assigned port in
 [a worktree](worktrees.md). Tear down only your unused
 owned database with `bun run db:test:down`; this discards it.
+When a test hangs, `bun run db:test:logs` shows lock waits and statements over a second. CI prints
+the same log when the backend tests fail.
 For a single API/worker suite use `bun test <file>` from that app; shared uses
 `bun run test -- --runInBand --testPathPatterns=<pattern>` from `packages/shared`, with the same local environment.
 

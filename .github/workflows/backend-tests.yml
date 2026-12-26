@@ -129,6 +129,12 @@ jobs:
           COMPOSE_PROJECT_NAME: cosmic-dolphin
         run: bun run test:backend -- --env-mode=loose --concurrency=1
 
+      # Shows whether a test that hung was waiting for a lock, for a slow statement
+      # or for neither.
+      - name: Show the database log
+        if: failure()
+        run: bun run db:test:logs
+
       - name: Stop test database
         if: always()
         run: bun run db:test:down

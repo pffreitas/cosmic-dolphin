@@ -23,12 +23,16 @@ services:
     # fast. Not on tmpfs: PGroonga leaves index files behind on every TRUNCATE until
     # a later cleanup, which filled the RAM disk of a 2 GB Docker VM and crashed
     # Postgres mid-suite. `db:test:down` discards the data with the container.
+    # The last two settings log what a statement waited for and any that took over a
+    # second. CI prints that log when a test fails: see `db:test:logs`.
     command: >
       postgres
       -c listen_addresses=*
       -c fsync=off
       -c full_page_writes=off
       -c synchronous_commit=off
+      -c log_lock_waits=on
+      -c log_min_duration_statement=1000
     healthcheck:
       # The image ships `listen_addresses = 'localhost'`, which is why the command
       # above overrides it — without that a published port is unreachable and `pg`
