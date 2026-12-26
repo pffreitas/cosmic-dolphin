@@ -3,7 +3,7 @@ import { Text, TextInput, View } from "react-native";
 import type { Comment } from "@cosmic-dolphin/api-client";
 import { radius } from "@/constants/theme";
 import { MobileAPI } from "@/lib/mobile-api";
-import { SheetButton } from "@/components/web-save/SaveSheet";
+import { Button } from "@/components/ui/Button";
 import { Copy } from "@/components/web-home/Primitives";
 import { relativeTime } from "@/components/web-home/data";
 import { useWebTheme, webText, webSansFont } from "@/components/web-home/theme";
@@ -110,10 +110,9 @@ export function DetailComments({
       {error ? (
         <View style={{ gap: 8 }}>
           <Copy style={{ color: colors.danger }}>{error}</Copy>
-          <SheetButton
-            label="Retry comments"
-            onPress={() => setRevision((n) => n + 1)}
-          />
+          <Button onPress={() => setRevision((n) => n + 1)}>
+            Retry comments
+          </Button>
         </View>
       ) : null}
       {accountId ? (
@@ -142,15 +141,16 @@ export function DetailComments({
             Comments are public. Your highlights remain private.
           </Copy>
           <View style={{ alignSelf: "flex-start" }}>
-            <SheetButton
-              label="Comment"
-              primary
-              busy={posting}
+            <Button
+              variant="primary"
+              loading={posting}
               disabled={!body.trim()}
               onPress={() => {
                 void post();
               }}
-            />
+            >
+              Comment
+            </Button>
           </View>
         </>
       ) : (

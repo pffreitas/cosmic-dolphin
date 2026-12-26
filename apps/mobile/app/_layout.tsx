@@ -225,7 +225,7 @@ function RootLayoutNav({ onReady, launchVisible }: { onReady: () => void; launch
           />
           <Stack.Screen
             name="save"
-            options={{ headerShown: false, presentation: "transparentModal", animation: reduceMotion ? "none" : "fade" }}
+            options={{ headerShown: false, presentation: "transparentModal", animation: "none" }}
           />
           <Stack.Screen name="topic" options={{ headerShown: false }} />
           <Stack.Screen name="collections" options={{ headerShown: false }} />

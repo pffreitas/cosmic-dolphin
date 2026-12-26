@@ -55,7 +55,7 @@ import { FaviconChip } from "@/components/ui/FaviconChip";
 import { BalancedTitle } from "@/components/web-home/BalancedTitle";
 import { DetailProvenance } from "@/components/web-bookmark/Provenance";
 import { ReaderImage } from "@/components/web-bookmark/ReaderImage";
-import { SheetButton } from "@/components/web-save/SaveSheet";
+import { Button as Command } from "@/components/ui/Button";
 import { DetailFrame } from "@/components/web-bookmark/Frame";
 import { DetailReader, detailProse } from "@/components/web-bookmark/Reader";
 import { DetailComments } from "@/components/web-bookmark/Comments";
@@ -796,18 +796,10 @@ function BookmarkDetailController() {
                 gap: 8,
               }}
             >
-              <SheetButton
-                label={
-                  ownsBookmark
-                    ? done
-                      ? "Mark as unread"
-                      : "Mark as read"
-                    : "Save to your library"
-                }
+              <Command
                 icon={ownsBookmark ? (done ? RotateCcw : Check) : BookmarkPlus}
-                primary={!ownsBookmark || !done}
-                secondary={ownsBookmark && done}
-                busy={isReadLoading}
+                variant={ownsBookmark && done ? "secondary" : "primary"}
+                loading={isReadLoading}
                 onPress={() => {
                   if (ownsBookmark && viewed) controller.done(viewed, !done);
                   else {
@@ -829,12 +821,14 @@ function BookmarkDetailController() {
                       });
                   }
                 }}
-              />
-              <SheetButton
-                label="Open original"
-                secondary
-                onPress={handleOpenUrl}
-              />
+              >
+                {ownsBookmark
+                  ? done
+                    ? "Mark as unread"
+                    : "Mark as read"
+                  : "Save to your library"}
+              </Command>
+              <Command onPress={handleOpenUrl}>Open original</Command>
               {ownsBookmark ? (
                 <View
                   style={{
@@ -980,11 +974,9 @@ function BookmarkDetailController() {
             ) : mode === "original" ? (
               <View style={{ gap: 16 }}>
                 <Copy>The original page opens in the in-app browser.</Copy>
-                <SheetButton
-                  label={`Open ${siteName}`}
-                  icon={ExternalLink}
-                  onPress={handleOpenUrl}
-                />
+                <Command icon={ExternalLink} onPress={handleOpenUrl}>
+                  {`Open ${siteName}`}
+                </Command>
                 <Action
                   label="Back to article"
                   onPress={() => setMode("article")}

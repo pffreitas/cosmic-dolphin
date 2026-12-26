@@ -63,11 +63,17 @@ test("moving, archiving and deleting a save changes what is read next", async ()
 });
 
 test("a new link is being read first, and the same link twice is one save", async () => {
-  const first = await call("POST", "/bookmarks", { sourceUrl: "https://new.example/a" });
+  const first = await call("POST", "/bookmarks", { source_url: "https://new.example/a" });
   assert.equal(first.body.bookmark.processingStatus, "processing");
-  const second = await call("POST", "/bookmarks", { sourceUrl: "https://new.example/a" });
+  const second = await call("POST", "/bookmarks", { source_url: "https://new.example/a" });
   assert.equal(second.body.alreadySaved, true);
   assert.equal(second.body.bookmark.id, first.body.bookmark.id);
+});
+
+test("a new save reads the field names the apps send, and refuses one without an address", async () => {
+  const { body } = await call("POST", "/bookmarks", { source_url: "https://bank.example/a", is_private_link: true, user_note: "Rent" });
+  assert.deepEqual([body.bookmark.sourceUrl, body.bookmark.isPrivateLink, body.bookmark.userNote], ["https://bank.example/a", true, "Rent"]);
+  assert.equal((await call("POST", "/bookmarks", { sourceUrl: "https://bank.example/b" })).status, 400);
 });
 
 test("the control address empties the library, breaks one route and slows it", async () => {

@@ -30,7 +30,7 @@ export function TextField({ label, hint, error, optional, disabled, secure, shap
       borderColor: error ? colors.danger : colors.borderStrong, outlineColor: colors.focus, outlineWidth: focused ? 2 : 0, outlineOffset: -1,
     }}>
       <TextInput {...input} ref={ref} value={value} multiline={multiline} maxLength={maxLength} editable={!disabled} secureTextEntry={secure && !shown}
-        accessibilityLabel={optional ? `${label}, optional` : label} accessibilityHint={note} accessibilityState={{ disabled: !!disabled }} placeholderTextColor={colors.fgTertiary}
+        accessibilityLabel={optional ? `${label}, optional` : label} accessibilityHint={note} accessibilityState={{ disabled: !!disabled }} placeholderTextColor={colors.fgTertiary} selectionColor={colors.accent}
         onFocus={event => { setFocused(true); onFocus?.(event); }} onBlur={event => { setFocused(false); onBlur?.(event); }}
         style={[textStyle("body"), { flex: 1, lineHeight: multiline ? 22.5 : undefined, minHeight: multiline ? 88 : TARGET, paddingHorizontal: space.s3, paddingVertical: 11, textAlignVertical: multiline ? "top" : "center", color: colors.fg }]} />
       {secure ? <IconButton icon={shown ? EyeOff : Eye} label={shown ? "Hide password" : "Show password"} disabled={disabled} onPress={() => setShown(!shown)} /> : null}

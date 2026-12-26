@@ -127,7 +127,7 @@ export function library(now = Date.now(), imageBase = "") {
         metadata: {
           readingTime: s.minutes,
           wordCount: s.minutes && s.minutes * 230,
-          openGraph: { siteName: s.siteName, title: s.title, description: s.brief, image: picture(s.image) },
+          openGraph: { site_name: s.siteName, title: s.title, description: s.brief, image: picture(s.image) },
         },
         processingStatus: status,
         processingStartedAt: when,

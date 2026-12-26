@@ -67,7 +67,7 @@ function CaptureRow({ capture, onCompleted, failedActions }: { capture: Capture;
     <View style={stacked ? undefined : { flexDirection: "row", alignItems: "center", gap: 10 }}>
       <View style={{ flexGrow: stacked ? 0 : 1, flexShrink: 1, flexDirection: "row", alignItems: "center", gap: 10 }}>
         <FaviconChip domain={site} />
-        <View style={{ flexShrink: 1 }}><Copy role="title3" lines={1}>{bookmark?.title || capture.entry.title || site}</Copy></View>
+        <View style={{ flexShrink: 1 }}><Copy role="title3" lines={1}>{bookmark?.title || capture.entry.title || capture.entry.url.replace(/^https?:\/\/(www\.)?|\/$/g, "")}</Copy></View>
       </View>
       <Copy role="meta" tone="tertiary">{relativeTime(capture.entry.queuedAt)}</Copy>
     </View>

@@ -11,6 +11,7 @@ import {
   removeCachedBookmark,
 } from "@/lib/bookmark-cache";
 
+jest.mock("react-native-safe-area-context", () => jest.requireActual("react-native-safe-area-context/jest/mock").default);
 jest.mock("@/components/web-bookmark/Frame", () => ({
   DetailFrame: ({ children }: { children: React.ReactNode }) => <>{children}</>,
 }));

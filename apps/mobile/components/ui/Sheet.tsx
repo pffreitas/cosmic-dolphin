@@ -1,6 +1,6 @@
-import React, { useEffect, useState } from "react";
-import { Modal, Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import React, { useEffect, useRef, useState } from "react";
+import { Keyboard, Modal, Platform, Pressable, ScrollView, StyleSheet, TextInput, useWindowDimensions, View } from "react-native";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { ScreenStack, ScreenStackItem } from "react-native-screens";
 import { ChevronLeft, X } from "lucide-react-native";
 import { radius, space } from "@/constants/theme";
@@ -16,20 +16,37 @@ export type SheetProps = {
   children: React.ReactNode; footer?: React.ReactNode;
   /** Work is being saved: the sheet cannot be closed. */
   busy?: boolean;
+  /** Names the step on show, in a sheet with several. A new step starts at its top. */
+  step?: string;
   /** Shows Back instead of the cross, for a second step. */
   onBack?: () => void;
   /** The control that opened it. Screen readers return there. */
   anchor?: React.RefObject<View | null>;
+  /** Called once it has left the screen. For a route that is only a sheet, so it can go back then. */
+  onClosed?: () => void;
 };
+
+/** How long a sheet takes to leave, on both platforms. */
+const LEAVES = 400;
 
 /** A short task over the current screen. iOS draws the sheet itself; Android's is ours. */
 export function Sheet(props: SheetProps) {
-  const { visible, anchor } = props;
+  const { visible, anchor, onClosed } = props;
+  const closed = useRef(onClosed);
+  closed.current = onClosed;
   const [wasVisible, setWasVisible] = useState(visible);
   useEffect(() => {
     if (wasVisible && !visible) returnFocus(anchor);
     setWasVisible(visible);
   }, [visible, wasVisible, anchor]);
+  const shown = useRef(visible);
+  useEffect(() => {
+    if (visible) { shown.current = true; return; }
+    if (!shown.current) return;
+    shown.current = false;
+    const timer = setTimeout(() => closed.current?.(), LEAVES);
+    return () => clearTimeout(timer);
+  }, [visible]);
   return Platform.OS === "ios" ? <SystemSheet {...props} /> : <DrawnSheet {...props} />;
 }
 
@@ -42,6 +59,8 @@ function SystemSheet(props: SheetProps) {
   const { visible, busy = false, onClose } = props;
   const { colors } = useTheme();
   const { height } = useWindowDimensions();
+  const { top } = useSafeAreaInsets();
+  const keyboard = useKeyboardHeight();
   const [mounted, setMounted] = useState(visible);
   useEffect(() => {
     if (visible) { setMounted(true); return; }
@@ -56,10 +75,23 @@ function SystemSheet(props: SheetProps) {
       {visible ? <ScreenStackItem screenId="sheet" activityState={2} headerConfig={{ hidden: true }} style={StyleSheet.absoluteFill} contentStyle={GLASS ? undefined : { backgroundColor: colors.bgPanel }}
         stackPresentation="formSheet" sheetAllowedDetents="fitToContents" sheetGrabberVisible gestureEnabled={!busy} onDismissed={onClose}>
         {/* Kept as a native view: the library resizes a scroll view it finds directly inside its sheet. */}
-        <View collapsable={false} style={{ maxHeight: height * 0.86, paddingTop: space.s4 }}><Contents {...props} /></View>
+        <View collapsable={false} style={{ maxHeight: Math.min(height * 0.86, height - keyboard - top - space.s4), paddingTop: space.s4 }}><Contents {...props} /></View>
       </ScreenStackItem> : null}
     </ScreenStack>
   </View>;
+}
+
+/** The system lifts a sheet above the keyboard, but only until it is full height. The rest is for the sheet to give up. */
+function useKeyboardHeight() {
+  const [height, setHeight] = useState(0);
+  useEffect(() => {
+    const listeners = [
+      Keyboard.addListener("keyboardWillShow", event => setHeight(event.endCoordinates.height)),
+      Keyboard.addListener("keyboardWillHide", () => setHeight(0)),
+    ];
+    return () => listeners.forEach(listener => listener.remove());
+  }, []);
+  return height;
 }
 
 function DrawnSheet(props: SheetProps) {
@@ -77,15 +109,27 @@ function DrawnSheet(props: SheetProps) {
   </Modal>;
 }
 
-function Contents({ title, children, footer, busy, onBack, onClose }: SheetProps) {
+function Contents({ title, children, footer, busy, step, onBack, onClose }: SheetProps) {
   const { colors } = useTheme();
+  const scroll = useRef<ScrollView>(null);
+  const content = useRef<View>(null);
+  const tall = useRef(0);
+  /** Less room than before means the keyboard came up. Keep the field you are in on the screen. */
+  const keepFieldVisible = (height: number) => {
+    const less = height < tall.current;
+    tall.current = height;
+    const field = TextInput.State.currentlyFocusedInput();
+    if (less && field && content.current) field.measureLayout(content.current, (_x, y, _width, tallField) => scroll.current?.scrollTo({ y: Math.max(0, y + tallField + space.s4 - height) }), () => {});
+  };
   return <>
     <View style={{ flexDirection: "row", alignItems: "center", gap: space.s2, paddingLeft: onBack ? space.s2 : 20, paddingRight: space.s2 }}>
       {onBack ? <IconButton icon={ChevronLeft} label="Back" disabled={busy} onPress={onBack} /> : null}
       <View style={{ flex: 1 }}><Copy role="title2" heading>{title}</Copy></View>
       <IconButton icon={X} label="Close" disabled={busy} onPress={onClose} />
     </View>
-    <ScrollView style={{ flexGrow: 0, flexShrink: 1 }} keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: space.s4, paddingHorizontal: 20, paddingTop: space.s2, paddingBottom: 20 }}>{children}</ScrollView>
+    <ScrollView key={step} ref={scroll} onLayout={event => keepFieldVisible(event.nativeEvent.layout.height)} style={{ flexGrow: 0, flexShrink: 1 }} keyboardShouldPersistTaps="handled">
+      <View ref={content} style={{ gap: space.s4, paddingHorizontal: 20, paddingTop: space.s2, paddingBottom: 20 }}>{children}</View>
+    </ScrollView>
     {footer ? <View style={{ gap: space.s2, paddingHorizontal: 20, paddingTop: space.s3, paddingBottom: space.s4, borderTopWidth: 1, borderColor: colors.border }}>{footer}</View> : null}
   </>;
 }

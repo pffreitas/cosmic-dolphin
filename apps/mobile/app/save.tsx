@@ -37,6 +37,8 @@ function SaveForm({ pastedUrl, initialSource, privateLink, isCurrent }: { pasted
   const [savedId, setSavedId] = useState<string>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [failure, setFailure] = useState("");
+  const [open, setOpen] = useState(true);
   const submitting = useRef(false);
   const capture = captures.find(value => value.id === savedId);
   // Metadata is a bonus, never a precondition. Owner/route lifetime fences a
@@ -62,12 +64,13 @@ function SaveForm({ pastedUrl, initialSource, privateLink, isCurrent }: { pasted
     submitting.current = true;
     setBusy(true);
     setError("");
+    setFailure("");
     try {
       const id = await save({ sourceUrl: candidate, captureSource: source,
         capturePlatform: Platform.OS === "ios" ? "ios" : Platform.OS === "android" ? "android" : "web",
         ...(isPrivate ? { isPrivateLink: true, description: description.trim(), ...(previewTitle ? { title: previewTitle } : {}) } : {}) });
       if (current()) { Keyboard.dismiss(); setSavedId(id); }
-    } catch { if (current()) setError("Couldn't save on this phone. Try again."); }
+    } catch { if (current()) setFailure("Couldn’t save on this phone. Try again."); }
     finally { submitting.current = false; if (current()) setBusy(false); }
   };
   const finish = async () => {
@@ -75,17 +78,20 @@ function SaveForm({ pastedUrl, initialSource, privateLink, isCurrent }: { pasted
     submitting.current = true;
     setBusy(true);
     setError("");
+    setFailure("");
     try {
       await confirm(savedId, note, readWhen(when));
-      if (!current()) return;
-      if (router.canGoBack()) router.back();
-      else router.replace("/(tabs)");
-    } catch { if (current()) setError("Change was not saved. Check your connection."); }
+      close();
+    } catch { if (current()) setFailure("Change was not saved. Check your connection."); }
     finally { submitting.current = false; if (current()) setBusy(false); }
   };
   const close = () => {
     if (!current()) return;
     Keyboard.dismiss();
+    setOpen(false);
+  };
+  const leave = () => {
+    if (!current()) return;
     if (router.canGoBack()) router.back();
     else router.replace("/(tabs)");
   };
@@ -95,12 +101,12 @@ function SaveForm({ pastedUrl, initialSource, privateLink, isCurrent }: { pasted
     setUrl(candidate); setError(""); setPrivate(true); Keyboard.dismiss();
   };
   return <SaveSheet stage={savedId ? "confirmation" : isPrivate ? "private" : "link"}
-    url={url} description={description} note={note} when={when} busy={busy} error={error} previewTitle={previewTitle}
-    heading={capture?.status === "saved" ? capture.alreadySaved ? "Already in your Library" : capture.bookmark?.isPrivateLink ? "Private link saved" : "Saved. Cosmic is reading it." : "Saved on this phone"}
+    url={url} description={description} note={note} when={when} busy={busy} error={error} failure={failure} visible={open} previewTitle={previewTitle}
+    heading={capture?.status === "saved" ? capture.alreadySaved ? "Already in your Library" : isPrivate || capture.bookmark?.isPrivateLink ? "Private link saved" : "Saved. Cosmic is reading it." : "Saved on this phone"}
     status={savedId && capture?.status !== "saved" ? "Saved on this phone. Cosmic reads it when you open the app." : undefined}
     timing={when !== "No rush" ? savedReadWhenCopy(readWhen(when)) : undefined}
     onUrl={value => { setUrl(value); setSource("save_sheet"); setError(""); }}
     onPaste={value => { setUrl(value.trim()); setSource("clipboard"); setError(""); }}
     onDescription={value => { setDescription(value); setError(""); }} onNote={setNote} onWhen={setWhen}
-    onPrivate={openPrivate} onSave={() => { void submit(); }} onDone={() => { void finish(); }} onClose={close} />;
+    onPrivate={openPrivate} onSave={() => { void submit(); }} onDone={() => { void finish(); }} onClose={close} onClosed={leave} />;
 }
