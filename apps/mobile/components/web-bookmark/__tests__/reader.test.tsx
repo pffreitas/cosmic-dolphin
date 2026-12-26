@@ -24,7 +24,7 @@ it("renders real Markdown headings, lists, a table and a long code line without 
 
 it("grows headings with the text, numbers a list from where it starts, and hands links to the page", () => {
   const onLink = jest.fn();
-  const body = "## Heading\n\nSome words with [a link](https://one.example).\n\n3. Third\n4. Fourth";
+  const body = "## Heading\n\nSome words with [a link](https://one.example).\n\n3. Third\n4. Fourth\n\n| Tide |\n| --- |\n| High |\n\n```\ncode()\n```";
   const size = (view: ReturnType<typeof render>, text: string) => StyleSheet.flatten(view.getByText(text).props.style).fontSize;
   const view = render(<DetailReader body={body} size={17} onLink={onLink} />);
   const heading = size(view, "Heading");
@@ -35,6 +35,8 @@ it("grows headings with the text, numbers a list from where it starts, and hands
   view.rerender(<DetailReader body={body} size={24} onLink={onLink} />);
   expect(size(view, "Heading")).toBeCloseTo(heading * 24 / 17);
   expect(size(view, "Third")).toBe(24);
+  expect(size(view, "High")).toBeCloseTo(14 * 24 / 17);
+  expect(size(view, "code()")).toBeCloseTo(13 * 24 / 17);
 });
 it("shows the page's own words with its headings and lists", () => {
   const view = render(<SavedText size={20} blocks={[{ kind: "heading", text: "Part one" }, { kind: "paragraph", text: "Words." }, { kind: "list_item", text: "A point" }]} />);

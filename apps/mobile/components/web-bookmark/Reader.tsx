@@ -44,7 +44,7 @@ function ListItem({ size, number, children }: { size: number; number?: number; c
 /** Cosmic's words about a page, or your own, written in Markdown. */
 export function DetailReader({ body, size, onLink }: { body: string; size: number; onLink: (url: string) => void }) {
   const { colors } = useTheme();
-  /** Headings, quotes and gaps grow with the text. */
+  /** Everything in the article grows with its text: headings, quotes, tables, code and gaps. */
   const grown = size / READING_SIZE.default;
   const scale = PixelRatio.getFontScale() * grown;
   const styles = useMemo(
@@ -83,8 +83,8 @@ export function DetailReader({ body, size, onLink }: { body: string; size: numbe
       },
       heading4: {
         fontFamily: sansFont(600),
-        fontSize: 14,
-        lineHeight: 24.08,
+        fontSize: 14 * grown,
+        lineHeight: 24.08 * grown,
         color: colors.fg,
         marginTop: 21 * scale,
         marginBottom: 5.6 * scale,
@@ -117,26 +117,6 @@ export function DetailReader({ body, size, onLink }: { body: string; size: numbe
         borderRadius: radius.xs,
         paddingHorizontal: 4,
       },
-      code_block: {
-        ...textStyle("bodySm"),
-        fontFamily: webMonoFont(),
-        fontSize: 13,
-        color: colors.fg,
-        backgroundColor: colors.bgInset,
-        padding: 16,
-        borderRadius: radius.md,
-        marginVertical: 25.5 * scale,
-      },
-      fence: {
-        ...textStyle("bodySm"),
-        fontFamily: webMonoFont(),
-        fontSize: 13,
-        color: colors.fg,
-        backgroundColor: colors.bgInset,
-        padding: 16,
-        borderRadius: radius.md,
-        marginVertical: 25.5 * scale,
-      },
       table: { borderWidth: 0, marginVertical: 19.55 * scale },
       tr: {
         borderBottomWidth: 1,
@@ -145,16 +125,16 @@ export function DetailReader({ body, size, onLink }: { body: string; size: numbe
       },
       th: {
         fontFamily: sansFont(600),
-        fontSize: 14,
-        lineHeight: 24.08,
+        fontSize: 14 * grown,
+        lineHeight: 24.08 * grown,
         paddingHorizontal: 8,
         paddingVertical: 6,
         width: 120 * scale,
       },
       td: {
         fontFamily: sansFont(),
-        fontSize: 14,
-        lineHeight: 24.08,
+        fontSize: 14 * grown,
+        lineHeight: 24.08 * grown,
         paddingHorizontal: 8,
         paddingVertical: 6,
         width: 120 * scale,
@@ -197,6 +177,19 @@ export function DetailReader({ body, size, onLink }: { body: string; size: numbe
       });
     });
   };
+  const code = (node: { key: string; content: string }) => (
+    <ScrollView
+      key={node.key}
+      horizontal
+      accessibilityLabel="Article code"
+      style={{ marginVertical: 25.5 * scale, backgroundColor: colors.bgInset, borderRadius: radius.md }}
+      contentContainerStyle={{ padding: 16 }}
+    >
+      <Text selectable style={{ fontFamily: webMonoFont(), fontSize: 13 * grown, lineHeight: 29.24 * grown, color: colors.fg }}>
+        {node.content.replace(/\n$/, "")}
+      </Text>
+    </ScrollView>
+  );
   return (
     <Markdown
       mergeStyle={false}
@@ -311,56 +304,8 @@ export function DetailReader({ body, size, onLink }: { body: string; size: numbe
             {node.content}
           </Text>
         ),
-        fence: (node) => (
-          <ScrollView
-            key={node.key}
-            horizontal
-            accessibilityLabel="Article code"
-            style={{
-              marginVertical: 25.5 * scale,
-              backgroundColor: colors.bgInset,
-              borderRadius: radius.md,
-            }}
-            contentContainerStyle={{ padding: 16 }}
-          >
-            <Text
-              selectable
-              style={{
-                fontFamily: webMonoFont(),
-                fontSize: 13,
-                lineHeight: 29.24,
-                color: colors.fg,
-              }}
-            >
-              {node.content.replace(/\n$/, "")}
-            </Text>
-          </ScrollView>
-        ),
-        code_block: (node) => (
-          <ScrollView
-            key={node.key}
-            horizontal
-            accessibilityLabel="Article code"
-            style={{
-              marginVertical: 25.5 * scale,
-              backgroundColor: colors.bgInset,
-              borderRadius: radius.md,
-            }}
-            contentContainerStyle={{ padding: 16 }}
-          >
-            <Text
-              selectable
-              style={{
-                fontFamily: webMonoFont(),
-                fontSize: 13,
-                lineHeight: 29.24,
-                color: colors.fg,
-              }}
-            >
-              {node.content.replace(/\n$/, "")}
-            </Text>
-          </ScrollView>
-        ),
+        fence: code,
+        code_block: code,
         table: (node, children) => (
           <ScrollView
             key={node.key}

@@ -1114,9 +1114,11 @@ it("turns a public link off and on, and keeps a failure inside the sheet", async
 });
 it("shares the original address of someone else's save at once, with no sheet about access", async () => {
   const system = jest.spyOn(Share, "share").mockResolvedValue({ action: "sharedAction" });
-  (MobileAPI.bookmark as jest.Mock).mockResolvedValue({ ...article, userId: "another-owner", isPublic: true });
+  mockParams.slug = "a-public-save";
+  (MobileAPI.sharedBookmark as jest.Mock).mockResolvedValue({ ...article, userId: "another-owner", isPublic: true });
   const view = render(<BookmarkDetailScreen />);
   fireEvent.press(await view.findByRole("button", { name: "Share this save" }));
+  expect(MobileAPI.bookmark).not.toHaveBeenCalled();
   expect(system).toHaveBeenCalledWith({ message: article.sourceUrl, url: article.sourceUrl });
   expect(view.queryByText("Turn off public access")).toBeNull();
   expect(view.queryByRole("button", { name: "More actions" })).toBeNull();
