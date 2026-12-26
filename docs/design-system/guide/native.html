@@ -65,7 +65,7 @@
 <li>Icons are <code>lucide-react-native</code>, stroke 1.7.</li>
 </ul>
 <h3 id="moving">Screens that have not moved yet</h3>
-<p>Home, Save, Settings, Topics, Library, Profile and Topic use the parts. The rest still use two older sets, <code>components/ui/Signal.tsx</code> and <code>components/web-home/Primitives.tsx</code>, or controls of their own. Those files are listed under <code>exceptions</code> in <code>docs/design-system/components.json</code>, each with the step that moves it.</p>
+<p>Home, Search, Save, Settings, Topics, Library, Profile and Topic use the parts. The rest still use two older sets, <code>components/ui/Signal.tsx</code> and <code>components/web-home/Primitives.tsx</code>, or controls of their own. Those files are listed under <code>exceptions</code> in <code>docs/design-system/components.json</code>, each with the step that moves it.</p>
 <ul>
 <li>Never import an older set in a file that does not already use it. <code>bun run components:check</code> fails if you do.</li>
 <li>A small fix to an older screen stays with the set it has. Do not mix two sets in one view.</li>
@@ -95,7 +95,7 @@ import { space } from "@/constants/theme";
 <tr><td><code data-source="apps/mobile/components/ui/ListRow.tsx" data-exports="ListRow">ListRow</code></td><td>One line that opens or chooses</td><td><code>chevron</code> opens a screen, <code>selected</code> shows a tick. Not for a save</td><td>Menu and sidebar rows</td></tr>
 <tr><td><code data-source="apps/mobile/components/ui/ActionMenu.tsx" data-exports="ActionMenu">ActionMenu</code></td><td>Commands for one thing</td><td>The system action sheet on iOS, which has no icons and no tick. Say the current choice in <code>message</code></td><td><code>DropdownMenu</code></td></tr>
 <tr><td><code data-source="apps/mobile/components/ui/confirm.ts" data-exports="confirm">confirm</code></td><td>A question before something permanent</td><td>The system alert. Resolves true only for the named action. If it can be undone, do it and offer Undo</td><td><code>Dialog</code></td></tr>
-<tr><td><code data-source="apps/mobile/components/ui/Sheet.tsx" data-exports="Sheet">Sheet</code></td><td>A short task</td><td><code>footer</code>, <code>onBack</code>, and <code>busy</code> while saving, and <code>step</code> when it has several. Pass <code>anchor</code>, so focus returns to what opened it. A route that is only a sheet goes back in <code>onClosed</code></td><td><code>Sheet</code>, <code>Dialog</code></td></tr>
+<tr><td><code data-source="apps/mobile/components/ui/Sheet.tsx" data-exports="Sheet">Sheet</code></td><td>A short task</td><td><code>footer</code>, <code>busy</code> while saving, and <code>step</code> when it has several, with <code>onBack</code> for the later ones. Pass <code>anchor</code>, so focus returns to what opened it. A route that is only a sheet goes back in <code>onClosed</code></td><td><code>Sheet</code>, <code>Dialog</code></td></tr>
 <tr><td><code data-source="apps/mobile/components/ui/PageHeader.tsx" data-exports="PageHeader">PageHeader</code></td><td>The title of a screen</td><td>One per screen</td><td><code>PageHeader</code></td></tr>
 <tr><td><code data-source="apps/mobile/components/ui/Notice.tsx" data-exports="Notice">Notice</code></td><td>A message that stays beside the problem</td><td><code>info</code>, <code>error</code>, <code>success</code>; one action</td><td><code>FormMessage</code></td></tr>
 <tr><td><code data-source="apps/mobile/components/ui/Toast.tsx" data-exports="Toast">Toast</code></td><td>It worked, with Undo when possible</td><td>Render it last in the screen. 4 seconds, 8 with an action, and it stays while a screen reader is on</td><td><code>useToast</code></td></tr>
@@ -128,9 +128,9 @@ import { space } from "@/constants/theme";
 <tr><td><code data-source="apps/mobile/components/CaptureStatus.tsx" data-exports="CaptureStatus">CaptureStatus</code></td><td>Saves in progress or waiting for a connection</td><td><code>SavingNow</code></td></tr>
 <tr><td><code data-source="apps/mobile/components/PendingPhases.tsx" data-exports="PendingPhases">PendingPhases</code></td><td>The steps of one save</td><td><code>ProcessingSteps</code></td></tr>
 <tr><td><code data-source="apps/mobile/components/BookmarkFailure.tsx" data-exports="BookmarkFailure">BookmarkFailure</code></td><td>Why a page could not be read, and what to do</td><td>The failed state of a story</td></tr>
-<tr><td><code data-source="apps/mobile/components/search/SearchUI.tsx" data-exports="SearchRow, SearchControl">SearchRow</code></td><td>A search result. <code>SearchControl</code> is the button used in search</td><td><code>SearchV2Row</code></td></tr>
+<tr><td><code data-source="apps/mobile/components/search/SearchUI.tsx" data-exports="SearchRow">SearchRow</code></td><td>A search result, with a button to look at the words that matched</td><td><code>SearchV2Row</code></td></tr>
 <tr><td><code data-source="apps/mobile/components/search/SearchAnswer.tsx" data-exports="SearchAnswer">SearchAnswer</code></td><td>An answer from the reader's saves</td><td><code>SearchV2Answer</code></td></tr>
-<tr><td><code data-source="apps/mobile/components/search/SearchSheets.tsx" data-exports="SearchSheets">SearchSheets</code></td><td>Filters, sort and sources in search</td><td><code>SearchFilters</code></td></tr>
+<tr><td><code data-source="apps/mobile/components/search/SearchSheets.tsx" data-exports="SearchSheets">SearchSheets</code></td><td>Filters, the words that matched, and an answer with its sources</td><td><code>SearchFilters</code></td></tr>
 <tr><td><code data-source="apps/mobile/components/BrandMark.tsx" data-exports="BrandMark, NavigationMark">BrandMark</code></td><td>The dolphin</td><td><code>LogoMark</code></td></tr>
 </tbody></table></div>
 

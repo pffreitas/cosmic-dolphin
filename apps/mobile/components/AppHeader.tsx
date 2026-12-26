@@ -7,10 +7,11 @@ import {
   Text,
   View,
 } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import { ChevronLeft, Search } from "lucide-react-native";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BrandMark } from "@/components/BrandMark";
+import { CONTROL_SCALE, ICON_STROKE } from "@/components/ui/theme";
 import { StarfieldHeaderTheme, useWebTheme } from "@/components/web-home/theme";
 import { colors as palette, radius, space } from "@/constants/theme";
 import { useNativeSearch } from "@/contexts/SearchContext";
@@ -86,7 +87,7 @@ export function HeaderBack({
         { opacity: pressed ? 0.6 : 1 },
       ]}
     >
-      <Ionicons name="chevron-back" size={24} color={colors.skyFg} />
+      <ChevronLeft size={24} strokeWidth={ICON_STROKE} color={colors.skyFg} />
     </Pressable>
   );
 }
@@ -137,7 +138,7 @@ function HeaderTitle({ children }: { children: string }) {
   return (
     <Text
       accessibilityRole="header"
-      maxFontSizeMultiplier={1.3}
+      maxFontSizeMultiplier={CONTROL_SCALE}
       style={[headerStyles.title, { color: colors.skyFg }]}
     >
       {children}
@@ -166,9 +167,10 @@ function SearchLink({ from = "page" }: { from?: HeaderPlace | "page" }) {
         pressed && { backgroundColor: palette.dark.navSheen },
       ]}
     >
-      <Ionicons name="search-outline" size={20} color={colors.skyMuted} />
+      <Search size={18} strokeWidth={ICON_STROKE} color={colors.skyMuted} />
       <Text
         numberOfLines={1}
+        maxFontSizeMultiplier={CONTROL_SCALE}
         style={[
           headerStyles.fieldText,
           headerStyles.placeholder,

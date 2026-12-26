@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { fireEvent, render, waitFor } from "@testing-library/react-native";
-import { AccessibilityInfo, Modal, ScrollView } from "react-native";
+import { AccessibilityInfo, Modal, Platform, ScrollView } from "react-native";
 import type { ReactTestInstance } from "react-test-renderer";
 import type { PreviewState, SearchState } from "@/lib/search-controller";
 import type { SearchScopeV2, SearchHitV2 } from "@cosmic-dolphin/api-client";
@@ -11,7 +11,6 @@ import { colors as mockColors } from "@/constants/theme";
 const mockController = {
   apply: jest.fn(),
   loadFacets: jest.fn(),
-  rememberControl: jest.fn(),
   closePreview: jest.fn(),
   retry: jest.fn(),
   retryPreview: jest.fn(),
@@ -58,8 +57,9 @@ let mockState: SheetState = { ...defaultState };
 jest.mock("@/contexts/SearchContext", () => ({
   useNativeSearch: () => ({ state: mockState, controller: mockController }),
 }));
+jest.mock("react-native-safe-area-context", () => jest.requireActual("react-native-safe-area-context/jest/mock").default);
 jest.mock("@/hooks/useTheme", () => ({
-  useTheme: () => ({ colors: mockColors.light }),
+  useTheme: () => ({ colors: mockColors.light, scheme: "light" }),
 }));
 beforeEach(() => {
   jest.clearAllMocks();
@@ -71,7 +71,7 @@ beforeEach(() => {
 afterEach(() => jest.restoreAllMocks());
 function Harness() {
   const [filters, setFilters] = useState<SearchScopeV2 | undefined>(
-    globalSearchScope(),
+    mockState.preview ? undefined : globalSearchScope(),
   );
   return (
     <SearchSheets
@@ -115,13 +115,12 @@ it("keeps actions outside scrolling vocabulary and searches the complete tag set
   expect(view.getAllByRole("button").length).toBeLessThan(20);
   expect(view.queryByText("Tag 999")).toBeNull();
   expect(inScrollView(view.getByLabelText("Apply filters"))).toBe(false);
-  expect(inScrollView(view.getByLabelText("Cancel"))).toBe(false);
-  fireEvent.press(view.getByLabelText("Tag: All tags"));
+  fireEvent.press(view.getByLabelText("Tag, All tags"));
   expect(view.getAllByRole("button").length).toBeLessThan(100);
-  fireEvent.changeText(view.getByLabelText("Search tags"), "Tag 999");
+  fireEvent.changeText(view.getByLabelText("Find a tag"), "Tag 999");
   await waitFor(() => expect(view.getByLabelText("Tag 999")).toBeTruthy());
   fireEvent.press(view.getByLabelText("Tag 999"));
-  expect(view.getByLabelText("Tag: Tag 999")).toBeTruthy();
+  expect(view.getByLabelText("Tag, Tag 999")).toBeTruthy();
   expect(mockController.apply).not.toHaveBeenCalled();
   expect(mockController.draft).not.toHaveBeenCalled();
   fireEvent.press(view.getByLabelText("Apply filters"));
@@ -129,30 +128,31 @@ it("keeps actions outside scrolling vocabulary and searches the complete tag set
     ...globalSearchScope(),
     tag: "tag-999",
   });
-  expect(view.queryByText("Search filters")).toBeNull();
+  expect(view.queryByText("Apply filters")).toBeNull();
 });
-it("keeps all five dimensions, full collection paths and staged edits through native modal Back", () => {
+it("keeps all five dimensions, full collection paths and staged edits when Android's Back leaves a list", () => {
+  jest.replaceProperty(Platform, "OS", "android");
   const view = render(<Harness />);
   expect(
-    view.getByLabelText("Read state: Any").props.accessibilityState.selected,
+    view.getByLabelText("Any").props.accessibilityState.checked,
   ).toBe(true);
-  fireEvent.press(view.getByLabelText("Read state: Unread"));
+  fireEvent.press(view.getByLabelText("Unread"));
   expect(
-    view.getByLabelText("Read state: Unread").props.accessibilityState.selected,
+    view.getByLabelText("Unread").props.accessibilityState.checked,
   ).toBe(true);
-  fireEvent.press(view.getByLabelText("Collection or topic: All collections"));
+  fireEvent.press(view.getByLabelText("Collection, All collections"));
   fireEvent.press(view.getByLabelText("Parent / Research"));
   expect(
-    view.getByLabelText("Collection or topic: Parent / Research"),
+    view.getByLabelText("Collection, Parent / Research"),
   ).toBeTruthy();
-  fireEvent.press(view.getByLabelText("Saved date: Any time"));
+  fireEvent.press(view.getByLabelText("Saved date, Any time"));
   fireEvent.press(view.getByLabelText("Past month"));
-  fireEvent.press(view.getByLabelText("Archive: Including Archive"));
+  fireEvent.press(view.getByLabelText("Archive, Including Archive"));
   const modal = view
     .UNSAFE_getAllByType(Modal)
     .find((node) => node.props.visible)!;
   fireEvent(modal, "requestClose");
-  expect(view.getByLabelText("Archive: Including Archive")).toBeTruthy();
+  expect(view.getByLabelText("Archive, Including Archive")).toBeTruthy();
   expect(mockController.apply).not.toHaveBeenCalled();
   fireEvent.press(view.getByLabelText("Apply filters"));
   expect(mockController.apply).toHaveBeenCalledWith({
@@ -162,7 +162,7 @@ it("keeps all five dimensions, full collection paths and staged edits through na
     dateRange: "month",
   });
 });
-it("lets Cancel erase staged choices and keeps Apply available while vocabulary loads", () => {
+it("lets Close erase staged choices and keeps Apply available while vocabulary loads", () => {
   mockState = {
     ...mockState,
     facets: { ...mockState.facets, phase: "loading" },
@@ -171,10 +171,10 @@ it("lets Cancel erase staged choices and keeps Apply available while vocabulary 
   expect(
     view.getByLabelText("Apply filters").props.accessibilityState.disabled,
   ).toBeFalsy();
-  fireEvent.press(view.getByLabelText("Read state: Unread"));
-  fireEvent.press(view.getByLabelText("Cancel"));
+  fireEvent.press(view.getByLabelText("Unread"));
+  fireEvent.press(view.getByLabelText("Close"));
   expect(mockController.apply).not.toHaveBeenCalled();
-  expect(view.queryByText("Search filters")).toBeNull();
+  expect(view.queryByText("Apply filters")).toBeNull();
   expect(mockController.previewFilterCount).toHaveBeenLastCalledWith(undefined);
 });
 it("requests a live count for staged filters and shows it only when defined", () => {
@@ -183,7 +183,7 @@ it("requests a live count for staged filters and shows it only when defined", ()
     globalSearchScope(),
   );
   expect(view.queryByText(/matches for these filters/)).toBeNull();
-  fireEvent.press(view.getByLabelText("Read state: Unread"));
+  fireEvent.press(view.getByLabelText("Unread"));
   expect(mockController.previewFilterCount).toHaveBeenLastCalledWith({
     ...globalSearchScope(),
     readStatus: "unread",
@@ -213,7 +213,7 @@ it("pages result previews with exact evidence, matching bookmark and token", () 
   };
   const view = render(<Harness />);
   expect(view.getByText("Match 2 of 3")).toBeTruthy();
-  expect(view.getByText("Design · Unread · 2 min · type")).toBeTruthy();
+  expect(view.getByText("example2.com · Design · Unread · 2 min · type")).toBeTruthy();
   fireEvent.press(view.getByLabelText("Next match"));
   expect(mockController.preview).toHaveBeenCalledWith(
     "b3",
@@ -231,7 +231,7 @@ it("pages result previews with exact evidence, matching bookmark and token", () 
     "result",
   );
   expect(view.getByLabelText("Open save")).toBeTruthy();
-  expect(view.getByLabelText("Close preview")).toBeTruthy();
+  expect(view.getByLabelText("Close")).toBeTruthy();
 });
 it("disables paging at the first and last result", () => {
   const hits = [makeHit(1), makeHit(2)];
@@ -288,7 +288,7 @@ it("does not page Ask citations or previews whose token is stale", () => {
   let view = render(<Harness />);
   expect(view.queryByLabelText("Next match")).toBeNull();
   expect(view.queryByText("Match 1 of 2")).toBeNull();
-  expect(view.getByLabelText("Close preview")).toBeTruthy();
+  expect(view.getByLabelText("Close")).toBeTruthy();
   view.unmount();
   mockState = {
     ...mockState,
@@ -312,7 +312,7 @@ it("preserves stale evidence refresh and retry behaviour", () => {
   const view = render(<Harness />);
   expect(view.getByLabelText("Refresh results")).toBeTruthy();
   expect(view.getByLabelText("Open save")).toBeTruthy();
-  expect(view.getByLabelText("Close preview")).toBeTruthy();
+  expect(view.getByLabelText("Close")).toBeTruthy();
   fireEvent.press(view.getByLabelText("Refresh results"));
   expect(mockController.closePreview).toHaveBeenCalled();
   expect(mockController.retry).toHaveBeenCalled();

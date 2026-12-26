@@ -1,14 +1,17 @@
-import React, { useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import React, { useRef } from "react";
+import { Pressable, Text, View } from "react-native";
 import { Eye } from "lucide-react-native";
 import type {
   SearchCoverageV2,
   SearchHitV2,
   SearchRangeV2,
 } from "@cosmic-dolphin/api-client";
-import { useTheme } from "@/hooks/useTheme";
-import { textStyle } from "@/constants/fonts";
 import { radius, space } from "@/constants/theme";
+import { Copy } from "@/components/ui/Copy";
+import { IconButton } from "@/components/ui/IconButton";
+import { Notice } from "@/components/ui/Notice";
+import { TARGET, useTheme } from "@/components/ui/theme";
+import { useControlFocus } from "@/hooks/useControlFocus";
 import { useNativeSearch } from "@/contexts/SearchContext";
 import {
   excerptSegments,
@@ -92,14 +95,8 @@ export function evidenceSegments(
     segments.push({ text: text.slice(cursor), highlight: false });
   return segments.filter((s) => s.text.length > 0);
 }
-export function rememberControlNode(
-  controller: { rememberControl: (node?: number) => void },
-  event?: { nativeEvent?: { target?: unknown } },
-) {
-  const node = Number(event?.nativeEvent?.target);
-  controller.rememberControl(Number.isFinite(node) ? node : undefined);
-}
 
+export const PASSAGE_CHANGED = "This passage has changed. Refresh results to see it as it is now.";
 /** What these results leave out, or nothing when they are complete. */
 export function relatedCoverageNote(
   coverage?: SearchCoverageV2,
@@ -123,9 +120,9 @@ export function searchErrorMessage(error?: string) {
       "Your Library changed. Refresh these results before continuing.",
     CURSOR_EXPIRED: "These results have expired. Refresh to start again.",
     EVIDENCE_CHANGED:
-      "This passage changed. Refresh results to inspect current evidence.",
+      "This passage changed. Refresh results to see it as it is now.",
     EVIDENCE_EXPIRED:
-      "This passage has expired. Refresh results to inspect current evidence.",
+      "This passage has expired. Refresh results to see it as it is now.",
     SEARCH_TIMEOUT: "Search took too long. Try again.",
     ASK_TIMEOUT: "The answer took too long. Retry when you are ready.",
     NETWORK_UNAVAILABLE: "Connect to the internet and try again.",
@@ -138,84 +135,9 @@ export function searchErrorMessage(error?: string) {
       "The answer reached its length limit. Received text is incomplete.",
     AUTH_REQUIRED: "Sign in to continue.",
   };
-  return [messages[code] || "This is unavailable right now. Try again.", retry]
+  return [messages[code] || "Try again.", retry]
     .filter(Boolean)
     .join(" ");
-}
-export function SearchControl({
-  title,
-  onPress,
-  disabled,
-  primary,
-  buttonRef,
-}: {
-  title: string;
-  onPress: () => void;
-  disabled?: boolean;
-  primary?: boolean;
-  buttonRef?: React.Ref<View>;
-}) {
-  const { colors } = useTheme();
-  const { controller } = useNativeSearch();
-  const [focused, setFocused] = useState(false);
-  return (
-    <Pressable
-      ref={buttonRef}
-      accessibilityRole="button"
-      accessibilityLabel={title}
-      accessibilityState={{ disabled }}
-      disabled={disabled}
-      onPress={(event) => {
-        rememberControlNode(controller, event);
-        onPress();
-      }}
-      onFocus={() => setFocused(true)}
-      onBlur={() => setFocused(false)}
-      style={({ pressed }) => [
-        searchStyles.control,
-        {
-          backgroundColor: primary ? colors.accentFill : colors.bgPanel,
-          borderColor: colors.borderStrong,
-          opacity: disabled ? 0.5 : pressed ? 0.7 : 1,
-          outlineWidth: focused ? 2 : 0,
-          outlineColor: colors.focus,
-          outlineOffset: 2,
-        },
-      ]}
-    >
-      <Text
-        style={[
-          textStyle("bodySm"),
-          {
-            color: primary ? colors.accentFg : colors.fg,
-            fontFamily: "InterSemibold",
-          },
-        ]}
-      >
-        {title}
-      </Text>
-    </Pressable>
-  );
-}
-export function SearchCopy({
-  children,
-  heading = false,
-}: {
-  children: React.ReactNode;
-  heading?: boolean;
-}) {
-  const { colors } = useTheme();
-  return (
-    <Text
-      accessibilityRole={heading ? "header" : undefined}
-      style={[
-        textStyle(heading ? "title2" : "bodySm"),
-        { color: heading ? colors.fg : colors.fgSecondary },
-      ]}
-    >
-      {children}
-    </Text>
-  );
 }
 /** Where a passage came from. Article text needs no label; generated text always does. */
 const passageLabels: Record<string, string> = {
@@ -264,184 +186,51 @@ export function HighlightedText({
   ));
 }
 
-export function SearchRow({
-  hit,
-  open,
-  preview,
-}: {
-  hit: SearchHitV2;
-  open: () => void;
-  preview: () => void;
+/** The line above a match. The eye button is centred on it. */
+export const SOURCE_LINE = 28;
+
+/** A match: open the save, or look at the passage that matched. */
+export function SearchRow({ hit, open, preview }: {
+  hit: SearchHitV2; open: () => void;
+  /** Gets its own button, so focus can return there. */
+  preview: (button: React.RefObject<View | null>) => void;
 }) {
   const { colors } = useTheme();
   const { state, controller } = useNativeSearch();
-  const [focused, setFocused] = useState(false);
+  const { focusStyle, ...focusEvents } = useControlFocus();
+  const eye = useRef<View>(null);
   const { evidence } = hit;
   const rejected = state.rejectedEvidenceTokens.has(evidence.evidenceToken);
   const query = hit.match === "literal" ? state.intent?.query : undefined;
   const inTitle = evidence.field === "title";
   const passage = evidenceSegments(evidence.text, evidence.ranges, query);
-  const excerpt = excerptSegments(
-    evidence.field === "generated_summary"
-      ? withoutMarkdown(passage, { inline: true })
-      : passage,
-  );
-  const label = [
-    hit.match === "related" ? "Related" : "",
-    passageLabels[evidence.field] ?? evidence.field,
-  ]
-    .filter(Boolean)
-    .join(" · ");
+  const excerpt = excerptSegments(evidence.field === "generated_summary" ? withoutMarkdown(passage, { inline: true }) : passage);
+  const label = [hit.match === "related" ? "Related" : "", passageLabels[evidence.field] ?? evidence.field].filter(Boolean).join(" · ");
   const thisYear = hit.savedAt.getFullYear() === new Date().getFullYear();
   const source = [
     hit.domain,
-    hit.savedAt.toLocaleDateString(undefined, {
-      month: "short",
-      day: "numeric",
-      year: thisYear ? undefined : "numeric",
-    }),
+    hit.savedAt.toLocaleDateString(undefined, { month: "short", day: "numeric", year: thisYear ? undefined : "numeric" }),
     hit.isRead ? "Read" : undefined,
     hit.isArchived ? "Archived" : undefined,
     hit.isPrivateLink ? "Private link" : undefined,
     processingLabels[hit.processingStatus],
-  ]
-    .filter(Boolean)
-    .join(" · ");
-  return (
-    <View style={[searchStyles.result, { borderColor: colors.borderStrong }]}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={`Open save, ${hit.title}`}
-        onPress={(event) => {
-          rememberControlNode(controller, event);
-          open();
-        }}
-        onFocus={() => setFocused(true)}
-        onBlur={() => setFocused(false)}
-        style={({ pressed }) => [
-          searchStyles.rowOpen,
-          {
-            opacity: pressed ? 0.7 : 1,
-            outlineWidth: focused ? 2 : 0,
-            outlineColor: colors.focus,
-            outlineOffset: 2,
-          },
-        ]}
-      >
-        <View style={searchStyles.source}>
-          <Text style={[textStyle("meta"), { color: colors.fgTertiary }]}>
-            {source}
-          </Text>
-        </View>
-        <Text
-          accessibilityRole="header"
-          numberOfLines={4}
-          style={[searchStyles.title, { color: colors.fg }]}
-        >
-          {inTitle && !rejected ? (
-            <HighlightedText
-              segments={evidenceSegments(
-                hit.title,
-                evidence.text === hit.title ? evidence.ranges : undefined,
-                query,
-              )}
-            />
-          ) : (
-            hit.title
-          )}
-        </Text>
-        {rejected ? (
-          <SearchCopy>
-            This passage has changed. Refresh results to inspect current
-            evidence.
-          </SearchCopy>
-        ) : inTitle && !label.startsWith("Related") ? null : (
-          <Text
-            numberOfLines={4}
-            style={[searchStyles.passage, { color: colors.fgSecondary }]}
-          >
-            {label ? (
-              <Text style={[searchStyles.passageLabel, { color: colors.fg }]}>
-                {label}
-              </Text>
-            ) : null}
-            {label && excerpt.length ? "  " : null}
-            <HighlightedText segments={excerpt} />
-          </Text>
-        )}
-      </Pressable>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={`Preview match, ${hit.title}`}
-        onPress={(event) => {
-          rememberControlNode(controller, event);
-          preview();
-        }}
-        style={({ pressed }) => [
-          searchStyles.preview,
-          { opacity: pressed ? 0.6 : 1 },
-        ]}
-      >
-        <Eye color={colors.fgTertiary} size={20} />
-      </Pressable>
-      {rejected ? (
-        <SearchControl
-          title="Refresh results"
-          onPress={() => controller.retry()}
-        />
-      ) : null}
+  ].filter(Boolean).join(" · ");
+  return <View style={{ gap: space.s3, paddingVertical: space.s4, borderBottomWidth: 1, borderColor: colors.border }}>
+    <Pressable {...focusEvents} accessibilityRole="button" accessibilityLabel={`Open save, ${hit.title}`} onPress={open}
+      style={({ pressed }) => [{ gap: space.s1, borderRadius: radius.sm, opacity: pressed ? 0.7 : 1 }, focusStyle]}>
+      <View style={{ minHeight: SOURCE_LINE, justifyContent: "center", paddingRight: TARGET }}><Copy role="meta" tone="tertiary">{source}</Copy></View>
+      <Copy role="title2" heading lines={4}>
+        {inTitle && !rejected ? <HighlightedText segments={evidenceSegments(hit.title, evidence.text === hit.title ? evidence.ranges : undefined, query)} /> : hit.title}
+      </Copy>
+      {rejected || inTitle && !label.startsWith("Related") ? null : <Copy role="reader" tone="secondary" lines={4}>
+        {label ? <Copy strong>{label}</Copy> : null}
+        {label && excerpt.length ? "  " : null}
+        <HighlightedText segments={excerpt} />
+      </Copy>}
+    </Pressable>
+    <View style={{ position: "absolute", top: space.s4 + (SOURCE_LINE - TARGET) / 2, right: -space.s3 }}>
+      <IconButton ref={eye} icon={Eye} label={`Preview match, ${hit.title}`} onPress={() => preview(eye)} />
     </View>
-  );
+    {rejected ? <Notice action="Refresh results" onAction={() => controller.retry()}>{PASSAGE_CHANGED}</Notice> : null}
+  </View>;
 }
-export const searchStyles = StyleSheet.create({
-  fill: { flex: 1 },
-  body: { paddingHorizontal: space.s4, paddingBottom: space.s6 },
-  control: {
-    minHeight: 48,
-    paddingHorizontal: space.s3,
-    paddingVertical: space.s3,
-    justifyContent: "center",
-    alignItems: "center",
-    borderWidth: 1,
-    borderRadius: radius.md,
-    flexShrink: 1,
-  },
-  wrap: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: space.s2,
-    alignItems: "center",
-  },
-  result: {
-    paddingTop: space.s5,
-    paddingBottom: space.s6,
-    gap: space.s3,
-    borderBottomWidth: 1,
-  },
-  rowOpen: { gap: space.s2 },
-  source: { minHeight: 28, paddingRight: 44, justifyContent: "center" },
-  title: {
-    fontFamily: "SourceSerifSemibold",
-    fontSize: 22,
-    lineHeight: 26,
-    letterSpacing: -0.4,
-  },
-  passage: {
-    fontFamily: "SourceSerif",
-    fontSize: 16.5,
-    lineHeight: 24,
-    marginTop: space.s1,
-  },
-  passageLabel: { fontFamily: "InterSemibold", fontSize: 13 },
-  preview: {
-    position: "absolute",
-    top: space.s4,
-    right: -space.s3,
-    width: 44,
-    height: 44,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  notice: { gap: space.s3, padding: space.s4, borderRadius: radius.md },
-  quote: { fontFamily: "SourceSerif", fontSize: 19, lineHeight: 29 },
-});

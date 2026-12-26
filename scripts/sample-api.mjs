@@ -131,6 +131,13 @@ const COVERAGE = { literal: "ok", semantic: "ok", unembeddedSaves: 0, status: "c
 const WEEK = 7 * 86_400_000;
 const WINDOW = { week: WEEK, month: 31 * 86_400_000, year: 366 * 86_400_000 };
 
+/** Where a match can be: the field, who wrote it, and its text. */
+const EVIDENCE = [
+  ["title", "metadata", (b) => b.title],
+  ["generated_summary", "generated", (b) => b.cosmicBriefSummary],
+  ["tags", "metadata", (b) => b.cosmicTags.join(", ")],
+];
+
 function findSaves(view, { query, scope }) {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   const hits = [];
@@ -143,7 +150,7 @@ function findSaves(view, { query, scope }) {
     if (scope.collectionId && !view.inTopic(b, scope.collectionId)) continue;
     if (scope.tag && !b.cosmicTags.includes(scope.tag)) continue;
     if (WINDOW[scope.dateRange] && Date.now() - Date.parse(b.createdAt) > WINDOW[scope.dateRange]) continue;
-    const places = [["title", "metadata", b.title], ["generated_summary", "generated", b.cosmicBriefSummary], ["tags", "metadata", b.cosmicTags.join(", ")]];
+    const places = EVIDENCE.map(([field, origin, read]) => [field, origin, read(b)]);
     const place = places.find(([, , text]) => text && words.some((w) => text.toLowerCase().includes(w)));
     if (words.length && !place) continue;
     const [field, origin, text] = place ?? places[0];
@@ -154,7 +161,7 @@ function findSaves(view, { query, scope }) {
       savedAt: b.createdAt, updatedAt: b.updatedAt, collectionPath: b.collectionPath, tags: b.cosmicTags,
       isRead: b.isRead, isArchived: b.isArchived, isPrivateLink: b.isPrivateLink, processingStatus: b.processingStatus,
       readingTimeMinutes: b.metadata?.readingTime, match: "literal", displayTruncated: [],
-      evidence: { field, origin, text: text ?? "", ranges: word ? [{ start, end: start + word.length }] : [], sourceVersion: "1", evidenceToken: `sample-${b.id}` },
+      evidence: { field, origin, text: text ?? "", ranges: word ? [{ start, end: start + word.length }] : [], sourceVersion: "1", evidenceToken: `${b.id}:${field}` },
     });
   }
   return hits;
@@ -164,7 +171,7 @@ function findSaves(view, { query, scope }) {
 function answer(db, view, { intent, runId, dateAnchor, ownerRevision }) {
   const sources = findSaves(view, intent).filter((h) => db.content[h.bookmarkId]).slice(0, 3).map((h, i) => ({
     number: i + 1, bookmarkId: h.bookmarkId, title: h.title, domain: h.domain,
-    passages: [{ field: "article", origin: "extracted_article", text: db.content[h.bookmarkId].blocks[2].text, ranges: [], sourceVersion: "1", evidenceToken: `sample-${h.bookmarkId}` }],
+    passages: [{ field: "article", origin: "extracted_article", text: db.content[h.bookmarkId].blocks[2].text, ranges: [], sourceVersion: "1", evidenceToken: `${h.bookmarkId}:article` }],
   }));
   const text = sources.map((s) => `${view.save(s.bookmarkId).bookmark.cosmicBriefSummary} [${s.number}] `);
   const events = [
@@ -469,10 +476,14 @@ const ROUTES = [
     return { version: 2, requestId: newId("q"), intent: body.intent, dateAnchor: now(), ownerRevision: "1", policyVersion: "sample", coverage: COVERAGE, hits, returnedCount: hits.length, hasMore: false };
   }],
   ["POST /search/v2/evidence", ({ db, view, body }) => {
-    const { bookmark } = view.save(body.bookmarkId ?? body.evidenceToken.replace(/^sample-/, ""));
+    const [id, field] = body.evidenceToken.split(":");
+    const { bookmark } = view.save(id);
+    const [origin, text] = field === "article"
+      ? ["extracted_article", orMissing(db.content[id]).blocks[2].text]
+      : EVIDENCE.map(([name, from, read]) => name === field && [from, read(bookmark)]).find(Boolean) ?? orMissing();
     return {
-      bookmarkId: bookmark.id, title: bookmark.title, domain: domainOf(bookmark.sourceUrl),
-      evidence: { field: "article", origin: "extracted_article", text: orMissing(db.content[bookmark.id]).blocks[2].text, ranges: [], sourceVersion: "1", evidenceToken: `sample-${bookmark.id}` },
+      bookmarkId: id, title: bookmark.title, domain: domainOf(bookmark.sourceUrl),
+      evidence: { field, origin, text, ranges: [], sourceVersion: "1", evidenceToken: body.evidenceToken },
     };
   }],
   ["POST /search/v2/ask", ({ db, view, body }) => answer(db, view, body)],

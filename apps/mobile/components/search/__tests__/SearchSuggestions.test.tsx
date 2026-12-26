@@ -14,7 +14,6 @@ const mockController = {
   removeHistory: jest.fn(),
   purgeHistory: jest.fn(),
   apply: jest.fn(),
-  rememberControl: jest.fn(),
 };
 let mockState: Pick<SearchState, "draft" | "scope" | "recents" | "facets">;
 jest.mock("@/contexts/SearchContext", () => ({
@@ -56,15 +55,14 @@ it("replays, removes and clears recent searches", () => {
   expect(view.getByText("Recent searches")).toBeTruthy();
   expect(view.getByText("offline reading")).toBeTruthy();
   expect(view.getByText("Unread")).toBeTruthy();
-  fireEvent.press(view.getByLabelText("Search again: offline reading, Unread"));
+  fireEvent.press(view.getByLabelText("offline reading, Unread"));
   expect(mockController.replay).toHaveBeenCalledWith(recent.intent);
   fireEvent.press(
     view.getByLabelText("Remove recent search: offline reading, Unread"),
   );
   expect(mockController.removeHistory).toHaveBeenCalledWith(recent.intent);
-  fireEvent.press(view.getByLabelText("Clear all recent searches"));
+  fireEvent.press(view.getByLabelText("Clear all: recent searches"));
   expect(mockController.purgeHistory).toHaveBeenCalledTimes(1);
-  expect(mockController.rememberControl).toHaveBeenCalled();
 });
 
 it("shows guidance and no recents section when history is empty", () => {
@@ -72,7 +70,7 @@ it("shows guidance and no recents section when history is empty", () => {
   const view = render(<SearchSuggestions />);
   expect(view.getByText("Search by title, phrase, note or URL.")).toBeTruthy();
   expect(view.queryByText("Recent searches")).toBeNull();
-  expect(view.queryByLabelText("Clear all recent searches")).toBeNull();
+  expect(view.queryByLabelText("Clear all: recent searches")).toBeNull();
 });
 
 it("offers real collection shortcuts only when facets provide them", () => {
@@ -85,7 +83,7 @@ it("offers real collection shortcuts only when facets provide them", () => {
   mockState.scope = { ...globalSearchScope(), tag: "type" };
   const view = render(<SearchSuggestions />);
   fireEvent.press(
-    view.getByLabelText("Search in collection: Parent / Research"),
+    view.getByLabelText("Parent / Research"),
   );
   expect(mockController.apply).toHaveBeenCalledWith({
     ...globalSearchScope(),
@@ -107,10 +105,10 @@ it("renders active chips with facet labels and removes only one dimension", () =
     archive: "active",
   };
   const view = render(bar());
-  expect(view.getByLabelText("Filters, 5 applied")).toBeTruthy();
+  expect(view.getByLabelText("Filters: 5 in use")).toBeTruthy();
   expect(view.getByText("Parent / Research")).toBeTruthy();
   expect(view.getByText("Past month")).toBeTruthy();
-  fireEvent.press(view.getByLabelText("Remove filter: Past month"));
+  fireEvent.press(view.getByLabelText("Remove Past month"));
   expect(mockController.apply).toHaveBeenCalledWith({
     collectionId: "topic",
     tag: "type",
@@ -118,7 +116,7 @@ it("renders active chips with facet labels and removes only one dimension", () =
     dateRange: "any",
     archive: "active",
   });
-  fireEvent.press(view.getByLabelText("Remove filter: Parent / Research"));
+  fireEvent.press(view.getByLabelText("Remove Parent / Research"));
   expect(mockController.apply).toHaveBeenLastCalledWith(
     expect.objectContaining({
       collectionId: undefined,
@@ -131,7 +129,7 @@ it("renders active chips with facet labels and removes only one dimension", () =
 it("offers Filters without chips for a default scope", () => {
   const onFilters = jest.fn();
   const view = render(bar(onFilters));
-  expect(view.queryByLabelText(/Remove filter:/)).toBeNull();
+  expect(view.queryByLabelText(/^Remove/)).toBeNull();
   fireEvent.press(view.getByLabelText("Filters"));
   expect(onFilters).toHaveBeenCalledTimes(1);
 });

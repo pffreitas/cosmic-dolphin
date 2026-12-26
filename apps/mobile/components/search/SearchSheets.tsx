@@ -1,663 +1,176 @@
-import React, {
-  useDeferredValue,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
-import {
-  AccessibilityInfo,
-  FlatList,
-  Keyboard,
-  Pressable,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-  findNodeHandle,
-  useWindowDimensions,
-} from "react-native";
-import type {
-  SearchFacetItemV2,
-  SearchScopeV2,
-} from "@cosmic-dolphin/api-client";
-import { ChevronRight } from "lucide-react-native";
-import { Sheet } from "@/components/ui/Signal";
+import React, { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import { Keyboard, useWindowDimensions, View } from "react-native";
+import type { SearchFacetItemV2, SearchScopeV2 } from "@cosmic-dolphin/api-client";
 import { useNativeSearch } from "@/contexts/SearchContext";
-import { useTheme } from "@/hooks/useTheme";
-import { textStyle } from "@/constants/fonts";
-import { radius, space } from "@/constants/theme";
 import { globalSearchScope, normalizeSearchQuery } from "@/lib/search-history";
 import { withoutMarkdown } from "@/lib/search-excerpt";
-import {
-  SearchControl as Control,
-  SearchCopy as Copy,
-  fieldNames,
-  evidenceSegments,
-  HighlightedText,
-  hitDetail,
-  searchStyles as styles,
-  searchErrorMessage,
-} from "./SearchUI";
+import { space } from "@/constants/theme";
+import { Button } from "@/components/ui/Button";
+import { Copy } from "@/components/ui/Copy";
+import { ListRow } from "@/components/ui/ListRow";
+import { Notice } from "@/components/ui/Notice";
+import { Segmented } from "@/components/ui/Segmented";
+import { Sheet } from "@/components/ui/Sheet";
+import { Skeleton } from "@/components/ui/Skeleton";
+import { TextField } from "@/components/ui/TextField";
+import { LARGEST_TEXT, returnFocus } from "@/components/ui/theme";
+import { facetLabel } from "./SearchSuggestions";
+import { evidenceSegments, fieldNames, HighlightedText, hitDetail, PASSAGE_CHANGED, searchErrorMessage } from "./SearchUI";
 
-type FilterField =
-  | "collectionId"
-  | "tag"
-  | "readStatus"
-  | "dateRange"
-  | "archive";
-const fields: Record<FilterField, string> = {
-  collectionId: "Collection or topic",
-  tag: "Tag",
-  readStatus: "Read state",
-  dateRange: "Saved date",
-  archive: "Archive",
-};
-const rowFields: FilterField[] = [
-  "collectionId",
-  "tag",
-  "dateRange",
-  "archive",
+type FilterField = "collectionId" | "tag" | "dateRange" | "archive";
+const FIELDS: { field: FilterField; title: string; choose: string }[] = [
+  { field: "collectionId", title: "Collection", choose: "Choose a collection" },
+  { field: "tag", title: "Tag", choose: "Choose a tag" },
+  { field: "dateRange", title: "Saved date", choose: "Choose a saved date" },
+  { field: "archive", title: "Archive", choose: "Search the archive?" },
 ];
-const readOptions: {
-  label: string;
-  value: NonNullable<SearchScopeV2["readStatus"]>;
-}[] = [
+const READ = [
   { label: "Any", value: "all" },
   { label: "Unread", value: "unread" },
   { label: "Read", value: "read" },
-];
-const fixedChoices: Partial<
-  Record<FilterField, { label: string; patch: Partial<SearchScopeV2> }[]>
-> = {
+] as const;
+type Choice = { id?: string; label: string };
+const FIXED: Record<"dateRange" | "archive", Choice[]> = {
   dateRange: [
-    { label: "Any time", patch: { dateRange: "any" } },
-    { label: "Past week", patch: { dateRange: "week" } },
-    { label: "Past month", patch: { dateRange: "month" } },
-    { label: "Past year", patch: { dateRange: "year" } },
+    { label: "Any time", id: "any" },
+    { label: "Past week", id: "week" },
+    { label: "Past month", id: "month" },
+    { label: "Past year", id: "year" },
   ],
   archive: [
-    { label: "Including Archive", patch: { archive: "all" } },
-    { label: "Active saves", patch: { archive: "active" } },
-    { label: "Archived saves", patch: { archive: "archived" } },
+    { label: "Including Archive", id: "all" },
+    { label: "Active saves", id: "active" },
+    { label: "Archived saves", id: "archived" },
   ],
 };
-const choiceLabel = (item: SearchFacetItemV2) =>
-  item.path?.join(" / ") || item.label;
-const emptyChoices: readonly SearchFacetItemV2[] = [];
-function FiltersSheet({
-  filters,
-  setFilters,
-  closeFilters,
-}: {
-  filters?: SearchScopeV2;
-  setFilters: (value?: SearchScopeV2) => void;
-  closeFilters: () => void;
+const choice = (item: SearchFacetItemV2): Choice => ({ id: item.id, label: facetLabel(item) });
+/** A library can have a thousand tags. Typing finds the rest sooner than scrolling. */
+const PAGE = 40;
+
+function FiltersSheet({ filters, setFilters, closeFilters, anchor }: {
+  filters?: SearchScopeV2; setFilters: (value?: SearchScopeV2) => void; closeFilters: () => void; anchor?: React.RefObject<View | null>;
 }) {
-  const { state, controller } = useNativeSearch(),
-    { colors } = useTheme(),
-    dimensions = useWindowDimensions();
-  const [selector, setSelector] = useState<FilterField>(),
-    [query, setQuery] = useState("");
-  const [focusedRead, setFocusedRead] =
-    useState<(typeof readOptions)[number]["value"]>();
-  const deferred = useDeferredValue(query.normalize("NFC").toLowerCase());
-  const fieldNodes = useRef<Partial<Record<FilterField, View | null>>>({});
-  const visible = Boolean(filters);
+  const { state, controller } = useNativeSearch();
+  const large = useWindowDimensions().fontScale >= LARGEST_TEXT;
+  const [selector, setSelector] = useState<FilterField>();
+  const rows = useRef<Partial<Record<FilterField, View | null>>>({});
+  const visible = !!filters;
   useEffect(() => {
     controller.previewFilterCount(filters);
     return () => controller.previewFilterCount();
   }, [controller, filters]);
-  useEffect(() => {
-    if (!visible) {
-      setSelector(undefined);
-      setQuery("");
-    }
-  }, [visible]);
-  const vocabulary =
-    selector === "collectionId"
-      ? state.facets.collections
-      : selector === "tag"
-        ? state.facets.tags
-        : emptyChoices;
-  const matches = useMemo(
-    () =>
-      deferred
-        ? vocabulary.filter((item) =>
-            choiceLabel(item).normalize("NFC").toLowerCase().includes(deferred),
-          )
-        : vocabulary,
-    [vocabulary, deferred],
-  );
-  const value = (field: FilterField) => {
-    if (!filters) return "";
-    if (field === "collectionId")
-      return filters.collectionId
-        ? choiceLabel(
-            state.facets.collections.find(
-              (item) => item.id === filters.collectionId,
-            ) || {
-              id: filters.collectionId,
-              label: "Selected collection unavailable",
-            },
-          )
-        : "All collections";
-    if (field === "tag")
-      return filters.tag
-        ? state.facets.tags.find((item) => item.id === filters.tag)?.label ||
-            filters.tag
-        : "All tags";
-    return (
-      fixedChoices[field]?.find(
-        (choice) => choice.patch[field] === filters[field],
-      )?.label || ""
-    );
-  };
-  const backToFilters = () => {
-    const field = selector;
+  useEffect(() => { if (!visible) setSelector(undefined); }, [visible]);
+  const { collections, tags, phase, error } = state.facets;
+  const choices = (field: FilterField): Choice[] =>
+    field === "collectionId" ? [{ label: "All collections" }, ...collections.map(choice)]
+      : field === "tag" ? [{ label: "All tags" }, ...tags.map(choice)]
+        : FIXED[field];
+  const value = (field: FilterField) => choices(field).find(item => item.id === filters?.[field])?.label
+    ?? (field === "tag" ? filters?.tag : "Selected collection unavailable");
+  const back = () => {
+    const from = selector;
     Keyboard.dismiss();
     setSelector(undefined);
-    setQuery("");
-    requestAnimationFrame(() => {
-      const node = field && findNodeHandle(fieldNodes.current[field] || null);
-      if (node) AccessibilityInfo.setAccessibilityFocus(node);
-    });
+    requestAnimationFrame(() => { if (from) returnFocus({ current: rows.current[from] ?? null }); });
   };
-  const choose = (patch: Partial<SearchScopeV2>) => {
-    if (filters) setFilters({ ...filters, ...patch });
-    backToFilters();
-  };
-  const large = selector === "collectionId" || selector === "tag";
-  const footer = filters ? (
-    <View style={{ gap: space.s3 }}>
-      {state.filterCount !== undefined ? (
-        <Text
-          accessibilityLiveRegion="polite"
-          style={[textStyle("bodySm"), { color: colors.fgSecondary }]}
-        >
-          {state.filterCount} {state.filterCount === 1 ? "match" : "matches"}{" "}
-          for these filters
-        </Text>
-      ) : null}
-      <View style={{ flexDirection: "row", gap: space.s2 }}>
-        <View style={{ flex: 1 }}>
-          <Control
-            title="Apply filters"
-            primary
-            disabled={false}
-            onPress={() => {
-              Keyboard.dismiss();
-              controller.apply(filters);
-              closeFilters();
-            }}
-          />
-        </View>
-        <View style={{ flex: 1 }}>
-          <Control
-            title="Cancel"
-            onPress={() => {
-              Keyboard.dismiss();
-              closeFilters();
-            }}
-          />
-        </View>
+  const close = () => { Keyboard.dismiss(); closeFilters(); };
+  const problem = phase === "error" ? <Notice tone="error" action="Try again" onAction={() => void controller.loadFacets()}>{`Collections and tags could not be loaded. ${searchErrorMessage(error)}`}</Notice> : null;
+  const count = state.filterCount;
+  const matches = count === undefined ? null : <View accessibilityLiveRegion="polite"><Copy tone="secondary" align={large ? undefined : "center"}>{`${count} ${count === 1 ? "match" : "matches"} for these filters`}</Copy></View>;
+  const open = FIELDS.find(item => item.field === selector);
+  return <Sheet title={open?.choose ?? "Filters"} step={selector ?? "filters"} visible={visible} anchor={anchor} onClose={close} onBack={selector ? back : undefined}
+    footer={filters && !selector ? <>
+      {large ? null : matches}
+      <Button variant="primary" onPress={() => { controller.apply(filters); close(); }}>Apply filters</Button>
+      <Button variant="ghost" onPress={() => setFilters(globalSearchScope())}>Reset filters</Button>
+    </> : undefined}>
+    {!filters ? null : selector ? <>
+      {selector === "collectionId" || selector === "tag" ? problem : null}
+      <Choices key={selector} items={choices(selector)} selected={filters[selector]} loading={phase === "loading" && (selector === "collectionId" || selector === "tag")}
+        search={selector === "collectionId" ? "Find a collection" : selector === "tag" ? "Find a tag" : undefined}
+        onPick={id => { setFilters({ ...filters, [selector]: id }); back(); }} />
+    </> : <>
+      {/* In the largest text it would push the filters off the sheet. */}
+      {large ? matches : null}
+      {state.intent ? <Copy tone="secondary">{`For “${state.intent.query}”${normalizeSearchQuery(state.draft) === state.intent.query ? "" : ". Your new words stay in the field."}`}</Copy> : null}
+      <View style={{ gap: space.s2 }}>
+        <Copy>Read state</Copy>
+        <Segmented label="Read state" options={READ} value={filters.readStatus ?? "all"} onChange={readStatus => setFilters({ ...filters, readStatus })} />
       </View>
-    </View>
-  ) : undefined;
-  return (
-    <Sheet
-      title={
-        selector ? `Choose ${fields[selector].toLowerCase()}` : "Search filters"
-      }
-      visible={!!filters}
-      onClose={selector ? backToFilters : closeFilters}
-      closeLabel={selector ? "Back to filters" : "Close dialog"}
-      back={!!selector}
-      scrollable={!large}
-      footer={footer}
-    >
-      {filters ? (
-        selector ? (
-          large ? (
-            <>
-              <Copy>
-                {selector === "tag" ? "Search tags" : "Search collections"}
-              </Copy>
-              <TextInput
-                accessibilityLabel={
-                  selector === "tag" ? "Search tags" : "Search collections"
-                }
-                value={query}
-                onChangeText={setQuery}
-                autoCapitalize="none"
-                autoCorrect={false}
-                placeholder={
-                  selector === "tag"
-                    ? "Find a tag"
-                    : "Find a collection or topic"
-                }
-                placeholderTextColor={colors.fgSecondary}
-                style={[
-                  textStyle("body"),
-                  {
-                    minHeight: 48,
-                    padding: space.s3,
-                    borderWidth: 1,
-                    borderColor: colors.borderStrong,
-                    borderRadius: radius.sm,
-                    color: colors.fg,
-                    backgroundColor: colors.bgPanel,
-                  },
-                ]}
-              />
-              <FlatList
-                data={matches}
-                keyExtractor={(item) => item.id}
-                initialNumToRender={12}
-                maxToRenderPerBatch={12}
-                windowSize={5}
-                keyboardShouldPersistTaps="handled"
-                style={{ height: dimensions.height * 0.36, flexShrink: 1 }}
-                contentContainerStyle={{ gap: space.s2 }}
-                ListHeaderComponent={
-                  <>
-                    <Copy>Current: {value(selector)}</Copy>
-                    <Control
-                      title={
-                        selector === "tag" ? "All tags" : "All collections"
-                      }
-                      onPress={() =>
-                        choose(
-                          selector === "tag"
-                            ? { tag: undefined }
-                            : { collectionId: undefined },
-                        )
-                      }
-                    />
-                    {state.facets.phase === "error" ? (
-                      <Control
-                        title="Retry filter choices"
-                        onPress={() => void controller.loadFacets()}
-                      />
-                    ) : null}
-                  </>
-                }
-                ListEmptyComponent={
-                  <Copy>
-                    {state.facets.phase === "loading"
-                      ? "Loading all your choices…"
-                      : state.facets.phase === "error"
-                        ? `Choices could not be loaded. ${searchErrorMessage(state.facets.error)}`
-                        : "No choices match these words."}
-                  </Copy>
-                }
-                renderItem={({ item }) => (
-                  <Control
-                    title={`${choiceLabel(item)}${filters[selector] === item.id ? " · selected" : ""}`}
-                    onPress={() =>
-                      choose(
-                        selector === "tag"
-                          ? { tag: item.id }
-                          : { collectionId: item.id },
-                      )
-                    }
-                  />
-                )}
-              />
-            </>
-          ) : (
-            <>
-              {fixedChoices[selector]?.map((choice) => (
-                <Control
-                  key={choice.label}
-                  title={`${choice.label}${choice.patch[selector] === filters[selector] ? " · selected" : ""}`}
-                  onPress={() => choose(choice.patch)}
-                />
-              ))}
-            </>
-          )
-        ) : (
-          <>
-            <Copy>
-              {state.intent
-                ? `For “${state.intent.query}”`
-                : "Choose where to search."}
-              {state.intent &&
-              normalizeSearchQuery(state.draft) !== state.intent.query
-                ? " Your new words stay in the field."
-                : ""}
-            </Copy>
-            <Text
-              accessibilityRole="header"
-              style={[textStyle("label"), { color: colors.fgSecondary }]}
-            >
-              Read state
-            </Text>
-            <View
-              accessibilityRole="radiogroup"
-              accessibilityLabel="Read state"
-              style={{
-                flexDirection: "row",
-                gap: space.s1,
-                padding: space.s1,
-                borderRadius: radius.pill,
-                backgroundColor: colors.bgInset,
-              }}
-            >
-              {readOptions.map((option) => {
-                const selected = filters.readStatus === option.value;
-                return (
-                  <Pressable
-                    key={option.value}
-                    accessibilityRole="radio"
-                    accessibilityLabel={`Read state: ${option.label}`}
-                    accessibilityState={{ selected }}
-                    onPress={() =>
-                      setFilters({ ...filters, readStatus: option.value })
-                    }
-                    onFocus={() => setFocusedRead(option.value)}
-                    onBlur={() => setFocusedRead(undefined)}
-                    style={({ pressed }) => [
-                      {
-                        flex: 1,
-                        minHeight: 48,
-                        alignItems: "center",
-                        justifyContent: "center",
-                        paddingHorizontal: space.s2,
-                        paddingVertical: space.s2,
-                        borderRadius: radius.pill,
-                        borderWidth: selected ? 1 : 0,
-                        borderColor: colors.borderStrong,
-                        backgroundColor: selected
-                          ? colors.bgPanel
-                          : "transparent",
-                        opacity: pressed ? 0.7 : 1,
-                        outlineWidth: focusedRead === option.value ? 2 : 0,
-                        outlineColor: colors.focus,
-                        outlineOffset: 2,
-                      },
-                    ]}
-                  >
-                    <Text
-                      style={[
-                        textStyle("bodySm"),
-                        {
-                          fontFamily: "InterSemibold",
-                          color: selected ? colors.fg : colors.fgSecondary,
-                        },
-                      ]}
-                    >
-                      {option.label}
-                    </Text>
-                  </Pressable>
-                );
-              })}
-            </View>
-            <View>
-              {rowFields.map((field) => {
-                const selection = value(field);
-                return (
-                  <Pressable
-                    key={field}
-                    accessibilityRole="button"
-                    accessibilityLabel={`${fields[field]}: ${selection}`}
-                    ref={(node) => {
-                      fieldNodes.current[field] = node;
-                    }}
-                    onPress={() => {
-                      setSelector(field);
-                      setQuery("");
-                    }}
-                    style={({ pressed }) => [
-                      local.choice,
-                      {
-                        borderColor: colors.border,
-                        opacity: pressed ? 0.6 : 1,
-                      },
-                    ]}
-                  >
-                    <Text
-                      style={[
-                        textStyle("bodySm"),
-                        {
-                          color: colors.fg,
-                          fontFamily: "InterSemibold",
-                          flexShrink: 1,
-                        },
-                      ]}
-                    >
-                      {field === "collectionId" ? "Collection" : fields[field]}
-                    </Text>
-                    <Text
-                      style={[
-                        textStyle("bodySm"),
-                        {
-                          color: colors.fgSecondary,
-                          flex: 1,
-                          textAlign: "right",
-                        },
-                      ]}
-                    >
-                      {selection}
-                    </Text>
-                    <ChevronRight color={colors.fgTertiary} size={space.s4} />
-                  </Pressable>
-                );
-              })}
-            </View>
-            {state.facets.phase === "loading" ? (
-              <Copy>Loading all your choices…</Copy>
-            ) : null}
-            {state.facets.phase === "error" ? (
-              <>
-                <Copy>
-                  Choices could not be loaded.{" "}
-                  {searchErrorMessage(state.facets.error)}
-                </Copy>
-                <Control
-                  title="Retry filter choices"
-                  onPress={() => void controller.loadFacets()}
-                />
-              </>
-            ) : null}
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Reset filters"
-              onPress={() => setFilters(globalSearchScope())}
-              style={({ pressed }) => ({
-                minHeight: 44,
-                justifyContent: "center",
-                alignSelf: "flex-start",
-                opacity: pressed ? 0.6 : 1,
-              })}
-            >
-              <Text
-                style={[
-                  textStyle("bodySm"),
-                  { color: colors.accent, fontFamily: "InterSemibold" },
-                ]}
-              >
-                Reset filters
-              </Text>
-            </Pressable>
-          </>
-        )
-      ) : null}
-    </Sheet>
-  );
+      <View>
+        {FIELDS.map(({ field, title }, index) => <ListRow key={field} ref={node => { rows.current[field] = node; }} title={title} detail={value(field)} chevron last={index === FIELDS.length - 1} onPress={() => setSelector(field)} />)}
+      </View>
+      {problem}
+    </>}
+  </Sheet>;
 }
 
-export function SearchSheets({
-  answer,
-  closeAnswer,
-  filters,
-  setFilters,
-  closeFilters,
-  closePreview,
-  open,
-}: {
-  answer?: React.ReactNode;
-  closeAnswer?: () => void;
-  filters?: SearchScopeV2;
-  setFilters: (value?: SearchScopeV2) => void;
-  closeFilters: () => void;
-  closePreview: () => void;
-  open: (id: string) => void;
+/** One choice out of many. With `search`, a field above narrows them. */
+function Choices({ items, selected, search, loading, onPick }: { items: Choice[]; selected?: string; search?: string; loading: boolean; onPick: (id?: string) => void }) {
+  const [query, setQuery] = useState("");
+  const [shown, setShown] = useState(PAGE);
+  const words = useDeferredValue(query.normalize("NFC").trim().toLowerCase());
+  const found = useMemo(() => words ? items.filter(item => item.id && item.label.normalize("NFC").toLowerCase().includes(words)) : items, [items, words]);
+  const page = found.slice(0, shown);
+  return <>
+    {search ? <TextField label={search} value={query} onChangeText={text => { setQuery(text); setShown(PAGE); }} autoCapitalize="none" autoCorrect={false} /> : null}
+    <View>
+      {page.map((item, index) => <ListRow key={item.id ?? ""} title={item.label} selected={item.id === selected} last={index === page.length - 1} onPress={() => onPick(item.id)} />)}
+      {loading ? <Skeleton kind="rows" /> : null}
+    </View>
+    {!found.length && !loading ? <Copy tone="secondary">Nothing matches these words.</Copy> : null}
+    {found.length > shown ? <Button onPress={() => setShown(shown + PAGE)}>Show more</Button> : null}
+  </>;
+}
+
+export function SearchSheets({ answer, closeAnswer, filters, setFilters, closeFilters, closePreview, open, filtersAnchor, anchor }: {
+  answer?: React.ReactNode; closeAnswer?: () => void;
+  filters?: SearchScopeV2; setFilters: (value?: SearchScopeV2) => void; closeFilters: () => void;
+  closePreview: () => void; open: (id: string) => void;
+  filtersAnchor?: React.RefObject<View | null>;
+  /** The button that opened the passage or the answer. */
+  anchor?: React.RefObject<View | null>;
 }) {
   const { state, controller } = useNativeSearch();
-  const { colors } = useTheme();
+  const { fontScale } = useWindowDimensions();
   const preview = state.preview;
-  const refresh = () => {
-    controller.closePreview();
-    controller.retry();
+  const cited = preview?.origin === "answer";
+  const index = preview && !cited ? state.hits.findIndex(hit => hit.bookmarkId === preview.bookmarkId && hit.evidence.evidenceToken === preview.token) : -1;
+  const pages = index >= 0 && state.hits.length > 1;
+  const showHit = (at: number) => {
+    const hit = state.hits[at];
+    if (hit) void controller.preview(hit.bookmarkId, hit.title, hit.domain, hit.evidence, "result");
   };
-  const previewIndex =
-    preview && preview.origin !== "answer"
-      ? state.hits.findIndex(
-          (hit) =>
-            hit.bookmarkId === preview.bookmarkId &&
-            hit.evidence.evidenceToken === preview.token,
-        )
-      : -1;
-  const canPage = previewIndex >= 0 && state.hits.length > 1;
-  const showHit = (index: number) => {
-    const hit = state.hits[index];
-    if (!hit) return;
-    void controller.preview(
-      hit.bookmarkId,
-      hit.title,
-      hit.domain,
-      hit.evidence,
-      "result",
-    );
-  };
-  const citation = preview?.origin === "answer";
-  const passage = evidenceSegments(
-    preview?.evidence?.text ?? "",
-    preview?.evidence?.ranges,
-    state.intent?.query,
-  );
-  const footer = preview ? (
-    <View style={{ gap: space.s2 }}>
-      {canPage ? (
-        <View style={{ flexDirection: "row", gap: space.s2 }}>
-          <View style={{ flex: 1 }}>
-            <Control
-              title="Previous match"
-              disabled={previewIndex === 0}
-              onPress={() => showHit(previewIndex - 1)}
-            />
-          </View>
-          <View style={{ flex: 1 }}>
-            <Control
-              title="Next match"
-              disabled={previewIndex === state.hits.length - 1}
-              onPress={() => showHit(previewIndex + 1)}
-            />
-          </View>
+  const changed = ["EVIDENCE_CHANGED", "EVIDENCE_EXPIRED"].includes(preview?.error || "");
+  const passage = evidenceSegments(preview?.evidence?.text ?? "", preview?.evidence?.ranges, state.intent?.query);
+  const beside = fontScale < LARGEST_TEXT;
+  const footer = preview ? <>
+    {pages ? <View style={{ flexDirection: beside ? "row" : "column", gap: space.s2 }}>
+      <Button style={beside ? { flex: 1 } : undefined} disabled={index === 0} onPress={() => showHit(index - 1)}>Previous match</Button>
+      <Button style={beside ? { flex: 1 } : undefined} disabled={index === state.hits.length - 1} onPress={() => showHit(index + 1)}>Next match</Button>
+    </View> : null}
+    {preview.phase !== "error" || changed ? <Button variant="primary" onPress={() => open(preview.bookmarkId)}>Open save</Button> : null}
+  </> : undefined;
+  return <>
+    <FiltersSheet filters={filters} setFilters={setFilters} closeFilters={closeFilters} anchor={filtersAnchor} />
+    <Sheet visible={!!preview || !!answer} anchor={anchor} footer={footer} step={preview ? preview.token : "answer"}
+      title={!preview ? "Ask your saves" : cited ? "Original source" : pages ? `Match ${index + 1} of ${state.hits.length}` : "Preview match"}
+      onBack={cited && answer ? closePreview : undefined}
+      onClose={() => { if (preview) closePreview(); closeAnswer?.(); }}>
+      {preview ? <>
+        <View style={{ gap: space.s1 }}>
+          <Copy role="title2" heading>{preview.title}</Copy>
+          <Copy role="meta" tone="tertiary">{[preview.domain, index >= 0 ? hitDetail(state.hits[index]) : ""].filter(Boolean).join(" · ")}</Copy>
         </View>
-      ) : null}
-      {preview.phase !== "error" ||
-      ["EVIDENCE_CHANGED", "EVIDENCE_EXPIRED"].includes(preview.error || "") ? (
-        <Control
-          primary
-          title="Open save"
-          onPress={() => open(preview.bookmarkId)}
-        />
-      ) : null}
-    </View>
-  ) : answer && closeAnswer ? (
-    <Control primary title="Back to matches" onPress={closeAnswer} />
-  ) : undefined;
-  return (
-    <>
-      <FiltersSheet
-        filters={filters}
-        setFilters={setFilters}
-        closeFilters={closeFilters}
-      />
-      <Sheet
-        title={
-          preview
-            ? citation
-              ? "Original source"
-              : canPage
-                ? `Match ${previewIndex + 1} of ${state.hits.length}`
-                : "Preview match"
-            : "Ask your saves"
-        }
-        visible={!!preview || !!answer}
-        closeLabel={preview ? "Close preview" : "Close answer"}
-        back={citation}
-        onClose={preview ? closePreview : (closeAnswer ?? closePreview)}
-        footer={footer}
-      >
-        {preview ? (
-          <>
-            <Text style={[styles.title, { color: colors.fg }]}>
-              {preview.title}
-            </Text>
-            <Copy>{preview.domain}</Copy>
-            {preview.phase === "loading" ? (
-              <Copy>Checking this exact passage…</Copy>
-            ) : preview.phase === "error" ? (
-              <>
-                <Copy>
-                  {["EVIDENCE_CHANGED", "EVIDENCE_EXPIRED"].includes(
-                    preview.error || "",
-                  )
-                    ? "This passage has changed. Refresh results to inspect current evidence."
-                    : searchErrorMessage(preview.error)}
-                </Copy>
-                {["EVIDENCE_CHANGED", "EVIDENCE_EXPIRED"].includes(
-                  preview.error || "",
-                ) ? (
-                  <Control title="Refresh results" onPress={refresh} />
-                ) : (
-                  <Control
-                    title="Retry preview"
-                    onPress={() => controller.retryPreview()}
-                  />
-                )}
-              </>
-            ) : preview.evidence ? (
-              <>
-                <Copy>
-                  {fieldNames[preview.evidence.field]}
-                  {state.offline ? " · cached historical excerpt" : ""}
-                </Copy>
-                <Text style={[styles.quote, { color: colors.fg }]}>
-                  <HighlightedText
-                    segments={
-                      preview.evidence.field === "generated_summary"
-                        ? withoutMarkdown(passage)
-                        : passage
-                    }
-                  />
-                </Text>
-              </>
-            ) : null}
-            {previewIndex >= 0 ? (
-              <Text style={[textStyle("meta"), { color: colors.fgTertiary }]}>
-                {hitDetail(state.hits[previewIndex])}
-              </Text>
-            ) : null}
-          </>
-        ) : (
-          answer
-        )}
-      </Sheet>
-    </>
-  );
+        {preview.phase === "loading" ? <Skeleton kind="text" />
+          : preview.phase === "error" ? changed
+            ? <Notice action="Refresh results" onAction={() => { controller.closePreview(); controller.retry(); }}>{PASSAGE_CHANGED}</Notice>
+            : <Notice tone="error" action="Try again" onAction={() => controller.retryPreview()}>{`This passage could not be loaded. ${searchErrorMessage(preview.error)}`}</Notice>
+          : preview.evidence ? <View style={{ gap: space.s2 }}>
+            <Copy strong>{fieldNames[preview.evidence.field]}{state.offline ? " · as saved on this phone" : ""}</Copy>
+            <Copy role="reader"><HighlightedText segments={preview.evidence.field === "generated_summary" ? withoutMarkdown(passage) : passage} /></Copy>
+          </View> : null}
+      </> : answer}
+    </Sheet>
+  </>;
 }
-
-const local = StyleSheet.create({
-  choice: {
-    flexDirection: "row",
-    gap: space.s2,
-    alignItems: "center",
-    paddingVertical: space.s3,
-    minHeight: 52,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-  },
-});

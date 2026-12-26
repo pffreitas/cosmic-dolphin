@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Keyboard, Modal, Platform, Pressable, ScrollView, StyleSheet, TextInput, useWindowDimensions, View } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { ScreenStack, ScreenStackItem } from "react-native-screens";
@@ -11,14 +11,14 @@ import { returnFocus, useTheme } from "./theme";
 
 export type SheetProps = {
   title: string; visible: boolean;
-  /** Called for the cross, a drag down, a tap outside and Android's Back. Never while `busy`. */
+  /** Called for the cross, a drag down, a tap outside and Android's Back on the first step. Never while `busy`. */
   onClose: () => void;
   children: React.ReactNode; footer?: React.ReactNode;
   /** Work is being saved: the sheet cannot be closed. */
   busy?: boolean;
-  /** Names the step on show, in a sheet with several. A new step starts at its top. */
+  /** Names the step on show, in a sheet with several. A new step starts at its top, and one you go back to is where you left it. */
   step?: string;
-  /** Shows Back instead of the cross, for a second step. */
+  /** Shows Back beside the cross, for a second step. Android's Back does the same. */
   onBack?: () => void;
   /** The control that opened it. Screen readers return there. */
   anchor?: React.RefObject<View | null>;
@@ -95,11 +95,11 @@ function useKeyboardHeight() {
 }
 
 function DrawnSheet(props: SheetProps) {
-  const { visible, busy = false, onClose } = props;
+  const { visible, busy = false, onClose, onBack } = props;
   const { colors } = useTheme();
   const still = useReducedMotion();
   const close = () => { if (!busy) onClose(); };
-  return <Modal visible={visible} transparent animationType={still ? "none" : "slide"} onRequestClose={close}>
+  return <Modal visible={visible} transparent animationType={still ? "none" : "slide"} onRequestClose={() => { if (onBack && !busy) onBack(); else close(); }}>
     <View style={{ flex: 1, justifyContent: "flex-end", backgroundColor: colors.overlay }}>
       <Pressable style={StyleSheet.absoluteFill} onPress={close} accessible={false} importantForAccessibility="no" />
       <SafeAreaView edges={["bottom"]} accessibilityViewIsModal style={{ width: "100%", maxWidth: 640, maxHeight: "86%", alignSelf: "center", paddingTop: space.s2, borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg, backgroundColor: colors.bgPanel }}>
@@ -114,6 +114,8 @@ function Contents({ title, children, footer, busy, step, onBack, onClose }: Shee
   const scroll = useRef<ScrollView>(null);
   const content = useRef<View>(null);
   const tall = useRef(0);
+  const places = useRef(new Map<string | undefined, number>());
+  const start = useMemo(() => ({ x: 0, y: places.current.get(step) ?? 0 }), [step]);
   /** Less room than before means the keyboard came up. Keep the field you are in on the screen. */
   const keepFieldVisible = (height: number) => {
     const less = height < tall.current;
@@ -127,7 +129,7 @@ function Contents({ title, children, footer, busy, step, onBack, onClose }: Shee
       <View style={{ flex: 1 }}><Copy role="title2" heading>{title}</Copy></View>
       <IconButton icon={X} label="Close" disabled={busy} onPress={onClose} />
     </View>
-    <ScrollView key={step} ref={scroll} onLayout={event => keepFieldVisible(event.nativeEvent.layout.height)} style={{ flexGrow: 0, flexShrink: 1 }} keyboardShouldPersistTaps="handled">
+    <ScrollView key={step} ref={scroll} contentOffset={start} scrollEventThrottle={100} onScroll={event => { places.current.set(step, event.nativeEvent.contentOffset.y); }} onLayout={event => keepFieldVisible(event.nativeEvent.layout.height)} style={{ flexGrow: 0, flexShrink: 1 }} keyboardShouldPersistTaps="handled">
       <View ref={content} style={{ gap: space.s4, paddingHorizontal: 20, paddingTop: space.s2, paddingBottom: 20 }}>{children}</View>
     </ScrollView>
     {footer ? <View style={{ gap: space.s2, paddingHorizontal: 20, paddingTop: space.s3, paddingBottom: space.s4, borderTopWidth: 1, borderColor: colors.border }}>{footer}</View> : null}
