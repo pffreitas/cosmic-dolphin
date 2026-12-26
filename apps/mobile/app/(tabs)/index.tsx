@@ -251,7 +251,7 @@ function FirstSave() {
   return <View style={{ gap: space.s7 }}>
     <View style={{ gap: space.s5 }}>
       <View style={{ gap: space.s3 }}>
-        <Copy role="display">Save your first link.</Copy>
+        <Copy role="title1">Save your first link.</Copy>
         <Copy role="body" tone="secondary">Paste a link and it is yours in a second. Cosmic summarises it, tags it and files it while you carry on. Home fills in as you save.</Copy>
       </View>
       <SaveLink suggestions={SOURCES} />

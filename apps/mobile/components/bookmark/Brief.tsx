@@ -30,7 +30,7 @@ export function CosmicBrief({ summary, points, readingTime, site, favicon, sourc
 }) {
   const { colors } = useTheme();
   return <BriefFrame label="Cosmic brief" meta={readingTime ? `${readingTime} min article` : undefined}>
-    {summary ? <Copy role="brief" tone="secondary" selectable>{summary}</Copy> : null}
+    {summary ? <Copy role="body" tone="secondary" selectable>{summary}</Copy> : null}
     {points.length ? <View style={{ gap: 10 }}>
       <Copy role="section">Key points</Copy>
       <KeyPoints points={points.map(text => ({ text }))} />
