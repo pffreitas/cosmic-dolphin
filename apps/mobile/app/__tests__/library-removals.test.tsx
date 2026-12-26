@@ -1,9 +1,9 @@
 import React from "react";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-native";
-import { ActionSheetIOS } from "react-native";
 import LibraryScreen from "../(tabs)/library";
 import { BookmarksAPI } from "@/lib/api";
 import { MobileAPI } from "@/lib/mobile-api";
+import { systemMenu } from "@/test/system-menu";
 import { homeRemovals } from "@/lib/home-removals";
 
 jest.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: { id: "reader" } }) }));
@@ -26,12 +26,12 @@ const saved = { id: "one", userId: "reader", title: "Tide tables", sourceUrl: "h
 const reach = () => homeRemovals.of("reader").get("one")?.reach;
 const choose = async (action: string) => {
   fireEvent.press(await screen.findByLabelText("Actions for Tide tables"));
-  const [{ options }, chosen] = menu.mock.lastCall!;
-  await act(async () => chosen(options.indexOf(action)));
+  menu.choose(action);
+  await act(async () => {});
 };
-let menu: jest.SpyInstance<void, Parameters<typeof ActionSheetIOS.showActionSheetWithOptions>>;
+let menu: ReturnType<typeof systemMenu>;
 beforeEach(() => {
-  menu = jest.spyOn(ActionSheetIOS, "showActionSheetWithOptions").mockImplementation(() => {});
+  menu = systemMenu();
   homeRemovals.clear();
   mockParams = {};
   jest.mocked(BookmarksAPI.list).mockResolvedValue([saved] as never);
@@ -88,9 +88,8 @@ it("offers every save again when a filter finds nothing", async () => {
 it("shows the current order on the button that changes it", async () => {
   render(<LibraryScreen />);
   fireEvent.press(screen.getByRole("button", { name: "Newest first" }));
-  const [{ options, message }, chosen] = menu.mock.lastCall!;
-  expect(message).toBe("Now newest first");
-  await act(async () => chosen(options.indexOf("Oldest first")));
+  expect(menu.message).toBe("Now newest first");
+  menu.choose("Oldest first");
   expect(screen.getByRole("button", { name: "Oldest first" })).toBeTruthy();
   expect(BookmarksAPI.list).toHaveBeenLastCalledWith(expect.objectContaining({ sort: "oldest" }));
 });

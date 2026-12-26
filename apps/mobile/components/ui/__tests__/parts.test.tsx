@@ -58,6 +58,13 @@ it("Button cannot be pressed while it is loading, and says so", () => {
   expect(press).not.toHaveBeenCalled();
 });
 
+it("Button says what it acts on and whether its text is open, and IconButton keeps its own name beside a count", () => {
+  render(<><Button about="Tide tables" expanded onPress={() => {}}>Less</Button><IconButton icon={Archive} label="Comments on Tide tables" text="12" onPress={() => {}} /></>);
+  expect(screen.getByRole("button", { name: "Less: Tide tables", expanded: true })).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Comments on Tide tables" })).toBeTruthy();
+  expect(screen.getByText("12")).toBeTruthy();
+});
+
 it("labels inside a control stop growing at 1.3 times, and content does not", () => {
   render(<><Button onPress={() => {}}>Save</Button><Copy>Read this</Copy></>);
   expect(screen.getByText("Save").props.maxFontSizeMultiplier).toBe(1.3);

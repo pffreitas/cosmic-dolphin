@@ -1,6 +1,6 @@
 import React from "react";
 import { ActivityIndicator, Pressable, Text, View } from "react-native";
-import type { LucideIcon } from "lucide-react-native";
+import { ChevronDown, ChevronUp, type LucideIcon } from "lucide-react-native";
 import { radius, space } from "@/constants/theme";
 import { useControlFocus } from "@/hooks/useControlFocus";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
@@ -10,11 +10,15 @@ import { CONTROL_SCALE, ICON_STROKE, sansFont, TARGET, useTheme, type Placement 
 const SMALL = 32;
 
 /** A command with words on it. One primary on a surface, at most. */
-export function Button({ children, variant = "secondary", size = "normal", icon: Icon, loading = false, disabled = false, onPress, hint, ref, style, testID }: {
+export function Button({ children, variant = "secondary", size = "normal", icon: Icon, loading = false, disabled = false, onPress, about, expanded, hint, ref, style, testID }: {
   children: string; variant?: "primary" | "secondary" | "ghost";
   /** `small` looks 32 high and still reacts across a full target. */
   size?: "small" | "normal";
   icon?: LucideIcon; loading?: boolean; disabled?: boolean; onPress: () => void; hint?: string;
+  /** What it acts on, spoken after the words. For a command that repeats down a list. */
+  about?: string;
+  /** Set for a button that opens and closes text below it. Adds the arrow. */
+  expanded?: boolean;
   ref?: React.Ref<View>; style?: Placement; testID?: string;
 }) {
   const { colors } = useTheme();
@@ -24,8 +28,9 @@ export function Button({ children, variant = "secondary", size = "normal", icon:
   const small = size === "small";
   const ink = primary ? colors.accentFg : variant === "ghost" ? colors.fgSecondary : colors.fg;
   const off = disabled || loading;
+  const Arrow = expanded === undefined ? undefined : expanded ? ChevronUp : ChevronDown;
   return <Pressable ref={ref} testID={testID} {...focusEvents} onPress={onPress} disabled={off}
-    accessibilityRole="button" accessibilityLabel={children} accessibilityHint={hint} accessibilityState={{ disabled: off, busy: loading }}
+    accessibilityRole="button" accessibilityLabel={about ? `${children}: ${about}` : children} accessibilityHint={hint} accessibilityState={{ disabled: off, busy: loading, expanded }}
     hitSlop={small ? { top: (TARGET - SMALL) / 2, bottom: (TARGET - SMALL) / 2 } : undefined}
     style={({ pressed }) => [{
       minHeight: small ? SMALL : TARGET, paddingVertical: small ? 5 : space.s2,
@@ -39,5 +44,6 @@ export function Button({ children, variant = "secondary", size = "normal", icon:
     {loading ? <ActivityIndicator size="small" color={ink} animating={!reduceMotion} hidesWhenStopped={false} />
       : Icon ? <Icon size={small ? 15 : 17} strokeWidth={ICON_STROKE} color={ink} /> : null}
     <Text maxFontSizeMultiplier={CONTROL_SCALE} style={{ flexShrink: 1, textAlign: "center", fontFamily: sansFont(500), fontSize: small ? 12.5 : 13.5, lineHeight: small ? 16 : 17, color: ink }}>{children}</Text>
+    {Arrow ? <Arrow size={14} strokeWidth={ICON_STROKE} color={ink} /> : null}
   </Pressable>;
 }

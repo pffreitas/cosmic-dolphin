@@ -3,7 +3,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { act, fireEvent, waitFor, within } from "@testing-library/react-native";
 import { renderRouter, screen } from "expo-router/testing-library";
 import { router, Stack, useLocalSearchParams } from "expo-router";
-import { AccessibilityInfo, ActionSheetIOS, FlatList, Pressable, RefreshControl, Text } from "react-native";
+import { AccessibilityInfo, FlatList, Pressable, RefreshControl, Text } from "react-native";
 import type { Bookmark, FeedItem } from "@cosmic-dolphin/api-client";
 import HomeScreen from "../(tabs)/index";
 import LibraryScreen from "../(tabs)/library";
@@ -12,6 +12,7 @@ import { useBookmarks } from "@/hooks/useBookmarks";
 import { useBookmarkActions } from "@/lib/bookmark-actions";
 import { homeRemovals } from "@/lib/home-removals";
 import { MobileAPI } from "@/lib/mobile-api";
+import { systemMenu } from "@/test/system-menu";
 
 const mockApp = { captures: { captures: [] as unknown[], revision: 0 }, user: { id: "reader", email: "reader@example.invalid" }, listeners: new Set<() => void>() };
 const mockUse = (key: "captures" | "user") => jest.requireActual("react").useSyncExternalStore((listener: () => void) => { mockApp.listeners.add(listener); return () => mockApp.listeners.delete(listener); }, () => mockApp[key]);
@@ -75,7 +76,9 @@ const scrollTo = (y: number) => {
 const scrolls = jest.spyOn(FlatList.prototype, "scrollToOffset").mockImplementation(() => {});
 const lastScroll = () => scrolls.mock.lastCall?.[0].offset;
 
+let menu: ReturnType<typeof systemMenu>;
 beforeEach(async () => {
+  menu = systemMenu();
   await AsyncStorage.clear(); jest.clearAllMocks(); homeRemovals.clear();
   Object.assign(mockApp, { captures: { captures: [], revision: 0 }, user: { id: "reader", email: "reader@example.invalid" } });
   jest.mocked(MobileAPI.counts).mockResolvedValue({ all: 9, unread: 9, archived: 0, inbox: 0, collections: [] } as never);
@@ -127,14 +130,14 @@ describe("the held edition", () => {
     jest.mocked(MobileAPI.feed).mockRejectedValueOnce(new Error("offline"));
     jest.mocked(MobileAPI.sections).mockResolvedValue([recent(["b"])] as never);
     await pull();
-    expect(await screen.findByText(/You're offline/)).toBeTruthy();
+    expect(await screen.findByText(/You’re offline/)).toBeTruthy();
     expect(blocks()).toEqual(["shelf:recent_saves", "bookmark:one"]);
     expect(cards("recent_saves")).toEqual(["Article a"]);
     serve(["two"], [recent(["b"])]);
-    await press("Retry");
+    await press("Try again");
     expect(blocks()).toEqual(["shelf:recent_saves", "bookmark:two"]);
     expect(cards("recent_saves")).toEqual(["Article b"]);
-    expect(screen.queryByText(/You're offline/)).toBeNull();
+    expect(screen.queryByText(/You’re offline/)).toBeNull();
   });
 
   it("opens the saved Home without a save removed since, when the next launch is offline", async () => {
@@ -181,10 +184,9 @@ describe("saves removed elsewhere", () => {
     jest.mocked(MobileAPI.archive).mockImplementation(async (id, isArchived) => ({ ...bookmark(id), isArchived }) as never);
     serve(["one", "two", "three"]); await home("Article one");
     await act(async () => { router.push("/library"); });
-    const menu = jest.spyOn(ActionSheetIOS, "showActionSheetWithOptions").mockImplementation(() => {});
     fireEvent.press(await screen.findByLabelText("Actions for Article two"));
-    const [{ options }, chosen] = menu.mock.lastCall!;
-    await act(async () => chosen(options.indexOf("Archive save")));
+    menu.choose("Archive save");
+    await act(async () => {});
     await back();
     expect(blocks()).toEqual(["bookmark:one", "bookmark:three"]);
     await act(async () => { router.push("/library"); });
@@ -197,7 +199,8 @@ describe("saves removed elsewhere", () => {
   it("restores a story that Home itself archived when Library restores it", async () => {
     serve(["one", "two"]); await home("Article one");
     fireEvent(screen.getByRole("button", { name: "Open Article one" }), "accessibilityAction", { nativeEvent: { actionName: "more" } });
-    await press("Not for me");
+    menu.choose("Not for me");
+    await act(async () => {});
     expect(blocks()).toEqual(["bookmark:two"]);
     await read("two");
     await act(async () => { homeRemovals.follow({ id: "one", userId: "reader", isArchived: false }); });
@@ -217,7 +220,8 @@ describe("removals on Home", () => {
     await pull();
     expect(cards("tides")).toEqual(["Article two", "Article t1", "Article t2"]);
     fireEvent(screen.getByRole("button", { name: "Open Article three" }), "accessibilityAction", { nativeEvent: { actionName: "more" } });
-    await press("Not for me");
+    menu.choose("Not for me");
+    await act(async () => {});
     expect(blocks()).toEqual(["bookmark:one", "shelf:tides"]);
     serve(["one"], shelves());
     await pull();
@@ -271,7 +275,7 @@ describe("finished captures", () => {
 
   it.each([[["one"], 1], [[], 2]])("a capture that finishes in this app over stories %j reads the feed %s times", async (ids, reads) => {
     serve(ids as string[]); renderRouter(pages, { initialUrl: "/" });
-    await screen.findByText(ids.length ? "Article one" : "You're caught up for now.");
+    await screen.findByText(ids.length ? "Article one" : "You’re caught up for now.");
     await change({ captures: { captures: [], revision: 1 } });
     await waitFor(() => expect(MobileAPI.feed).toHaveBeenCalledTimes(reads as number));
   });

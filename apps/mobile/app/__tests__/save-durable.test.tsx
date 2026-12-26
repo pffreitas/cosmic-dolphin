@@ -487,9 +487,9 @@ it("Home keeps a processing capture above the loaded feed with real phases and i
   await app.findByText("Saved. Cosmic is reading it.");
   fireEvent.press(app.getByRole("button", { name: "Done" }));
   expect(await app.findByText("Extracting content…")).toBeTruthy();
-  // Compact web Saving now shows the active phase only; filing remains available to accessibility.
+  // Only the running phase is shown. The topic it will be filed in is spoken.
   expect(app.queryByText("Fetched page")).toBeNull();
-  expect(app.getByRole("button", { name: "Open Saved idea" }).props.accessibilityHint).toBe("Reading");
+  expect(app.getByRole("button", { name: "Open: Saved idea" }).props.accessibilityHint).toBe("Reading");
 });
 
 it("iOS native Paste reads no clipboard contents or page title before an explicit tap and records clipboard attribution", async () => {

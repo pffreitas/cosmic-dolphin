@@ -523,7 +523,7 @@ it("offers Later from More actions and reuses the four reversible time options",
     ),
   );
 });
-it("shows Move loading, then Inbox when no topics exist", async () => {
+it("offers the Inbox in Move while topics load, and alone when there are none", async () => {
   let finish!: (value: unknown) => void;
   (MobileAPI.collections as jest.Mock).mockReturnValue(
     new Promise((resolve) => {
@@ -532,12 +532,13 @@ it("shows Move loading, then Inbox when no topics exist", async () => {
   );
   const view = render(<BookmarkDetailScreen />);
   await more(view, "Move to topic");
-  expect(await view.findByLabelText("Loading content")).toBeTruthy();
-  expect(view.queryByText("Inbox")).toBeNull();
+  expect(await view.findByLabelText("Loading")).toBeTruthy();
+  expect(view.getByText("Inbox")).toBeTruthy();
   await act(async () => finish([]));
+  expect(view.queryByLabelText("Loading")).toBeNull();
   expect(await view.findByText("Inbox")).toBeTruthy();
 });
-it("retains a failed or offline Move list with Retry and a usable Inbox option", async () => {
+it("retains a failed or offline Move list with Try again and a usable Inbox option", async () => {
   (MobileAPI.collections as jest.Mock)
     .mockRejectedValueOnce(new Error("offline"))
     .mockResolvedValueOnce([{ id: "science", name: "Science" }]);
@@ -545,7 +546,7 @@ it("retains a failed or offline Move list with Retry and a usable Inbox option",
   await more(view, "Move to topic");
   expect(await view.findByText("Topics could not be loaded.")).toBeTruthy();
   expect(view.getByText("Inbox")).toBeTruthy();
-  fireEvent.press(view.getByText("Retry"));
+  fireEvent.press(view.getByText("Try again"));
   expect(await view.findByText("Science")).toBeTruthy();
 });
 it("keeps unread processing saves in the phase state instead of offering the finished reading bar", async () => {

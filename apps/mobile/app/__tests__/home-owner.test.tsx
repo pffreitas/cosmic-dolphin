@@ -8,6 +8,7 @@ import { AuthProvider, useAuth } from "@/contexts/AuthContext";
 import { PreferencesProvider } from "@/contexts/PreferencesContext";
 import { CaptureProvider } from "@/contexts/CaptureContext";
 import HomeScreen from "../(tabs)/index";
+import { systemMenu } from "@/test/system-menu";
 
 let mockSession: any;
 let mockAuthChange: (event: string, session: any) => void;
@@ -40,7 +41,9 @@ function Layout() {
   return <AuthProvider><PreferencesProvider><CaptureProvider><Stack screenOptions={{ headerShown: false }} /><CommitAudit /></CaptureProvider></PreferencesProvider></AuthProvider>;
 }
 const originalFetch = global.fetch;
+let menu: ReturnType<typeof systemMenu>;
 beforeEach(async () => {
+  menu = systemMenu();
   await AsyncStorage.clear();
   mockSession = session("a"); commits = [];
   global.fetch = Object.assign(jest.fn(async (url: string | URL | Request, init?: RequestInit) => {
@@ -72,7 +75,7 @@ it("fences content synchronously at A→B, including an open sheet and held A re
   fireEvent(screen.UNSAFE_getByType(RefreshControl), "refresh");
   await waitFor(() => expect(finish).toBeDefined());
   fireEvent.press(within(screen.getByTestId("feed-card-a")).getByRole("button", { name: "More actions for Article a" }));
-  fireEvent.press(screen.getByText("Later…"));
+  menu.choose("Later…");
   expect(screen.getByText("Tomorrow morning")).toBeTruthy();
   await act(async () => { mockSession = session("b"); mockAuthChange("SIGNED_IN", mockSession); });
   await screen.findByText("Article b");
@@ -113,12 +116,12 @@ it("ignores held old-owner action and Move-list completions without changing B o
   }), { preconnect: originalFetch.preconnect });
   // The real owner-bound controller keeps the optimistic write through navigation.
   fireEvent.press(within(screen.getByTestId("feed-card-a")).getByRole("button", { name: "More actions for Article a" }));
-  fireEvent.press(screen.getByText("Mark done"));
+  menu.choose("Mark done");
   await waitFor(() => expect(finishRead).toBeDefined());
   fireEvent.press(screen.getByRole("button", { name: "Undo" }));
   // Undo is queued behind the acknowledged owner write, not rebound to B.
   fireEvent.press(within(screen.getByTestId("feed-card-a")).getByRole("button", { name: "More actions for Article a" }));
-  fireEvent.press(screen.getByText("Move to topic…"));
+  menu.choose("Move to topic…");
   await waitFor(() => expect(finishTopics).toBeDefined());
   await act(async () => { mockSession = session("b"); mockAuthChange("SIGNED_IN", mockSession); });
   await screen.findByText("Article b");

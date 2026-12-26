@@ -1,33 +1,37 @@
 import React, { useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { HomeFeedFixtureContext } from "@/hooks/HomeFeedFixtureContext";
-import { FlatList, Platform, RefreshControl, StatusBar, Text, TextInput, View } from "react-native";
+import { FlatList, Platform, RefreshControl, StatusBar, View } from "react-native";
 import { useFocusEffect, useRouter } from "expo-router";
 import type { FeedItem, LikeResponse } from "@cosmic-dolphin/api-client";
-import { Inbox, Link2, FileText, FolderTree } from "lucide-react-native";
-import { radius } from "@/constants/theme";
+import { FileText, FolderTree, Inbox, Link2, WifiOff } from "lucide-react-native";
+import { radius, space } from "@/constants/theme";
 import { useAuth } from "@/contexts/AuthContext";
 import { useCaptures } from "@/contexts/CaptureContext";
 import { useHomeFeed } from "@/hooks/useHomeFeed";
 import { HomeMeasure, useHomeReturn } from "@/hooks/useHomeReturn";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
-import { useBookmarkActions } from "@/lib/bookmark-actions";
+import { useBookmarkActions, type StoryActions } from "@/lib/bookmark-actions";
 import { homeRemovals, removalReach } from "@/lib/home-removals";
 import { MobileAPI, nativeBookmark } from "@/lib/mobile-api";
 import { bookmarkRoute } from "@/lib/bookmark-route";
 import { nextReadingSequence } from "@/lib/reading-sequence";
 import { CaptureStatus } from "@/components/CaptureStatus";
-import { CaptureFailureToast } from "@/components/CaptureFailureToast";
 import { BookmarkActionSheets, type ActionSheet } from "@/components/BookmarkActionSheets";
-import { Toast } from "@/components/Toast";
+import { Button } from "@/components/ui/Button";
+import { Copy } from "@/components/ui/Copy";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { Notice } from "@/components/ui/Notice";
+import { Skeleton } from "@/components/ui/Skeleton";
+import { TextField } from "@/components/ui/TextField";
+import { Toast } from "@/components/ui/Toast";
+import { GUTTER, ICON_STROKE, NAV_CLEARANCE, useTheme } from "@/components/ui/theme";
 import { HomeComments } from "@/components/web-home/Comments";
 import { FloatingNavigation } from "@/components/web-home/FloatingNavigation";
 import { AppShell } from "@/components/AppShell";
-import { Action, Copy } from "@/components/web-home/Primitives";
 import { NativeFeedItem } from "@/components/web-home/FeedItem";
 import { HomeShelf } from "@/components/web-home/HomeShelf";
 import { captureUrl, homeKey, resolveHeart, type HomeLikeRecord } from "@/components/web-home/data";
 import { isSaving, placeHome, visibleBlocks, withResume, withoutResumed, type HomeBlock, type RemovalReach } from "@/components/web-home/placement";
-import { useWebTheme, webText } from "@/components/web-home/theme";
 
 /** Key every private field/request/confirmation by owner before the next paint. */
 export default function HomeScreen() {
@@ -38,12 +42,12 @@ const bookmarkIds = (items: FeedItem[]) => items.flatMap(item => item.bookmark ?
 const isOwn = (item: FeedItem) => item.type === "own_save" || item.type === "pending";
 function Home() {
   const { user } = useAuth();
-  const { colors } = useWebTheme();
+  const { colors } = useTheme();
   const router = useRouter();
   const reducedMotion = useReducedMotion();
   const feed = useHomeFeed();
   const { controller, state: actionState } = useBookmarkActions(user?.id);
-  const [commentsFor, setCommentsFor] = useState<FeedItem>();
+  const [comments, setComments] = useState<{ item: FeedItem; open: boolean; anchor?: React.RefObject<View | null> }>();
   const [selection, setSelection] = useState<ActionSheet>();
   const [error, setError] = useState<string>();
   const fixture = useContext(HomeFeedFixtureContext);
@@ -52,6 +56,7 @@ function Home() {
   const [clock, setNow] = useState(() => new Date());
   const now = __DEV__ && fixture?.now ? fixture.now : clock;
   const { drain, changeError, captures, revision } = useCaptures();
+  useEffect(() => { if (changeError) setError(changeError); }, [changeError]);
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(() => new Set());
   const [saved, setSaved] = useState<ReadonlySet<string>>(() => new Set());
   const [likes, setLikes] = useState<Record<string, HomeLikeRecord>>({});
@@ -69,6 +74,7 @@ function Home() {
     if (feed.serverRead) controller.synchronize(feed.serverRead.bookmarks, feed.serverRead.sequence);
   }, [controller, feed.serverRead]);
 
+  const { toast } = actionState;
   const { pages } = feed.edition;
   const placed = useMemo(() => feed.loading ? [] : withResume(placeHome(feed.edition), feed.resume), [feed.edition, feed.loading, feed.resume]);
   const visible = useMemo(() => {
@@ -116,12 +122,11 @@ function Home() {
   const onCaptureCompleted = useCallback(() => joinIfEmpty.current(), []);
 
   const place = useHomeReturn(placed, visible);
-  const actions = (item: FeedItem) => ({
+  const actions = (item: FeedItem): StoryActions => ({
     done: item.bookmark ? () => controller.done(item.bookmark!, true) : undefined,
     later: () => setSelection({ item, mode: "later" }),
     tonight: item.bookmark ? () => controller.later(item.bookmark!) : undefined,
-    more: () => setSelection({ item, mode: "menu" }),
-    save: () => controller.save(item),
+    more: anchor => setSelection({ item, mode: "menu", anchor }),
   });
   const held = [...pages.flat(), ...feed.edition.sections.flatMap(section => section.items)];
   const saving = [...new Map(held.filter(isSaving).map(item => [homeKey(item), item])).values()].filter(item => item.bookmark && !record.has(item.bookmark.id));
@@ -161,7 +166,7 @@ function Home() {
       onOpen={card => { place.leave({ block: block.key, card: homeKey(card) }); router.push(fixture?.reader?.(card) ?? (block.progress?.has(card.bookmark!.id) ? `/reader/${card.bookmark!.id}` : bookmarkRoute(card))); }} cardRef={card => place.cardRef(homeKey(card)!)} />;
     const { key } = block;
     const item = block.item.bookmark ? { ...block.item, bookmark: controller.view(block.item.bookmark) } : block.item;
-    return <NativeFeedItem item={item} onComment={() => setCommentsFor(item)} actions={actions(item)} offline={feed.offline} onError={setError}
+    return <NativeFeedItem item={item} onComment={anchor => setComments({ item, open: true, anchor })} actions={actions(item)} offline={feed.offline} onError={setError}
       saved={saved.has(key)} onSaved={() => setSaved(current => new Set(current).add(key))} openRef={place.cardRef(key)} onOpen={() => place.leave({ block: key })}
       heart={heartFor(item)} expanded={expanded.has(key)} onToggle={() => toggle(key)} onLike={() => { void like(item); }} />;
   };
@@ -169,94 +174,89 @@ function Home() {
     <HomeMeasure value={place.measure}>
       <FlatList {...place.listProps} data={visible} keyExtractor={block => block.key} renderItem={renderBlock}
         extraData={{ expanded, likes, saved, now, offline: feed.offline, changes: actionState.changes }}
-        style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: firstRun ? 48 : 0, paddingBottom: 112, backgroundColor: colors.bg }}
+        style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: GUTTER, paddingTop: firstRun ? space.s7 : 0, paddingBottom: NAV_CLEARANCE, backgroundColor: colors.bg }}
         refreshControl={<RefreshControl refreshing={feed.refreshing && !feed.loading} onRefresh={pullToRefresh} tintColor={colors.accent} />}
         onEndReached={() => { if (!feed.error) void loadMore(); }} onEndReachedThreshold={0.5}
-        ListHeaderComponent={firstRun ? <FirstSave /> : hasStrips ? <View style={{ gap: 28, paddingTop: 20, paddingBottom: 12 }}>
-          {feed.offline ? <InlineNotice message="You're offline. These are the items already loaded. Nothing new arrives, and likes and saves wait until you're back." /> : null}
-          {hasCaptures ? <CaptureStatus appearance="web" loadedIds={finished}
+        ListHeaderComponent={firstRun ? <FirstSave /> : hasStrips ? <View style={{ gap: space.s3, paddingTop: 20, paddingBottom: space.s3 }}>
+          {feed.offline ? <Notice icon={WifiOff}>You’re offline. These are the stories already loaded. You can like and save again when you’re back.</Notice> : null}
+          {hasCaptures ? <CaptureStatus loadedIds={finished}
             pendingBookmarks={saving.map(item => nativeBookmark(item.bookmark!))}
             onCompleted={onCaptureCompleted} failedActions={bookmark => actions({ type: "own_save", bookmark })} /> : null}
         </View> : null}
-        ListFooterComponent={<View style={{ gap: 16, paddingTop: 24 }}>
-          {settling || feed.more ? <HomeSkeleton /> : firstRun || feed.hasMore || feed.error ? null
-            : rows.length ? <Copy role="meta" style={{ color: colors.fgTertiary }}>{"That's everything for now."}</Copy>
+        ListFooterComponent={<View style={{ gap: space.s4, paddingTop: space.s5 }}>
+          {settling || feed.more ? <Skeleton /> : firstRun || feed.hasMore || feed.error ? null
+            : rows.length ? <Copy role="meta" tone="tertiary">That’s everything for now.</Copy>
               : <CaughtUp pending={hasCaptures} />}
-          {feed.error ? <InlineNotice message={feed.error} retry={() => { void feed.retry(); }} /> : null}
-          {error ? <InlineNotice message={error} retry={() => setError(undefined)} /> : null}
+          {feed.error ? <Notice tone="error" action="Try again" onAction={() => { void feed.retry(); }}>{feed.error}</Notice> : null}
         </View>} />
     </HomeMeasure>
-    {commentsFor?.bookmark ? <HomeComments key={commentsFor.bookmark.id} item={commentsFor} offline={feed.offline} onClose={() => setCommentsFor(undefined)} /> : null}
     <FloatingNavigation counts={feed.counts ?? null} onHome={() => place.toTop(!reducedMotion)} />
-    <CaptureFailureToast message={changeError} />
-    <Toast message={actionState.toast?.message} undo={actionState.toast?.undo} close={controller.closeToast} />
     <BookmarkActionSheets selection={selection} accountId={user?.id} controller={controller} onChange={setSelection} onClose={() => setSelection(undefined)} />
+    {comments ? <HomeComments key={comments.item.bookmark!.id} item={comments.item} visible={comments.open} anchor={comments.anchor} offline={feed.offline} onClose={() => setComments(current => current && { ...current, open: false })} /> : null}
+    {error ? <Toast message={error} tone="error" onClose={() => setError(undefined)} />
+      : toast?.undo ? <Toast message={toast.message} action="Undo" onAction={toast.undo} onClose={controller.closeToast} />
+        : <Toast message={toast?.message} tone={toast?.failed ? "error" : "success"} onClose={controller.closeToast} />}
   </AppShell>;
 }
-function InlineNotice({ message, retry }: { message: string; retry?: () => void }) {
-  const { colors } = useWebTheme();
-  return <View accessibilityRole="alert" style={{ padding: 14, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, backgroundColor: colors.bgSubtle, gap: 8 }}><Copy>{message}</Copy>{retry ? <Action label="Retry" onPress={retry}>Retry</Action> : null}</View>;
-}
 function CaughtUp({ pending }: { pending: boolean }) {
-  const { colors } = useWebTheme();
-  return <View style={{ paddingHorizontal: 24, paddingVertical: 48, backgroundColor: colors.bgSubtle, borderRadius: radius.md, gap: 12, alignItems: "center" }}>
-    <Inbox size={20} strokeWidth={1.7} color={colors.fgTertiary} />
-    <View style={{ gap: 6 }}>
-      <Copy role="title3" style={{ color: colors.fg, textAlign: "center" }}>{pending ? "Your link is being prepared." : "You're caught up for now."}</Copy>
-      <Copy style={{ textAlign: "center" }}>{pending ? "Reading picks will appear when available." : "No more reading picks right now. Save a link to bring something new into your library."}</Copy>
-    </View>
-    {pending ? null : <FirstSave compact />}
+  if (pending) return <EmptyState icon={Inbox} title="Your link is being prepared." description="Reading picks will appear when it is ready." />;
+  return <View>
+    <EmptyState icon={Inbox} title="You’re caught up for now." description="No more reading picks right now. Save a link to bring something new into your library." />
+    <SaveLink />
   </View>;
 }
-function FirstSave({ compact = false }: { compact?: boolean }) {
-  const { colors } = useWebTheme();
+
+/** Paste a link and save it, without leaving Home. */
+function SaveLink({ suggestions = [] }: { suggestions?: string[] }) {
   const { save } = useCaptures();
   const [url, setUrl] = useState("");
-  const [invalid, setInvalid] = useState(false);
   const [error, setError] = useState<string>();
+  const [saving, setSaving] = useState(false);
   const submit = async () => {
+    if (saving) return;
     const normalized = captureUrl(url);
-    if (!normalized) { setInvalid(true); return; }
-    setUrl("");
-    try { await save({ sourceUrl: normalized, captureSource: "save_sheet", capturePlatform: "unknown" }); }
-    catch { setError("Couldn't save this link. Try again."); }
+    if (!normalized) { setError("That doesn’t look like a link. It needs a domain, like example.com/article."); return; }
+    setSaving(true);
+    try { await save({ sourceUrl: normalized, captureSource: "save_sheet", capturePlatform: "unknown" }); setUrl(""); }
+    catch { setError("Couldn’t save this link. Try again."); }
+    finally { setSaving(false); }
   };
-  const saveForm = <>
-      <View style={{ flexDirection: "row", gap: 8 }}><TextInput accessibilityLabel="Link to save" placeholder="https://" placeholderTextColor={colors.fgTertiary} value={url} onChangeText={text => { setUrl(text); setInvalid(false); }} onSubmitEditing={() => { void submit(); }} autoCapitalize="none" keyboardType="url" returnKeyType="go"
-        style={{ flex: 1, minWidth: 0, height: 40, paddingHorizontal: 12, paddingVertical: 10, borderWidth: 1, borderRadius: radius.md, backgroundColor: colors.bgPanel, borderColor: invalid ? colors.danger : colors.borderStrong, fontFamily: "Inter", fontSize: 14, color: colors.fg }} />
-        <Action label="Save link" primary onPress={() => { void submit(); }} style={{ paddingHorizontal: 24, minHeight: 40 }}><Copy maxFontSizeMultiplier={1.3} style={{ fontFamily: "InterMedium", fontSize: 14, lineHeight: 14, color: colors.accentFg }}>Save link</Copy></Action></View>
-      {invalid || error ? <Copy role="meta" style={{ color: colors.danger }}>{error || "That doesn't look like a link. It needs a domain, like example.com/article."}</Copy> : null}
-</>;
-  if (compact) return <View style={{ alignSelf: "stretch", gap: 8 }}>{saveForm}</View>;
-
-  const steps = [
-    { Icon: Link2, title: "It lands in your library", body: "A row appears the moment you paste — readable before anything else happens." },
-    { Icon: FileText, title: "Cosmic writes a brief", body: "A short summary and the points worth keeping, naming the page it came from." },
-    { Icon: FolderTree, title: "It gets filed, and Home fills in", body: "Collections form as you save; move anything and it stays where you put it." },
-  ];
-  return <View style={{ paddingVertical: 40, gap: 48 }}>
-    <View style={{ gap: 24 }}>
-      <View style={{ gap: 12 }}><Text accessibilityRole="header" style={[webText("display"), { color: colors.fg }]}>Save your first link.</Text>
-        <Copy role="body" style={{ lineHeight: 24 }}>Paste a URL and it is yours in a second — summarised, tagged and filed while you carry on. Home fills in as you save.</Copy></View>
-      {saveForm}
-      <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8 }}><Copy role="meta" style={{ color: colors.fgTertiary }}>Try one of these</Copy>
-        {["every.to", "stratechery.com", "arxiv.org"].map(source => <Action key={source} label={source} onPress={() => setUrl(`https://${source}`)} style={{ borderRadius: radius.pill, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bgSubtle, paddingHorizontal: 12 }}>{source}</Action>)}
+  const edit = (text: string) => { setUrl(text); setError(undefined); };
+  return <View style={{ gap: space.s3 }}>
+    <TextField label="Link to save" placeholder="https://" value={url} error={error} onChangeText={edit} onSubmitEditing={() => { void submit(); }} autoCapitalize="none" autoCorrect={false} keyboardType="url" textContentType="URL" returnKeyType="go" />
+    <Button variant="primary" loading={saving} onPress={() => { void submit(); }}>Save link</Button>
+    {suggestions.length ? <View style={{ gap: space.s3, marginTop: space.s2 }}>
+      <Copy role="meta" tone="tertiary">Try one of these</Copy>
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space.s3 }}>
+        {suggestions.map(source => <Button key={source} size="small" onPress={() => edit(`https://${source}`)}>{source}</Button>)}
       </View>
-    </View>
-    <View accessibilityLabel="What happens when you save" style={{ borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bgSubtle, overflow: "hidden" }}>
-      {steps.map(({ Icon, title, body }, index) => <View key={title} style={{ flexDirection: "row", gap: 16, paddingHorizontal: 20, paddingVertical: 16, borderBottomWidth: index === 2 ? 0 : 1, borderColor: colors.border }}>
-        <View style={{ width: 32, height: 32, alignItems: "center", justifyContent: "center", borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bgPanel }}><Icon size={16} strokeWidth={1.7} color={colors.accent} /></View>
-        <View style={{ flex: 1, gap: 2 }}><Copy style={{ fontFamily: "InterSemibold", lineHeight: 20.25, color: colors.fg }}><Text style={{ color: colors.fgTertiary }}>{index + 1}.</Text> {title}</Copy><Copy style={{ fontSize: 13, lineHeight: 19.5 }}>{body}</Copy></View>
-      </View>)}
-    </View>
+    </View> : null}
   </View>;
 }
-function HomeSkeleton() {
-  const { colors } = useWebTheme();
-  const line = (width: number, height: number) => ({ width: `${width * 100}%` as const, height, borderRadius: radius.xs, backgroundColor: colors.bgInset });
-  return <View accessibilityLabel="Loading your feed">
-    {[0, 1, 2].map(row => <View key={row} style={{ gap: 8, paddingTop: 12, paddingBottom: 12, borderBottomWidth: 1, borderColor: colors.border }}>
-      <View style={line(0.4, 11)} /><View style={line(0.86, 20)} /><View style={line(0.52, 20)} /><View style={line(0.92, 11)} />
-    </View>)}
+
+const SOURCES = ["every.to", "stratechery.com", "arxiv.org"];
+const STEPS = [
+  { Icon: Link2, title: "It lands in your library", body: "A row appears the moment you paste. You can read it before anything else happens." },
+  { Icon: FileText, title: "Cosmic writes a brief", body: "A short summary and the points worth keeping, naming the page it came from." },
+  { Icon: FolderTree, title: "It gets filed, and Home fills in", body: "Collections form as you save. Move anything and it stays where you put it." },
+];
+
+/** Home before anything is saved. */
+function FirstSave() {
+  const { colors } = useTheme();
+  return <View style={{ gap: space.s7 }}>
+    <View style={{ gap: space.s5 }}>
+      <View style={{ gap: space.s3 }}>
+        <Copy role="display">Save your first link.</Copy>
+        <Copy role="body" tone="secondary">Paste a link and it is yours in a second. Cosmic summarises it, tags it and files it while you carry on. Home fills in as you save.</Copy>
+      </View>
+      <SaveLink suggestions={SOURCES} />
+    </View>
+    <View accessibilityLabel="What happens when you save" style={{ borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bgSubtle }}>
+      {STEPS.map(({ Icon, title, body }, index) => <View key={title} style={{ flexDirection: "row", gap: space.s4, paddingHorizontal: 20, paddingVertical: space.s4, borderBottomWidth: index === STEPS.length - 1 ? 0 : 1, borderColor: colors.border }}>
+        <View style={{ width: 32, height: 32, alignItems: "center", justifyContent: "center", borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bgPanel }}><Icon size={16} strokeWidth={ICON_STROKE} color={colors.accent} /></View>
+        <View style={{ flex: 1, gap: 2 }}><Copy strong>{`${index + 1}. ${title}`}</Copy><Copy role="meta" tone="secondary">{body}</Copy></View>
+      </View>)}
+    </View>
   </View>;
 }

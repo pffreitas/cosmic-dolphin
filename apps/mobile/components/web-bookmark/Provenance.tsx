@@ -1,7 +1,7 @@
 import React from "react";
 import { View } from "react-native";
 import type { Bookmark } from "@/lib/api";
-import { Favicon } from "@/components/web-home/FeedItem";
+import { FaviconChip } from "@/components/ui/FaviconChip";
 import { Action, Copy } from "@/components/web-home/Primitives";
 import { relativeTime } from "@/components/web-home/data";
 import { useWebTheme, webSansFont } from "@/components/web-home/theme";
@@ -28,7 +28,7 @@ export function DetailProvenance({
         style={{ paddingHorizontal: 0, minHeight: 17.5 }}
       >
         <View style={{ flexDirection: "row", gap: 7, alignItems: "center" }}>
-          <Favicon
+          <FaviconChip
             domain={domain}
             uri={bookmark.metadata?.openGraph?.favicon}
           />

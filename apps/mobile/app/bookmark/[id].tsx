@@ -51,7 +51,7 @@ import { textStyle } from "@/constants/fonts";
 import { radius, space, type } from "@/constants/theme";
 import { useWebTheme, webText, webSansFont } from "@/components/web-home/theme";
 import { Action, Copy, Tag } from "@/components/web-home/Primitives";
-import { Favicon } from "@/components/web-home/FeedItem";
+import { FaviconChip } from "@/components/ui/FaviconChip";
 import { BalancedTitle } from "@/components/web-home/BalancedTitle";
 import { DetailProvenance } from "@/components/web-bookmark/Provenance";
 import { ReaderImage } from "@/components/web-bookmark/ReaderImage";
@@ -1160,7 +1160,7 @@ function BookmarkDetailController() {
                           gap: 7,
                         }}
                       >
-                        <Favicon
+                        <FaviconChip
                           domain={siteName}
                           uri={bookmark.metadata?.openGraph?.favicon}
                         />
