@@ -1,0 +1,76 @@
+# Screenshot tests for the shared web parts. See apps/web/visual/README.md.
+#
+# Pictures are drawn from the guide's committed examples. The accessibility gate
+# fails when an example no longer matches its component, so these paths are
+# everything that can change a picture.
+name: Web part pictures
+
+on:
+  pull_request:
+    paths: &inputs
+      - "docs/design-system/guide/specimens/**"
+      - "docs/design-system/guide/assets/specimen.*"
+      - "docs/design-system/guide/assets/fonts.css"
+      - "docs/design-system/guide/*.html"
+      - "apps/mobile/assets/fonts/**"
+      - "apps/web/public/**"
+      - "apps/web/visual/**"
+      - "apps/web/package.json"
+      - ".github/workflows/web-pictures.yml"
+  # Two pull requests can each pass and still add up to a new look.
+  push:
+    branches: [main]
+    paths: *inputs
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: web-pictures-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  BUN_VERSION: "1.3.11"
+
+jobs:
+  pictures:
+    name: Web part pictures
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+
+      # The test needs only the web app's packages, and no generated code.
+      - name: Install dependencies
+        run: bun install --frozen-lockfile --ignore-scripts --filter @cosmic-dolphin/web
+
+      - name: Compare pictures
+        id: compare
+        run: apps/web/visual/ci.sh
+
+      - name: Upload expected, actual and difference
+        if: failure() && steps.compare.outcome == 'failure'
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-pictures-report
+          path: apps/web/visual/.output/report
+          retention-days: 14
+
+      - name: Draw the new pictures
+        if: failure() && steps.compare.outcome == 'failure'
+        run: apps/web/visual/ci.sh --update-snapshots=changed
+
+      - name: Upload the new pictures
+        if: failure() && steps.compare.outcome == 'failure'
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-pictures
+          path: apps/web/visual/pictures
+          retention-days: 14

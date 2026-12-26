@@ -127,6 +127,10 @@
       "status": "reference",
       "purpose": "Scoped reference; read only for the affected task."
     },
+    "apps/web/visual/README.md": {
+      "status": "active",
+      "purpose": "Maintained task entry or operational guidance; scope via the documentation router."
+    },
     "assets/branding/README.md": {
       "status": "reference",
       "purpose": "Scoped reference; read only for the affected task."
