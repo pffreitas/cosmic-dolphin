@@ -119,13 +119,6 @@ export class SearchController {
     domain: string;
     evidence: SearchEvidenceV2;
   };
-  private focusNode?: number;
-  rememberControl(node?: number) {
-    if (!this.state.preview) this.focusNode = node;
-  }
-  previewReturnNode() {
-    return this.focusNode;
-  }
   constructor(
     readonly owner: string | undefined,
     readonly generation: number,
@@ -152,7 +145,6 @@ export class SearchController {
   }
   private cancel() {
     this.cancelFilterCount();
-    this.focusNode = undefined;
     this.previewInput = undefined;
     ++this.attempt;
     ++this.previewAttempt;

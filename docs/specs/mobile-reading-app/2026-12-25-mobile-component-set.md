@@ -1,8 +1,8 @@
 # One component set for the mobile app
 
-> Context: **active** — Plan in progress. Steps 1 to 7 are done, with some checks still owed. Steps 8 to 11 are open.
+> Context: **active** — Plan in progress. Steps 1 to 8 are done, with some checks still owed. Steps 9 to 11 are open.
 
-**State on 2026-12-25.** The parts, the parts screen, the list and its check exist. Home, Save, Settings, Topics, Library, Profile and the Topic page use the parts. [Checks still owed](#checks-still-owed) lists what nobody has looked at yet.
+**State on 2026-12-25.** The parts, the parts screen, the list and its check exist. Home, Search, Save, Settings, Topics, Library, Profile and the Topic page use the parts. [Checks still owed](#checks-still-owed) lists what nobody has looked at yet.
 
 The accent and design guide change is merged with these parts: `ui/Button.tsx` fills with `colors.accentFill`, and the guide's [mobile page](../../design-system/guide/native.html) describes this set.
 
@@ -110,7 +110,7 @@ The release build's Xcode version was not checked. It decides whether the store 
 
 Each step ships alone and moves whole screens. When two screens share a component, the first step adds the new version beside the old one, and the last user's step deletes the old one. No view mixes sets on the way.
 
-Steps 1 to 7 are done. Start next at step 8. To see a screen without an account, run `bun run sample:mobile`. It serves made-up saves, and can also show an empty account, a slow connection or a failure.
+Steps 1 to 8 are done. Start next at step 9. To see a screen without an account, run `bun run sample:mobile`. It serves made-up saves, and can also show an empty account, a slow connection or a failure.
 
 | Step | Moves | Watch for | Tests today | Add first |
 |---|---|---|---|---|
@@ -132,7 +132,7 @@ Every step is checked on iPhone and Android, light and dark, default and largest
 
 ### Checks still owed
 
-Every finished screen was checked on an iPhone 17 Pro simulator with iOS 26.5 and made-up data. Home, Save, Settings, Topics and Library were seen in light and dark, and at the largest text size. The row that offers a copied link was seen only in tests: the simulator's clipboard holds text, not a link. The items below have no owner yet. Do the first two soon, because later steps repeat any fault in a part.
+Every finished screen was checked on an iPhone 17 Pro simulator with iOS 26.5 and made-up data. Home, Search, Save, Settings, Topics and Library were seen in light and dark, and at the largest text size. The row that offers a copied link was seen only in tests: the simulator's clipboard holds text, not a link. The items below have no owner yet. Do the first two soon, because later steps repeat any fault in a part.
 
 | Not checked | What could be wrong | Done when |
 |---|---|---|
@@ -151,6 +151,8 @@ Every finished screen was checked on an iPhone 17 Pro simulator with iOS 26.5 an
 - Library: the sort button shows the order; archive answers with a toast; an empty filter offers "Show all".
 - Home: the menu on a story is the system menu; comments, Later and Move are system sheets; a failed page load says "Try again" where the list ends.
 - Save: a system sheet; the link field has a label and shows its own error; a private link says "Private link saved".
+- Search: filters, a match and an answer open in system sheets; a list of choices has a tick on the one in use; a number in an answer opens its source; a page of matches that did not load says so where the list ends.
+- Header: its text stops growing at 1.3×, so it is never cut.
 - Drawer: rows are taller, so no two share a tap; the account opens in a sheet, with one control for the theme.
 - Topics: Inbox and Archive have their own icons; the name field has a label and shows its own error.
 - Settings: one control for each choice; restoring topics says how many and confirms.

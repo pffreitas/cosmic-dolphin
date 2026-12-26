@@ -76,6 +76,15 @@ test("a new save reads the field names the apps send, and refuses one without an
   assert.equal((await call("POST", "/bookmarks", { sourceUrl: "https://bank.example/b" })).status, 400);
 });
 
+test("a match opens the same passage it showed", async () => {
+  const { body } = await call("POST", "/search/v2/query", { intent: { query: "the", scope: {} } });
+  assert.ok(new Set(body.hits.map((hit) => hit.evidence.field)).size > 1);
+  for (const { bookmarkId, evidence } of body.hits) {
+    const { body: shown } = await call("POST", "/search/v2/evidence", { evidenceToken: evidence.evidenceToken });
+    assert.deepEqual([shown.bookmarkId, shown.evidence.field, shown.evidence.text], [bookmarkId, evidence.field, evidence.text]);
+  }
+});
+
 test("the control address empties the library, breaks one route and slows it", async () => {
   await call("POST", "/__sample", { state: "empty" });
   assert.deepEqual((await get("/bookmarks/feed")).items, []);

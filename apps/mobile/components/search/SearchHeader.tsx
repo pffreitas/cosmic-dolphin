@@ -7,7 +7,7 @@ import {
   TextInput,
   View,
 } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import { Search, X } from "lucide-react-native";
 import Animated, {
   useAnimatedStyle,
   type SharedValue,
@@ -19,6 +19,7 @@ import {
   HeaderMark,
   headerStyles,
 } from "@/components/AppHeader";
+import { CONTROL_SCALE, ICON_STROKE, TARGET } from "@/components/ui/theme";
 import { useWebTheme } from "@/components/web-home/theme";
 import { useNativeSearch } from "@/contexts/SearchContext";
 import { normalizeSearchQuery } from "@/lib/search-history";
@@ -118,7 +119,7 @@ function SearchField({ inputRef }: { inputRef: React.RefObject<TextInput> }) {
           },
         ]}
       >
-        <Ionicons name="search-outline" size={20} color={colors.skyMuted} />
+        <Search size={18} strokeWidth={ICON_STROKE} color={colors.skyMuted} />
         <TextInput
           ref={inputRef}
           accessibilityLabel="Search all your saves"
@@ -135,6 +136,8 @@ function SearchField({ inputRef }: { inputRef: React.RefObject<TextInput> }) {
           returnKeyType="search"
           autoCorrect={false}
           autoCapitalize="none"
+          maxFontSizeMultiplier={CONTROL_SCALE}
+          selectionColor={colors.skyFg}
           style={[
             headerStyles.fieldText,
             styles.fieldText,
@@ -152,7 +155,7 @@ function SearchField({ inputRef }: { inputRef: React.RefObject<TextInput> }) {
             style={styles.clear}
           >
             <View style={styles.clearBadge}>
-              <Ionicons name="close" size={16} color={colors.skyBg} />
+              <X size={14} strokeWidth={2} color={colors.skyBg} />
             </View>
           </Pressable>
         ) : null}
@@ -172,7 +175,7 @@ function SearchField({ inputRef }: { inputRef: React.RefObject<TextInput> }) {
             },
           ]}
         >
-          <Text style={[styles.findText, { color: colors.skyFg }]}>Find</Text>
+          <Text maxFontSizeMultiplier={CONTROL_SCALE} style={[styles.findText, { color: colors.skyFg }]}>Find</Text>
         </Pressable>
       ) : null}
     </>
@@ -183,22 +186,22 @@ const styles = StyleSheet.create({
   mark: { position: "absolute", left: space.s3, top: 0 },
   fieldText: { flex: 1, minWidth: 0, minHeight: FIELD_HEIGHT - 2, padding: 0 },
   clear: {
-    width: 44,
-    height: 44,
+    width: TARGET,
+    height: TARGET,
     alignItems: "center",
     justifyContent: "center",
   },
   clearBadge: {
-    width: 30,
-    height: 30,
+    width: 24,
+    height: 24,
     borderRadius: radius.pill,
     backgroundColor: palette.dark.skyMuted,
     alignItems: "center",
     justifyContent: "center",
   },
   find: {
-    minWidth: 44,
-    minHeight: 44,
+    minWidth: TARGET,
+    minHeight: TARGET,
     marginLeft: 6,
     paddingHorizontal: 4,
     borderRadius: radius.masthead,

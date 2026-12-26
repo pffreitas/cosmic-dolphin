@@ -184,7 +184,7 @@ it("submits URL as Find, separates preview/open, preserves unsent draft during A
     expect(view.getAllByText("Original words")).toHaveLength(1),
   );
   expect(mockPush).not.toHaveBeenCalled();
-  fireEvent.press(view.getByLabelText("Close preview"));
+  fireEvent.press(view.getByLabelText("Close"));
   fireEvent.press(view.getByLabelText("Open save, Private article A"));
   expect(mockPush).toHaveBeenCalledWith("/bookmark/save");
   expect(streamAsk).not.toHaveBeenCalled();
@@ -246,19 +246,19 @@ it("removes rejected row quotes after closing Preview, preserves Open and refres
   await waitFor(() =>
     expect(
       view.getAllByText(
-        "This passage has changed. Refresh results to inspect current evidence.",
+        "This passage has changed. Refresh results to see it as it is now.",
       ).length,
     ).toBeGreaterThan(0),
   );
   expect(view.getByLabelText("Open save")).toBeTruthy();
-  fireEvent.press(view.getByLabelText("Close preview"));
+  fireEvent.press(view.getByLabelText("Close"));
   expect(view.queryByText("Original words")).toBeNull();
   expect(view.getByText("Private article A")).toBeTruthy();
   fireEvent.press(view.getByLabelText("Open save, Private article A"));
   expect(mockPush).toHaveBeenCalledWith("/bookmark/save");
   fireEvent.press(view.getByLabelText("Preview match, Private article A"));
   await waitFor(() =>
-    expect(view.getByLabelText("Close preview")).toBeTruthy(),
+    expect(view.getByLabelText("Close")).toBeTruthy(),
   );
   expect(resolveEvidence).toHaveBeenCalledTimes(1);
   fireEvent.press(view.getAllByLabelText("Refresh results")[0]);
@@ -330,43 +330,39 @@ it("keeps old numbered source identity while removing its rejected passage and c
     expect(view.getByLabelText("Ask your saves")).toBeTruthy(),
   );
   fireEvent.press(view.getByLabelText("Ask your saves"));
-  await waitFor(() =>
-    expect(view.getByLabelText("Inspect citation [1]")).toBeTruthy(),
-  );
-  fireEvent.press(view.getByLabelText("Back to matches"));
+  const citation = () => view.queryByRole("link", { name: "Source 1: Old named source" });
+  await waitFor(() => expect(citation()).toBeTruthy());
+  fireEvent.press(view.getByLabelText("Close"));
   fireEvent.changeText(
     view.getByLabelText("Search all your saves"),
     "new draft",
   );
   fireEvent.press(view.getByLabelText("View answer"));
   expect(
-    view.getByLabelText("Retry Ask").props.accessibilityState.disabled,
+    view.getByLabelText("Ask again").props.accessibilityState.disabled,
   ).toBe(true);
   expect(streamAsk).toHaveBeenCalledTimes(1);
-  fireEvent.press(view.getByLabelText("Inspect citation [1]"));
+  fireEvent.press(citation()!);
   await waitFor(() =>
-    expect(view.getByLabelText("Close preview")).toBeTruthy(),
+    expect(view.getByLabelText("Close")).toBeTruthy(),
   );
   await waitFor(() =>
     expect(
-      view.getByText(
-        "This passage has changed. Refresh results to inspect current evidence.",
-      ),
-    ).toBeTruthy(),
+      view.getAllByText(
+        "This passage has changed. Refresh results to see it as it is now.",
+      ).length,
+    ).toBeGreaterThan(0),
   );
-  fireEvent.press(view.getByLabelText("Close preview"));
+  fireEvent.press(view.getByLabelText("Back"));
   expect(view.queryByText("Original words")).toBeNull();
   expect(view.getByText("Old run claim [1]. ")).toBeTruthy();
+  expect(citation()).toBeNull();
   expect(
-    view.getByLabelText("Inspect citation [1]").props.accessibilityState
-      .disabled,
-  ).toBe(true);
-  expect(
-    view.getByLabelText("[1] Old named source · example.test").props
+    view.getByLabelText("1. Old named source, example.test").props
       .accessibilityState.disabled,
   ).toBe(true);
   expect(resolveEvidence).toHaveBeenCalledTimes(1);
-  fireEvent.press(view.getByLabelText("Refresh results"));
+  fireEvent.press(view.getAllByLabelText("Refresh results").at(-1)!);
   await waitFor(() =>
     expect(view.queryByText("Old run claim [1]. ")).toBeNull(),
   );
@@ -404,7 +400,7 @@ it("does not carry a route prefill from A to B, and hides all private data while
     </SearchProvider>,
   );
   expect(view.queryByLabelText("Search all your saves")).toBeNull();
-  expect(view.getByText("Checking your account")).toBeTruthy();
+  expect(view.getByText("Checking your account…")).toBeTruthy();
 });
 it("clears private Search on auth rejection and admits explicit sign-in recovery with a retained SDK session", async () => {
   (useAuth as jest.Mock).mockReturnValue({
@@ -473,17 +469,17 @@ it("aborts Ask on background and gives Back keyboard then sheet before route", a
   act(() => background("background"));
   expect(signal.aborted).toBe(true);
   expect(
-    view.getByText("Stopped · received answer is incomplete"),
+    view.getByText("Stopped. This answer is incomplete."),
   ).toBeTruthy();
-  fireEvent.press(view.getByLabelText("Back to matches"));
+  fireEvent.press(view.getByLabelText("Close"));
   fireEvent.press(view.getByLabelText("Filters"));
   keyboardVisible.mockReturnValue(true);
   act(() => expect(back()).toBe(true));
   expect(dismiss).toHaveBeenCalled();
-  expect(view.getByText("Search filters")).toBeTruthy();
+  expect(view.getByText("Apply filters")).toBeTruthy();
   keyboardVisible.mockReturnValue(false);
   act(() => expect(back()).toBe(true));
-  expect(view.queryByText("Search filters")).toBeNull();
+  expect(view.queryByText("Apply filters")).toBeNull();
   expect(mockBack).not.toHaveBeenCalled();
   view.unmount();
   if (originalAppListener) appListener.mockImplementation(originalAppListener);
@@ -511,7 +507,7 @@ it("offers a fresh search after an empty result without sending a second query",
   );
   fireEvent.press(view.getByLabelText("Find"));
   await waitFor(() =>
-    expect(view.getByText("No matches in this scope")).toBeTruthy(),
+    expect(view.getByText("No matches")).toBeTruthy(),
   );
   expect(view.queryByLabelText("Ask your saves")).toBeNull();
   fireEvent.press(view.getByLabelText("Try another search"));
@@ -541,6 +537,39 @@ it("marks a paginated count as loaded and keeps the continuation explicit", asyn
   await waitFor(() => expect(view.getByText("1 match loaded")).toBeTruthy());
   expect(view.getByLabelText("Load more matches")).toBeTruthy();
   expect(query).toHaveBeenCalledTimes(1);
+});
+
+it("says where the list ends that more matches did not load, and keeps the ones it has", async () => {
+  const query = jest
+    .fn()
+    .mockResolvedValueOnce({ ...page, hasMore: true, nextCursor: "next" })
+    .mockRejectedValueOnce({ code: "NETWORK_UNAVAILABLE" })
+    .mockResolvedValueOnce(page);
+  (searchClient as jest.Mock).mockResolvedValue({
+    searchV2Capabilities: async () => ({ find: "ready", ask: "ready" }),
+    searchV2Query: query,
+  });
+  const view = render(
+    <SearchProvider>
+      <SearchScreen />
+    </SearchProvider>,
+  );
+  fireEvent.changeText(
+    view.getByLabelText("Search all your saves"),
+    intent.query,
+  );
+  fireEvent.press(view.getByLabelText("Find"));
+  fireEvent.press(await view.findByLabelText("Load more matches"));
+  expect(
+    await view.findByText(
+      "More matches could not be loaded. Connect to the internet and try again.",
+    ),
+  ).toBeTruthy();
+  expect(view.getByText("Private article A")).toBeTruthy();
+  expect(view.getAllByLabelText("Try again")).toHaveLength(1);
+  fireEvent.press(view.getByLabelText("Try again"));
+  await waitFor(() => expect(query).toHaveBeenCalledTimes(3));
+  expect(query.mock.calls[2][0].searchQueryRequestV2.cursor).toBe("next");
 });
 
 it("returns to Home immediately with Reduce Motion enabled", () => {

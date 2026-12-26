@@ -8,7 +8,7 @@ import {
 } from "../SearchUI";
 import { colors as mockColors } from "@/constants/theme";
 
-const mockController = { rememberControl: jest.fn(), retry: jest.fn() };
+const mockController = { retry: jest.fn() };
 let mockState = {
   intent: { query: "typography" },
   rejectedEvidenceTokens: new Set<string>(),
@@ -166,7 +166,6 @@ it("taps the row to open and keeps Preview match separate", () => {
   );
   expect(preview).toHaveBeenCalledTimes(1);
   expect(open).not.toHaveBeenCalled();
-  expect(mockController.rememberControl).toHaveBeenCalled();
   fireEvent.press(
     view.getByLabelText("Open save, The details that make type work"),
   );
@@ -271,7 +270,7 @@ it("hides rejected evidence, keeps Open, and refreshes via the controller", () =
   ).toBeNull();
   expect(
     view.getByText(
-      "This passage has changed. Refresh results to inspect current evidence.",
+      "This passage has changed. Refresh results to see it as it is now.",
     ),
   ).toBeTruthy();
   fireEvent.press(view.getByLabelText("Refresh results"));

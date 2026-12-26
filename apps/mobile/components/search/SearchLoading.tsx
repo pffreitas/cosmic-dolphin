@@ -12,10 +12,9 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
-import { textStyle } from "@/constants/fonts";
 import { motion, radius, space } from "@/constants/theme";
-import { useTheme } from "@/hooks/useTheme";
-import { searchStyles } from "./SearchUI";
+import { textStyle, useTheme } from "@/components/ui/theme";
+import { SOURCE_LINE } from "./SearchUI";
 
 export const findingSavesMessage = "Finding your saves…";
 export const loadingMoreMatchesMessage = "Loading more matches…";
@@ -107,7 +106,7 @@ function PlaceholderMatch({
 }: (typeof placeholderMatches)[number]) {
   const { colors } = useTheme();
   const { fontScale } = useWindowDimensions();
-  const line = (width: number, lineHeight: number, barHeight: number) => (
+  const line = (width: number, lineHeight = 0, barHeight: number) => (
     <View
       key={width}
       style={[styles.line, { minHeight: lineHeight * fontScale }]}
@@ -123,18 +122,10 @@ function PlaceholderMatch({
     </View>
   );
   return (
-    <View style={[searchStyles.result, { borderColor: colors.border }]}>
-      <View style={searchStyles.rowOpen}>
-        <View style={searchStyles.source}>{line(source, 17.5, 9)}</View>
-        <View>
-          {title.map((width) => line(width, searchStyles.title.lineHeight, 17))}
-        </View>
-        <View style={{ marginTop: searchStyles.passage.marginTop }}>
-          {passage.map((width) =>
-            line(width, searchStyles.passage.lineHeight, 10),
-          )}
-        </View>
-      </View>
+    <View style={[styles.match, { borderColor: colors.border }]}>
+      <View style={styles.source}>{line(source, textStyle("meta").lineHeight, 9)}</View>
+      <View>{title.map((width) => line(width, textStyle("title2").lineHeight, 16))}</View>
+      <View>{passage.map((width) => line(width, textStyle("reader").lineHeight, 10))}</View>
     </View>
   );
 }
@@ -208,6 +199,8 @@ const styles = StyleSheet.create({
   clip: { overflow: "hidden" },
   // Cancels the list header's gap, which the matches do not have.
   page: { marginTop: -space.s2 },
+  match: { gap: space.s1, paddingVertical: space.s4, borderBottomWidth: 1 },
+  source: { minHeight: SOURCE_LINE, justifyContent: "center" },
   line: { justifyContent: "center" },
   band: { position: "absolute", top: 0, bottom: 0, left: 0 },
   slow: {
