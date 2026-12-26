@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import * as React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
@@ -41,5 +42,12 @@ describe("touch size and line height", () => {
     const citation = html.match(/<button[^>]*aria-label="Preview source 1: A save"[^>]*>/)![0];
     expect(citation).toContain("touch-target");
     expect(citation).not.toContain("min-h-11");
+    expect(citation).toContain("[@media(pointer:coarse)]:min-w-11");
+  });
+
+  it("lets the comment box grow with the reader's text size", () => {
+    // Drawn from the real thread, and kept equal to it by the design guide test.
+    const comments = readFileSync("../../docs/design-system/guide/specimens/comments.html", "utf8");
+    expect(comments.match(/<textarea[^>]*>/)![0]).toContain("max-sm:text-[length:max(16px,1rem)]");
   });
 });

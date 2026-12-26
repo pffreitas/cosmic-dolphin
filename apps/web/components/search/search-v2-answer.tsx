@@ -101,8 +101,9 @@ export function SearchV2Answer({
               <button
                 key={i}
                 type="button"
-                // The negative margin keeps a 32px target from pushing its line apart.
-                className={`${touchTarget} -my-2 inline-flex h-8 min-w-8 items-center justify-center rounded-xs type-body-sm font-medium text-accent ${focusRing}`}
+                // The negative margin keeps the target from pushing its line apart. On
+                // touch each is 44px wide, so [1][2] do not share a finger's space.
+                className={`${touchTarget} -my-2 inline-flex h-8 min-w-8 [@media(pointer:coarse)]:min-w-11 items-center justify-center rounded-xs type-body-sm font-medium text-accent ${focusRing}`}
                 aria-label={`Preview source ${number}: ${source.title}`}
                 onClick={() => onPreview(source, source.passages[0])}
               >

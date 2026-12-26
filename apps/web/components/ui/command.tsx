@@ -101,7 +101,7 @@ const CommandInput = React.forwardRef<
       className={cn(
         "flex h-12 w-full bg-transparent type-body text-fg outline-none",
         // cd-type-allow: iOS zooms a field under 16px
-        "max-sm:text-[16px] [@media(pointer:coarse)]:text-[16px]",
+        "max-sm:text-[length:max(16px,1rem)] [@media(pointer:coarse)]:text-[length:max(16px,1rem)]",
         "placeholder:text-fg-tertiary disabled:cursor-not-allowed disabled:opacity-45",
         className
       )}

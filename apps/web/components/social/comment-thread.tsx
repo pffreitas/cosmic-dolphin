@@ -502,8 +502,7 @@ function CommentComposer({
         disabled={disabled || submitting}
         aria-invalid={tooLong || undefined}
         onChange={(event) => setValue(event.target.value)}
-        // cd-type-allow: iOS zooms the page for a field under 16px
-        className="min-h-[72px] max-sm:text-[16px]"
+        className="min-h-[72px]"
       />
 
       {error ? (

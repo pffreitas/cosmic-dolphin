@@ -3109,10 +3109,6 @@ p {
     padding-left: 0.75rem;
   }
 
-  .max-sm\:text-\[16px\] {
-    font-size: 16px;
-  }
-
   .max-sm\:text-\[length\:max\(16px\2c 1rem\)\] {
     font-size: max(16px,1rem);
   }
@@ -3630,10 +3626,6 @@ p {
 
   .\[\@media\(pointer\:coarse\)\]\:min-w-11 {
     min-width: 2.75rem;
-  }
-
-  .\[\@media\(pointer\:coarse\)\]\:text-\[16px\] {
-    font-size: 16px;
   }
 
   .\[\@media\(pointer\:coarse\)\]\:text-\[length\:max\(16px\2c 1rem\)\] {
