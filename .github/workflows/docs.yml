@@ -17,6 +17,10 @@ on:
       - 'scripts/__tests__/check-components.test.mjs'
       - 'scripts/configure-worktree.mjs'
       - 'scripts/__tests__/configure-worktree.test.mjs'
+      - 'scripts/wait-for-backend.mjs'
+      - 'scripts/__tests__/wait-for-backend.test.mjs'
+      - '.github/workflows/deploy-backend.yml'
+      - '.github/workflows/deploy-web.yml'
       - 'packages/apispec/templates/README.mustache'
       - 'apps/api/src/index.ts'
       - 'apps/mobile/lib/api.ts'
@@ -35,3 +39,4 @@ jobs:
       - run: node scripts/check-components.mjs
       - run: node --test scripts/__tests__/check-components.test.mjs
       - run: node --test scripts/__tests__/configure-worktree.test.mjs
+      - run: node --test scripts/__tests__/wait-for-backend.test.mjs

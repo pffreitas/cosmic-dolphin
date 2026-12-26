@@ -8,16 +8,17 @@ on:
       - "packages/api-client/**"
       - "packages/apispec/**"
       - ".github/workflows/deploy-web.yml"
-      - ".github/workflows/search-readiness.yml"
-      - ".github/workflows/search-qualification.yml"
-      - "scripts/search-release/**"
+      - "scripts/wait-for-backend.mjs"
   workflow_dispatch:
 
 permissions:
   contents: read
-  actions: read
-  pull-requests: read
-  attestations: read
+
+# The deploy job can wait for the backend. Runs take turns, so an older one
+# never publishes over a newer one.
+concurrency:
+  group: deploy-web-${{ github.ref }}
+  cancel-in-progress: false
 
 env:
   NODE_VERSION: "22"
@@ -82,6 +83,9 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+        with:
+          # The wait below looks up the last backend commit.
+          fetch-depth: 0
 
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
@@ -105,20 +109,10 @@ jobs:
         with:
           token: ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}
 
-      - name: Require attested same-SHA Search backend activation
+      - name: Wait until the live API includes this commit's backend changes
         env:
-          GH_TOKEN: ${{ github.token }}
-          SEARCH_READINESS_API_ORIGINS: ${{ vars.SEARCH_READINESS_API_ORIGINS }}
-          SEARCH_READINESS_ACCESS_TOKEN: ${{ secrets.SEARCH_READINESS_ACCESS_TOKEN }}
-        run: |
-          mkdir readiness
-          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=search-backend-readiness-$GITHUB_SHA&per_page=100" --jq '.artifacts | map(select(.expired == false)) | sort_by(.created_at) | last | .id // empty' > readiness/artifact-id
-          test -s readiness/artifact-id
-          READINESS_ARTIFACT_ID=$(cat readiness/artifact-id)
-          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$READINESS_ARTIFACT_ID/zip" > readiness/receipt.zip
-          unzip -q readiness/receipt.zip -d readiness
-          gh attestation verify readiness/readiness.json --repo "$GITHUB_REPOSITORY" --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/search-readiness.yml"
-          bun --no-env-file scripts/search-release/readiness.ts readiness/readiness.json "$GITHUB_SHA" "$GITHUB_REPOSITORY" "$READINESS_ARTIFACT_ID"
+          NEXT_PUBLIC_API_URL: ${{ vars.NEXT_PUBLIC_API_URL }}
+        run: bun --no-env-file scripts/wait-for-backend.mjs
 
       - name: Log in to DigitalOcean Container Registry
         run: doctl registry login
