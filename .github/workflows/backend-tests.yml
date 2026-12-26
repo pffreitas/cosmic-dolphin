@@ -1,35 +1,13 @@
 # Every backend suite, before a merge and again before a deploy.
 #
-# deploy-backend.yml calls this file, so both run the same steps. The paths are
-# the ones that deploy the backend, then what only the tests read.
+# deploy-backend.yml calls this file, so both run the same steps.
+#
+# `main` requires the "Backend gate" job, so it reports on every pull request. A
+# path filter on the workflow would leave the others waiting for it for ever.
 name: Backend tests
 
 on:
   pull_request:
-    paths:
-      - "apps/api/**"
-      - "apps/worker/**"
-      - "packages/shared/**"
-      - "packages/apispec/**"
-      - "packages/api-client/**"
-      - "supabase/migrations/**"
-      - ".do/api-app.yml"
-      - ".do/worker-app.yml"
-      - "bun.lock"
-      - "scripts/install-lightpanda.sh"
-      - "scripts/test-lightpanda.mjs"
-      - "scripts/search-release/api-spec.ts"
-      - "scripts/search-release/api-spec.test.ts"
-      - "package.json"
-      - ".github/workflows/deploy-backend.yml"
-      - ".github/workflows/backend-tests.yml"
-      - ".github/workflows/deploy-mobile.yml"
-      - ".github/workflows/mobile-pr.yml"
-      - "docker-compose.test.yml"
-      - "scripts/apply-migrations.mjs"
-      - "scripts/db-test-reset.mjs"
-      - "scripts/with-test-db.mjs"
-      - "turbo.json"
   workflow_call:
 
 permissions:
@@ -44,7 +22,57 @@ env:
   BUN_VERSION: "1.3.11"
 
 jobs:
+  changes:
+    name: Find backend changes
+    runs-on: ubuntu-latest
+    outputs:
+      backend: ${{ steps.diff.outputs.backend }}
+    steps:
+      # A pull request is checked out as its merge with the base branch, so the
+      # first parent is the base.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - id: diff
+        env:
+          GIT_GLOB_PATHSPECS: "1"
+          # What deploys the backend, then what only the tests read.
+          BACKEND_PATHS: |-
+            apps/api/**
+            apps/worker/**
+            packages/shared/**
+            packages/apispec/**
+            packages/api-client/**
+            supabase/migrations/**
+            .do/api-app.yml
+            .do/worker-app.yml
+            bun.lock
+            scripts/install-lightpanda.sh
+            scripts/test-lightpanda.mjs
+            scripts/search-release/api-spec.ts
+            scripts/search-release/api-spec.test.ts
+            package.json
+            .github/workflows/deploy-backend.yml
+            .github/workflows/backend-tests.yml
+            .github/workflows/deploy-mobile.yml
+            .github/workflows/mobile-pr.yml
+            docker-compose.test.yml
+            scripts/apply-migrations.mjs
+            scripts/db-test-reset.mjs
+            scripts/with-test-db.mjs
+            turbo.json
+        run: |
+          backend=true
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            mapfile -t paths <<< "$BACKEND_PATHS"
+            changed=$(git diff --name-only HEAD^1 HEAD -- "${paths[@]}")
+            if [ -z "$changed" ]; then backend=false; fi
+          fi
+          echo "backend=$backend" | tee -a "$GITHUB_OUTPUT"
+
   build-and-test:
+    needs: changes
+    if: needs.changes.outputs.backend == 'true'
     runs-on: ubuntu-latest
 
     steps:
@@ -104,3 +132,19 @@ jobs:
       - name: Stop test database
         if: always()
         run: bun run db:test:down
+
+  gate:
+    name: Backend gate
+    needs: [changes, build-and-test]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      # GitHub counts a skipped job as passed, so say here when skipping is right.
+      - env:
+          CHANGES: ${{ needs.changes.result }}
+          BACKEND: ${{ needs.changes.outputs.backend }}
+          TESTS: ${{ needs.build-and-test.result }}
+        run: |
+          echo "changes: $CHANGES, backend changed: $BACKEND, tests: $TESTS"
+          test "$CHANGES" = success
+          if [ "$BACKEND" = false ]; then test "$TESTS" = skipped; else test "$TESTS" = success; fi

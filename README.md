@@ -397,7 +397,7 @@ GitHub Actions handles deployment with path-based filtering:
 | `deploy-web.yml` | `apps/web/**`, `packages/api-client/**` | Web app |
 | `deploy-mobile.yml` | Mobile/client/contract paths; manual `destination` input | Nothing on push, only mobile checks. Builds are [local](docs/runbooks/backend-and-testflight-release.md#build-ios-locally-and-submit-it-once); EAS cloud builds start only by hand |
 
-The workflow files are the source of truth for complete path filters. A pull request that touches the backend runs `backend-tests.yml`: migrations on a disposable database, then every backend suite. The backend deploy runs the same file again. Neither builds the backend Docker images before a merge.
+The workflow files are the source of truth for complete path filters. A pull request that touches the backend runs `backend-tests.yml`: migrations on a disposable database, then every backend suite. Its "Backend gate" check is required to merge into `main`; other pull requests pass it at once. The backend deploy runs the same file again. Neither builds the backend Docker images before a merge.
 
 Follow the [backend and TestFlight release runbook](docs/runbooks/backend-and-testflight-release.md). It covers fresh generated inputs, serial local tests, image workspaces, the compatible migration CLI, exact-head release evidence and Apple processing/group assignment. A green scheduling job is not TestFlight availability.
 
