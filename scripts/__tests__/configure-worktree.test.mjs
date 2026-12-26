@@ -58,6 +58,15 @@ test('a worktree gets its own ports, queue-free worker and test database', (t) =
   }
 });
 
+test('the worker gets the shared browser unless the env file names another', (t) => {
+  const { add } = repository(t);
+  const [shared, own] = [add('shared'), add('own')];
+  writeFileSync(join(own, '.env'), 'LIGHTPANDA_BINARY_PATH=/opt/lightpanda\n');
+  for (const root of [shared, own]) configureWorktree(root, '/repo/.git/lightpanda-1.0.2');
+  assert.equal(env(shared, '.env').LIGHTPANDA_BINARY_PATH, '/repo/.git/lightpanda-1.0.2');
+  assert.equal(env(own, '.env').LIGHTPANDA_BINARY_PATH, '/opt/lightpanda');
+});
+
 test('the main checkout is left alone', (t) => {
   const { main, add } = repository(t);
   add('one');

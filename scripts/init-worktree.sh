@@ -9,7 +9,9 @@
 #      left out: each worktree gets a generated .env.test instead.
 #   2. Give the worktree its own ports and test database, with the queue worker
 #      off (scripts/configure-worktree.mjs).
-#   3. Install dependencies for the whole monorepo and compile the API spec that
+#   3. Install the worker's browser once for all worktrees, in the shared git
+#      directory (scripts/install-lightpanda.sh).
+#   4. Install dependencies for the whole monorepo and compile the API spec that
 #      the contract tests read.
 #
 # Running it again copies the env files afresh and keeps the same ports.
@@ -61,8 +63,16 @@ else
   echo "Copied ${copied} .env* file(s)."
 fi
 
+LIGHTPANDA="$(git rev-parse --path-format=absolute --git-common-dir)/lightpanda-$(sh "$TARGET_ROOT/scripts/install-lightpanda.sh" --version)"
+
 echo
-node "$TARGET_ROOT/scripts/configure-worktree.mjs" "$TARGET_ROOT"
+node "$TARGET_ROOT/scripts/configure-worktree.mjs" "$TARGET_ROOT" "$LIGHTPANDA"
+
+echo
+echo "Installing the worker's browser..."
+# API, web and tests run without it, so being offline must not stop the setup.
+sh "$TARGET_ROOT/scripts/install-lightpanda.sh" "$LIGHTPANDA" ||
+  echo "Lightpanda was not installed, so the worker will not start. Run 'bun run worktree' again to retry." >&2
 
 echo
 echo "Installing dependencies (bun install)..."

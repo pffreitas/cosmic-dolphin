@@ -7,7 +7,8 @@ Run `bun run worktree` once inside a new worktree. T3 Code (project setting) and
 
 1. Copies the ignored `.env*` files from the main checkout, except `.env.test*`.
 2. Claims a slot and writes this worktree's ports and test database.
-3. Installs dependencies and compiles the API spec.
+3. Installs the worker's Lightpanda browser once, in the shared git directory, for all worktrees.
+4. Installs dependencies and compiles the API spec.
 
 It prints the assigned addresses. Running it again copies the env files afresh, dropping local edits
 to them, and keeps the same slot. The main checkout is never changed.
@@ -34,8 +35,10 @@ worktree's git metadata, so removing the worktree frees it.
 - **Docker memory.** Each test database is a separate container held in RAM. Run
   `bun run db:test:down` when done, and before removing the worktree.
 
-The worker also needs a Lightpanda binary in every checkout and exits at startup without one. See
-[browser recovery](../content-extraction.md#lightpanda-browser-recovery). API and web run without it.
+The worker exits at startup without Lightpanda; API and web run without it. Setup writes
+`LIGHTPANDA_BINARY_PATH` to the worktree's `.env`, keeping a path the main `.env` already sets. The
+main checkout needs its own install: see
+[browser recovery](../content-extraction.md#lightpanda-browser-recovery).
 
 A test command that names port 5433 explicitly is refused in a worktree, so it cannot truncate the
 main checkout's database.

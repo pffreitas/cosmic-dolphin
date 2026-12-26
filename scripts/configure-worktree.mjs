@@ -92,7 +92,8 @@ export function moveLocalUrls(text, portMap) {
   );
 }
 
-export function configureWorktree(root) {
+/** `browser` is where the worker finds Lightpanda, unless the env file names another copy. */
+export function configureWorktree(root, browser) {
   const gitDir = git(root, "--git-dir");
   const commonDir = git(root, "--git-common-dir");
   if (gitDir === commonDir) return null;
@@ -101,8 +102,9 @@ export function configureWorktree(root) {
   const ports = portsFor(slot);
   const composeProject = `cosmic-dolphin-wt${slot}`;
   const rootEnv = join(root, ".env");
-  const mainApiPort =
-    (existsSync(rootEnv) && parseEnv(readFileSync(rootEnv, "utf8")).API_PORT) || MAIN_API_PORT;
+  const mainEnv = existsSync(rootEnv) ? parseEnv(readFileSync(rootEnv, "utf8")) : {};
+  const mainApiPort = mainEnv.API_PORT || MAIN_API_PORT;
+  const browserPath = mainEnv.LIGHTPANDA_BINARY_PATH || browser;
   const portMap = { [mainApiPort]: ports.api, [MAIN_WEB_PORT]: ports.web };
 
   const edit = (path, values = {}) => {
@@ -120,6 +122,7 @@ export function configureWorktree(root) {
     // from the others and run them with this branch's code.
     QUEUE_AUTO_START: "false",
     DIGEST_SCHEDULER_ENABLED: "false",
+    ...(browserPath && { LIGHTPANDA_BINARY_PATH: browserPath }),
   };
   edit(".env", backend);
   edit(".env.local", backend);
@@ -138,7 +141,7 @@ export function configureWorktree(root) {
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const result = configureWorktree(resolve(process.argv[2] ?? "."));
+  const result = configureWorktree(resolve(process.argv[2] ?? "."), process.argv[3]);
   if (!result) {
     console.log("Main checkout: ports and test database left unchanged.");
   } else {

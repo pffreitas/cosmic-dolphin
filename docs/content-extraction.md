@@ -152,20 +152,20 @@ navigation and subresource loading: applying robots rules to every subrequest
 would block X hydration and YouTube's `/api/timedtext` caption endpoint. These
 paths only retrieve the saved URL; they do not initiate recursive crawling.
 
-For Linux development, install the same pinned binary:
+`bun run worktree` installs the same pinned binary in a [worktree](agents/worktrees.md).
+In the main checkout, on Linux or macOS, install it to any directory on your `PATH`:
 
 ```sh
-sh scripts/install-lightpanda.sh /tmp/lightpanda
-export LIGHTPANDA_BINARY_PATH=/tmp/lightpanda
+sh scripts/install-lightpanda.sh ~/.local/bin/lightpanda
 ```
 
-`LIGHTPANDA_BINARY_PATH` chooses the executable location; it does not enable or
-disable recovery. On macOS use the matching upstream release binary. Run the
-browser integration checks with a built shared package:
+To keep it elsewhere, set `LIGHTPANDA_BINARY_PATH` in the root `.env`. That chooses the
+executable location; it does not enable or disable recovery. Run the browser
+integration checks with a built shared package:
 
 ```sh
 bun run --cwd packages/shared build
-LIGHTPANDA_BINARY_PATH=/tmp/lightpanda bun scripts/test-lightpanda.mjs
+LIGHTPANDA_BINARY_PATH=~/.local/bin/lightpanda bun scripts/test-lightpanda.mjs
 ```
 
 CI runs these checks with the real pinned browser before deploying. Their local
