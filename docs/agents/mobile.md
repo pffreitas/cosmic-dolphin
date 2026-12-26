@@ -30,7 +30,15 @@ changes. Generate/build API inputs first on a fresh checkout. Native work additi
 XCTest/build/runtime checks; [the architecture guide](../../apps/mobile/IMPLEMENTATION.md) links the fixture.
 A simulator, local fixture, signed capability inspection, physical/session proof and live spoken
 accessibility result are distinct. Report missing evidence; never carry an old beta exception into new work.
-Build/sign/submit only within current scope and follow the [release runbook](../runbooks/backend-and-testflight-release.md).
+
+## Builds and delivery
+
+Always build on this Mac and deliver through TestFlight:
+[build iOS locally and submit it once](../runbooks/backend-and-testflight-release.md#build-ios-locally-and-submit-it-once).
+A merge no longer produces a build. Do not start EAS cloud builds or dispatch `deploy-mobile.yml`
+unless the user asks for that; the plan's monthly allowance is small and shared.
+Build and submit when the user's request covers a mobile build or release. If it does not, say in the
+handback that the change is not on TestFlight yet.
 
 ## Capture and account-isolation entry points
 

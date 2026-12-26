@@ -40,18 +40,13 @@ Current Home follows the later headline/brief and For you requirements in the fe
 
 The current owner reader follows the saved-detail parity contract. It retains stored extracted article text, truthful truncation within the serialized response ceiling, and original-source access; older Brief/Read tab composition is historical. It supports private notes and pasted-text extraction recovery. Public-slug reading stays separate from owner endpoints/caches. Appearance, reading size and topic preferences persist per account on the device. Provider, form and sheet state must all be scoped by account, including stale completions. See [IMPLEMENTATION.md](./IMPLEMENTATION.md) for the integration boundaries and remaining native/session/accessibility beta checks.
 
-## Internal builds
+## Builds
 
-- `bun run build:dev:android`
-- `bun run build:dev:ios`
-- `eas build --platform android --profile preview --non-interactive`
-- `eas build --platform ios --profile preview --non-interactive`
+Build locally. To run a native build on a connected device use `bun run ios:device` or `bun run android:device`. To deliver iOS to testers, [build locally and submit to TestFlight](../../docs/runbooks/backend-and-testflight-release.md#build-ios-locally-and-submit-it-once).
 
-`.github/workflows/deploy-mobile.yml` runs mobile lint/tests before requesting EAS preview builds on pushes to `main`. To build for TestFlight, manually run **Deploy Mobile** on `main` with `destination: testflight`. This schedules an iOS production build with an incremented build number and automatic App Store Connect submission after build success; Apple processing follows upload.
+`.github/workflows/deploy-mobile.yml` runs mobile lint and tests on pushes to `main`; it no longer builds there. EAS cloud builds start only when someone runs **Deploy Mobile** by hand, and they use the plan's monthly allowance.
 
-The workflow requires `EXPO_TOKEN`, configured EAS signing credentials and the runtime variables above in the build environment. TestFlight submission uses the App Store Connect API key stored in EAS credentials, rather than a local `.p8` file. App Store release remains a separate action.
-
-If a build was created but automatic submission failed, configure the missing submission credential in EAS, then rerun the workflow with `destination: testflight` and that build's UUID in `ios_build_id`. This retries submission without creating another build.
+Signing credentials and the App Store Connect API key are stored in EAS, rather than a local `.p8` file, and the production public settings come from the EAS `production` environment. App Store release remains a separate action.
 
 ## Release verification
 

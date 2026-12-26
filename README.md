@@ -417,7 +417,7 @@ GitHub Actions handles deployment with path-based filtering:
 |----------|-------------------------------|---------|
 | `deploy-backend.yml` | `apps/api/**`, `apps/worker/**`, `packages/shared/**`, migrations and backend workflow | Tests → production migrations → API and Worker |
 | `deploy-web.yml` | `apps/web/**`, `packages/api-client/**` | Web app |
-| `deploy-mobile.yml` | Mobile/client/contract paths; manual `destination` input | Internal previews, or production iOS/TestFlight when manually selected |
+| `deploy-mobile.yml` | Mobile/client/contract paths; manual `destination` input | Nothing on push, only mobile checks. Builds are [local](docs/runbooks/backend-and-testflight-release.md#build-ios-locally-and-submit-it-once); EAS cloud builds start only by hand |
 
 The workflow files are the source of truth for complete path filters. PR quality/accessibility checks are separate from deployment and can pass without exercising migrations or Docker image builds.
 

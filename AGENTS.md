@@ -31,6 +31,9 @@ Bun/Turborepo monorepo: `apps/api` (Fastify), `apps/worker` (NestJS), `apps/web`
   SQL and Supabase transport configuration are separate. [Backend checks](docs/agents/backend.md).
 - Maintain committed native projects in place. Never run `expo prebuild --clean`.
   Preserve extensions, entitlements, fonts and test targets. [Mobile guidance](docs/agents/mobile.md).
+- Always build the mobile app locally and deliver it through TestFlight. Never start an EAS cloud
+  build, directly or through `deploy-mobile.yml`, unless the user asks for one: CI builds are paused.
+  [Build and submit](docs/runbooks/backend-and-testflight-release.md#build-ios-locally-and-submit-it-once).
 - **Any UI work, web or mobile: read [the design guide](docs/design-system/guide/index.html) before
   writing code.** Use its tokens, type roles and shared components, cover every state, and check the
   result against its "What gets a change sent back" and "Done means" lists. A new part joins the guide in the same change.
@@ -48,6 +51,7 @@ Bun/Turborepo monorepo: `apps/api` (Fastify), `apps/worker` (NestJS), `apps/web`
 | API + worker + web | `bun run dev:fullstack` |
 | API + worker | `bun run dev:backend` |
 | Mobile dev server | `bun run dev:mobile` |
+| iOS build for TestFlight | Local `eas build --local`, then `eas submit`. [Steps](docs/runbooks/backend-and-testflight-release.md#build-ios-locally-and-submit-it-once) |
 | Compile all TypeScript workspaces | `bun run typecheck` (builds workspace dependencies first; see verification guide) |
 | Documentation consistency | `bun run docs:check` |
 | All build / test / lint tasks | `bun run build` / `bun run test` / `bun run lint` (not a substitute for scoped setup) |
