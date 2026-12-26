@@ -5,7 +5,7 @@ import { makeRedirectUri } from 'expo-auth-session';
 import * as QueryParams from 'expo-auth-session/build/QueryParams';
 import * as WebBrowser from 'expo-web-browser';
 import * as Linking from 'expo-linking';
-import { Alert, AppState, Platform } from 'react-native';
+import { AppState } from 'react-native';
 import { shareKeys as defaultShareKeys } from '@/lib/share-key-client';
 import type { ShareKeyManager } from '@/lib/share-key';
 import { clearBookmarkCache } from '@/lib/bookmark-cache';
@@ -82,8 +82,6 @@ export function AuthProvider({ children, shareKeys = defaultShareKeys }: { child
     scheme: 'cosmicdolphin',
     path: 'auth/callback',
   });
-  
-  console.log('🔐 Generated Redirect URI:', redirectTo);
 
   // Handle deep link URL and create session
   const createSessionFromUrl = async (url: string) => {
@@ -139,23 +137,15 @@ export function AuthProvider({ children, shareKeys = defaultShareKeys }: { child
 
   // Initialize auth state
   useEffect(() => {
-    console.log('🔐 AuthProvider: Initializing auth state...');
-    console.log('🔐 Redirect URI:', redirectTo);
-    
     let authChanged = false;
     let mounted = true;
     // Get initial session
-    supabase.auth.getSession().then(({ data: { session }, error }) => {
+    supabase.auth.getSession().then(({ data: { session } }) => {
       if (authChanged || !mounted) return;
-      console.log('🔐 AuthProvider: Got session', { 
-        hasSession: !!session, 
-        userEmail: session?.user?.email,
-        error: error?.message 
-      });
       observeSession(session);
       setIsLoading(false);
     }).catch((error) => {
-      console.error('🔐 AuthProvider: Error getting session', error);
+      console.error('AuthProvider: could not read the session', error);
       setIsLoading(false);
     });
 
@@ -164,11 +154,6 @@ export function AuthProvider({ children, shareKeys = defaultShareKeys }: { child
       async (event, session) => {
         authChanged = true;
         if (!mounted) return;
-        console.log('🔐 AuthProvider: Auth state changed', { 
-          event, 
-          hasSession: !!session,
-          userEmail: session?.user?.email 
-        });
         if (event === 'SIGNED_IN' && session && (explicitSignIn.current || owner.current !== session.user.id)) {
           if (owner.current === session.user.id) setOwnerEpoch(epoch => epoch + 1);
           void searchHistory.purge(session.user.id).catch(() => {});
@@ -189,76 +174,30 @@ export function AuthProvider({ children, shareKeys = defaultShareKeys }: { child
     };
   }, [observeSession]);
 
-  // Sign in with Google OAuth
+  // Each of these throws when it fails. The screen that asked says so, beside the form.
   const signInWithGoogle = async () => {
     explicitSignIn.current = true;
-    try {
-      const { data, error } = await supabase.auth.signInWithOAuth({
-        provider: 'google',
-        options: {
-          redirectTo,
-          skipBrowserRedirect: true,
-        },
-      });
-
-      if (error) throw error;
-
-      if (data?.url) {
-        const result = await WebBrowser.openAuthSessionAsync(
-          data.url,
-          redirectTo
-        );
-
-        if (result.type === 'success') {
-          const { url } = result;
-          await createSessionFromUrl(url);
-        }
-      }
-    } catch (error: any) {
-      console.error('Google sign in error:', error);
-      Alert.alert('Sign In Error', error.message || 'Failed to sign in with Google');
+    const { data, error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: { redirectTo, skipBrowserRedirect: true },
+    });
+    if (error) throw error;
+    const result = await WebBrowser.openAuthSessionAsync(data.url, redirectTo);
+    // Closing the browser is the reader's choice, not a failure.
+    if (result.type === 'success' && !(await createSessionFromUrl(result.url))) {
+      throw new Error('Google returned no session');
     }
   };
 
-  // Sign in with email and password
   const signInWithEmail = async (email: string, password: string) => {
     explicitSignIn.current = true;
-    try {
-      const { error } = await supabase.auth.signInWithPassword({
-        email,
-        password,
-      });
-
-      if (error) throw error;
-    } catch (error: any) {
-      console.error('Email sign in error:', error);
-      Alert.alert('Sign In Error', error.message || 'Failed to sign in');
-      throw error;
-    }
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) throw error;
   };
 
-  // Sign up with email and password
   const signUpWithEmail = async (email: string, password: string) => {
-    try {
-      const { error } = await supabase.auth.signUp({
-        email,
-        password,
-        options: {
-          emailRedirectTo: redirectTo,
-        },
-      });
-
-      if (error) throw error;
-
-      Alert.alert(
-        'Verification Email Sent',
-        'Please check your email to verify your account.'
-      );
-    } catch (error: any) {
-      console.error('Email sign up error:', error);
-      Alert.alert('Sign Up Error', error.message || 'Failed to sign up');
-      throw error;
-    }
+    const { error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: redirectTo } });
+    if (error) throw error;
   };
 
   // Revocation is acknowledged while the owner JWT and session still exist.
@@ -284,28 +223,10 @@ export function AuthProvider({ children, shareKeys = defaultShareKeys }: { child
     return pending;
   };
 
-  // Send magic link
   const sendMagicLink = async (email: string) => {
     explicitSignIn.current = true;
-    try {
-      const { error } = await supabase.auth.signInWithOtp({
-        email,
-        options: {
-          emailRedirectTo: redirectTo,
-        },
-      });
-
-      if (error) throw error;
-
-      Alert.alert(
-        'Magic Link Sent',
-        'Check your email for the login link.'
-      );
-    } catch (error: any) {
-      console.error('Magic link error:', error);
-      Alert.alert('Error', error.message || 'Failed to send magic link');
-      throw error;
-    }
+    const { error } = await supabase.auth.signInWithOtp({ email, options: { emailRedirectTo: redirectTo } });
+    if (error) throw error;
   };
 
   const value: AuthContextType = {

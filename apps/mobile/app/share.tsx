@@ -1,17 +1,17 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { AccessibilityInfo, BackHandler, Platform, ScrollView, Text, View } from "react-native";
+import { AccessibilityInfo, BackHandler, Platform, ScrollView, View } from "react-native";
 import { useLocalSearchParams } from "expo-router";
 import { AppShell } from "@/components/AppShell";
-import { Button, layout } from "@/components/ui/Signal";
+import { Button } from "@/components/ui/Button";
+import { Copy } from "@/components/ui/Copy";
+import { GUTTER } from "@/components/ui/theme";
+import { space } from "@/constants/theme";
 import { useCaptures } from "@/contexts/CaptureContext";
-import { useTheme } from "@/hooks/useTheme";
-import { textStyle } from "@/constants/fonts";
 
 /** Android receives a durable capture ID, never a second save or preview request. */
 export default function ShareScreen() {
   const { captureId, noUrl, error, queued: phoneSaved } = useLocalSearchParams<{ captureId?: string; noUrl?: string; error?: string; queued?: string }>();
   const { captures, remove, retry } = useCaptures();
-  const { colors } = useTheme();
   const capture = captures.find(value => value.id === captureId);
   const queued = !!phoneSaved || !!capture && capture.entry.attempts > 0 &&
     ((capture.status === "failed" && capture.entry.failure === "retry") || capture.status === "queued");
@@ -43,15 +43,17 @@ export default function ShareScreen() {
     if (screenReader) AccessibilityInfo.announceForAccessibility(message);
   }, [message, screenReader]);
   return <AppShell place="home" title="Cosmic Dolphin" contained>
-    <ScrollView contentContainerStyle={layout.content}>
-      <View accessibilityLiveRegion="polite">
-        <Text style={[textStyle("body"), { color: colors.fg }]}>{message}</Text>
+    <ScrollView contentContainerStyle={{ gap: space.s4, padding: GUTTER, paddingTop: space.s5, alignItems: "flex-start" }}>
+      <View style={{ gap: space.s2, alignSelf: "stretch" }}>
+        <View accessibilityLiveRegion="polite"><Copy role="page">{message}</Copy></View>
+        {capture?.entry.url ? <Copy tone="secondary">{capture.entry.url}</Copy> : null}
+        {capture?.status === "saved" && !capture.alreadySaved ? <Copy tone="secondary">You can close the tab now. Cosmic reads it next.</Copy> : null}
       </View>
-      {capture?.entry.url ? <Text style={[textStyle("title1"), { color: colors.fg }]}>{capture.entry.url}</Text> : null}
-      {capture?.status === "saved" && !capture.alreadySaved ? <Text style={[textStyle("bodySm"), { color: colors.fgSecondary }]}>You can close the tab now. Cosmic reads it next.</Text> : null}
-      {capture?.status === "failed" && !rejected && captureId ? <Button title="Retry" onPress={() => retry(captureId)} /> : null}
-      {(rejected || capture?.status === "failed") && captureId ? <Button title="Remove" onPress={() => remove(captureId)} /> : null}
-      <Button title="Close" onPress={close} />
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space.s2 }}>
+        {capture?.status === "failed" && !rejected && captureId ? <Button variant="primary" onPress={() => retry(captureId)}>Try again</Button> : null}
+        {(rejected || capture?.status === "failed") && captureId ? <Button onPress={() => remove(captureId)}>Remove</Button> : null}
+        <Button onPress={close}>Close</Button>
+      </View>
     </ScrollView>
   </AppShell>;
 }

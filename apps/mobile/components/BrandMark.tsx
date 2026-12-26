@@ -48,7 +48,7 @@ export function BrandMark({
   );
 }
 
-/** A single accessible signature with a scalable wordmark. */
+/** A single accessible signature. The name is part of the mark, so it stops growing before it would be cut. */
 export function BrandSignature({
   size = 36,
   heading = false,
@@ -72,6 +72,7 @@ export function BrandSignature({
       />
       <Text
         style={[textStyle("bodySm"), styles.name, { color: colors.fg }]}
+        maxFontSizeMultiplier={1.3}
         numberOfLines={1}
         accessible={false}
       >

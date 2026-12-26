@@ -65,7 +65,7 @@
 <li>Icons are <code>lucide-react-native</code>, stroke 1.7.</li>
 </ul>
 <h3 id="moving">Screens that have not moved yet</h3>
-<p>Every screen a reader sees after signing in uses the parts. Sign-in, sign-up and a few shared files still use two older sets, <code>components/ui/Signal.tsx</code> and <code>components/web-home/Primitives.tsx</code>, or controls of their own. Those files are listed under <code>exceptions</code> in <code>docs/design-system/components.json</code>, each with the step that moves it.</p>
+<p>Every screen uses the parts. A few files nobody sees still hold two older sets, <code>components/ui/Signal.tsx</code> and <code>components/web-home/Primitives.tsx</code>, or controls of their own. Those files are listed under <code>exceptions</code> in <code>docs/design-system/components.json</code>, each with the step that moves it.</p>
 <ul>
 <li>Never import an older set in a file that does not already use it. <code>bun run components:check</code> fails if you do.</li>
 <li>A small fix to an older screen stays with the set it has. Do not mix two sets in one view.</li>

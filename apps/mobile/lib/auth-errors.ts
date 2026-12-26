@@ -1,0 +1,33 @@
+/** What the reader was trying to do when it went wrong. */
+export type AuthTask = "sign-in" | "sign-up" | "link" | "google";
+export type AuthFailure = {
+  message: string;
+  /** The field to fix. Without one, nothing the reader typed is wrong. */
+  field?: "email" | "password";
+};
+
+const KNOWN: Record<string, AuthFailure> = {
+  invalid_credentials: { field: "password", message: "That email and password do not match" },
+  email_not_confirmed: { field: "email", message: "Confirm this email first. We sent you a link when you signed up" },
+  email_exists: { field: "email", message: "This email already has an account. Sign in instead" },
+  user_already_exists: { field: "email", message: "This email already has an account. Sign in instead" },
+  email_address_invalid: { field: "email", message: "Check this email address" },
+  email_address_not_authorized: { field: "email", message: "We can't send email to this address. Try another" },
+  validation_failed: { field: "email", message: "Check this email address" },
+  weak_password: { field: "password", message: "This password is too easy to guess. Try a longer one" },
+  over_request_rate_limit: { message: "Too many tries. Wait a few minutes, then try again." },
+  over_email_send_rate_limit: { message: "We just sent you an email. Wait a few minutes before you ask for another." },
+};
+const FALLBACK: Record<AuthTask, string> = {
+  "sign-in": "We couldn't sign you in. Try again.",
+  "sign-up": "We couldn't create your account. Try again.",
+  link: "We couldn't send the link. Try again.",
+  google: "We couldn't sign you in with Google. Try again.",
+};
+
+/** Turns an error from the sign-in service into words that say what to do. */
+export function authFailure(error: unknown, task: AuthTask): AuthFailure {
+  const { code, name } = (error ?? {}) as { code?: string; name?: string };
+  if (name === "AuthRetryableFetchError") return { message: "We couldn't reach Cosmic Dolphin. Check your connection, then try again." };
+  return (code && KNOWN[code]) || { message: FALLBACK[task] };
+}

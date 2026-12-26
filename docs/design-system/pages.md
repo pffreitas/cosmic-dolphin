@@ -251,6 +251,11 @@ one sentence on what the account is for. `/protected/reset-password` uses the fo
 
 Errors use the current FormMessage placement in each form. Routes use the shared AuthShell,
 brand and field/button primitives; provider and password-reset behavior remain platform adapters.
+On mobile, sign-in and sign-up are one centred column with the same order: brandmark, title, fields, the
+main button, then Google. A message about a field sits under it. Any other message sits above the
+buttons, so the keyboard never hides it. Sign-in also offers a link by email, which is how a reader
+who forgot the password gets in.
+
 Marketing/auth are not covered by the four `/dev/*` fixtures: validate their actual routes.
 
 ## Frame and route state boundaries
