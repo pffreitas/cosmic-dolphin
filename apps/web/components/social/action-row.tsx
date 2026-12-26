@@ -82,6 +82,9 @@ export interface ActionRowProps
 
 const ACTION_BUTTON = cn(
   "gap-1.5 px-2 font-medium",
+  // Neighbours 2px apart: a finger needs real width here, or one takes the
+  // other's touch. The first keeps its icon on the text's edge.
+  "[@media(pointer:coarse)]:min-w-11 [@media(pointer:coarse)]:first:justify-start",
   "[&_svg]:size-[15px]",
 );
 

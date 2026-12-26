@@ -81,20 +81,11 @@ export interface ProvenanceRowProps
   trailing?: React.ReactNode;
 }
 
-function initials(name: string): string {
-  return name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0])
-    .join("");
-}
-
 function Dot() {
   return (
     <span
       aria-hidden="true"
-      className="size-[3px] shrink-0 rounded-pill bg-fg-tertiary"
+      className="absolute -left-2.5 top-1/2 size-[3px] -translate-y-1/2 rounded-pill bg-fg-tertiary"
     />
   );
 }
@@ -134,7 +125,7 @@ function ActorSegment({ actor }: { actor: ProvenanceActor }) {
         {actor.avatarUrl ? (
           <AvatarImage src={actor.avatarUrl} alt="" />
         ) : null}
-        <AvatarFallback seed={actor.name}>{initials(actor.name)}</AvatarFallback>
+        <AvatarFallback name={actor.name} />
       </Avatar>
       <span className="truncate font-medium text-fg">{actor.name}</span>
     </>
@@ -210,28 +201,29 @@ const ProvenanceRow = React.forwardRef<HTMLDivElement, ProvenanceRowProps>(
       <div
         ref={ref}
         className={cn(
-          "flex min-w-0 flex-wrap items-center gap-[7px]",
+          "flex min-w-0 flex-wrap items-center gap-x-[17px] gap-y-[7px]",
+          // Cuts off a dot that would open a line. See below.
+          "[clip-path:inset(-99px_-99px_-99px_-5px)]",
           "font-sans text-[12.5px] leading-[1.4] text-fg-secondary",
           className,
         )}
         {...props}
       >
-        {lead ? <span>{lead}</span> : null}
+        {lead ? <span className="-mr-2.5">{lead}</span> : null}
         {/*
-          Each separator travels with the segment after it, so when the row
-          wraps the dot opens the next line instead of dangling at the end of
-          the last one, pointing at nothing.
+          The dot hangs in the gap before its segment. When the row wraps, the
+          first segment of a line hangs its dot outside the row, where the clip
+          above removes it, so no line starts or ends with a dot.
         */}
-        {segments.map((segment, index) =>
-          index === 0 ? (
-            <React.Fragment key={index}>{segment}</React.Fragment>
-          ) : (
-            <span key={index} className="flex min-w-0 items-center gap-[7px]">
-              <Dot />
-              {segment}
-            </span>
-          ),
-        )}
+        {segments.map((segment, index) => (
+          <span
+            key={index}
+            className="relative flex min-w-0 max-w-full items-center"
+          >
+            {index > 0 ? <Dot /> : null}
+            {segment}
+          </span>
+        ))}
         {trailing ? <span className="ml-auto">{trailing}</span> : null}
       </div>
     );

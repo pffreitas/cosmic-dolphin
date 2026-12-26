@@ -1,6 +1,7 @@
 "use client";
 import type { SearchEvidenceV2, SearchHitV2 } from "@cosmic-dolphin/api-client";
 import { Button } from "@/components/ui/button";
+import { Tag } from "@/components/ui/badge";
 import { focusRing } from "@/components/ui/focus-ring";
 import { cn } from "@/lib/utils";
 
@@ -65,6 +66,12 @@ export function SearchV2Row({
           ? "Not processed"
           : null,
   ];
+  // A word found in the title is marked there, not in a second copy of it.
+  const inTitle =
+    !evidenceRejected &&
+    hit.match === "literal" &&
+    hit.evidence.field === "title" &&
+    hit.evidence.text === hit.title;
   return (
     <li className="border-b border-line py-5">
       <button
@@ -76,49 +83,43 @@ export function SearchV2Row({
           focusRing,
         )}
       >
-        <p className="mb-2 flex flex-wrap gap-x-2 font-sans text-sm text-fg-secondary">
-          <span>{hit.domain}</span>
-          <span>
-            · Saved{" "}
-            {hit.savedAt.toLocaleDateString("en-GB", {
+        <p className="nums mb-1.5 font-sans text-[12.5px] leading-[1.4] text-fg-tertiary">
+          {[
+            hit.domain,
+            `Saved ${hit.savedAt.toLocaleDateString("en-GB", {
               day: "numeric",
               month: "short",
               year: "numeric",
-            })}
-          </span>
-          {hit.readingTimeMinutes ? (
-            <span>· {hit.readingTimeMinutes} min</span>
-          ) : null}
+            })}`,
+            hit.readingTimeMinutes ? `${hit.readingTimeMinutes} min` : null,
+            hit.collectionPath.map((c) => c.name).join(" › "),
+          ]
+            .filter(Boolean)
+            .join(" · ")}
         </p>
-        {hit.collectionPath.length ? (
-          <p className="mb-2 text-sm text-fg-tertiary">
-            {hit.collectionPath.map((c) => c.name).join(" › ")}
-          </p>
-        ) : null}
-        <h2 className="mb-3 break-words font-serif text-2xl font-semibold leading-tight tracking-tight">
-          {hit.title || hit.domain}
+        <h2 className="mb-1.5 font-serif text-[20px] font-semibold leading-[1.3] tracking-[-.01em] [overflow-wrap:anywhere]">
+          {inTitle ? <EvidenceText evidence={hit.evidence} /> : hit.title || hit.domain}
         </h2>
-        <p className="mb-1 text-sm text-fg-secondary">
-          {hit.match === "related" ? "Related" : "Literal match"} ·{" "}
-          {FIELD_LABEL[hit.evidence.field]}
-        </p>
-        <p className="break-words text-sm leading-relaxed text-fg-secondary">
-          {evidenceRejected ? (
-            "This match’s source changed. Refresh results to inspect it."
-          ) : (
-            <EvidenceText evidence={hit.evidence} />
-          )}
-        </p>
+        {inTitle ? null : (
+          <p className="max-w-[68ch] font-sans text-[13.5px] leading-[1.55] text-fg-secondary [overflow-wrap:anywhere]">
+            {evidenceRejected ? (
+              "This match’s source changed. Refresh results to inspect it."
+            ) : (
+              <>
+                <b className="font-medium text-fg">
+                  {hit.match === "related" ? "Related · " : ""}
+                  {FIELD_LABEL[hit.evidence.field]}
+                </b>{" "}
+                <EvidenceText evidence={hit.evidence} />
+              </>
+            )}
+          </p>
+        )}
       </button>
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap gap-2">
+        <div className="flex min-w-0 flex-wrap gap-1.5">
           {[...flags.filter(Boolean), ...hit.tags].map((flag, i) => (
-            <span
-              key={`${flag}:${i}`}
-              className="rounded-pill border border-line px-2 py-1 text-xs text-fg-secondary"
-            >
-              {flag}
-            </span>
+            <Tag key={`${flag}:${i}`}>{flag}</Tag>
           ))}
         </div>
         <Button variant="ghost" className="min-h-11" onClick={onPreview}>

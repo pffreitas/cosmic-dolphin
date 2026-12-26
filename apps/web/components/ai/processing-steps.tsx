@@ -156,6 +156,10 @@ const ProcessingSteps = React.forwardRef<HTMLDivElement, ProcessingStepsProps>(
       announcement = `${subject}Processing finished.`;
     }
 
+    // Narrow, an inline row shows one step: the running one, or the next to run.
+    const current =
+      failed ?? active ?? steps.find((step) => step.state === "pending");
+
     return (
       <div ref={ref} className={cn("min-w-0", className)} {...props}>
         <p role="status" aria-live="polite" className="sr-only">
@@ -181,7 +185,7 @@ const ProcessingSteps = React.forwardRef<HTMLDivElement, ProcessingStepsProps>(
                 STATE_TEXT[step.state],
                 layout === "inline" &&
                   steps.length > 1 &&
-                  step.state !== "active" &&
+                  step !== current &&
                   step.state !== "failed" &&
                   "max-[640px]:hidden",
               )}

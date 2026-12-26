@@ -111,7 +111,6 @@ export function ReportDialog({
 
         <Textarea
           value={reason}
-          autoFocus
           maxLength={1000}
           placeholder="What is wrong with it?"
           aria-label="Reason for reporting"

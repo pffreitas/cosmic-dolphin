@@ -1,7 +1,7 @@
 import type { Bookmark, ContinueReadingItem, Digest, FeedItem as ApiFeedItem, HomeSection } from "@cosmic-dolphin/api-client";
 
 import { shareUrlForSlug } from "@/components/bookmark/detail/detail-data";
-import { extractDomain, formatSavedAt } from "@/components/bookmark/library/row-data";
+import { extractDomain, saveTitle, formatSavedAt } from "@/components/bookmark/library/row-data";
 import type { ProcessingStep } from "@/components/ai/processing-steps";
 import { previewBrief, type BriefPreview } from "./brief-preview";
 import { pipelineSteps } from "./feed-data";
@@ -137,7 +137,7 @@ export function toHomeBookmarkEntry(
     identity: bookmark.sourceUrl || bookmark.id,
     subject: { type: "bookmark", id: bookmark.id },
     bookmarkId: bookmark.id,
-    title: item.lead?.headline || bookmark.title?.trim() || domain || "Untitled",
+    title: item.lead?.headline || saveTitle(bookmark),
     opener: item.lead?.opener,
     image: item.image,
     href: own

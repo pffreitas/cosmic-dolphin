@@ -121,11 +121,11 @@
 
 <h2 id="identity">Avatar and FaviconChip</h2>
 <figure class="specimen"><iframe src="specimens/identity.html" title="Avatar, AvatarFallback specimen" height="184" loading="lazy"></iframe>
-<figcaption><code data-source="apps/web/components/ui/avatar.tsx" data-exports="Avatar, AvatarFallback">ui/avatar.tsx</code> Give it the handle or id as seed</figcaption></figure>
+<figcaption><code data-source="apps/web/components/ui/avatar.tsx" data-exports="Avatar, AvatarFallback">ui/avatar.tsx</code> Give it the name written beside it</figcaption></figure>
 <ul>
 <li><b>Avatar</b> is a person: <code>inline</code> in a provenance row, <code>lg</code> in comments and profiles, the default elsewhere. Without a picture it shows initials on the person's colour, never a silhouette.</li>
 <li><b>FaviconChip</b> (<code data-source="apps/web/components/ui/favicon-chip.tsx" data-exports="FaviconChip">ui/favicon-chip.tsx</code>) is a website. It is hidden from screen readers, so the domain is always written beside it.</li>
-<li>Pass the same <code>seed</code> everywhere, or one person gets two colours.</li>
+<li>Pass the full name as <code>name</code>. The letters and the colour both come from it, so one person looks the same everywhere, here and in the app.</li>
 </ul>
 
 <h2 id="page-header">PageHeader</h2>

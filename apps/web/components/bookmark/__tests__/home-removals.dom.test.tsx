@@ -163,6 +163,8 @@ describe("the reader", () => {
     await press(link);
     detail(save("two"));
     await menu(screen.getByRole("button", { name: /More/ }), /Delete/);
+    expect(BookmarksClientAPI.remove).not.toHaveBeenCalled();
+    await press(within(screen.getByRole("dialog", { name: "Delete this save?" })).getByRole("button", { name: "Delete" }));
     expect(router.push).toHaveBeenCalledWith("/my/library");
     show(home);
     expect([...document.querySelectorAll<HTMLElement>("[data-home-row]")].map((row) => row.dataset.homeRow)).toEqual(["bookmark:one", "bookmark:three"]);

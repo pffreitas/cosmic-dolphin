@@ -160,12 +160,11 @@ function OriginalText({ label, full, id }: { label: string; full: string; id: st
 }
 
 function Attribution({ actor }: { actor: NonNullable<HomeBookmarkEntry["actor"]> }) {
-  const initials = actor.name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join("");
   return (
     <p className="m-0 flex min-w-0 flex-wrap items-center gap-x-[7px] font-sans text-[12.5px] leading-6 text-fg-secondary">
       <Avatar size="inline" aria-hidden="true">
         {actor.avatarUrl ? <AvatarImage src={actor.avatarUrl} alt="" /> : null}
-        <AvatarFallback seed={actor.name}>{initials}</AvatarFallback>
+        <AvatarFallback name={actor.name} />
       </Avatar>
       <Link href={actor.href} className={cn("inline-flex min-h-8 items-center rounded-xs font-medium text-fg [overflow-wrap:anywhere] hover:underline", TOUCH, focusRing)}>
         {actor.name}

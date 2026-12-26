@@ -139,11 +139,7 @@ export function HomeRail({ topics, people }: HomeRailProps) {
                     {person.avatarUrl ? (
                       <AvatarImage src={person.avatarUrl} alt="" />
                     ) : null}
-                    {/* Seeded by name, as the provenance row is, so a person
-                        is one colour on the whole page. */}
-                    <AvatarFallback seed={person.name}>
-                      {person.name.slice(0, 1).toUpperCase()}
-                    </AvatarFallback>
+                    <AvatarFallback name={person.name} />
                   </Avatar>
                   <span className="flex min-w-0 flex-col">
                     <span className="truncate font-sans text-[13px] font-medium leading-[1.3] text-fg">

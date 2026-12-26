@@ -5,7 +5,7 @@ import {
 } from "@cosmic-dolphin/api-client";
 
 import { shareUrlForSlug } from "@/components/bookmark/detail/detail-data";
-import { extractDomain, formatSavedAt } from "@/components/bookmark/library/row-data";
+import { extractDomain, saveTitle, formatSavedAt } from "@/components/bookmark/library/row-data";
 import type { ProcessingStep } from "@/components/ai/processing-steps";
 import type { DigestSourceLink, FeedItemVariant } from "./feed-item";
 
@@ -188,7 +188,7 @@ export function toBookmarkEntry(
           : "article",
     bookmarkId: bookmark.id,
     href: item.type === "followed_save" || item.type === "reshare" ? `/s/${encodeURIComponent(bookmark.shareSlug ?? "")}` : `/bookmarks/${bookmark.id}`,
-    title: bookmark.title?.trim() || "Untitled",
+    title: saveTitle(bookmark),
     summary:
       bookmark.cosmicBriefSummary ||
       bookmark.metadata?.openGraph?.description ||

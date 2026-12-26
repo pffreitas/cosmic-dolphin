@@ -37,6 +37,20 @@ export function extractDomain(url: string): string | undefined {
   }
 }
 
+/**
+ * What a save is called. A save still being read has no title yet, so it goes
+ * by its site everywhere, as it does on Home.
+ */
+export function saveTitle(
+  bookmark: Pick<Bookmark, "title" | "sourceUrl">
+): string {
+  return (
+    bookmark.title?.trim() ||
+    extractDomain(bookmark.sourceUrl ?? "") ||
+    "Untitled"
+  );
+}
+
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
@@ -67,7 +81,7 @@ export function toLibraryItem(
   return {
     id: bookmark.id,
     href: `/bookmarks/${bookmark.id}`,
-    title: bookmark.title?.trim() || "Untitled",
+    title: saveTitle(bookmark),
     summary:
       bookmark.cosmicBriefSummary ||
       bookmark.metadata?.openGraph?.description ||

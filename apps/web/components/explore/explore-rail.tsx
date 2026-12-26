@@ -74,16 +74,6 @@ const rowLink = cn(
   focusRing,
 );
 
-function initials(name: string): string {
-  return name
-    .replace(/^@/, "")
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase() ?? "")
-    .join("");
-}
-
 /** "4 saves", and never "4 saves this week" when the number is zero. */
 function saveCountLabel(count: number, noun = "save"): string {
   return `${count} ${noun}${count === 1 ? "" : "s"}`;
@@ -129,7 +119,7 @@ export function ExploreRail({ collections, people }: ExploreRailProps) {
                     {person.avatarUrl ? (
                       <AvatarImage src={person.avatarUrl} alt="" />
                     ) : null}
-                    <AvatarFallback>{initials(person.name)}</AvatarFallback>
+                    <AvatarFallback name={person.name} />
                   </Avatar>
                   <span className="flex min-w-0 flex-col gap-0.5">
                     <span className="truncate font-sans text-[13px] font-medium leading-none text-fg">

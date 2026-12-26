@@ -409,15 +409,6 @@ function TreeLink({
   );
 }
 
-function initials(name: string): string {
-  return name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase())
-    .join("");
-}
-
 /**
  * The account, as one row: avatar, name, and a menu holding the profile, the
  * theme, and sign-out. The theme lives here rather than as a sun/moon toggle in
@@ -443,7 +434,7 @@ function AccountMenu({
       >
         <Avatar className="size-7">
           {user.avatarUrl ? <AvatarImage src={user.avatarUrl} alt="" /> : null}
-          <AvatarFallback className="text-[11px]">{initials(user.name)}</AvatarFallback>
+          <AvatarFallback name={user.name} className="text-[11px]" />
         </Avatar>
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span className="truncate font-sans text-[13px] font-medium leading-tight text-fg">

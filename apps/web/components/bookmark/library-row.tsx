@@ -52,7 +52,10 @@ export interface LibraryRowProps
   /** `cosmicBriefSummary`, falling back to `metadata.openGraph.description`. */
   summary?: React.ReactNode;
 
-  /** `collectionPath`, root first. Empty or absent renders as Inbox. */
+  /**
+   * `collectionPath`, root first. Empty is the Inbox. Leave it out where the
+   * filing is not the reader's to see, such as a public profile.
+   */
   collectionPath?: LibraryRowCollection[];
   /** The `file` phase is still in flight: Inbox plus a *filing…* marker. */
   filing?: boolean;
@@ -97,12 +100,12 @@ const MAX_TAGS = 3;
 function Breadcrumb({
   collectionPath,
   filing,
-}: Pick<LibraryRowProps, "collectionPath" | "filing">) {
-  const path = collectionPath ?? [];
+}: { collectionPath: LibraryRowCollection[]; filing: boolean }) {
+  const path = collectionPath;
   const inbox = path.length === 0;
 
   return (
-    <div className="flex min-w-0 items-center gap-1 font-sans text-[12.5px] leading-[1.4] text-fg-tertiary">
+    <div className="flex min-w-0 max-w-full items-center gap-1 font-sans text-[12.5px] leading-[1.4] text-fg-tertiary">
       <Folder aria-hidden="true" className="size-3.5 shrink-0 [stroke-width:1.7]" />
       {inbox ? (
         <span>Inbox</span>
@@ -110,7 +113,7 @@ function Breadcrumb({
         path.map((collection, index) => {
           const last = index === path.length - 1;
           const label = (
-            <span className={cn("truncate", last && "font-medium text-fg-secondary")}>
+            <span className={cn("block min-w-0 truncate", last && "font-medium text-fg-secondary")}>
               {collection.name}
             </span>
           );
@@ -140,7 +143,7 @@ function Breadcrumb({
         })
       )}
       {filing ? (
-        <span className="ml-1 font-medium text-fg-tertiary">
+        <span className="ml-1 shrink-0 font-medium text-fg-tertiary">
           Filing…
         </span>
       ) : null}
@@ -182,6 +185,8 @@ const LibraryRow = React.forwardRef<HTMLElement, LibraryRowProps>(
         className={cn(
           "group/item relative flex gap-4 border-b border-line px-3 py-4 last:border-b-0",
           "transition-colors duration-cd-fast ease-cd hover:bg-bg-subtle",
+          // Narrow, the menu sits under the picture instead of taking a line.
+          actions && "max-sm:min-h-[136px]",
           className,
         )}
         {...props}
@@ -232,7 +237,9 @@ const LibraryRow = React.forwardRef<HTMLElement, LibraryRowProps>(
           ) : null}
 
           <div className="flex min-h-8 min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5 pt-1">
-            <Breadcrumb collectionPath={collectionPath} filing={filing} />
+            {collectionPath ? (
+              <Breadcrumb collectionPath={collectionPath} filing={filing} />
+            ) : null}
             {meta ? (
               <span className="nums font-sans text-[12.5px] leading-[1.4] text-fg-tertiary">
                 {meta}
@@ -240,7 +247,7 @@ const LibraryRow = React.forwardRef<HTMLElement, LibraryRowProps>(
             ) : null}
             {badge}
             {shownTags.length > 0 ? (
-              <span className="flex flex-wrap items-center gap-1.5">
+              <span className="flex min-w-0 max-w-full flex-wrap items-center gap-1.5">
                 {shownTags.map((tag) => (
                   <Tag key={tag}>{tag}</Tag>
                 ))}
@@ -248,7 +255,7 @@ const LibraryRow = React.forwardRef<HTMLElement, LibraryRowProps>(
               </span>
             ) : null}
             {actions ? (
-              <span className="ml-auto opacity-100 transition-opacity duration-cd-fast ease-cd md:opacity-0 md:focus-within:opacity-100 md:group-hover/item:opacity-100 md:has-[[data-state=open]]:opacity-100">
+              <span className="ml-auto opacity-100 transition-opacity max-sm:absolute max-sm:bottom-3 max-sm:right-3 duration-cd-fast ease-cd md:opacity-0 md:focus-within:opacity-100 md:group-hover/item:opacity-100 md:has-[[data-state=open]]:opacity-100">
                 {actions}
               </span>
             ) : null}
@@ -256,7 +263,7 @@ const LibraryRow = React.forwardRef<HTMLElement, LibraryRowProps>(
         </div>
 
         {summaryLoading && !thumbnailUrl ? (
-          <Skeleton shape="thumb" className="h-16 w-[96px] shrink-0 rounded-sm max-sm:hidden" />
+          <Skeleton shape="thumb" className="h-16 w-[96px] shrink-0 rounded-sm max-sm:h-14 max-sm:w-[72px]" />
         ) : (
           <Thumbnail
             src={thumbnailUrl}
@@ -315,7 +322,7 @@ const LibraryRowSkeleton = React.forwardRef<
         <Skeleton shape="line" className="h-3 w-[140px]" />
       </div>
     </div>
-    <Skeleton shape="thumb" className="h-16 w-[96px] shrink-0 rounded-sm max-sm:hidden" />
+    <Skeleton shape="thumb" className="h-16 w-[96px] shrink-0 rounded-sm max-sm:h-14 max-sm:w-[72px]" />
   </div>
 ));
 LibraryRowSkeleton.displayName = "LibraryRowSkeleton";

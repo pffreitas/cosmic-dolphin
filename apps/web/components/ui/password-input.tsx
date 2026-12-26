@@ -30,7 +30,7 @@ const PasswordInput = React.forwardRef<
         aria-label={shown ? "Hide password" : "Show password"}
         aria-pressed={shown}
         className={cn(
-          "absolute right-1 top-1/2 flex size-8 -translate-y-1/2 items-center justify-center rounded-sm",
+          "touch-target absolute right-1 top-1/2 flex size-8 -translate-y-1/2 items-center justify-center rounded-sm",
           "text-fg-tertiary transition-colors duration-cd-fast ease-cd hover:text-fg-secondary",
           "disabled:pointer-events-none disabled:opacity-45",
           focusRing,

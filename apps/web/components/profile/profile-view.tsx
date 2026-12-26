@@ -7,6 +7,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { EmptyState } from "@/components/ui/empty-state";
 import { LibraryRow } from "@/components/bookmark/library-row";
 import { focusRing } from "@/components/ui/focus-ring";
+import { touchTarget } from "@/lib/touch-target";
 import type { LibraryItem } from "@/components/bookmark/library/row-data";
 
 import {
@@ -65,16 +66,6 @@ export interface ProfileViewProps {
   action?: React.ReactNode;
 }
 
-function initials(name: string): string {
-  return name
-    .replace(/^@/, "")
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase() ?? "")
-    .join("");
-}
-
 function Count({ value, label }: { value: number; label: string }) {
   return (
     <span className="flex items-baseline gap-1.5">
@@ -105,16 +96,15 @@ export function ProfileView({
   return (
     <div className="mx-auto flex w-full max-w-[720px] flex-col gap-8 pb-8">
       <header className="flex flex-col gap-6">
-        <div className="flex items-start justify-between gap-4">
-          <div className="flex min-w-0 items-center gap-5">
+        {/* The controls drop under the name when both do not fit. */}
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex min-w-0 flex-1 basis-[320px] items-center gap-5 max-sm:gap-4">
             <Avatar className="size-[72px] shrink-0">
               {avatarUrl ? <AvatarImage src={avatarUrl} alt="" /> : null}
-              <AvatarFallback className="text-base">
-                {initials(name)}
-              </AvatarFallback>
+              <AvatarFallback name={name} className="text-base" />
             </Avatar>
             <div className="flex min-w-0 flex-col gap-1">
-              <h1 className="m-0 truncate font-serif text-[30px] font-semibold leading-[1.15] tracking-[-.022em] text-fg">
+              <h1 className="m-0 line-clamp-2 font-serif text-[30px] [overflow-wrap:anywhere] font-semibold leading-[1.15] tracking-[-.022em] text-fg">
                 {name}
               </h1>
               <p className="m-0 font-sans text-[13.5px] leading-[1.4] text-fg-secondary">
@@ -127,9 +117,9 @@ export function ProfileView({
         </div>
 
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-          <Count value={counts.publicSaves} label="public saves" />
-          <Count value={counts.collections} label="collections" />
-          <Count value={counts.followers} label="followers" />
+          <Count value={counts.publicSaves} label={counts.publicSaves === 1 ? "public save" : "public saves"} />
+          <Count value={counts.collections} label={counts.collections === 1 ? "collection" : "collections"} />
+          <Count value={counts.followers} label={counts.followers === 1 ? "follower" : "followers"} />
           <Count value={counts.following} label="following" />
         </div>
       </header>
@@ -192,6 +182,7 @@ function ProfileTabs({
             href={profileTabHref(basePath, candidate)}
             aria-current={active ? "page" : undefined}
             className={cn(
+              touchTarget,
               "-mb-px flex items-center gap-1.5 border-b-2 px-3 py-2.5",
               "font-sans text-[13.5px] font-medium leading-none",
               "transition-colors duration-cd-fast ease-cd",

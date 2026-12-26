@@ -4,7 +4,7 @@
  * Five muted hues, one per slot, for the two places the product has to draw
  * somebody it has no picture of: a person's initials on an avatar fallback,
  * and a source's letter on a favicon chip. The slot comes from a stable hash
- * of the seed (a handle, a domain), so Maya is the same colour on every row,
+ * of the seed (a name, a domain), so Maya is the same colour on every row,
  * in every session, on web and mobile alike.
  *
  * Identity only. A slot never encodes a topic, a state or a rank, and none of
@@ -28,6 +28,18 @@ function hash(seed: string): number {
     h = Math.imul(h, 0x01000193);
   }
   return h >>> 0;
+}
+
+/** Up to two letters for a person, from a name or an `@handle`. */
+export function initials(name: string): string {
+  return name
+    .trim()
+    .replace(/^@/, "")
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((word) => Array.from(word)[0] ?? "")
+    .join("")
+    .toUpperCase();
 }
 
 /** `bg-id-n-bg text-id-n` for this seed. */

@@ -81,8 +81,8 @@ bottom border and 20px bottom padding. Heading defaults to h1, configurable h2 i
 
 Source: `ui/avatar.tsx`. Circular image, cover crop. Sizes: inline 22 (9px initials), default 26
 (10px initials), lg 36 (13px initials). Fallback: sans 600 uppercase initials on the stable
-identity foreground/background pair, **not** accent. `seed` is preferred; otherwise string initials.
-Fallback slot is a presentation prop, not an account lookup.
+identity foreground/background pair, **not** accent. `AvatarFallback` takes the full `name` and makes both
+the letters and the colour from it.
 
 Identity algorithm in `lib/identity.ts`: trim → lowercase → strip leading `www.`; FNV-1a starting
 at `0x811c9dc5`, XOR each Unicode code point, multiply by `0x01000193` with 32-bit overflow;
@@ -170,7 +170,9 @@ gap 16; max-height 90dvh with internal vertical scroll. Below 640: full-width bo
 corners lg. From 640: centered panel, md radius, default max-width 520; editor callers use 720.
 Close: 32px visual button, top/right 16, 16px X. Title serif 20px/600 at 1.3; description sans
 13.5px/1.55 secondary. Footer stacks in reverse below 640 and aligns right in a row above.
-Focus trap, labelled title, Escape/outside dismissal and focus restoration come from Radix.
+Focus trap, labelled title and Escape/outside dismissal come from Radix. On close, `ui/dialog.tsx`
+returns focus to the control that opened it, or to the menu button when a menu item did. Do not put
+`autoFocus` on a field inside: the dialog focuses its first field, and `autoFocus` hides the opener.
 
 Generic Sheet is a separate side-based primitive, not the responsive Dialog: top/bottom/left/right,
 24px padding; side sheets default to 75vw, max 384px from 640. Open duration 300ms, close 200ms

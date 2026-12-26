@@ -23,6 +23,7 @@ import {
 } from "@cosmic-dolphin/api-client";
 
 import { cn } from "@/lib/utils";
+import { DeleteSavesDialog } from "@/components/bookmark/delete-saves-dialog";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -690,7 +691,6 @@ export function LibraryView({
             </DialogDescription>
           </DialogHeader>
           <Input
-            autoFocus
             value={tagDraft}
             placeholder="typography"
             aria-label="Tag"
@@ -724,46 +724,11 @@ export function LibraryView({
         </DialogContent>
       </Dialog>
 
-      <Dialog
-        open={pendingDelete !== null}
-        onOpenChange={(open) => !open && setPendingDelete(null)}
-      >
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>
-              {pendingDelete?.length === 1
-                ? "Delete this save?"
-                : `Delete ${countLabel(pendingDelete?.length ?? 0)}?`}
-            </DialogTitle>
-            <DialogDescription>
-              {pendingDelete?.length === 1 ? (
-                <>
-                  <b className="font-medium text-fg">{pendingDelete[0].title}</b>{" "}
-                  and everything attached to it — highlights, comments, likes —
-                  go permanently. Archiving keeps it searchable instead.
-                </>
-              ) : (
-                <>
-                  Everything attached to them — highlights, comments, likes —
-                  goes permanently. Archiving keeps them searchable instead.
-                </>
-              )}
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button size="sm" onClick={() => setPendingDelete(null)}>
-              Cancel
-            </Button>
-            <Button
-              size="sm"
-              variant="dangerSolid"
-              onClick={() => pendingDelete && void destroy(pendingDelete)}
-            >
-              Delete
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <DeleteSavesDialog
+        titles={pendingDelete?.map((item) => item.title) ?? null}
+        onClose={() => setPendingDelete(null)}
+        onDelete={() => pendingDelete && void destroy(pendingDelete)}
+      />
     </div>
   );
 }
@@ -877,7 +842,10 @@ function RowActions({
         <DropdownMenuItem onSelect={onArchive}>
           {inArchive ? "Restore" : "Archive"}
         </DropdownMenuItem>
-        <DropdownMenuItem onSelect={onDelete}>Delete…</DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem danger onSelect={onDelete}>
+          Delete…
+        </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );

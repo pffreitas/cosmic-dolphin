@@ -68,7 +68,7 @@ const SheetContent = React.forwardRef<
     >
       <SheetPrimitive.Close
         className={cn(
-          "absolute right-3 top-3 inline-flex size-8 items-center justify-center rounded-sm",
+          "touch-target absolute right-3 top-3 inline-flex size-8 items-center justify-center rounded-sm",
           "text-fg-tertiary transition-colors duration-cd-fast ease-cd hover:bg-bg-inset hover:text-fg",
           "disabled:pointer-events-none",
           focusRing,

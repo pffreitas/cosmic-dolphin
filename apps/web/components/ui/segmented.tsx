@@ -4,6 +4,7 @@ import * as React from "react";
 
 import { cn } from "@/lib/utils";
 import { focusRing } from "./focus-ring";
+import { touchTarget } from "@/lib/touch-target";
 
 /**
  * Segmented control — see docs/design-system/components.md#segmented-control.
@@ -166,6 +167,7 @@ const SegmentedItem = React.forwardRef<HTMLButtonElement, SegmentedItemProps>(
           if (!event.defaultPrevented) select(value);
         }}
         className={cn(
+          touchTarget,
           "inline-flex h-8 min-w-[64px] items-center justify-center rounded-pill px-3",
           "font-sans text-[12.5px] font-medium leading-none",
           "transition-colors duration-cd-fast ease-cd",

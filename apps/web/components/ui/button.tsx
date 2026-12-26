@@ -5,6 +5,7 @@ import { Loader2 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { focusRing } from "./focus-ring";
+import { touchTarget } from "@/lib/touch-target";
 
 /**
  * Signal button — see docs/design-system/components.md#button.
@@ -28,6 +29,7 @@ const buttonVariants = cva(
     "disabled:cursor-not-allowed disabled:opacity-45",
     "[&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:[stroke-width:1.7]",
     focusRing,
+    touchTarget,
   ),
   {
     variants: {

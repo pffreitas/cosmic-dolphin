@@ -443,6 +443,16 @@ function FeedItem(props: FeedItemProps) {
     ? (props as Extract<FeedItemProps, { variant: "video" }>)
     : null;
 
+  const footer = (
+    <Footer
+      actions={
+        social ? <ActionRow {...social} itemTitle={social.itemTitle ?? title} /> : undefined
+      }
+      tags={tags}
+      readingTime={readingTime}
+    />
+  );
+
   const body = (
     <div className="flex min-w-0 flex-1 flex-col gap-2">
       <Title href={href} title={title} privateLink={privateLink} />
@@ -461,13 +471,7 @@ function FeedItem(props: FeedItemProps) {
         <ProcessingSteps steps={steps} onRetry={onRetry} announceLabel={title} />
       ) : null}
 
-      <Footer
-        actions={
-          social ? <ActionRow {...social} itemTitle={social.itemTitle ?? title} /> : undefined
-        }
-        tags={tags}
-        readingTime={readingTime}
-      />
+      {isVideo ? footer : null}
 
       {video && (video.watchHref || video.onWatchWithSummary) ? (
         <div className="mt-0.5 flex justify-start">
@@ -505,12 +509,15 @@ function FeedItem(props: FeedItemProps) {
           {body}
         </>
       ) : (
-        <div className="flex items-start gap-4">
+        // The picture stands beside both rows. On a phone it stands beside the
+        // text alone, and the actions get the card's full width.
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-4 gap-y-2">
           {body}
           <Thumbnail
             src={thumbnailUrl}
-            className="h-[88px] w-[132px] rounded-md max-[900px]:h-[70px] max-[900px]:w-24"
+            className="row-span-2 h-[88px] w-[132px] rounded-md max-[900px]:h-[70px] max-[900px]:w-24 max-sm:row-span-1"
           />
+          <div className="max-sm:col-span-2">{footer}</div>
         </div>
       )}
     </article>
