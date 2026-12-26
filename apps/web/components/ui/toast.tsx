@@ -193,11 +193,11 @@ function ToastItem({
       ) : null}
 
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <p className="font-sans text-[13.5px] font-medium leading-[1.4] text-fg">
+        <p className="type-body-sm font-medium leading-[1.4] text-fg">
           {title}
         </p>
         {description ? (
-          <p className="font-sans text-[12.5px] leading-[1.4] text-fg-secondary">
+          <p className="type-meta text-fg-secondary">
             {description}
           </p>
         ) : null}
@@ -212,7 +212,7 @@ function ToastItem({
           }}
           className={cn(
             "-my-1 shrink-0 rounded-sm px-2 py-1",
-            "font-sans text-[12.5px] font-medium text-accent hover:bg-bg-inset",
+            "type-meta font-medium leading-normal text-accent hover:bg-bg-inset",
             "transition-colors duration-cd-fast ease-cd",
             focusRing,
           )}

@@ -32,7 +32,7 @@ export interface FormMessageProps {
 export function FormMessage({ message, id, className }: FormMessageProps) {
   if (!message) return null;
 
-  const base = "font-sans text-[12.5px] leading-[1.45]";
+  const base = "type-meta";
 
   if ("error" in message) {
     return (

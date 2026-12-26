@@ -24,9 +24,11 @@ const avatarVariants = cva(
   {
     variants: {
       size: {
-        inline: "size-[22px] text-[9px]",
-        default: "size-[26px] text-[10px]",
+        // cd-type-allow-start: initials are letters drawn as a picture, 11px at least
+        inline: "size-[22px] text-[11px]",
+        default: "size-[26px] text-[11px]",
         lg: "size-9 text-[13px]",
+        // cd-type-allow-end
       },
     },
     defaultVariants: { size: "default" },

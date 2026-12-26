@@ -111,7 +111,7 @@ const SelectLabel = React.forwardRef<
   <SelectPrimitive.Label
     ref={ref}
     className={cn(
-      "px-2 pb-1 pt-2 font-sans text-[11.5px] font-semibold text-fg-tertiary",
+      "px-2 pb-1 pt-2 type-label leading-[1.45] text-fg-tertiary",
       className
     )}
     {...props}
@@ -126,7 +126,7 @@ const SelectItem = React.forwardRef<
   <SelectPrimitive.Item
     ref={ref}
     className={cn(
-      "relative flex w-full cursor-default select-none items-center rounded-sm py-1.5 pl-2 pr-8 font-sans text-sm text-fg outline-none",
+      "relative flex w-full cursor-default select-none items-center rounded-sm py-1.5 pl-2 pr-8 type-body-sm leading-5 text-fg outline-none",
       "focus:bg-bg-inset focus:text-fg data-[state=checked]:text-accent",
       "data-[disabled]:pointer-events-none data-[disabled]:opacity-45",
       className

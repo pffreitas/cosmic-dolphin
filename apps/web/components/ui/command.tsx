@@ -99,7 +99,9 @@ const CommandInput = React.forwardRef<
     <CommandPrimitive.Input
       ref={ref}
       className={cn(
-        "flex h-12 w-full bg-transparent font-sans text-[15px] text-fg outline-none",
+        "flex h-12 w-full bg-transparent type-body text-fg outline-none",
+        // cd-type-allow: iOS zooms a field under 16px
+        "max-sm:text-[16px] [@media(pointer:coarse)]:text-[16px]",
         "placeholder:text-fg-tertiary disabled:cursor-not-allowed disabled:opacity-45",
         className
       )}
@@ -134,7 +136,7 @@ const CommandEmpty = React.forwardRef<
 >((props, ref) => (
   <CommandPrimitive.Empty
     ref={ref}
-    className="px-4 py-8 text-center font-sans text-sm text-fg-secondary"
+    className="px-4 py-8 text-center type-body-sm text-fg-secondary"
     {...props}
   />
 ));
@@ -150,8 +152,7 @@ const CommandGroup = React.forwardRef<
     className={cn(
       "overflow-hidden p-2 text-fg",
       "[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:pt-2",
-      "[&_[cmdk-group-heading]]:font-sans [&_[cmdk-group-heading]]:text-[11.5px]",
-      "[&_[cmdk-group-heading]]:font-semibold",
+      "[&_[cmdk-group-heading]]:type-label [&_[cmdk-group-heading]]:leading-[1.45]",
       "[&_[cmdk-group-heading]]:text-fg-tertiary",
       className
     )}
@@ -181,7 +182,7 @@ const CommandItem = React.forwardRef<
     ref={ref}
     className={cn(
       "relative flex cursor-default select-none items-center gap-2.5 rounded-sm px-2.5 py-2",
-      "font-sans text-sm text-fg outline-none",
+      "type-body-sm leading-5 text-fg outline-none",
       "transition-colors duration-cd-fast ease-cd",
       "data-[selected=true]:bg-bg-inset data-[selected=true]:text-fg",
       "data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-45",
@@ -201,7 +202,7 @@ const CommandShortcut = ({
   return (
     <span
       className={cn(
-        "ml-auto flex items-center gap-1 font-sans text-xs text-fg-tertiary",
+        "ml-auto flex items-center gap-1 type-meta text-fg-tertiary",
         className
       )}
       {...props}

@@ -93,7 +93,7 @@ function SignUpForm() {
                 message={{ error: error! }}
               />
             ) : (
-              <p className="font-sans text-[12.5px] leading-[1.45] text-fg-tertiary">
+              <p className="type-meta text-fg-tertiary">
                 At least 6 characters.
               </p>
             )
