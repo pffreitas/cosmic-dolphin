@@ -29,7 +29,7 @@ const PLATFORMS = {
   web: {
     root: "apps/web",
     scan: ["app", "components"],
-    skip: /^(?:app\/dev|components\/(?:ui|design-system-prototype|home-brief-prototype))\//,
+    skip: /^(?:app\/dev|components\/ui)\//,
     tags: /<(button|input|textarea|select|dialog)\b/g,
     imported: (from) =>
       // Slot and the state hook draw nothing.

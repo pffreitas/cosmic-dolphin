@@ -111,10 +111,6 @@
         }
       ]
     },
-    "apps/web/components/design-system-prototype/NOTES.md": {
-      "status": "exploratory",
-      "purpose": "Proposal or visual exploration; not authority for shipped behavior."
-    },
     "apps/web/docs/plans/realtime-ai-events-restructure.md": {
       "status": "historical",
       "purpose": "Earlier baseline, execution history or migration recipe; not current execution instructions."
