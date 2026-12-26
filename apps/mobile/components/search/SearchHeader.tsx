@@ -24,6 +24,7 @@ import { useTheme } from "@/hooks/useTheme";
 import { useNativeSearch } from "@/contexts/SearchContext";
 import { normalizeSearchQuery } from "@/lib/search-history";
 import { colors as palette, radius, space } from "@/constants/theme";
+import { sansFont, textStyle } from "@/constants/fonts";
 
 const backLabels: Record<string, string> = {
   home: "Back to Home",
@@ -140,6 +141,7 @@ function SearchField({ inputRef }: { inputRef: React.RefObject<TextInput> }) {
           // The field sits on the night sky in both themes, so it takes the dark accent.
           {...textCursor(palette.dark.accent)}
           style={[
+            textStyle("title3"),
             headerStyles.fieldText,
             styles.fieldText,
             { color: colors.skyFg },
@@ -176,7 +178,7 @@ function SearchField({ inputRef }: { inputRef: React.RefObject<TextInput> }) {
             },
           ]}
         >
-          <Text maxFontSizeMultiplier={CONTROL_SCALE} style={[styles.findText, { color: colors.skyFg }]}>Find</Text>
+          <Text maxFontSizeMultiplier={CONTROL_SCALE} style={[textStyle("body"), styles.findText, { color: colors.skyFg }]}>Find</Text>
         </Pressable>
       ) : null}
     </>
@@ -209,5 +211,5 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  findText: { fontFamily: "InterSemibold", fontSize: 15, lineHeight: 20 },
+  findText: { fontFamily: sansFont(600), lineHeight: 20 },
 });

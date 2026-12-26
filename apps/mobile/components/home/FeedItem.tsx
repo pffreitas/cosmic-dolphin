@@ -33,6 +33,7 @@ export function SourceInitial({ label, domain = label, small }: { label: string;
   const slot = identitySlot(domain) as 1 | 2 | 3 | 4 | 5;
   const size = small ? 20 : 24;
   return <View accessible={false} style={{ width: size, height: size, flexShrink: 0, borderRadius: radius.pill, alignItems: "center", justifyContent: "center", backgroundColor: colors[`id${slot}Bg`] }}>
+    {/* cd-type-allow: a letter drawn as a picture; SourceMark replaces it */}
     <Text accessible={false} allowFontScaling={false} style={{ fontFamily: serifFont(13, 600), fontSize: 13, lineHeight: 16, color: colors[`id${slot}`] }}>{Array.from(label)[0]?.toUpperCase()}</Text>
   </View>;
 }
@@ -55,11 +56,11 @@ function SourceLine({ row, onOriginal }: { row: HomeRow; onOriginal: () => void 
 const PUBLISHER_LABEL = "Page description";
 
 /** The pair's opener, or the labelled first sentence of the original text. */
-export function OpenerText({ row, role = "body" }: { row: HomeRow; role?: "body" | "brief" }) {
+export function OpenerText({ row }: { row: HomeRow }) {
   const { text, opener } = row;
   const preview = text.kind === "cosmic" || text.kind === "publisher" ? text.preview.first : undefined;
   if (!opener && !preview) return null;
-  return <Copy role={role} tone="secondary">
+  return <Copy role="body" tone="secondary">
     {!opener && text.kind === "publisher" ? <Copy role="meta" tone="tertiary" strong>{`${PUBLISHER_LABEL} · `}</Copy> : null}
     {opener ?? preview}
   </Copy>;
@@ -188,7 +189,7 @@ function NativeDigest({ item, heart, onLike, onOpen, offline, onMore, openRef }:
     <Pressable ref={openRef} {...focusEvents} accessibilityRole="button" accessibilityLabel={`Open digest: ${digest.title}`} onPress={onOpen} onLongPress={onMore} style={[{ minHeight: TARGET, justifyContent: "center", marginBottom: 4 }, focusStyle]}>
       <Copy role="title2">{digest.title}</Copy>
     </Pressable>
-    <Copy role="brief" tone="secondary">{digest.summary}</Copy>
+    <Copy role="body" tone="secondary">{digest.summary}</Copy>
     <View style={{ marginTop: 12 }}><KeyPoints points={digest.keyPoints} /></View>
     <View style={{ borderTopWidth: 1, borderColor: colors.border, marginTop: 16, paddingTop: 14, gap: 8 }}>
       <View accessibilityLabel="Digest sources" style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: 12 }}><Copy role="meta" tone="secondary">Built from</Copy>

@@ -4,7 +4,7 @@ import { Check, ChevronRight } from "lucide-react-native";
 import type { FeedItem } from "@cosmic-dolphin/api-client";
 import { radius } from "@/constants/theme";
 import { Copy } from "@/components/ui/Copy";
-import { CONTROL_SCALE, GUTTER, ICON_STROKE, LARGEST_TEXT, sansFont, TARGET, useTheme } from "@/components/ui/theme";
+import { CONTROL_SCALE, GUTTER, ICON_STROKE, LARGEST_TEXT, sansFont, TARGET, textStyle, useTheme } from "@/components/ui/theme";
 import { useControlFocus } from "@/hooks/useControlFocus";
 import { homeRow, identitySlot, type HomeRow } from "./data";
 import { OpenerText, SourceInitial } from "./FeedItem";
@@ -32,7 +32,7 @@ export function HomeShelf({ block, now, offset = 0, onOffset, onOpen, onHeading,
   const [start] = useState({ x: offset, y: 0 });
   const topic = block.kind === "topic";
   const tile = (width - GUTTER * 2) * (topic || fontScale >= LARGEST_TEXT ? 0.8 : 0.62);
-  const heading = { fontFamily: sansFont(600), fontSize: 17, lineHeight: 22, letterSpacing: -0.25, color: colors.fg };
+  const heading = [textStyle("title3"), { fontFamily: sansFont(600), color: colors.fg }];
   const resumed = block.cards.filter(card => block.progress?.has(card.bookmark!.id)).length;
   const newest = block.cards.length - resumed;
   const title = resumed ? RESUME_TITLE : block.title;
@@ -88,15 +88,16 @@ function PictureTile({ row, card, progress, now, onPress, controlRef }: { row: H
   const pill = (label: string, tone: "new" | "read") => <View style={{ alignSelf: "flex-start", flexDirection: "row", alignItems: "center", gap: 5, paddingHorizontal: 9, paddingVertical: 5, borderWidth: 1, borderRadius: radius.pill,
     borderColor: tone === "new" ? colors.hlLine : colors.border, backgroundColor: tone === "new" ? colors.hlBg : colors.bgSubtle }}>
     {tone === "read" ? <Check size={12} strokeWidth={2} color={colors.fgSecondary} /> : null}
-    <Text maxFontSizeMultiplier={CONTROL_SCALE} style={{ fontFamily: sansFont(500), fontSize: 12, lineHeight: 12, color: tone === "new" ? colors.fg : colors.fgSecondary }}>{label}</Text>
+    <Text maxFontSizeMultiplier={CONTROL_SCALE} style={[textStyle("label"), { fontFamily: sansFont(500), lineHeight: 12, color: tone === "new" ? colors.fg : colors.fgSecondary }]}>{label}</Text>
   </View>;
   const label = [row.title, row.source.label, row.age, said.isNew ? "New" : undefined, said.read ? "Read" : said.text].filter(Boolean).join(", ");
   return <Tap label={label} onPress={onPress} controlRef={controlRef} style={{ flex: 1, borderRadius: radius.lg }}>
     {hero.uri ? <Hero uri={hero.uri} onFail={hero.fail} flush>
       {said.isNew ? <View style={{ position: "absolute", left: 8, top: 8 }}>{pill("New", "new")}</View> : null}
     </Hero> : <View testID="home-hero-fallback" style={{ width: "100%", aspectRatio: 16 / 9, justifyContent: "space-between", paddingHorizontal: 14, paddingVertical: 12, backgroundColor: colors[`${identity}Bg`] }}>
+      {/* cd-type-allow: the cover's letter, drawn as a picture */}
       <Text allowFontScaling={false} style={{ fontFamily: serifFont(44, 600), fontSize: 44, lineHeight: 48, opacity: 0.9, color: colors[identity] }}>{Array.from(row.source.label)[0]?.toUpperCase()}</Text>
-      <Text numberOfLines={1} maxFontSizeMultiplier={CONTROL_SCALE} style={{ fontFamily: sansFont(600), fontSize: 13, lineHeight: 16, color: colors[identity] }}>{row.source.label}</Text>
+      <Text numberOfLines={1} maxFontSizeMultiplier={CONTROL_SCALE} style={[textStyle("section"), { fontFamily: sansFont(600), lineHeight: 16, color: colors[identity] }]}>{row.source.label}</Text>
     </View>}
     {progress ? <View style={{ height: 4, backgroundColor: colors.bgInset }}><View style={{ height: 4, width: `${progress.percent}%`, backgroundColor: colors.accent }} /></View> : null}
     <View style={{ flex: 1, gap: 8, paddingHorizontal: 14, paddingTop: 12, paddingBottom: 14 }}>
@@ -133,7 +134,7 @@ function Tile({ row, onPress, controlRef }: { row: HomeRow; onPress: () => void;
       </View>
       {stacked ? null : picture}
     </View>
-    <OpenerText row={row} role="brief" />
+    <OpenerText row={row} />
     {stacked ? picture : null}
   </Tap>;
 }
