@@ -80,7 +80,7 @@ const SIDEBAR_COLLECTIONS = [
 function MiniSidebar() {
   return (
     <div className="flex h-full flex-col gap-5 border-r border-line bg-bg-subtle px-3 py-4">
-      <div className="flex items-center gap-2 px-2 font-sans text-[13.5px] font-semibold tracking-[-.015em] text-fg">
+      <div className="flex items-center gap-2 px-2 type-body-sm font-semibold tracking-[-.015em] text-fg">
         <LogoMark className="size-5" />
         Cosmic Dolphin
       </div>
@@ -92,7 +92,7 @@ function MiniSidebar() {
         ].map(({ icon: Icon, label }) => (
           <div
             key={label}
-            className="flex h-7 items-center gap-2 rounded-sm px-2 font-sans text-[12.5px] text-fg-secondary"
+            className="flex h-7 items-center gap-2 rounded-sm px-2 type-meta leading-normal text-fg-secondary"
           >
             <Icon aria-hidden="true" className="size-3.5 text-fg-tertiary [stroke-width:1.7]" />
             {label}
@@ -100,14 +100,14 @@ function MiniSidebar() {
         ))}
       </div>
       <div className="flex flex-col gap-px">
-        <div className="px-2 pb-1 font-sans text-[11px] font-semibold text-fg-tertiary">
+        <div className="px-2 pb-1 type-label leading-normal text-fg-tertiary">
           Library
         </div>
         {SIDEBAR_ROWS.map(({ icon: Icon, label, count, active }) => (
           <div
             key={label}
             className={cn(
-              "flex h-7 items-center gap-2 rounded-sm px-2 font-sans text-[12.5px]",
+              "flex h-7 items-center gap-2 rounded-sm px-2 type-meta leading-normal",
               active
                 ? "bg-bg-panel font-medium text-fg shadow-[inset_0_0_0_1px_var(--cd-border)]"
                 : "text-fg-secondary",
@@ -118,22 +118,22 @@ function MiniSidebar() {
               className={cn("size-3.5 [stroke-width:1.7]", active ? "text-accent" : "text-fg-tertiary")}
             />
             <span className="flex-1">{label}</span>
-            <span className="nums text-[11px] text-fg-tertiary">{count}</span>
+            <span className="nums type-label font-normal text-fg-tertiary">{count}</span>
           </div>
         ))}
       </div>
       <div className="flex flex-col gap-px">
-        <div className="flex items-center px-2 pb-1 font-sans text-[11px] font-semibold text-fg-tertiary">
+        <div className="flex items-center px-2 pb-1 type-label leading-normal text-fg-tertiary">
           Collections
         </div>
         {SIDEBAR_COLLECTIONS.map(({ label, count }) => (
           <div
             key={label}
-            className="flex h-7 items-center gap-2 rounded-sm px-2 font-sans text-[12.5px] text-fg-secondary"
+            className="flex h-7 items-center gap-2 rounded-sm px-2 type-meta leading-normal text-fg-secondary"
           >
             <Folder aria-hidden="true" className="size-3.5 text-fg-tertiary [stroke-width:1.7]" />
             <span className="flex-1 truncate">{label}</span>
-            <span className="nums text-[11px] text-fg-tertiary">{count}</span>
+            <span className="nums type-label font-normal text-fg-tertiary">{count}</span>
           </div>
         ))}
       </div>
@@ -154,23 +154,23 @@ export function LibraryVignette({ className }: { className?: string }) {
         </div>
         <div className="flex min-w-0 flex-col">
           <div className="flex h-12 items-center border-b border-line px-5">
-            <div className="flex h-8 w-full max-w-[420px] items-center gap-2 rounded-md border border-[color:var(--cd-accent)] bg-bg-panel px-2.5 font-sans text-[12.5px] text-fg">
+            <div className="flex h-8 w-full max-w-[420px] items-center gap-2 rounded-md border border-[color:var(--cd-accent)] bg-bg-panel px-2.5 type-meta text-fg">
               <Link2 aria-hidden="true" className="size-3.5 text-accent [stroke-width:1.8]" />
               <span className="truncate">every.to/chain-of-thought/the-memory-problem</span>
-              <span className="ml-auto rounded-sm bg-accent-fill px-2 py-1 text-[11.5px] font-medium leading-none text-accent-fg">
+              <span className="ml-auto rounded-sm bg-accent-fill px-2 py-1 type-label font-medium leading-none text-accent-fg">
                 Save
               </span>
             </div>
           </div>
           <div className="flex flex-col gap-4 px-6 pb-2 pt-5">
             <div className="flex flex-col gap-1">
-              <div className="font-sans text-[11.5px] font-medium text-fg-tertiary">Library</div>
-              <div className="font-serif text-[22px] font-semibold leading-tight tracking-[-.018em] text-fg">
+              <div className="type-label font-medium text-fg-tertiary">Library</div>
+              <div className="type-page text-fg">
                 All saves
               </div>
             </div>
             <div className="flex flex-col gap-2.5 rounded-md border border-line bg-bg-subtle px-3.5 py-3">
-              <div className="flex items-center gap-2 font-serif text-[15px] font-semibold text-fg">
+              <div className="flex items-center gap-2 type-title-3 text-fg">
                 The memory problem nobody is benchmarking
               </div>
               <ProcessingSteps
@@ -232,7 +232,7 @@ export function BriefVignette({ className }: { className?: string }) {
             />
           }
         >
-          <p className="m-0 font-sans text-[14px] leading-[1.6] text-fg-secondary">
+          <p className="m-0 type-body text-fg-secondary">
             Two decades of eye-tracking agree on less than the discourse claims:
             line length and leading matter, but the paragraph — not the line —
             is the unit readers actually budget attention by.
@@ -255,7 +255,7 @@ export function FilingVignette({ className }: { className?: string }) {
       className={cn("bg-bg-subtle", className)}
     >
       <div className="flex flex-col gap-3 p-5">
-        <div className="flex items-center gap-2 font-sans text-[12px] font-semibold text-fg-tertiary">
+        <div className="flex items-center gap-2 type-label text-fg-tertiary">
           Collections
         </div>
         <div className="flex flex-col gap-px">
@@ -266,24 +266,24 @@ export function FilingVignette({ className }: { className?: string }) {
           ].map(([label, count]) => (
             <div
               key={label}
-              className="flex h-8 items-center gap-2 rounded-sm px-2 font-sans text-[13px] text-fg-secondary"
+              className="flex h-8 items-center gap-2 rounded-sm px-2 type-body-sm text-fg-secondary"
             >
               <Folder aria-hidden="true" className="size-4 text-fg-tertiary [stroke-width:1.7]" />
               <span className="flex-1">{label}</span>
-              <span className="nums text-[11.5px] text-fg-tertiary">{count}</span>
+              <span className="nums type-label font-normal text-fg-tertiary">{count}</span>
             </div>
           ))}
         </div>
         <AiCallout compact label="Suggestion" className="mt-1">
-          <p className="m-0 font-sans text-[13px] leading-[1.55] text-fg-secondary">
+          <p className="m-0 type-body-sm text-fg-secondary">
             9 saves look like a new collection:{" "}
             <b className="font-medium text-fg">Reading interfaces</b>
           </p>
           <div className="mt-3 flex items-center gap-2">
-            <span className="rounded-pill bg-accent-fill px-3 py-1.5 font-sans text-[12px] font-medium leading-none text-accent-fg">
+            <span className="rounded-pill bg-accent-fill px-3 py-1.5 type-label font-medium leading-none text-accent-fg">
               Create collection
             </span>
-            <span className="px-2 font-sans text-[12px] font-medium text-fg-secondary">Not now</span>
+            <span className="px-2 type-label font-medium text-fg-secondary">Not now</span>
           </div>
         </AiCallout>
       </div>
@@ -299,13 +299,13 @@ export function CaptureVignette({ className }: { className?: string }) {
       className={className}
     >
       <div className="flex flex-col gap-4 p-5">
-        <div className="flex h-9 items-center gap-2.5 rounded-md border border-[color:var(--cd-accent)] bg-bg-panel px-3 font-sans text-[13px] text-fg">
+        <div className="flex h-9 items-center gap-2.5 rounded-md border border-[color:var(--cd-accent)] bg-bg-panel px-3 type-body-sm text-fg">
           <Link2 aria-hidden="true" className="size-4 text-accent [stroke-width:1.8]" />
           <span className="truncate">stratechery.com/2026/the-cost-of-a-perfect-index</span>
         </div>
         <div className="flex flex-col gap-3 rounded-md border border-line px-4 py-3.5">
           <ProvenanceRow sources={[{ domain: "stratechery.com" }]} timestamp="just now" />
-          <div className="font-serif text-[17px] font-semibold leading-snug text-fg">
+          <div className="type-title-3 text-fg">
             The cost of a perfect index
           </div>
           <ProcessingSteps

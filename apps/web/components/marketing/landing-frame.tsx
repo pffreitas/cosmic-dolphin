@@ -35,18 +35,18 @@ export function LandingHeader() {
 
 export function LandingFooter() {
   return (
-    <footer className={`${styles.footer} dark`}>
+    <footer className={`${styles.footer} dark type-body-sm`}>
       <div className={styles.inner}>
         <div className={styles.columns}>
-          <div className={styles.identity}><Signature /><p>A private library for the links you save.</p></div>
-          <nav aria-labelledby="footer-explore"><h2 id="footer-explore">Explore</h2><ChapterLinks /></nav>
+          <div className={styles.identity}><Signature /><p className="type-body">A private library for the links you save.</p></div>
+          <nav aria-labelledby="footer-explore"><h2 id="footer-explore" className="type-section">Explore</h2><ChapterLinks /></nav>
           <nav aria-labelledby="footer-account">
-            <h2 id="footer-account">Account</h2>
+            <h2 id="footer-account" className="type-section">Account</h2>
             <Link href="/sign-in" className={focusRing}>Sign in</Link>
             <LandingSignupButton placement="footer" className={styles.create} />
           </nav>
         </div>
-        <div className={styles.base}><small>© {new Date().getFullYear()} Cosmic Dolphin</small><a href="#top" className={focusRing}>Back to top <ArrowUp size={14} aria-hidden /></a></div>
+        <div className={styles.base}><small className="type-label font-normal">© {new Date().getFullYear()} Cosmic Dolphin</small><a href="#top" className={focusRing}>Back to top <ArrowUp size={14} aria-hidden /></a></div>
       </div>
     </footer>
   );
