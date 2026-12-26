@@ -82,6 +82,13 @@ describe("Home rows from the feed payload", () => {
     expect(entry.like).toEqual(cases.digest.expect.like);
   });
 
+  it("keeps each digest source's icon, so its mark matches the rest of the page", () => {
+    const raw = cases.digest.item;
+    const sources = raw.digest.sources.map((source) => ({ ...source, faviconUrl: `https://${source.domain}/favicon.ico` }));
+    const [entry] = toHomeEntries([FeedItemFromJSON({ ...raw, digest: { ...raw.digest, sources } })], NOW) as HomeDigestEntry[];
+    expect(entry.sources.map((source) => source.faviconUrl)).toEqual(sources.map((source) => source.faviconUrl));
+  });
+
   it("stamps the read that produced each entry", () => {
     const [entry] = toHomeEntries([FeedItemFromJSON(cases.rows[0].item)], NOW, 7);
     expect(entry.readSeq).toBe(7);

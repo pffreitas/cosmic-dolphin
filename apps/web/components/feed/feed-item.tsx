@@ -282,6 +282,9 @@ function Footer({
   );
 }
 
+/** The domain a save's cover is drawn from: the one its provenance row names. */
+const sourceDomain = (provenance: ProvenanceRowProps) => provenance.sources?.[0]?.domain ?? "";
+
 function TopRow({
   provenance,
   menu,
@@ -403,7 +406,7 @@ function FeedItem(props: FeedItemProps) {
             />
           </div>
           {thumbnailUrl ? (
-            <Thumbnail src={thumbnailUrl} className="h-[88px] w-[132px] rounded-md" />
+            <Thumbnail src={thumbnailUrl} domain={sourceDomain(provenance)} className="h-[88px] w-[132px] rounded-md" />
           ) : (
             <Skeleton
               shape="thumb"
@@ -503,6 +506,8 @@ function FeedItem(props: FeedItemProps) {
           {/* Media leads for video, and only for video. */}
           <Thumbnail
             src={thumbnailUrl}
+            domain={sourceDomain(provenance)}
+            name={sourceDomain(provenance)}
             badge={video?.duration}
             className="mb-3 h-[210px] w-full rounded-md"
           />
@@ -515,6 +520,7 @@ function FeedItem(props: FeedItemProps) {
           {body}
           <Thumbnail
             src={thumbnailUrl}
+            domain={sourceDomain(provenance)}
             className="row-span-2 h-[88px] w-[132px] rounded-md max-[900px]:h-[70px] max-[900px]:w-24 max-sm:row-span-1"
           />
           <div className="max-sm:col-span-2">{footer}</div>
@@ -531,7 +537,7 @@ type EditionItemProps = Extract<FeedItemProps, { variant: "lead" | "row" }>;
  * `lead` and `row` — the morning edition's two scales of the same item.
  *
  * `lead`: no panel. The image leads at full width × 300 *when there is one* —
- * a 300px placeholder wash would be decoration, and thumbnails are evidence,
+ * a 300px cover would be decoration, and thumbnails are evidence,
  * not ornament (decisions.md #9). Then provenance, a lead title, the
  * summary in body within 62ch, tags, why, and the action row.
  *
@@ -610,6 +616,8 @@ function EditionItem(props: EditionItemProps) {
         {thumbnailUrl ? (
           <Thumbnail
             src={thumbnailUrl}
+            domain={sourceDomain(provenance)}
+            name={sourceDomain(provenance)}
             className="h-[300px] w-full rounded-md max-[640px]:h-[180px]"
           />
         ) : null}
@@ -655,6 +663,7 @@ function EditionItem(props: EditionItemProps) {
           </div>
           <Thumbnail
             src={thumbnailUrl}
+            domain={sourceDomain(provenance)}
             className="h-[72px] w-[108px] rounded-md max-[640px]:hidden"
           />
         </div>

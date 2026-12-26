@@ -267,6 +267,7 @@ const LibraryRow = React.forwardRef<HTMLElement, LibraryRowProps>(
         ) : (
           <Thumbnail
             src={thumbnailUrl}
+            domain={domain ?? ""}
             className="h-16 w-[96px] rounded-sm max-sm:h-14 max-sm:w-[72px]"
           />
         )}

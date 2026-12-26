@@ -1366,6 +1366,10 @@ p {
   width: 0.625rem;
   height: 0.625rem;
 }
+.size-24 {
+  width: 6rem;
+  height: 6rem;
+}
 .size-3 {
   width: 0.75rem;
   height: 0.75rem;
@@ -2031,8 +2035,8 @@ p {
 .bg-transparent {
   background-color: transparent;
 }
-.bg-\[image\:radial-gradient\(110\%_85\%_at_16\%_10\%\2c color-mix\(in_srgb\2c var\(--cd-border-strong\)_90\%\2c transparent\)\2c transparent_58\%\)\2c radial-gradient\(95\%_95\%_at_86\%_90\%\2c color-mix\(in_srgb\2c var\(--cd-fg\)_14\%\2c transparent\)\2c transparent_56\%\)\] {
-  background-image: radial-gradient(110% 85% at 16% 10%,color-mix(in srgb,var(--cd-border-strong) 90%,transparent),transparent 58%),radial-gradient(95% 95% at 86% 90%,color-mix(in srgb,var(--cd-fg) 14%,transparent),transparent 56%);
+.object-contain {
+  object-fit: contain;
 }
 .object-cover {
   object-fit: cover;
@@ -2269,8 +2273,8 @@ p {
 .text-\[11px\] {
   font-size: 11px;
 }
-.text-\[12\.5px\] {
-  font-size: 12.5px;
+.text-\[12px\] {
+  font-size: 12px;
 }
 .text-\[13\.5px\] {
   font-size: 13.5px;
@@ -2281,11 +2285,11 @@ p {
 .text-\[18px\] {
   font-size: 18px;
 }
-.text-\[2rem\] {
-  font-size: 2rem;
+.text-\[24px\] {
+  font-size: 24px;
 }
-.text-\[9px\] {
-  font-size: 9px;
+.text-\[44px\] {
+  font-size: 44px;
 }
 .text-\[length\:inherit\] {
   font-size: inherit;
@@ -2301,6 +2305,9 @@ p {
 }
 .uppercase {
   text-transform: uppercase;
+}
+.leading-4 {
+  line-height: 1rem;
 }
 .leading-5 {
   line-height: 1.25rem;

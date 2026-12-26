@@ -45,7 +45,7 @@ function serializeBookmark(bookmark: Bookmark): SerializableBookmark {
 
    A pasted link is a row before the POST is answered — see
    docs/functional-spec/02-capture.md § Optimistic display. The row is built
-   from the paste alone: domain, favicon chip, the URL as a provisional title,
+   from the paste alone: domain, source mark, the URL as a provisional title,
    staged progress parked at *Fetching page*.
 
    The one rule that shapes this state: a failed save is NEVER silently

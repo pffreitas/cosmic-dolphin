@@ -5,9 +5,10 @@ import Link from "next/link";
 import { Check, ChevronLeft, ChevronRight } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { identityClass } from "@/lib/identity";
 import { Button } from "@/components/ui/button";
 import { focusRing } from "@/components/ui/focus-ring";
+import { SourceCover } from "@/components/ui/source-cover";
+import { SourceMark } from "@/components/ui/source-mark";
 import { HomeHero, useHomeHero } from "./home-hero";
 import type { HomeBookmarkEntry, HomeSectionEntry } from "./home-data";
 import type { HomeProgress } from "./home-placement";
@@ -28,33 +29,14 @@ const STRIP = cn(
 const RECENT_WIDTHS = "auto-cols-[62%] [@container_(max-width:18rem)]:auto-cols-[88%] [@container_(min-width:36rem)_and_(max-width:42.49rem)]:auto-cols-[44%] [@container_(min-width:42.5rem)]:auto-cols-[calc((100%-24px)/3)]";
 const TOPIC_WIDTHS = "auto-cols-[80%] [@container_(max-width:18rem)]:auto-cols-[88%] [@container_(min-width:36rem)]:auto-cols-[45%]";
 
-/** The source's first letter on its identity colour, seeded like every favicon chip. */
-export function SourceInitial({ entry, className }: { entry: HomeBookmarkEntry; className?: string }) {
-  if (!entry.source.label) return null;
-  return (
-    <span
-      aria-hidden="true"
-      data-source-initial=""
-      className={cn(
-        // cd-type-allow: a letter drawn as a picture (the source mark)
-        "inline-grid size-5 shrink-0 place-items-center rounded-pill font-serif text-[13px] font-semibold leading-none",
-        identityClass(entry.domain ?? entry.source.label),
-        className,
-      )}
-    >
-      {[...entry.source.label][0].toUpperCase()}
-    </span>
-  );
-}
-
 export function SourceDot() {
   return <span aria-hidden="true" className="size-[3px] shrink-0 rounded-pill bg-fg-tertiary" />;
 }
 
-function Byline({ entry, initial }: { entry: HomeBookmarkEntry; initial: boolean }) {
+function Byline({ entry, mark }: { entry: HomeBookmarkEntry; mark?: boolean }) {
   return (
     <span className="flex min-w-0 max-w-full items-center gap-1.5 type-meta text-fg-tertiary">
-      {initial ? <SourceInitial entry={entry} /> : null}
+      {mark ? <SourceMark domain={entry.domain ?? ""} src={entry.faviconUrl} /> : null}
       <span className="min-w-0 truncate font-medium text-fg-secondary">{entry.source.label}</span>{" "}
       {entry.savedAt ? (
         <>
@@ -76,17 +58,6 @@ const TILE_TITLE = "text-fg [overflow-wrap:anywhere] [text-wrap:pretty] group-ho
 const PILL = "inline-flex items-center gap-1 rounded-pill px-2 py-0.5 type-label font-medium";
 const NEW = "border border-[color:var(--cd-hl-line)] bg-[color:var(--cd-hl-bg)] text-fg";
 
-function HeroFallback({ entry }: { entry: HomeBookmarkEntry }) {
-  const label = entry.source.label;
-  return (
-    <span aria-hidden="true" data-hero-fallback="" className={cn("flex aspect-video w-full flex-col justify-between px-3.5 py-3", identityClass(entry.domain ?? label))}>
-      {/* cd-type-allow: a letter drawn as a picture (the cover) */}
-      <span className="font-serif text-[2rem] font-semibold leading-none">{label ? [...label][0].toUpperCase() : ""}</span>
-      <span className="type-meta truncate font-medium leading-[1.3]">{label}</span>
-    </span>
-  );
-}
-
 function RecentTile({ entry, progress }: { entry: HomeBookmarkEntry; progress?: { percent: number; minutesLeft?: number } }) {
   const plain = entry.text.kind === "failed" || entry.text.kind === "private";
   const hero = useHomeHero(plain ? undefined : entry.image);
@@ -94,7 +65,11 @@ function RecentTile({ entry, progress }: { entry: HomeBookmarkEntry; progress?: 
   return (
     <Link href={entry.href!} className={cn(TILE, "flex flex-col overflow-hidden bg-bg p-0")}>
       <span className="relative block">
-        {hero.src ? <HomeHero src={hero.src} onFail={hero.fail} className="aspect-video rounded-none" /> : <HeroFallback entry={entry} />}
+        {hero.src ? <HomeHero src={hero.src} onFail={hero.fail} className="aspect-video rounded-none" /> : (
+          <span className="block aspect-video w-full">
+            <SourceCover domain={entry.domain ?? ""} name={entry.source.label} />
+          </span>
+        )}
         {entry.isNew && !plain && !progress && hero.src ? <span className={cn(PILL, NEW, "absolute left-2 top-2")}>New</span> : null}
       </span>
       {progress ? (
@@ -103,7 +78,7 @@ function RecentTile({ entry, progress }: { entry: HomeBookmarkEntry; progress?: 
         </span>
       ) : null}
       <span className="flex min-w-0 flex-1 flex-col gap-2 px-3.5 py-3">
-        <Byline entry={entry} initial={false} />
+        <Byline entry={entry} />
         <span className={cn(TILE_TITLE, "type-title-3 line-clamp-2 [@container_(max-width:18rem)]:line-clamp-none")}>{entry.title}</span>
         {progress ? (
           <span className="type-meta mt-auto text-fg-tertiary">
@@ -130,8 +105,13 @@ function TopicTile({ entry }: { entry: HomeBookmarkEntry }) {
   const preview = text.kind === "cosmic" || text.kind === "publisher" ? text.preview.first : undefined;
   return (
     <Link href={entry.href!} className={cn(TILE, "block bg-bg")}>
-      {hero.src ? <HomeHero src={hero.src} onFail={hero.fail} className="float-right mb-2 ml-3 aspect-square w-[30%] [@container_(max-width:18rem)]:float-none [@container_(max-width:18rem)]:ml-0 [@container_(max-width:18rem)]:w-full" /> : null}
-      <Byline entry={entry} initial={!hero.src} />
+      {hero.src ? <HomeHero src={hero.src} onFail={hero.fail} className="float-right mb-2 ml-3 aspect-square w-[30%] [@container_(max-width:18rem)]:float-none [@container_(max-width:18rem)]:ml-0 [@container_(max-width:18rem)]:w-full" /> : (
+        // A cover stays small in a narrow tile: a letter as wide as the tile says nothing more.
+        <span className="float-right mb-2 ml-3 block aspect-square w-[30%] overflow-hidden rounded-md">
+          <SourceCover domain={entry.domain ?? ""} />
+        </span>
+      )}
+      <Byline entry={entry} mark />
       <span className={cn(TILE_TITLE, "type-title-2 mt-2.5 block")}>{entry.title}</span>{" "}
       {entry.opener ?? preview ? (
         <span className="type-body mt-2 block text-fg-secondary [overflow-wrap:anywhere] [text-wrap:pretty]">

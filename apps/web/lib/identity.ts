@@ -3,7 +3,7 @@
  *
  * Five muted hues, one per slot, for the two places the product has to draw
  * somebody it has no picture of: a person's initials on an avatar fallback,
- * and a source's letter on a favicon chip. The slot comes from a stable hash
+ * and a source's letter on its mark or cover. The slot comes from a stable hash
  * of the seed (a name, a domain), so Maya is the same colour on every row,
  * in every session, on web and mobile alike.
  *
@@ -45,4 +45,14 @@ export function initials(name: string): string {
 /** `bg-id-n-bg text-id-n` for this seed. */
 export function identityClass(seed: string): string {
   return SLOTS[hash(seed) % SLOTS.length];
+}
+
+/**
+ * A website's letter and identity colour, both from its domain and never from
+ * the name its page gives, so one site looks the same on every screen and in the
+ * app. Nothing for an unknown site.
+ */
+export function sourceIdentity(domain: string) {
+  const letter = Array.from(domain.trim().replace(/^www\./i, ""))[0]?.toUpperCase();
+  return letter ? { letter, className: identityClass(domain) } : undefined;
 }

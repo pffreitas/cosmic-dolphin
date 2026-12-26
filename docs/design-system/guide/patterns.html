@@ -94,9 +94,9 @@
 </ul>
 
 <h2 id="home-shelf">Home shelf</h2>
-<figure class="specimen"><iframe src="specimens/home-shelf.html" title="HomeShelf, SourceInitial specimen" height="391" loading="lazy"></iframe>
-<figcaption><code data-source="apps/web/components/feed/home-shelf.tsx" data-exports="HomeShelf, SourceInitial">feed/home-shelf.tsx</code> Swipe, scroll or arrows</figcaption></figure>
-<p>A few recent saves, sideways. Pictures lead because the reader has seen them before. A save without one shows its source's initial on the source's colour. Here, and only here, a save can be marked "New" or "Read". Progress is a thin plum line with the minutes left. Use a shelf only for going back. Something new and unread needs its words, so it goes in the stream. One shelf per screen.</p>
+<figure class="specimen"><iframe src="specimens/home-shelf.html" title="HomeShelf specimen" height="391" loading="lazy"></iframe>
+<figcaption><code data-source="apps/web/components/feed/home-shelf.tsx" data-exports="HomeShelf">feed/home-shelf.tsx</code> Swipe, scroll or arrows</figcaption></figure>
+<p>A few recent saves, sideways. Pictures lead because the reader has seen them before. A save without one, or with a broken one, shows its source's cover. Here, and only here, a save can be marked "New" or "Read". Progress is a thin plum line with the minutes left. Use a shelf only for going back. Something new and unread needs its words, so it goes in the stream. One shelf per screen.</p>
 
 <h2 id="home-digest">Digest</h2>
 <figure class="specimen"><iframe src="specimens/home-digest.html" title="HomeDigestRow specimen" height="432" loading="lazy"></iframe>
@@ -121,9 +121,9 @@
 <li>On a tinted ground, such as a selected row, hairlines use <code>--cd-border-strong</code>. The ordinary one disappears there.</li>
 <li>Anything that floats over the page, like the selection bar, is centred on the content and never covers the sidebar. When space is short, drop the icons and keep the words.</li>
 </ul>
-<p>Images here and in Explore come from <code>Thumbnail</code>, which handles missing and broken pictures:</p>
+<p>Pictures here and in Explore come from <code>Thumbnail</code>. A missing or broken picture is one cover, <code>SourceCover</code> (<code data-source="apps/web/components/ui/source-cover.tsx" data-exports="SourceCover">ui/source-cover.tsx</code>): the source's first letter on its identity colour, the same in a Home shelf. A tile as large as a picture also names the source; a small thumbnail shows only the letter. An unknown source is a plain box. A story without a picture has no box, so no cover.</p>
 <figure class="specimen"><iframe src="specimens/thumbnail.html" title="Thumbnail specimen" height="136" loading="lazy"></iframe>
-<figcaption><code data-source="apps/web/components/bookmark/thumbnail.tsx" data-exports="Thumbnail">bookmark/thumbnail.tsx</code> With image, with length, without image</figcaption></figure>
+<figcaption><code data-source="apps/web/components/bookmark/thumbnail.tsx" data-exports="Thumbnail">bookmark/thumbnail.tsx</code> With a picture, with a length, without a picture, and the cover</figcaption></figure>
 
 <h2 id="search-row">Search result</h2>
 <figure class="specimen"><iframe src="specimens/search-row.html" title="SearchV2Row, EvidenceText specimen" height="290" loading="lazy"></iframe>
