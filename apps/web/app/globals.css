@@ -97,63 +97,6 @@
   }
 }
 
-
-
-/* TipTap Editor Styles (the legacy notes editor; not a revamp surface) */
-.tiptap {
-  outline: none;
-  position: static !important;
-}
-
-.tiptap h1 {
-  @apply text-4xl border-b border-gray-200 pb-2 mb-8 mt-4 font-extrabold tracking-tight text-balance;
-}
-
-/* Additional TipTap element styles you might want */
-.tiptap h2 {
-  @apply text-3xl font-semibold tracking-tight mb-2 mt-4;
-}
-
-.tiptap h3 {
-  @apply text-2xl font-semibold tracking-tight mb-2 mt-4;
-}
-
-.tiptap p {
-  @apply text-base leading-relaxed;
-}
-
-.tiptap ul {
-  @apply list-disc pl-6 space-y-1;
-}
-
-.tiptap ol {
-  @apply list-decimal pl-6 space-y-1;
-}
-
-.tiptap blockquote {
-  @apply border-l-4 border-gray-400 pl-4 italic;
-}
-
-.tiptap code {
-  @apply bg-gray-200 text-purple-950 px-1 py-0.5 rounded text-sm font-mono;
-}
-
-.tiptap strong {
-  @apply font-bold;
-}
-
-.tiptap em {
-  @apply italic;
-}
-
-.tiptap img {
-  @apply rounded-md;
-}
-
-.tiptap a {
-  @apply text-blue-500 underline;
-}
-
 /* Mobile-specific utilities */
 .safe-area-pt {
   padding-top: env(safe-area-inset-top);

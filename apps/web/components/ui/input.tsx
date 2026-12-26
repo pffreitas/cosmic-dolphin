@@ -12,7 +12,9 @@ import { focusRingInset } from "./focus-ring";
  */
 export const fieldSurface = cn(
   "w-full rounded-md border border-line-strong bg-bg-panel",
-  "font-sans text-sm text-fg",
+  "type-body-sm text-fg",
+  // cd-type-allow: iOS zooms a field under 16px
+  "max-sm:text-[16px] [@media(pointer:coarse)]:text-[16px]",
   "placeholder:text-fg-tertiary",
   "transition-colors duration-cd-fast ease-cd",
   "disabled:cursor-not-allowed disabled:opacity-45",
@@ -36,7 +38,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
         className={cn(
           fieldSurface,
           "flex h-10 px-3 py-2.5",
-          "file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-fg",
+          "file:border-0 file:bg-transparent file:type-body-sm file:font-medium file:text-fg",
           shape === "pill" && "rounded-pill px-4",
           className,
         )}

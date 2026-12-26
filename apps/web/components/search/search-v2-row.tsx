@@ -83,7 +83,7 @@ export function SearchV2Row({
           focusRing,
         )}
       >
-        <p className="nums mb-1.5 font-sans text-[12.5px] leading-[1.4] text-fg-tertiary">
+        <p className="nums mb-1.5 type-meta text-fg-tertiary">
           {[
             hit.domain,
             `Saved ${hit.savedAt.toLocaleDateString("en-GB", {
@@ -97,11 +97,11 @@ export function SearchV2Row({
             .filter(Boolean)
             .join(" · ")}
         </p>
-        <h2 className="mb-1.5 font-serif text-[20px] font-semibold leading-[1.3] tracking-[-.01em] [overflow-wrap:anywhere]">
+        <h2 className="mb-1.5 type-title-2 [overflow-wrap:anywhere]">
           {inTitle ? <EvidenceText evidence={hit.evidence} /> : hit.title || hit.domain}
         </h2>
         {inTitle ? null : (
-          <p className="max-w-[68ch] font-sans text-[13.5px] leading-[1.55] text-fg-secondary [overflow-wrap:anywhere]">
+          <p className="max-w-[68ch] type-body-sm text-fg-secondary [overflow-wrap:anywhere]">
             {evidenceRejected ? (
               "This match’s source changed. Refresh results to inspect it."
             ) : (
@@ -127,7 +127,7 @@ export function SearchV2Row({
         </Button>
       </div>
       {hit.displayTruncated.length ? (
-        <p className="mt-2 text-xs text-fg-tertiary">
+        <p className="mt-2 type-meta text-fg-tertiary">
           Some display fields are shortened. Open the save for full text.
         </p>
       ) : null}

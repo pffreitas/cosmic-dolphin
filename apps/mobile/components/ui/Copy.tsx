@@ -2,15 +2,15 @@ import React from "react";
 import { Text, useWindowDimensions } from "react-native";
 import { CONTROL_SCALE, sansFont, textStyle, useTheme, type Placement } from "./theme";
 
-export type CopyRole = "display" | "title1" | "page" | "lead" | "title2" | "title3" | "reader" | "brief" | "body" | "bodySm" | "meta" | "section" | "label";
-const TITLES: CopyRole[] = ["display", "title1", "page", "lead", "title2", "title3"];
+export type CopyRole = "title1" | "page" | "lead" | "title2" | "title3" | "reader" | "body" | "bodySm" | "meta" | "section" | "label";
+const TITLES: CopyRole[] = ["title1", "page", "lead", "title2", "title3"];
 const TONES = { primary: "fg", secondary: "fgSecondary", tertiary: "fgTertiary", accent: "accent", danger: "danger" } as const;
 
 /** iOS grows its own large titles less than this. Past it, a 32-point title breaks inside words. */
 const LARGEST_TITLE = 2;
 
 /** All text. A role sets font, size and line height; a tone sets the colour. */
-export function Copy({ children, role = "bodySm", tone = "primary", strong = false, lines, selectable, heading = role === "display" || role === "title1" || role === "page" || role === "section", align, style, testID }: {
+export function Copy({ children, role = "bodySm", tone = "primary", strong = false, lines, selectable, heading = role === "title1" || role === "page" || role === "section", align, style, testID }: {
   children: React.ReactNode; role?: CopyRole; tone?: keyof typeof TONES;
   /** A name or a fact that stands out inside smaller text. Titles are already heavy. */
   strong?: boolean;
@@ -22,7 +22,7 @@ export function Copy({ children, role = "bodySm", tone = "primary", strong = fal
   const { colors } = useTheme();
   const { fontScale } = useWindowDimensions();
   const title1 = role === "title1";
-  const type = textStyle(role === "brief" ? "briefSummary" : role);
+  const type = textStyle(role);
   const uncut = fontScale > CONTROL_SCALE && TITLES.includes(role);
   return <Text testID={testID} selectable={selectable} accessibilityRole={heading ? "header" : undefined} numberOfLines={uncut ? undefined : lines}
     maxFontSizeMultiplier={title1 ? LARGEST_TITLE : undefined} lineBreakStrategyIOS={title1 ? "push-out" : undefined} textBreakStrategy={title1 ? "balanced" : undefined}

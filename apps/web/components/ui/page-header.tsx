@@ -46,15 +46,15 @@ export function PageHeader({
     >
       <div className="flex min-w-0 flex-col gap-1.5">
         {eyebrow ? (
-          <div className="font-sans text-[12.5px] font-medium leading-none text-fg-tertiary">
+          <div className="type-meta font-medium leading-none text-fg-tertiary">
             {eyebrow}
           </div>
         ) : null}
-        <Heading className="m-0 font-serif text-[28px] font-semibold leading-[1.15] tracking-[-.018em] text-fg max-sm:text-[24px]">
+        <Heading className="m-0 type-page text-fg">
           {title}
         </Heading>
         {description ? (
-          <div className="nums font-sans text-[13.5px] leading-[1.5] text-fg-secondary">
+          <div className="nums type-body-sm text-fg-secondary">
             {description}
           </div>
         ) : null}

@@ -56,7 +56,7 @@
   padding-inline: 0;
 }
 .landing-nav-link {
-  font-size: 14px;
+  line-height: inherit;
   padding: 14px 10px;
   white-space: nowrap;
   color: var(--cd-fg-secondary);
@@ -70,13 +70,11 @@
 .landing-brand-signature .landing-brand { gap: var(--cd-space-3); min-height: 72px; }
 .landing-brand-signature .landing-brand > img { width: var(--cd-space-8); }
 .landing-brand-signature .landing-brand > span {
-  font-size: calc(var(--cd-brand-nav-name-size) * 1.6);
   line-height: calc(var(--cd-brand-nav-name-line) * 1.6);
 }
 
 /* Type */
 .landing h1 {
-  font-size: clamp(46px, 5.5vw, 78px);
   font-weight: 600;
   line-height: 1.02;
   letter-spacing: -0.055em;
@@ -87,7 +85,6 @@
 }
 .landing h2 {
   text-wrap: balance;
-  font-size: clamp(32px, 3.5vw, 46px);
   font-weight: 600;
   line-height: 1.08;
   letter-spacing: -0.04em;
@@ -95,7 +92,6 @@
 .landing .landing-lede {
   max-width: 30em;
   margin-top: 28px;
-  font-size: 19px;
   line-height: 1.55;
   color: var(--cd-fg-secondary);
   text-wrap: pretty;
@@ -106,7 +102,6 @@
 .landing :is(.landing-actions, .landing-closing) a[href="/sign-up"] {
   min-height: 48px;
   padding-inline: 26px;
-  font-size: 15px;
 }
 
 /* Hero: the offer on the left, the proof on the right. */
@@ -124,7 +119,7 @@
   margin-top: 36px;
 }
 .landing-text-link {
-  font-size: 15px;
+  line-height: inherit;
   padding-block: 13px;
   text-decoration: underline;
   text-decoration-color: var(--cd-border-strong);
@@ -149,7 +144,7 @@
   background: var(--cd-bg-panel);
   border: 1px solid var(--cd-accent);
   border-radius: var(--cd-radius-md);
-  font-size: 14px;
+  line-height: inherit;
 }
 .landing-capture-url > svg {
   flex-shrink: 0;
@@ -166,7 +161,7 @@
   align-items: center;
   gap: 6px;
   margin-left: auto;
-  font-size: 12.5px;
+  line-height: inherit;
   font-weight: 500;
   color: var(--cd-success);
 }
@@ -183,16 +178,7 @@
   border-radius: var(--cd-radius-md);
   box-shadow: var(--cd-shadow-popover);
 }
-.landing-capture-title {
-  font-family: var(--cd-font-serif);
-  font-size: 26px;
-  font-weight: 600;
-  line-height: 1.2;
-  letter-spacing: -0.02em;
-}
 .landing-capture-summary {
-  font-size: 14px;
-  line-height: 1.6;
   color: var(--cd-fg-secondary);
 }
 .landing-capture-filing,
@@ -201,7 +187,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  font-size: 12.5px;
+  line-height: inherit;
   color: var(--cd-fg-secondary);
 }
 :is(.landing-capture-filing, .reading-demo-filing) > span {
@@ -224,7 +210,6 @@
 .landing-problem > p {
   max-width: 33em;
   margin: 20px auto 0;
-  font-size: 19px;
   line-height: 1.6;
   color: var(--cd-fg-secondary);
   text-wrap: pretty;
@@ -244,7 +229,6 @@
 .landing-feature-copy > p {
   max-width: 31em;
   margin-top: 20px;
-  font-size: 18px;
   line-height: 1.6;
   color: var(--cd-fg-secondary);
   text-wrap: pretty;
@@ -306,13 +290,11 @@
   min-width: 0;
 }
 .reading-demo-tabs b {
-  font-size: 14px;
   font-weight: 600;
   line-height: 1.3;
 }
 .reading-demo-tabs small {
   overflow: hidden;
-  font-size: 12.5px;
   line-height: 1.3;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -355,8 +337,7 @@
   min-width: 0;
 }
 .reading-demo-label {
-  font-size: 12.5px;
-  font-weight: 600;
+  line-height: inherit;
   color: var(--cd-fg-tertiary);
 }
 .reading-demo-arrow {
@@ -364,7 +345,6 @@
   color: var(--cd-fg-tertiary);
 }
 .reading-demo-summary {
-  font-size: 15px;
   line-height: 1.6;
   color: var(--cd-fg);
 }
@@ -373,7 +353,7 @@
   align-items: center;
   gap: 5px;
   min-height: 32px;
-  font-size: 12.5px;
+  line-height: inherit;
   color: var(--cd-fg-secondary);
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -384,7 +364,7 @@
 .reading-demo-note {
   padding: 14px 24px;
   border-top: 1px solid var(--cd-border);
-  font-size: 12.5px;
+  line-height: inherit;
   color: var(--cd-fg-tertiary);
 }
 
@@ -403,7 +383,7 @@
   gap: 8px;
   padding: 14px 18px;
   border-bottom: 1px solid var(--cd-border);
-  font-size: 12.5px;
+  line-height: inherit;
   color: var(--cd-fg-secondary);
 }
 .saved-link-source svg {
@@ -419,13 +399,12 @@
 .saved-link-byline {
   display: block;
   margin: 26px 22px 14px;
-  font-size: 12.5px;
+  line-height: inherit;
   color: var(--cd-fg-secondary);
 }
 .saved-link-cover .saved-link-editorial-title {
   margin: 0 22px 20px;
   font-family: var(--cd-font-serif);
-  font-size: 40px;
   font-weight: 500;
   line-height: 1.05;
   letter-spacing: -0.04em;
@@ -433,7 +412,6 @@
 .saved-link-cover blockquote {
   margin: 20px 22px 0;
   font-family: var(--cd-font-serif);
-  font-size: 22px;
   font-weight: 400;
   line-height: 1.3;
   letter-spacing: -0.02em;
@@ -463,15 +441,11 @@
 }
 .saved-link-caption {
   padding: 14px 18px 16px;
-  font-size: 12.5px;
+  line-height: inherit;
   color: var(--cd-fg-secondary);
 }
 .saved-link-caption b {
   display: block;
-  font-family: var(--cd-font-serif);
-  font-size: 17px;
-  font-weight: 600;
-  line-height: 1.3;
   color: var(--cd-fg);
 }
 .saved-link-author {
@@ -489,12 +463,12 @@
   border: 1px solid var(--cd-border);
   border-radius: var(--cd-radius-pill);
   background: var(--cd-bg-panel);
-  font-size: 12px;
+  line-height: inherit;
 }
 .saved-link-author strong,
 .saved-link-author small {
   display: block;
-  font-size: 12.5px;
+  line-height: inherit;
 }
 .saved-link-author small {
   color: var(--cd-fg-secondary);
@@ -520,7 +494,6 @@
   margin: 28px 0 0;
   padding: 0;
   list-style: none;
-  font-size: 15px;
   line-height: 1.5;
 }
 .landing-feature-copy li {
@@ -548,7 +521,6 @@
   padding: 36px 0;
   border-block: 1px solid var(--cd-border);
   list-style: none;
-  font-size: 15px;
   line-height: 1.55;
   color: var(--cd-fg-secondary);
 }
@@ -565,17 +537,16 @@
 }
 .landing-closing h2 {
   margin-bottom: 36px;
-  font-size: clamp(48px, 6.2vw, 88px);
   line-height: 1;
   letter-spacing: -0.06em;
 }
 .landing-closing > p {
   margin-top: 18px;
-  font-size: 12.5px;
+  line-height: inherit;
   color: var(--cd-fg-tertiary);
 }
 .landing-footer {
-  font-size: 12.5px;
+  line-height: inherit;
   color: var(--cd-fg-secondary);
 }
 .landing-footer > div {
@@ -726,15 +697,8 @@
   .landing-hero {
     padding-block: 36px 64px;
   }
-  .landing h1 {
-    font-size: clamp(42px, 12.4vw, 60px);
-  }
-  .landing h2 {
-    font-size: 32px;
-  }
   .landing .landing-lede {
     margin-top: 22px;
-    font-size: 17px;
   }
   .landing-actions {
     gap: 20px;
@@ -752,16 +716,8 @@
   .landing-capture-card {
     padding: 16px;
   }
-  .landing-capture-title {
-    font-size: 23px;
-  }
   .landing-problem {
     padding-block: 72px;
-  }
-  .landing-problem > p,
-  .landing-section-heading > p,
-  .landing-feature-copy > p {
-    font-size: 17px;
   }
   .landing-brief {
     padding-block: 64px;
@@ -789,9 +745,6 @@
     padding: 14px 16px;
     line-height: 1.5;
   }
-  .saved-link-cover .saved-link-editorial-title {
-    font-size: 34px;
-  }
   .landing-feature {
     padding-top: 72px;
   }
@@ -805,9 +758,6 @@
   .landing-closing {
     padding-block: 72px 80px;
   }
-  .landing .landing-closing h2 {
-    font-size: clamp(44px, 13vw, 60px);
-  }
   .landing-footer > div {
     flex-wrap: wrap;
     gap: 15px;
@@ -817,3 +767,28 @@
     width: 100%;
   }
 }
+
+/* cd-type-allow-start: page-only display sizes. Campaign headings and their introductions are far
+   larger than any app role; the article cover's title and pull quote are a drawn picture of the
+   source; the closing signature is identity artwork. */
+.landing-brand-signature .landing-brand > span { font-size: calc(var(--cd-brand-nav-name-size) * 1.6); }
+.landing h1 { font-size: clamp(46px, 5.5vw, 78px); }
+.landing h2 { font-size: clamp(32px, 3.5vw, 46px); }
+.landing .landing-lede,
+.landing-problem > p { font-size: 19px; }
+.landing-section-heading > p,
+.landing-feature-copy > p { font-size: 18px; }
+.landing-closing h2 { font-size: clamp(48px, 6.2vw, 88px); }
+.saved-link-cover .saved-link-editorial-title { font-size: 40px; }
+.saved-link-cover blockquote { font-size: 22px; }
+@media (max-width: 767px) {
+  .landing h1 { font-size: clamp(42px, 12.4vw, 60px); }
+  .landing h2 { font-size: 32px; }
+  .landing .landing-lede,
+  .landing-problem > p,
+  .landing-section-heading > p,
+  .landing-feature-copy > p { font-size: 17px; }
+  .saved-link-cover .saved-link-editorial-title { font-size: 34px; }
+  .landing .landing-closing h2 { font-size: clamp(44px, 13vw, 60px); }
+}
+/* cd-type-allow-end */

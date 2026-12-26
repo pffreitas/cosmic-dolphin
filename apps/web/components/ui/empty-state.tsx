@@ -47,11 +47,11 @@ const EmptyState = React.forwardRef<HTMLDivElement, EmptyStateProps>(
         />
       ) : null}
       <div className="flex max-w-[42ch] flex-col gap-1.5">
-        <p className="font-serif text-[17px] font-semibold leading-[1.35] text-fg">
+        <p className="type-title-3 text-fg">
           {title}
         </p>
         {description ? (
-          <p className="font-sans text-[13.5px] leading-[1.55] text-fg-secondary">
+          <p className="type-body-sm text-fg-secondary">
             {description}
           </p>
         ) : null}

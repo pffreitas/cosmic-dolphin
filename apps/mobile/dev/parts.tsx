@@ -21,7 +21,7 @@ import { Toast } from "@/components/ui/Toast";
 
 const nothing = () => {};
 const Across = ({ children }: { children: React.ReactNode }) => <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 12 }}>{children}</View>;
-const ROLES: [CopyRole, string][] = [["display", "One large line"], ["page", "Page title"], ["title1", "A save’s title on its own page"], ["lead", "A story’s title on Home"], ["title2", "A save’s title in a list"], ["title3", "A title inside a part"], ["reader", "The article itself, in the reading face."], ["brief", "The brief, and the line under a story."], ["body", "Rows and form text"], ["bodySm", "Supporting text"], ["meta", "sive.rs · 2 min read"], ["section", "Section heading"], ["label", "Group label"]];
+const ROLES: [CopyRole, string][] = [["page", "Page title"], ["title1", "A save’s title on its own page"], ["lead", "A story’s title on Home"], ["title2", "A save’s title in a list"], ["title3", "A title inside a part"], ["reader", "The article itself, in the reading face."], ["body", "Rows, form text and the brief"], ["bodySm", "Supporting text"], ["meta", "sive.rs · 2 min read"], ["section", "Section heading"], ["label", "Group label"]];
 
 function TagStates() {
   const [filters, setFilters] = useState(["AI", "Unread"]);

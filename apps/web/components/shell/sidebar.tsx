@@ -135,7 +135,7 @@ export function Sidebar({
             ))}
             {onSave ? (
               <li className="md:hidden">
-                <Button variant="ghost" onClick={onSave} className="min-h-11 w-full justify-start px-2 text-[13.5px]">
+                <Button variant="ghost" onClick={onSave} className="min-h-11 w-full justify-start px-2">
                   <Plus aria-hidden="true" />
                   Save a link
                 </Button>
@@ -253,7 +253,7 @@ function LibraryGroups({
         </GroupLabel>
 
         {tree.collections.length === 0 ? (
-          <p className="m-0 px-2.5 py-1 font-sans text-[12.5px] leading-[1.5] text-fg-tertiary">
+          <p className="m-0 px-2.5 py-1 type-meta text-fg-tertiary">
             Collections appear here as Cosmic finds groupings worth keeping.
           </p>
         ) : (
@@ -292,7 +292,7 @@ function LibraryGroups({
 
 function GroupLabel({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex h-7 items-center gap-2 px-2.5 font-sans text-[11.5px] font-semibold text-fg-tertiary">
+    <div className="flex h-7 items-center gap-2 px-2.5 type-label text-fg-tertiary">
       {children}
     </div>
   );
@@ -301,7 +301,7 @@ function GroupLabel({ children }: { children: React.ReactNode }) {
 const rowClass = (active: boolean) =>
   cn(
     "group flex min-h-8 items-center gap-2.5 rounded-sm px-2.5",
-    "font-sans text-[13.5px] leading-none no-underline",
+    "type-body-sm leading-none no-underline",
     "transition-colors duration-cd-fast ease-cd",
     active
       ? "bg-bg-panel font-medium text-fg shadow-[inset_0_0_0_1px_var(--cd-border)]"
@@ -402,7 +402,7 @@ function TreeLink({
         />
       ) : null}
       <span className="min-w-0 flex-1 truncate">{node.label}</span>
-      <span className="nums shrink-0 font-sans text-[11.5px] font-normal text-fg-tertiary">
+      <span className="nums shrink-0 type-label font-normal text-fg-tertiary">
         {countsKnown ? node.count : "—"}
       </span>
     </Link>
@@ -434,14 +434,14 @@ function AccountMenu({
       >
         <Avatar className="size-7">
           {user.avatarUrl ? <AvatarImage src={user.avatarUrl} alt="" /> : null}
-          <AvatarFallback name={user.name} className="text-[11px]" />
+          <AvatarFallback name={user.name} />
         </Avatar>
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span className="truncate font-sans text-[13px] font-medium leading-tight text-fg">
+          <span className="truncate type-body-sm font-medium leading-tight text-fg">
             {user.name}
           </span>
           {user.email ? (
-            <span className="truncate font-sans text-[11.5px] leading-tight text-fg-tertiary">
+            <span className="truncate type-label font-normal leading-tight text-fg-tertiary">
               {user.email}
             </span>
           ) : null}

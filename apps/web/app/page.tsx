@@ -69,7 +69,7 @@ export default async function Index() {
               alt="A half-lit Earth above the lunar horizon, with a turquoise rim and faint violet starlight."
             />
           </picture>
-          <span className={styles.heroCredit}>Meshy artwork inspired by Bill Anders’s Earthrise</span>
+          <span className={`${styles.heroCredit} type-label font-normal`}>Meshy artwork inspired by Bill Anders’s Earthrise</span>
         </section>
 
         <section id="knowledge" className={styles.chapter}>
