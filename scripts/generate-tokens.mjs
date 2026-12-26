@@ -360,8 +360,8 @@ export function renderMobileTheme(tokens) {
   push(" *");
   push(` * Left out on purpose: ${skipped.join(", ")} and the elevation tokens are CSS`);
   push(" * gradients and box-shadows; native adapters must translate them explicitly.");
-  push(" * webColors/webType/webTypeCompact describe web parity; type retains");
-  push(" * the shipped compatibility scale. Any color.mobile override lands in colors.");
+  push(" * `type` is the web's scale with its values for small screens. A color.mobile");
+  push(" * override, if there ever is one, lands in `colors`.");
   push(" */");
   push("");
 
@@ -381,8 +381,8 @@ export function renderMobileTheme(tokens) {
   push("} as const;");
   push("");
 
-  push("/** Web CSS effects, resolved to literal colors for native boxShadow adapters. */");
-  push("export const webEffects = {");
+  push("/** Shadows, as CSS values for React Native's `boxShadow`. */");
+  push("export const effects = {");
   for (const mode of ["light", "dark"]) {
     push(`  ${mode}: {`);
     for (const [name, raw] of Object.entries({ ...tokens.elevation.light, ...tokens.elevation[mode] })) {
@@ -398,19 +398,6 @@ export function renderMobileTheme(tokens) {
   push("export type ColorSchemeName = keyof typeof colors;");
   push("export type ThemeColors = (typeof colors)[ColorSchemeName];");
   push("export type ColorToken = keyof ThemeColors;");
-  push("");
-
-  push("/** Canonical web palette, without any color.mobile override. CSS effects need adapters. */");
-  push("export const webColors = {");
-  for (const mode of ["light", "dark"]) {
-    push(`  ${mode}: {`);
-    for (const name of mobileColorTokens(canonical)) {
-      const { value } = resolveAlias(canonical.color[mode][name], mode, canonical);
-      push(`    ${camel(name)}: '${value}',`);
-    }
-    push("  },");
-  }
-  push("} as const;");
   push("");
 
   push("/** Shape: 6 compact controls, 8 fields/panels, 12 sheet top corners. */");
@@ -453,11 +440,11 @@ export function renderMobileTheme(tokens) {
 
   push("/**");
   push(" * The type scale. `family` is the role, not a font name — resolve it through");
-  push(" * `fonts.family[role]`. Serif is content the user evaluates, sans is");
+  push(" * `textStyle(role)` in `constants/fonts.ts`. Serif is content the user evaluates, sans is");
   push(" * everything the user operates; never a serif button, never a sans title.");
   push(" */");
-  const writeType = (name, scale, precision = 6) => {
-    const numeric = value => Number(value.toFixed(precision));
+  const writeType = (name, scale) => {
+    const numeric = value => Number(value.toFixed(6));
     push(`export const ${name} = {`);
     for (const [role, spec] of Object.entries(scale)) {
       const size = px(spec.size);
@@ -479,19 +466,14 @@ export function renderMobileTheme(tokens) {
     push("");
   };
 
-  writeType("type", tokens.typography.mobile?.scale ?? tokens.typography.scale, 2);
-  push("/** Web desktop roles. Compact overrides follow; no native screen opts in implicitly. */");
-  writeType("webType", tokens.typography.scale);
   const compact = tokens.typography.compact?.scale ?? {};
   for (const role of Object.keys(compact)) {
     if (!Object.hasOwn(tokens.typography.scale, role)) {
       throw new Error(`typography.compact.scale has unknown role: ${role}`);
     }
   }
-  writeType("webTypeCompact", Object.fromEntries(Object.entries(tokens.typography.scale)
+  writeType("type", Object.fromEntries(Object.entries(tokens.typography.scale)
     .map(([role, spec]) => [role, { ...spec, ...compact[role] }])));
-  push("export type WebTypeRole = keyof typeof webType;");
-
   push("export type TypeRole = keyof typeof type;");
   push("");
 

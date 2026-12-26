@@ -13,7 +13,7 @@ import { Segmented } from "@/components/ui/Segmented";
 import { Sheet } from "@/components/ui/Sheet";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { CONTROL_SCALE, ICON_STROKE, sansFont, TARGET, textStyle, useTheme } from "@/components/ui/theme";
-import { motion, radius, space, webEffects } from "@/constants/theme";
+import { motion, radius, space, effects } from "@/constants/theme";
 import { useAuth } from "@/contexts/AuthContext";
 import { usePreferences } from "@/contexts/PreferencesContext";
 import { HomeFeedFixtureContext } from "@/hooks/HomeFeedFixtureContext";
@@ -75,7 +75,7 @@ function SidebarContent({ counts, reducedMotion = true, homeActive = true, onClo
   return <>
     <Animated.View accessibilityViewIsModal={!account} onAccessibilityEscape={onClose} style={{
       width: WIDTH, maxWidth: "85%", height: "100%", paddingTop: insets.top, paddingBottom: insets.bottom,
-      backgroundColor: colors.bgSubtle, borderRightWidth: 1, borderColor: colors.border, boxShadow: webEffects[scheme].shadowDialog, transform: [{ translateX: slide }],
+      backgroundColor: colors.bgSubtle, borderRightWidth: 1, borderColor: colors.border, boxShadow: effects[scheme].shadowDialog, transform: [{ translateX: slide }],
     }}>
       <View style={{ height: 56, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingLeft: space.s4, paddingRight: space.s1 }}>
         <Pressable {...brandFocus} accessibilityRole="button" accessibilityLabel="Cosmic Dolphin home" onPress={() => onDestination("/")}

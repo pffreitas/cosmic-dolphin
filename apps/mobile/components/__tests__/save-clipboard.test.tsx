@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-require-imports -- Native component mocks require the initialized test runtime. */
 import React from "react";
 import { fireEvent, render, waitFor } from "@testing-library/react-native";
 import { Platform } from "react-native";
@@ -36,15 +35,4 @@ it("no detected URL shows no copied-link row without reading the clipboard", asy
   await waitFor(() => expect(mockHasUrl).toHaveBeenCalled());
   expect(app.queryByText("Paste copied link")).toBeNull();
   expect(mockText).not.toHaveBeenCalled();
-});
-it("Save keeps its busy control label capped and wrappable while Reduce Motion stops the indicator", async () => {
-  const { AccessibilityInfo, ActivityIndicator, Text } = require("react-native");
-  const { Button } = require("../ui/Signal");
-  jest.spyOn(AccessibilityInfo, "isReduceMotionEnabled").mockResolvedValue(true);
-  const app = render(<Button title="Save" busy onPress={jest.fn()} />);
-  await waitFor(() => expect(app.UNSAFE_getByType(ActivityIndicator).props.animating).toBe(false));
-  expect(app.getByRole("button", { name: "Save" }).props.accessibilityState).toMatchObject({ busy: true, disabled: true });
-  const label = app.UNSAFE_getAllByType(Text).find((text: any) => text.props.children === "Save");
-  expect(label!.props.numberOfLines).toBeUndefined();
-  expect(label!.props.maxFontSizeMultiplier).toBe(1.3);
 });

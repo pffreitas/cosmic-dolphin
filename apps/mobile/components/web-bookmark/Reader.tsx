@@ -12,12 +12,12 @@ import type { BookmarkContent } from "@cosmic-dolphin/api-client";
 import { radius } from "@/constants/theme";
 import { sansFont, textStyle, useTheme } from "@/components/ui/theme";
 import { READING_SIZE } from "@/lib/reading-size";
-import { webMonoFont, webSerifFont } from "@/components/web-home/theme";
+import { monoFont, serifFont } from "@/constants/fonts";
 
 /** Article text at a size the reader chose. The fonts are cut for each size, so it stays sharp. */
 export function readerText(size: number, italic = false): TextStyle {
   return {
-    fontFamily: webSerifFont(size, 400, italic),
+    fontFamily: serifFont(size, 400, italic),
     fontWeight: "400" as const,
     fontSize: size,
     lineHeight: size * (italic ? 1.55 : 1.72),
@@ -28,7 +28,7 @@ function headingText(role: "readerHeading" | "readerSubheading", size: number): 
   const style = textStyle(role);
   const grown = size / READING_SIZE.default;
   const fontSize = style.fontSize! * grown;
-  return { ...style, fontSize, lineHeight: style.lineHeight! * grown, fontFamily: webSerifFont(fontSize, 600) };
+  return { ...style, fontSize, lineHeight: style.lineHeight! * grown, fontFamily: serifFont(fontSize, 600) };
 }
 /** One item of a list. The mark sits beside its words, on the first line, at every text size. */
 function ListItem({ size, number, children }: { size: number; number?: number; children: React.ReactNode }) {
@@ -110,7 +110,7 @@ export function DetailReader({ body, size, onLink }: { body: string; size: numbe
       },
       code_inline: {
         ...textStyle("bodySm"),
-        fontFamily: webMonoFont(),
+        fontFamily: monoFont(),
         fontSize: 14.62,
         backgroundColor: colors.bgInset,
         color: colors.fg,
@@ -185,7 +185,7 @@ export function DetailReader({ body, size, onLink }: { body: string; size: numbe
       style={{ marginVertical: 25.5 * scale, backgroundColor: colors.bgInset, borderRadius: radius.md }}
       contentContainerStyle={{ padding: 16 }}
     >
-      <Text selectable style={{ fontFamily: webMonoFont(), fontSize: 13 * grown, lineHeight: 29.24 * grown, color: colors.fg }}>
+      <Text selectable style={{ fontFamily: monoFont(), fontSize: 13 * grown, lineHeight: 29.24 * grown, color: colors.fg }}>
         {node.content.replace(/\n$/, "")}
       </Text>
     </ScrollView>
@@ -273,7 +273,7 @@ export function DetailReader({ body, size, onLink }: { body: string; size: numbe
                 {
                   fontFamily: sans
                     ? sansFont(bold ? 600 : 400)
-                    : webSerifFont(
+                    : serifFont(
                         inherited.fontSize ?? size,
                         bold ? 600 : 400,
                         italic,

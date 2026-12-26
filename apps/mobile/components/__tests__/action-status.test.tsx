@@ -6,7 +6,6 @@ import { BookmarkActions } from "@/lib/bookmark-actions";
 import { Button } from "../ui/Button";
 import { Toast } from "../ui/Toast";
 import { SwipeableCard } from "../SwipeableCard";
-import { TodayProgress } from "../TodayProgress";
 
 jest.mock("react-native-safe-area-context", () => jest.requireActual("react-native-safe-area-context/jest/mock").default);
 jest.mock("@/contexts/PreferencesContext", () => ({ usePreferences: () => ({ appearance: "light" }) }));
@@ -38,11 +37,11 @@ it("a new toast replaces retained screen-reader status without restoring expired
   expect(screen.getByRole("button", { name: "Undo" })).toBeTruthy();
   fireEvent.press(screen.getByRole("button", { name: "Close message" })); expect(screen.queryByText("Marked not done")).toBeNull();
 });
-it("Reduce Motion has no fly-out, animated bar fill, spinner rotation or countdown", async () => {
+it("Reduce Motion has no fly-out, spinner rotation or countdown", async () => {
   jest.spyOn(AccessibilityInfo, "isReduceMotionEnabled").mockResolvedValue(true);
   const timing = jest.spyOn(Animated, "timing"); const loop = jest.spyOn(Animated, "loop");
   const done = jest.fn();
-  const view = render(<><Button loading onPress={() => {}}>Saving</Button><SwipeableCard id="one" done={done} tonight={() => {}}><Text>Fictional card</Text></SwipeableCard><TodayProgress items={[{ position: 1, bookmark: b(), reason: "Original reason" }]} /><Toast message="Marked done" action="Undo" onAction={() => {}} onClose={() => {}} /></>);
+  const view = render(<><Button loading onPress={() => {}}>Saving</Button><SwipeableCard id="one" done={done} tonight={() => {}}><Text>Fictional card</Text></SwipeableCard><Toast message="Marked done" action="Undo" onAction={() => {}} onClose={() => {}} /></>);
   await act(async () => {});
   expect(view.UNSAFE_queryAllByType(ActivityIndicator).every(node => node.props.animating === false)).toBe(true);
   const card = screen.getByTestId("swipe-card-one");

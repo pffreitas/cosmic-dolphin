@@ -1,8 +1,7 @@
 import { AccessibilityInfo, Platform, type View, type ViewStyle } from "react-native";
-import { webSansFont, webText } from "@/components/web-home/theme";
 
+export { sansFont, textStyle } from "@/constants/fonts";
 export { useTheme } from "@/hooks/useTheme";
-export { webSansFont as sansFont, webText as textStyle };
 
 /** Page margin. */
 export const GUTTER = 16;

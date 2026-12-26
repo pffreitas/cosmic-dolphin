@@ -20,7 +20,7 @@ import {
   headerStyles,
 } from "@/components/AppHeader";
 import { CONTROL_SCALE, ICON_STROKE, TARGET } from "@/components/ui/theme";
-import { useWebTheme } from "@/components/web-home/theme";
+import { useTheme } from "@/hooks/useTheme";
 import { useNativeSearch } from "@/contexts/SearchContext";
 import { normalizeSearchQuery } from "@/lib/search-history";
 import { colors as palette, radius, space } from "@/constants/theme";
@@ -101,7 +101,7 @@ function SearchLeading({
 }
 
 function SearchField({ inputRef }: { inputRef: React.RefObject<TextInput> }) {
-  const { colors } = useWebTheme();
+  const { colors } = useTheme();
   const { state, controller } = useNativeSearch();
   const [focused, setFocused] = useState(false);
   const normalized = normalizeSearchQuery(state.draft);

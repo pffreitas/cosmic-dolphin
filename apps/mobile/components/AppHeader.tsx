@@ -12,7 +12,7 @@ import { useFocusEffect, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BrandMark } from "@/components/BrandMark";
 import { CONTROL_SCALE, ICON_STROKE } from "@/components/ui/theme";
-import { StarfieldHeaderTheme, useWebTheme } from "@/components/web-home/theme";
+import { StarfieldHeaderTheme, useTheme } from "@/hooks/useTheme";
 import { colors as palette, radius, space } from "@/constants/theme";
 import { useNativeSearch } from "@/contexts/SearchContext";
 
@@ -75,7 +75,7 @@ export function HeaderBack({
   label: string;
   onPress: () => void;
 }) {
-  const { colors } = useWebTheme();
+  const { colors } = useTheme();
   return (
     <Pressable
       accessibilityRole="button"
@@ -134,7 +134,7 @@ export function AppHeader({
 }
 
 function HeaderTitle({ children }: { children: string }) {
-  const { colors } = useWebTheme();
+  const { colors } = useTheme();
   return (
     <Text
       accessibilityRole="header"
@@ -148,7 +148,7 @@ function HeaderTitle({ children }: { children: string }) {
 
 /** Looks like the Search page's field, which takes its place when pressed. */
 function SearchLink({ from = "page" }: { from?: HeaderPlace | "page" }) {
-  const { colors } = useWebTheme();
+  const { colors } = useTheme();
   const router = useRouter();
   const { controller } = useNativeSearch();
   return (

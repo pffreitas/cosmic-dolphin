@@ -2,14 +2,19 @@ import React, { useContext } from "react";
 import { ScrollView, Text, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { AppShell } from "@/components/AppShell";
-import { Button, layout, PageHeading } from "@/components/ui/Signal";
+import { Button } from "@/components/ui/Button";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { GUTTER } from "@/components/ui/theme";
 import { FloatingNavigation } from "@/components/web-home/FloatingNavigation";
+import { space } from "@/constants/theme";
 import { CaptureContext } from "@/contexts/CaptureContext";
 import { HomeFeedFixtureContext } from "@/hooks/HomeFeedFixtureContext";
 import { homeRemovals } from "@/lib/home-removals";
 import HomeScreen from "../(tabs)/index";
 import data from "../../dev/home-fixture.json";
 import { homeStates, NOW, OWNER, storyTitle, type HomeState } from "../../dev/home-states";
+
+const PAGE = { gap: space.s4, padding: GUTTER };
 
 /**
  * Matched sample content. No session or production-data proof is implied.
@@ -21,7 +26,7 @@ export default function HomeGallery() {
   if (!__DEV__) return <Text>Not found</Text>;
   if (state === "reader") return <ReaderStandIn id={id} />;
   if (state === "library") return <AppShell place="library" contained>
-    <View style={layout.content}><PageHeading title="All saves" subtitle="Your private archive." /></View>
+    <View style={PAGE}><PageHeader title="All saves" description="Your private archive." /></View>
     <FloatingNavigation homeActive={false} counts={data.counts} />
   </AppShell>;
   return <Gallery key={state} state={homeStates[state] ?? homeStates.populated} />;
@@ -44,11 +49,11 @@ function ReaderStandIn({ id }: { id: string }) {
   const router = useRouter();
   const leave = (reach?: "everywhere" | "story") => () => { homeRemovals.record(OWNER, id, reach); router.back(); };
   return <AppShell>
-    <ScrollView contentContainerStyle={layout.content}>
-      <PageHeading title={storyTitle(id)} subtitle="Stands in for the reader. Each button returns to Home." />
-      <Button title="Not for me" onPress={leave("everywhere")} />
-      <Button title="Mark done" onPress={leave("story")} />
-      <Button title="Restore" onPress={leave()} />
+    <ScrollView contentContainerStyle={PAGE}>
+      <PageHeader title={storyTitle(id)} description="Stands in for the reader. Each button returns to Home." />
+      <Button onPress={leave("everywhere")}>Not for me</Button>
+      <Button onPress={leave("story")}>Mark done</Button>
+      <Button onPress={leave()}>Restore</Button>
     </ScrollView>
     <FloatingNavigation homeActive={false} counts={data.counts} />
   </AppShell>;
