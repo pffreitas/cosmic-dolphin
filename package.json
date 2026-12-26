@@ -45,7 +45,11 @@
     "components:check": "node scripts/check-components.mjs",
     "components:test": "node --test scripts/__tests__/check-components.test.mjs",
     "docs:check": "node scripts/check-docs.mjs",
-    "docs:test": "node --test scripts/__tests__/check-docs.test.mjs"
+    "docs:test": "node --test scripts/__tests__/check-docs.test.mjs",
+    "sample:api": "node scripts/sample-api.mjs",
+    "sample:web": "node scripts/sample-api.mjs web",
+    "sample:mobile": "node scripts/sample-api.mjs mobile",
+    "sample:test": "node --test scripts/__tests__/sample-api.test.mjs"
   },
   "devDependencies": {
     "concurrently": "^8.2.2",
