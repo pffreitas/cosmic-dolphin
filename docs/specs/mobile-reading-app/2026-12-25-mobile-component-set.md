@@ -1,55 +1,27 @@
 # One component set for the mobile app
 
-> Context: **active** — Plan in progress. Steps 1 to 10 are done, with some checks still owed. Step 11 is open.
+> Context: **active** — Built. All 11 steps are done. The [checks still owed](#checks-still-owed) are the open work.
 
-**State on 2026-12-26.** The parts, the parts screen, the list and its check exist. Every screen uses the parts. [Checks still owed](#checks-still-owed) lists what nobody has looked at yet.
+**State on 2026-12-26.** Every screen of the app is built from one set of parts in `apps/mobile/components/ui`. The two older sets, the second type scale and the second palette are gone. CI fails when a screen draws a control by hand.
 
-The accent and design guide change is merged with these parts: `ui/Button.tsx` fills with `colors.accentFill`, and the guide's [mobile page](../../design-system/guide/native.html) describes this set.
+To build or change a screen, start with the guide's [mobile page](../../design-system/guide/native.html). This file records why the set looks the way it does. The [prototype](2026-12-25-mobile-component-set/prototype.html) shows every part in light and dark, on iPhone and Android, at three text sizes.
 
-Open the [prototype](2026-12-25-mobile-component-set/prototype.html) first. It shows every part in light and dark, on iPhone and Android, at three text sizes. Library, Topics and Settings are rebuilt from those parts alone.
+## 1. Why
 
-The app has two overlapping sets, `components/ui/Signal.tsx` and `components/web-home/Primitives.tsx`, and screens draw the rest by hand. This plan ends with one set in `components/ui`. A coding agent should then find every part there and have no reason to write its own.
+On 2026-12-25 the app had two overlapping sets, and screens drew the rest by hand. There were two scales of text, 13 files with their own text field, four avatars and three kinds of small button. No field had an error state, and several rows had no focus ring. The work turned up these faults, all fixed:
 
-Read from `main` at `0fb35010` on 2026-12-25. It does not change settled decisions: the floating menu, the wording, and what each screen does stay, apart from the differences listed under [What readers will notice](#what-readers-will-notice).
+- Delete on the saved page happened at once, with no question and no Undo.
+- An empty filter in Library offered "Save a link", as if the reader had no saves.
+- The floating menu could cover Library's last row.
+- "Restore hidden Home topics" gave no sign that it worked.
+- Sign-in showed Apple and Facebook buttons that could never be pressed, and its errors arrived as alerts.
+- Someone who opened a deleted save could still see the phone's old copy.
 
-## 1. What exists today
-
-This was the state before step 1. Counts are uses in product code, without tests.
-
-| Kind | Signal (older) | Primitives (current) | Drawn elsewhere |
-|---|---|---|---|
-| Text | `textStyle()` | `Copy`, `webText()` | `SearchCopy`; `ThemedText`, only on the not-found screen |
-| Button | `Button`, 75 in 17 files, many of them rows in sheets | `Action`, 39 in 9 files | `SheetButton`, `SearchControl`, sign-in buttons, text links in Search |
-| Icon button | `TopBarAction` | `Action` with no text | `HeaderBack`, the three dots in `BookmarkCard`, save in `Recommendation`, password eye, clear and remove in Search |
-| Pick one | `Segments` (Library), `Chip` (Settings) | None | Read state in Search, "Read when" in Save, theme in the drawer |
-| Text field | `layout.input`, a style only | None | About 13 files style their own |
-| Row | None | None | Topics, filters and sources in Search, `SidebarRow`, and `Button` used as a row |
-| Sheet | `Sheet`, 13 in 7 files | None | `SaveSheet` and Home comments have their own |
-| Question before acting | None | None | None. All 19 `Alert` calls report a result |
-| Page title | `PageHeading` | None | Sign-in, Search |
-| Message in place | `Notice`, 24 in 9 files | None | Home, Search, and the failed and private panels |
-| Toast | `Toast`, `CaptureFailureToast` | None | Library shows Undo in a `Notice` above the list |
-| Empty | `EmptyState` | None | Home, Search |
-| Loading | `SkeletonRows` | None | Home, Search, and the word "Loading…" in comments and the drawer |
-| Tag | None | `Tag` | New and Read on the shelf, Today, applied filters in Search |
-| Person, site | None | None | Four avatars; `Favicon`, `SourceInitial` |
-
-**States.** Signal's `Button` has pressed, focus, busy and disabled. `Action` has no busy state and does not fade when disabled. `SheetButton` has all of them, but at another size. No field has a shared error state. `BookmarkCard`, Topics rows, `Recommendation`, `HeaderBack` and sign-in have no focus ring.
-
-**Screens that mix sets.** The saved page, `CaptureStatus` and `CopiedLink` import both. Home, Library, Save and Search mix them through components they share.
-
-**Problems this turned up**
-
-- Delete on the saved page happens at once. There is no question and no Undo. The web asks.
-- An empty filter in Library offers "Save a link", as if the reader had no saves.
-- The floating menu can cover Library's last row, because the list ends 32pt from the bottom instead of 112.
-- "Restore hidden Home topics" gives no sign that it worked.
-- Sign-in shows Apple and Facebook buttons that can never be pressed. Its fields have no visible label, and its errors arrive as alerts.
-- Nothing uses `TodayProgress`, `ExternalLink`, `TabBarIcon`, `useDebounce`, `lib/share-layout` or `lib/private-link`.
+The work did not change settled decisions. The floating menu, the wording, and what each screen does stay, apart from [what readers will notice](#what-readers-will-notice).
 
 ## 2. The set
 
-One file per part in `apps/mobile/components/ui/`, named as on the web. Theme and text roles sit beside them in `theme.ts`: one `useTheme()`, and one scale, which is the current one. The page margin (16pt) and the space under a scroll view (112pt) become named values.
+One file per part in `apps/mobile/components/ui/`, named as on the web. Theme and text roles sit beside them in `theme.ts`: one `useTheme()` and one scale, the same as on the web. The page margin (16pt) and the space under a scroll view (112pt) are named values.
 
 | Part | Purpose | Variants and states | Web |
 |---|---|---|---|
@@ -106,39 +78,19 @@ Not checked yet: Android, iOS before 26, and where VoiceOver goes after a sheet 
 
 The release build's Xcode version was not checked. It decides whether the store build gets Liquid Glass at all.
 
-## 4. Order of work
+## 4. What is left
 
-Each step ships alone and moves whole screens. When two screens share a component, the first step adds the new version beside the old one, and the last user's step deletes the old one. No view mixes sets on the way.
-
-Steps 1 to 10 are done. Start next at step 11. To see a screen without an account, run `bun run sample:mobile`. It serves made-up saves, and can also show an empty account, a slow connection or a failure.
-
-| Step | Moves | Watch for |
-|---|---|---|
-| 1 | Nothing. Build the parts, the parts screen and the lint rule. Do the two device checks | Changing a screen by accident |
-| 2 | Settings, sign-out control | Sign-out failure |
-| 3 | Topics (`collections.tsx`) | First real sheet; keyboard |
-| 4 | Library, save row, waiting saves | Undo after archive; changes made elsewhere |
-| 5 | Profile, Topic page | Shares the save row |
-| 6 | Home, its menus, comments, toasts | Menu tests expect exactly five actions; return position |
-| 7 | Save, copied link | Losing a link while saving; clipboard timing |
-| 8 | Search and its sheets | Header focus; filters |
-| 9 | **Saved page**, reading tools, failed state | Riskiest: 1,600 lines, five sheets, and checks that stop one account's late reply reaching another |
-| 10 | Sign-in, sign-up, Share on Android, not-found, header icons, dev screens | Password managers; sign-in return |
-| 11 | Delete `Signal.tsx`, `Primitives.tsx`, `TopBar`, the old scale, `layout`, Ionicons and the unused files. Rename the `web-*` folders | Nothing visible |
-
-Settings goes first because it has no list and no sheet. Library follows Topics because it needs the proven sheet. The saved page waits until every part has shipped elsewhere.
-
-Every step is checked on iPhone and Android, light and dark, default and largest text, and with VoiceOver on the parts it uses for the first time. The finished steps were checked on an iPhone simulator only.
+The steps shipped one screen at a time, in pull requests #289 and #298 to #303.
 
 ### Checks still owed
 
-Every finished screen was checked on an iPhone 17 Pro simulator with iOS 26.5 and made-up data. Home, Search, Save, Settings, Topics, Library, the saved page and sign-in were seen in light and dark, and at the largest text size. The row that offers a copied link was seen only in tests: the simulator's clipboard holds text, not a link. The items below have no owner yet. Do the first two soon, because later steps repeat any fault in a part.
+Every screen was checked on an iPhone 17 Pro simulator with iOS 26.5 and made-up data. Home, Search, Save, Settings, Topics, Library, the saved page and sign-in were seen in light and dark, and at the largest text size. The row that offers a copied link was seen only in tests: the simulator's clipboard holds text, not a link. The items below have no owner yet. Do the first two first, because every screen repeats a fault in a part.
 
 | Not checked | What could be wrong | Done when |
 |---|---|---|
-| Android | `ActionMenu` and `Sheet` have their own Android code. Nobody has run it, and the part tests run as iPhone only | On an emulator, menus, sheets and `confirm` open, work and close with Back wherever the finished screens use them. Tests cover the Android menu and sheet |
+| Android | `ActionMenu` and `Sheet` have their own Android code. Nobody has run it, and the part tests run as iPhone only | On an emulator, menus, sheets and `confirm` open, work and close with Back wherever screens use them. Tests cover the Android menu and sheet |
 | VoiceOver | Focus can get lost after a sheet or menu closes. A notice or toast can go unread | Focus returns to the button that opened it, and each message is read once |
-| A real iPhone, and iOS before 26 | System sheets look and move differently there | The finished screens are seen on both |
+| A real iPhone, and iOS before 26 | System sheets look and move differently there | Every screen is seen on both |
 | Dark mode and largest text on Profile and Topic | Text can be cut or hard to read | Both are seen |
 | Google sign-in, and the link by email | Both leave the app. The made-up server has no Google and sends no email | A real account signs in both ways on a phone |
 | Share on Android | Only its message for something that is not a link was seen, on an iPhone | A link shared from Chrome saves, offline and online |
@@ -157,14 +109,14 @@ Every finished screen was checked on an iPhone 17 Pro simulator with iOS 26.5 an
 - Drawer: rows are taller, so no two share a tap; the account opens in a sheet, with one control for the theme.
 - Topics: Inbox and Archive have their own icons; the name field has a label and shows its own error.
 - Settings: one control for each choice; restoring topics says how many and confirms.
-- Saved page: Delete asks first. Share, Text size, the note and your highlights open in system sheets. A share that fails says so in the sheet. A save that is gone, that you may not see, or that could not load each has its own message. List marks sit beside their words. The article follows the text size chosen in Settings.
+- Saved page: Delete asks first. Share, Text size, the note and your highlights open in system sheets. A share that fails says so in the sheet. A save that is not here, that needs you to sign in, or that could not load each has its own message. List marks sit beside their words. The article follows the text size chosen in Settings.
 - Sign-in and sign-up: every field has a label and its own error, Apple and Facebook are gone, and password managers can fill in and save. Sign-up asks for the password once, because it can be shown.
 - Failures appear beside what failed instead of in an alert.
 
 ## 5. Keeping it that way
 
 - **One list.** [components.json](../../design-system/components.json) names every part with its file on web and on mobile, or says why a platform has none.
-- **One check.** `bun run components:check` runs in CI. It fails when the list, the guide and the files disagree. It also fails when a screen on either platform draws a control itself. Files not yet moved are exceptions with a step number. An exception that is no longer needed fails too, so each finished step makes the list shorter. After step 11 only exceptions with a written reason remain.
+- **One check.** `bun run components:check` runs in CI. It fails when the list, the guide and the files disagree. It also fails when a screen on either platform draws a control itself. An exception needs a written reason, and one that is no longer needed fails too.
 - **A screen with all the parts.** `/dev/parts`, for development builds only, like `/dev/home`. It shows each part in each state, in both themes.
 - **A test that it is complete.** Every file in `components/ui` must appear on that screen. The test also checks names, target sizes, spoken states and the 1.3× limit.
 - **The guide.** [components.md](../../design-system/components.md) now also defines `Notice`, list rows, `Copy`, icon buttons and `confirm`. The [design guide](../../design-system/guide/native.html) lists every part, and a test fails when one is missing. A new part changes the code, the parts screen and the guide together.
@@ -175,7 +127,5 @@ Every finished screen was checked on an iPhone 17 Pro simulator with iOS 26.5 an
 |---|---|---|
 | Should Delete ask first? | Yes: "Delete this save?", with the web's words. Built this way in step 9, still yours to change | It goes back to instant and permanent |
 | Hide the Apple and Facebook buttons until they work? | Yes. Show Google and email only. Built this way in step 10, as on the web | They stay, and look broken |
-
-Until you decide, steps 9 and 10 follow the recommendations.
 
 **Decided on 2026-12-25.** `Segmented` stays our own control, and its mark slides. We compared it with the real iOS control on a simulator. At rest they look almost the same. The iOS control changes our colours and cuts long labels, and it needs a new package and a new native build.

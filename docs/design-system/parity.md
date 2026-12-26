@@ -40,19 +40,15 @@ named adapter, not a duplicate visual system.
 
 | Export | Meaning |
 | --- | --- |
-| `webColors` | Canonical web palette; excludes CSS-valued effects |
-| `webType` | Desktop web type roles, numeric line heights and tracking |
-| `webTypeCompact` | Same roles with compact overrides; caller chooses exact breakpoint |
-| `colors` | Same palette as `webColors` since revision R7 |
-| `type` | Existing shipped native compatibility type scale |
+| `colors` | The web palette, without CSS gradients |
+| `effects` | The web shadows, as `boxShadow` values |
+| `type` | The web type roles with their values for small screens |
 | `radius`, `space`, `motion` | Common generated values |
 
-Do not change an existing screen from `type`/`colors` by accident. New parity renderers opt into
-web exports; migrating the current native screen set and retiring compatibility values is separate
-work. The compact type set is not a global font-size mode: web title/page/reader switch below 640,
+The small-screen values are not a global font-size mode: web title/page/reader switch below 640,
 while Home display uses ≤640 and Home `lead` follows its column (≤36rem). Preserve these distinctions in layout adapters.
 
-Native generation leaves CSS gradients and shadows out; reproduce them deliberately from canonical
+Native generation leaves CSS gradients out; reproduce them deliberately from canonical
 JSON/source with native effects or shared assets. Brand gradient, thumbnail fallback, translucent
 navigation blur, popup shadows and segmented selection shadow are part of web appearance.
 The native star-field header is an intentional difference, not web parity. Plum is shared.
@@ -65,10 +61,8 @@ next/font. HTML enables `cv02`, `cv03`, `cv04`, `cv11`; serif gets optical sizin
 not load a matching face; browser fallback is environment-dependent. Establish the actual computed
 font in the reference capture rather than assuming the first family name rendered.
 
-Current native `constants/fonts.ts` maps sans/serif/mono to Inter/SourceSerif/SpaceMono and chooses
-bundled semibold at weights ≥600, otherwise regular; it forces native fontWeight 400. That adapter
-does not reproduce every Inter weight or Source Serif optical cut. A parity renderer needs matching
-font files, italic, weight mapping and feature support, plus baseline verification. Do not treat
+Native `constants/fonts.ts` turns a role into a style. It picks Inter 400, 500 or 600 by weight, and
+the Source Serif cut nearest to the size on screen; it forces native fontWeight 400. Do not treat
 SpaceMono as IBM Plex Mono. Native font padding, line boxes, fractional dimensions and ellipsis can
 change wrapping; measure with the same text before adjusting spacing to compensate.
 

@@ -12,7 +12,7 @@ import { Pressable, Text } from "react-native";
 import ProfileRedirect from "../(tabs)/profile";
 import TabLayout from "../(tabs)/_layout";
 import HomeScreen from "../(tabs)/index";
-import { FloatingNavigation } from "@/components/web-home/FloatingNavigation";
+import { FloatingNavigation } from "@/components/home/FloatingNavigation";
 
 jest.mock('@/contexts/SearchContext', () => ({ useNativeSearch: () => ({ controller: { fresh: jest.fn() } }) }));
 jest.mock("@/contexts/AuthContext", () => ({

@@ -28,7 +28,7 @@ describe("the first-sentence rule", () => {
 
   it("is the same file on web and native", () => {
     const web = readFileSync(path.join(ROOT, "apps/web/components/feed/brief-preview.ts"), "utf8");
-    const native = readFileSync(path.join(ROOT, "apps/mobile/components/web-home/brief-preview.ts"), "utf8");
+    const native = readFileSync(path.join(ROOT, "apps/mobile/components/home/brief-preview.ts"), "utf8");
     expect(native).toBe(web);
   });
 });

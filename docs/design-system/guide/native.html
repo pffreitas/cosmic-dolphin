@@ -64,13 +64,7 @@
 <li>Parts take a <code>style</code> for outer spacing only. Colour, size and shape belong to the part.</li>
 <li>Icons are <code>lucide-react-native</code>, stroke 1.7.</li>
 </ul>
-<h3 id="moving">Screens that have not moved yet</h3>
-<p>Every screen uses the parts. A few files nobody sees still hold two older sets, <code>components/ui/Signal.tsx</code> and <code>components/web-home/Primitives.tsx</code>, or controls of their own. Those files are listed under <code>exceptions</code> in <code>docs/design-system/components.json</code>, each with the step that moves it.</p>
-<ul>
-<li>Never import an older set in a file that does not already use it. <code>bun run components:check</code> fails if you do.</li>
-<li>A small fix to an older screen stays with the set it has. Do not mix two sets in one view.</li>
-<li>Moving a screen is its own piece of work, done for the whole screen, in the order of <code>docs/specs/mobile-reading-app/2026-12-25-mobile-component-set.md</code>.</li>
-</ul>
+<p>A control drawn by hand fails <code>bun run components:check</code>. The few that are allowed, such as a row that is one big button, are in <code>docs/design-system/components.json</code> with the reason.</p>
 <pre><code>import { Button } from "@/components/ui/Button";
 import { Copy } from "@/components/ui/Copy";
 import { GUTTER, NAV_CLEARANCE } from "@/components/ui/theme";
@@ -112,19 +106,19 @@ import { space } from "@/constants/theme";
 <tbody>
 <tr><td><code data-source="apps/mobile/components/AppShell.tsx" data-exports="AppShell">AppShell</code></td><td>The frame of every screen: header, navigation, safe areas</td><td><code>AppShell</code></td></tr>
 <tr><td><code data-source="apps/mobile/components/AppHeader.tsx" data-exports="AppHeader, HeaderFrame">AppHeader</code></td><td>The star-field header</td><td>None</td></tr>
-<tr><td><code data-source="apps/mobile/components/web-home/FloatingNavigation.tsx" data-exports="FloatingNavigation">FloatingNavigation</code></td><td>The round menu button, with a Home half away from Home</td><td>The phone menu button</td></tr>
-<tr><td><code data-source="apps/mobile/components/web-home/Sidebar.tsx" data-exports="HomeSidebar">HomeSidebar</code></td><td>Places, collections and the account sheet</td><td><code>Sidebar</code></td></tr>
-<tr><td><code data-source="apps/mobile/components/web-home/FeedItem.tsx" data-exports="NativeFeedItem">NativeFeedItem</code></td><td>A story or digest on Home</td><td><code>HomeBookmarkRow</code>, <code>HomeDigestRow</code></td></tr>
-<tr><td><code data-source="apps/mobile/components/web-home/HomeShelf.tsx" data-exports="HomeShelf">HomeShelf</code></td><td>Recent saves, sideways</td><td><code>HomeShelf</code></td></tr>
+<tr><td><code data-source="apps/mobile/components/home/FloatingNavigation.tsx" data-exports="FloatingNavigation">FloatingNavigation</code></td><td>The round menu button, with a Home half away from Home</td><td>The phone menu button</td></tr>
+<tr><td><code data-source="apps/mobile/components/home/Sidebar.tsx" data-exports="HomeSidebar">HomeSidebar</code></td><td>Places, collections and the account sheet</td><td><code>Sidebar</code></td></tr>
+<tr><td><code data-source="apps/mobile/components/home/FeedItem.tsx" data-exports="NativeFeedItem">NativeFeedItem</code></td><td>A story or digest on Home</td><td><code>HomeBookmarkRow</code>, <code>HomeDigestRow</code></td></tr>
+<tr><td><code data-source="apps/mobile/components/home/HomeShelf.tsx" data-exports="HomeShelf">HomeShelf</code></td><td>Recent saves, sideways</td><td><code>HomeShelf</code></td></tr>
 <tr><td><code data-source="apps/mobile/components/BookmarkActionSheets.tsx" data-exports="BookmarkActionSheets">BookmarkActionSheets</code></td><td>What you can do with a story: its menu, Later, and Move</td><td>The menu on a story</td></tr>
 <tr><td><code data-source="apps/mobile/components/TopicPicker.tsx" data-exports="TopicPicker">TopicPicker</code></td><td>The sheet that moves a save to a topic</td><td>The topic menu in the Library</td></tr>
 <tr><td><code data-source="apps/mobile/components/BookmarkCard.tsx" data-exports="BookmarkCard">BookmarkCard</code></td><td>A save in the Library, a topic or a profile</td><td><code>LibraryRow</code></td></tr>
 <tr><td><code data-source="apps/mobile/components/Recommendation.tsx" data-exports="Recommendation">Recommendation</code></td><td>A save suggested to the reader</td><td><code>FeedItem</code></td></tr>
-<tr><td><code data-source="apps/mobile/components/web-save/SaveSheet.tsx" data-exports="SaveSheet">SaveSheet</code></td><td>Saving a link</td><td><code>NewBookmarkButton</code></td></tr>
-<tr><td><code data-source="apps/mobile/components/web-bookmark/Provenance.tsx" data-exports="DetailProvenance">DetailProvenance</code></td><td>Where a save came from</td><td><code>ProvenanceRow</code></td></tr>
-<tr><td><code data-source="apps/mobile/components/web-bookmark/Reader.tsx" data-exports="DetailReader">DetailReader</code></td><td>The article</td><td><code>ReaderProse</code></td></tr>
-<tr><td><code data-source="apps/mobile/components/web-bookmark/Comments.tsx" data-exports="DetailComments">DetailComments</code></td><td>Comments</td><td><code>CommentThread</code></td></tr>
-<tr><td><code data-source="apps/mobile/components/web-home/Comments.tsx" data-exports="HomeComments">HomeComments</code></td><td>Comments opened from Home</td><td><code>CommentDrawer</code></td></tr>
+<tr><td><code data-source="apps/mobile/components/save/SaveSheet.tsx" data-exports="SaveSheet">SaveSheet</code></td><td>Saving a link</td><td><code>NewBookmarkButton</code></td></tr>
+<tr><td><code data-source="apps/mobile/components/bookmark/Provenance.tsx" data-exports="DetailProvenance">DetailProvenance</code></td><td>Where a save came from</td><td><code>ProvenanceRow</code></td></tr>
+<tr><td><code data-source="apps/mobile/components/bookmark/Reader.tsx" data-exports="DetailReader">DetailReader</code></td><td>The article</td><td><code>ReaderProse</code></td></tr>
+<tr><td><code data-source="apps/mobile/components/bookmark/Comments.tsx" data-exports="DetailComments">DetailComments</code></td><td>Comments</td><td><code>CommentThread</code></td></tr>
+<tr><td><code data-source="apps/mobile/components/home/Comments.tsx" data-exports="HomeComments">HomeComments</code></td><td>Comments opened from Home</td><td><code>CommentDrawer</code></td></tr>
 <tr><td><code data-source="apps/mobile/components/CaptureStatus.tsx" data-exports="CaptureStatus">CaptureStatus</code></td><td>Saves in progress or waiting for a connection</td><td><code>SavingNow</code></td></tr>
 <tr><td><code data-source="apps/mobile/components/PendingPhases.tsx" data-exports="PendingPhases">PendingPhases</code></td><td>The steps of one save</td><td><code>ProcessingSteps</code></td></tr>
 <tr><td><code data-source="apps/mobile/components/BookmarkFailure.tsx" data-exports="BookmarkFailure">BookmarkFailure</code></td><td>Why a page could not be read, and what to do</td><td>The failed state of a story</td></tr>
@@ -140,7 +134,7 @@ import { space } from "@/constants/theme";
 <li>There is no tab bar. The floating button opens the navigation. End every scroll view with <code>NAV_CLEARANCE</code> (112), so it never covers the last row.</li>
 <li>Respect safe areas on all four sides, including landscape.</li>
 <li>The swipe back works on every pushed screen. Never put a sideways gesture on the left edge.</li>
-<li>Side margins are <code>GUTTER</code> (16pt). Older screens have 20pt.</li>
+<li>Side margins are <code>GUTTER</code> (16pt).</li>
 </ul>
 
 <h2 id="touch">Touch and press</h2>

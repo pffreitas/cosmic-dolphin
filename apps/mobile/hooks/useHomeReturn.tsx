@@ -1,8 +1,8 @@
 import React, { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef } from "react";
 import { AccessibilityInfo, findNodeHandle, View, type FlatList, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent, type ViewProps } from "react-native";
 import { useFocusEffect, useNavigation } from "expo-router";
-import type { HomeBlock } from "@/components/web-home/placement";
-import { survivor, type HomePlace } from "@/components/web-home/return-anchor";
+import type { HomeBlock } from "@/components/home/placement";
+import { survivor, type HomePlace } from "@/components/home/return-anchor";
 
 interface Anchor { place: HomePlace; distance: number; opened: boolean }
 type Measure = (key: string, y: number, height: number) => void;

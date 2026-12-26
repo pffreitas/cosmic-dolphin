@@ -2,9 +2,9 @@ import React from "react";
 import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
 import type { Collection } from "@cosmic-dolphin/api-client";
 import { SafeAreaProvider } from "react-native-safe-area-context";
-import { HomeSidebar } from "../web-home/Sidebar";
+import { HomeSidebar } from "../home/Sidebar";
 import { MobileAPI } from "@/lib/mobile-api";
-import { sidebarCollections } from "../web-home/sidebar-data";
+import { sidebarCollections } from "../home/sidebar-data";
 
 let mockUser = {
   id: "a",

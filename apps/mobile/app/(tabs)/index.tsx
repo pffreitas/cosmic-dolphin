@@ -25,13 +25,13 @@ import { Skeleton } from "@/components/ui/Skeleton";
 import { TextField } from "@/components/ui/TextField";
 import { Toast } from "@/components/ui/Toast";
 import { GUTTER, ICON_STROKE, NAV_CLEARANCE, useTheme } from "@/components/ui/theme";
-import { HomeComments } from "@/components/web-home/Comments";
-import { FloatingNavigation } from "@/components/web-home/FloatingNavigation";
+import { HomeComments } from "@/components/home/Comments";
+import { FloatingNavigation } from "@/components/home/FloatingNavigation";
 import { AppShell } from "@/components/AppShell";
-import { NativeFeedItem } from "@/components/web-home/FeedItem";
-import { HomeShelf } from "@/components/web-home/HomeShelf";
-import { captureUrl, homeKey, resolveHeart, type HomeLikeRecord } from "@/components/web-home/data";
-import { isSaving, placeHome, visibleBlocks, withResume, withoutResumed, type HomeBlock, type RemovalReach } from "@/components/web-home/placement";
+import { NativeFeedItem } from "@/components/home/FeedItem";
+import { HomeShelf } from "@/components/home/HomeShelf";
+import { captureUrl, homeKey, resolveHeart, type HomeLikeRecord } from "@/components/home/data";
+import { isSaving, placeHome, visibleBlocks, withResume, withoutResumed, type HomeBlock, type RemovalReach } from "@/components/home/placement";
 
 /** Key every private field/request/confirmation by owner before the next paint. */
 export default function HomeScreen() {

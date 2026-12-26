@@ -37,8 +37,7 @@ Since revision R7 web and mobile share one palette. Changing a color in `tokens.
 clients and the iOS share extension. `color.mobile.light/dark` still accepts a native-only override,
 but carries none; adding one splits the product and needs a decision first.
 
-Native type still has two sets: `webType`/`webTypeCompact` for parity renderers and the older `type`
-scale for screens that have not moved to `apps/mobile/components/ui`. [The guide](./guide/native.html#moving) says which.
+Type is shared too. Mobile's `type` is the web scale with its values for small screens.
 Run `bun run tokens`, inspect the generated diffs for every client, then run `bun run tokens:check`
 and the contrast checks.
 

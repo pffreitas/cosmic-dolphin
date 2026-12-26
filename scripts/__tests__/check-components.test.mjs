@@ -19,7 +19,7 @@ function check(t, change = () => {}) {
   const list = {
     components: { Button: { group: 'base', guide: 'Button', web: 'ui/button.tsx', mobile: 'ui/Button.tsx' } },
     notParts: { mobile: { 'ui/theme.ts': 'Values.' } },
-    exceptions: { web: { 'components/row.tsx': { uses: ['<button>'], why: 'The whole row is a button.' } }, mobile: { 'app/home.tsx': { uses: ['Alert'], step: 6 } } },
+    exceptions: { web: { 'components/row.tsx': { uses: ['<button>'], why: 'The whole row is a button.' } }, mobile: { 'app/home.tsx': { uses: ['Alert'], why: 'The system asks.' } } },
   };
   change(files, list);
   for (const [path, text] of Object.entries({ ...files, [LIST]: JSON.stringify(list) })) { mkdirSync(dirname(join(root, path)), { recursive: true }); writeFileSync(join(root, path), text); }
@@ -46,9 +46,9 @@ test('an exception that is no longer needed fails, so the list shrinks', t => {
   assert.match(check(t, files => { files['apps/mobile/app/home.tsx'] = 'import { View } from "react-native";'; }), /no longer uses Alert/);
   assert.match(check(t, files => { delete files['apps/mobile/app/home.tsx']; }), /is not a checked file/);
 });
-test('an exception needs a reason or a step', t => assert.match(check(t, (_, list) => { delete list.exceptions.web['components/row.tsx'].why; }), /needs a "why"/));
+test('an exception needs a reason', t => assert.match(check(t, (_, list) => { delete list.exceptions.web['components/row.tsx'].why; }), /needs a "why"/));
 test('reads imports, not words', () => {
   assert.deepEqual(rawControls('mobile', 'import React from "react";\nimport {\n  Pressable as Touch,\n  type TextInputProps,\n  View,\n} from "react-native";\nimport type { Modal } from "react-native";\n// import { Alert } from "react-native";'), ['Pressable']);
-  assert.deepEqual(rawControls('mobile', 'import { Ionicons } from "@expo/vector-icons";\nimport { Button } from "./ui/Signal";\nimport { Button as New } from "./ui/Button";'), ['@expo/vector-icons', 'Signal']);
+  assert.deepEqual(rawControls('mobile', 'import { Ionicons } from "@expo/vector-icons";\nimport { Button } from "./ui/Button";'), ['@expo/vector-icons']);
   assert.deepEqual(rawControls('web', '/** A `<button>` here. */\nimport * as Dialog from "@radix-ui/react-dialog";\nimport { Slot } from "@radix-ui/react-slot";\n<input />'), ['<input>', '@radix-ui/react-dialog']);
 });

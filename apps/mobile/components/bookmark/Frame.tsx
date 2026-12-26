@@ -1,7 +1,7 @@
 import React from "react";
 import { useNavigationState } from "@react-navigation/native";
 import { AppShell } from "@/components/AppShell";
-import { FloatingNavigation } from "@/components/web-home/FloatingNavigation";
+import { FloatingNavigation } from "@/components/home/FloatingNavigation";
 
 export function DetailFrame({ children }: { children: React.ReactNode }) {
   const fromSearch = useNavigationState(

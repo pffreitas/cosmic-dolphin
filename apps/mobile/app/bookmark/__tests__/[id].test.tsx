@@ -12,7 +12,7 @@ import {
 } from "@/lib/bookmark-cache";
 
 jest.mock("react-native-safe-area-context", () => jest.requireActual("react-native-safe-area-context/jest/mock").default);
-jest.mock("@/components/web-bookmark/Frame", () => ({
+jest.mock("@/components/bookmark/Frame", () => ({
   DetailFrame: ({ children }: { children: React.ReactNode }) => <>{children}</>,
 }));
 jest.mock("expo-router", () => ({

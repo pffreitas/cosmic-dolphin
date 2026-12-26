@@ -5,7 +5,7 @@ import { AppShell } from "@/components/AppShell";
 import { Button } from "@/components/ui/Button";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { GUTTER } from "@/components/ui/theme";
-import { FloatingNavigation } from "@/components/web-home/FloatingNavigation";
+import { FloatingNavigation } from "@/components/home/FloatingNavigation";
 import { space } from "@/constants/theme";
 import { CaptureContext } from "@/contexts/CaptureContext";
 import { HomeFeedFixtureContext } from "@/hooks/HomeFeedFixtureContext";

@@ -32,7 +32,7 @@ jest.mock("@/contexts/CaptureContext", () => ({
   }),
 }));
 const mockRouter = { back: jest.fn(), replace: jest.fn(), push: jest.fn() };
-jest.mock("@/components/web-bookmark/Frame", () => ({
+jest.mock("@/components/bookmark/Frame", () => ({
   DetailFrame: ({ children }: { children: React.ReactNode }) => <>{children}</>,
 }));
 jest.mock("expo-router", () => ({

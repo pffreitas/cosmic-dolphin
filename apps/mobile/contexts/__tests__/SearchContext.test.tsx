@@ -39,7 +39,7 @@ jest.mock("@/contexts/PreferencesContext", () => ({
   usePreferences: () => ({ appearance: "light" }),
 }));
 jest.mock("@/hooks/useReducedMotion", () => ({ useReducedMotion: () => true }));
-jest.mock("@/components/web-home/FloatingNavigation", () => ({
+jest.mock("@/components/home/FloatingNavigation", () => ({
   FloatingNavigation: () => null,
 }));
 const mockPush = jest.fn(),

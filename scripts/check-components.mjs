@@ -12,8 +12,7 @@
  *   - a file outside `ui` uses a raw control and is not on the exceptions list
  *   - an exception names a control its file no longer uses
  *
- * An exception needs a reason, or the plan step that removes it. So the list
- * only gets longer on purpose, and every finished step makes it shorter.
+ * An exception needs a reason, so the list only gets longer on purpose.
  */
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, sep } from "node:path";
@@ -45,8 +44,6 @@ const PLATFORMS = {
         return (name) => (raw.test(name) ? name : null);
       }
       if (from.startsWith("@expo/vector-icons")) return () => "@expo/vector-icons";
-      if (/(?:^|\/)ui\/Signal$/.test(from)) return () => "Signal";
-      if (/(?:^|\/)Primitives$/.test(from)) return () => "Primitives";
       return null;
     },
   },
@@ -132,9 +129,9 @@ export function checkComponents(root) {
       if (extra.length) errors.push(`${app}/${file}: uses ${extra.join(", ")}. Use a part from ${app}/components/ui instead`);
       if (stale.length) errors.push(`${app}/${file}: no longer uses ${stale.join(", ")}. Remove it from the exceptions in ${LIST}`);
     }
-    for (const [file, { why, step }] of Object.entries(exceptions)) {
+    for (const [file, { why }] of Object.entries(exceptions)) {
       if (!seen.has(file)) errors.push(`${app}/${file}: is an exception in ${LIST}, but is not a checked file`);
-      if (!why && !step) errors.push(`${app}/${file}: its exception needs a "why", or the "step" that removes it`);
+      if (!why) errors.push(`${app}/${file}: its exception needs a "why"`);
     }
   }
   return errors;
@@ -147,7 +144,6 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     console.error(`components:check found ${errors.length} problem(s).\n\n${errors.map((error) => `  ${error}`).join("\n")}\n`);
     process.exit(1);
   }
-  const { components, exceptions } = JSON.parse(readFileSync(join(root, LIST), "utf8"));
-  const waiting = Object.values(exceptions.mobile).filter(({ step }) => step).length;
-  console.log(`components:check: ${Object.keys(components).length} components listed, ${waiting} mobile files still to move.`);
+  const { components } = JSON.parse(readFileSync(join(root, LIST), "utf8"));
+  console.log(`components:check: ${Object.keys(components).length} components listed, and every screen on both platforms uses them.`);
 }

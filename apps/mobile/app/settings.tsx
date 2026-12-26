@@ -9,7 +9,7 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { Segmented } from "@/components/ui/Segmented";
 import { Toast } from "@/components/ui/Toast";
 import { GUTTER, NAV_CLEARANCE } from "@/components/ui/theme";
-import { ReadingSizeControl } from "@/components/web-bookmark/ReadingSizeControl";
+import { ReadingSizeControl } from "@/components/bookmark/ReadingSizeControl";
 import { usePreferences } from "@/contexts/PreferencesContext";
 import { space } from "@/constants/theme";
 

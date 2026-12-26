@@ -8,7 +8,7 @@ import { openBrowserAsync } from "expo-web-browser";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { PreferencesProvider } from "@/contexts/PreferencesContext";
 import { CaptureProvider } from "@/contexts/CaptureContext";
-import { previewBrief } from "@/components/web-home/brief-preview";
+import { previewBrief } from "@/components/home/brief-preview";
 import cases from "../../dev/home-row-cases.json";
 import HomeScreen from "../(tabs)/index";
 

@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { Text, View } from "react-native";
 import { useLocalSearchParams } from "expo-router";
 import HomeGallery from "./home";
-import { SaveSheet } from "@/components/web-save/SaveSheet";
+import { SaveSheet } from "@/components/save/SaveSheet";
 import type { SaveReadWhen } from "@/lib/read-when";
 
 /** Visual fixture only. Real capture/provider/HTTP proof uses the /save route. */

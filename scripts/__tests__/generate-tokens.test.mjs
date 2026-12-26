@@ -70,34 +70,22 @@ test('mobile overrides leave web CSS byte-identical and do not mutate canonical 
 test('Plum is the one accent: web and mobile share every colour', () => {
   const tokens = source();
   assert.equal(tokens.color.mobile, undefined);
-  const palette = name => renderMobileTheme(tokens).split(`export const ${name} = {`)[1].split('} as const;')[0]
-    .split('\n').map(line => line.trim()).filter(line => line && !line.startsWith('/*')).join('\n');
-  assert.equal(palette('colors'), palette('webColors'));
-  assert.match(palette('colors'), /accent: '#702562'/);
+  assert.match(renderMobileTheme(tokens), /accent: '#702562'/);
 });
 
-test('web parity roles are separate from the shipped native compatibility scale', () => {
+test('mobile has one type scale: the web\'s, with its values for small screens', () => {
   const tokens = source();
   const before = structuredClone(tokens);
+  const type = output => output.split('export const type = {')[1].split('} as const;')[0];
   const output = renderMobileTheme(tokens);
-  const block = name => output.split(`export const ${name} = {`)[1].split('} as const;')[0];
-  assert.match(block('type'), /title1: \{ family: 'serif'.*fontSize: 29, lineHeight: 34\.8/);
-  assert.match(block('type'), /textTransform: 'uppercase'/);
-  assert.match(block('webType'), /title1: \{ family: 'serif'.*fontSize: 44, lineHeight: 48\.4/);
-  assert.match(block('webTypeCompact'), /title1: \{ family: 'serif'.*fontSize: 32, lineHeight: 35\.2/);
-  assert.match(block('webTypeCompact'), /reader: \{ family: 'serif'.*fontSize: 17, lineHeight: 29\.24/);
-  assert.doesNotMatch(block('webType'), /textTransform: 'uppercase'/);
-  assert.deepEqual(tokens, before, 'generating parity exports must not mutate canonical data');
-});
-
-test('canonical typography edits reach parity exports without changing native compatibility', () => {
-  const tokens = source();
-  const original = renderMobileTheme(tokens);
-  tokens.typography.scale['title-1'].size = '46px';
-  const updated = renderMobileTheme(tokens);
-  const native = output => output.split('export const type = {')[1].split('} as const;')[0];
-  assert.equal(native(updated), native(original));
-  assert.match(updated.split('export const webType = {')[1], /title1: \{ family: 'serif'.*fontSize: 46/);
+  assert.match(type(output), /title1: \{ family: 'serif'.*fontSize: 32, lineHeight: 35\.2.*letterSpacing: -0\.704/);
+  assert.match(type(output), /reader: \{ family: 'serif'.*fontSize: 17, lineHeight: 29\.24/);
+  assert.match(type(output), /bodySm: .*lineHeight: 20\.925/);
+  assert.doesNotMatch(type(output), /textTransform/);
+  assert.doesNotMatch(output, /webType|webColors/);
+  assert.deepEqual(tokens, before, 'generating must not change the source');
+  tokens.typography.scale['title-2'].size = '21px';
+  assert.match(type(renderMobileTheme(tokens)), /title2: \{ family: 'serif'.*fontSize: 21/);
 });
 
 test('compact overrides reject unknown roles rather than dropping a typo', () => {
@@ -111,22 +99,4 @@ test('reference CSS and runtime CSS are generated together', async () => {
   const outputs = new Map(build());
   assert.equal(outputs.get(REFERENCE_OUT), outputs.get(WEB_OUT));
   assert.equal(readFileSync(REFERENCE_OUT, 'utf8'), outputs.get(WEB_OUT));
-});
-
-test('web parity palette resolves inherited aliases independently of native overrides', () => {
-  const tokens = source();
-  tokens.color.light.focus = '{accent}';
-  tokens.color.light['accent-border'] = '{focus}';
-  tokens.color.mobile = structuredClone(overrides);
-  const output = renderMobileTheme(tokens);
-  const web = output.split('export const webColors = {')[1].split('  },')[0];
-  assert.match(web, /focus: '#702562'/);
-  assert.match(web, /accentBorder: '#702562'/);
-  assert.match(output.split('export const colors = {')[1].split('  },')[0], /focus: '#5A2950'/);
-});
-
-test('web parity typography preserves fractional tracking and line boxes', () => {
-  const web = renderMobileTheme(source()).split('export const webType = {')[1].split('} as const;')[0];
-  assert.match(web, /title1: .*letterSpacing: -0\.968/);
-  assert.match(web, /bodySm: .*lineHeight: 20\.925/);
 });

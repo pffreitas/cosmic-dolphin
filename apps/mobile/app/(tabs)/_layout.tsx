@@ -1,7 +1,7 @@
 import { useRoute } from "@react-navigation/native";
 import { Tabs, useNavigation } from "expo-router";
 import React from "react";
-import { FloatingNavigation } from "@/components/web-home/FloatingNavigation";
+import { FloatingNavigation } from "@/components/home/FloatingNavigation";
 
 export default function TabLayout() {
   const route = useRoute();
