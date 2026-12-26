@@ -11,7 +11,10 @@ const TONES = { primary: "fg", secondary: "fgSecondary", tertiary: "fgTertiary",
 const LARGEST_TITLE = 2;
 
 const ADDRESS = /\S+\.[a-z]{2,}\S*/gi;
-/** An address is one long word to iOS, which then breaks it between any two letters. Let it wrap after a dot or a slash. */
+/**
+ * An address is one long word to iOS, which then breaks it between any two letters. Let it wrap after a dot or a slash.
+ * Not in selectable text: a copied address would carry the invisible breaks and no longer open.
+ */
 const wrappable = (value: React.ReactNode) =>
   typeof value === "string" ? value.replace(ADDRESS, address => address.replace(/[./](?=[\w-])/g, "$&\u200B")) : value;
 
@@ -31,7 +34,7 @@ export function Copy({ children, role = "bodySm", tone = "primary", strong = fal
   const type = textStyle(role);
   const uncut = fontScale > CONTROL_SCALE && TITLES.includes(role);
   const parts = React.Children.toArray(children);
-  const shown = Platform.OS === "ios" && fontScale > LARGEST_TITLE ? parts.map(wrappable) : parts;
+  const shown = Platform.OS === "ios" && fontScale > LARGEST_TITLE && !selectable ? parts.map(wrappable) : parts;
   const wrapped = shown.some((part, index) => part !== parts[index]);
   // VoiceOver reads the words as they were written.
   const spoken = wrapped && parts.every(part => typeof part === "string" || typeof part === "number") ? parts.join("") : undefined;

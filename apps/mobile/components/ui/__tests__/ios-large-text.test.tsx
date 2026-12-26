@@ -37,6 +37,9 @@ describe("on iOS", () => {
     expect(view.getByText("slowpress.\u200Bexample/\u200Breading").props.accessibilityLabel).toBe("slowpress.example/reading");
     view.rerender(<Copy>{"code.example"}{" · 3.5 min"}</Copy>);
     expect(view.getByLabelText("code.example · 3.5 min").props.children).toEqual(["code.\u200Bexample", " · 3.5 min"]);
+    // Copied text must still be the address.
+    view.rerender(<Copy selectable>https://slowpress.example/reading</Copy>);
+    expect(view.getByText("https://slowpress.example/reading")).toBeTruthy();
   });
 
   it("lets a story's comment box follow the comments once large text would leave them no room", () => {
