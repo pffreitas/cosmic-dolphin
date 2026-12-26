@@ -2272,20 +2272,11 @@ p {
 .text-\[12\.5px\] {
   font-size: 12.5px;
 }
-.text-\[12px\] {
-  font-size: 12px;
-}
 .text-\[13\.5px\] {
   font-size: 13.5px;
 }
 .text-\[13px\] {
   font-size: 13px;
-}
-.text-\[14\.5px\] {
-  font-size: 14.5px;
-}
-.text-\[17px\] {
-  font-size: 17px;
 }
 .text-\[18px\] {
   font-size: 18px;
@@ -2320,9 +2311,6 @@ p {
 .leading-\[1\.2\] {
   line-height: 1.2;
 }
-.leading-\[1\.35\] {
-  line-height: 1.35;
-}
 .leading-\[1\.3\] {
   line-height: 1.3;
 }
@@ -2334,12 +2322,6 @@ p {
 }
 .leading-\[1\.55\] {
   line-height: 1.55;
-}
-.leading-\[1\.5\] {
-  line-height: 1.5;
-}
-.leading-\[1\.6\] {
-  line-height: 1.6;
 }
 .leading-\[1\.72\] {
   line-height: 1.72;
@@ -2666,14 +2648,6 @@ p {
   .responsive > img { width: 88%; }
   .responsive > span { display: none; }
 }
-.\[\&_h2\]\:font-serif h2 {
-    font-optical-sizing: auto;
-    letter-spacing: -0.006em;
-  }
-.\[\&_h3\]\:font-serif h3 {
-    font-optical-sizing: auto;
-    letter-spacing: -0.006em;
-  }
 .file\:type-body-sm::file-selector-button {
   font-family: var(--cd-font-sans),system-ui,-apple-system,"Segoe UI",sans-serif;
   font-size: 0.84375rem;
@@ -2686,6 +2660,55 @@ p {
   font-size: 0.75rem;
   line-height: 1.3;
   font-weight: 600;
+  letter-spacing: normal;
+}
+.\[\&_blockquote\]\:type-quote blockquote {
+  font-family: var(--cd-font-serif),Georgia,"Times New Roman",serif;
+  font-size: 1.3125rem;
+  line-height: 1.55;
+  font-weight: 400;
+  letter-spacing: -0.006em;
+  font-style: italic;
+}
+.\[\&_h2\]\:type-page h2 {
+  font-family: var(--cd-font-serif),Georgia,"Times New Roman",serif;
+  font-size: 1.75rem;
+  line-height: 1.15;
+  font-weight: 600;
+  letter-spacing: -0.018em;
+}
+@media not all and (min-width: 640px) {
+
+  .\[\&_h2\]\:type-page h2 {
+    font-size: 1.5rem;
+  }
+}
+.\[\&_h3\]\:type-title-2 h3 {
+  font-family: var(--cd-font-serif),Georgia,"Times New Roman",serif;
+  font-size: 1.25rem;
+  line-height: 1.3;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.\[\&_h4\]\:type-body h4 {
+  font-family: var(--cd-font-sans),system-ui,-apple-system,"Segoe UI",sans-serif;
+  font-size: 0.9375rem;
+  line-height: 1.65;
+  font-weight: 400;
+  letter-spacing: normal;
+}
+.\[\&_pre_code\]\:type-body-sm pre code {
+  font-family: var(--cd-font-sans),system-ui,-apple-system,"Segoe UI",sans-serif;
+  font-size: 0.84375rem;
+  line-height: 1.55;
+  font-weight: 400;
+  letter-spacing: normal;
+}
+.\[\&_table\]\:type-body-sm table {
+  font-family: var(--cd-font-sans),system-ui,-apple-system,"Segoe UI",sans-serif;
+  font-size: 0.84375rem;
+  line-height: 1.55;
+  font-weight: 400;
   letter-spacing: normal;
 }
 @container (max-width:36rem) {
@@ -3221,10 +3244,6 @@ p {
     text-align: left;
   }
 
-  .sm\:text-\[18px\] {
-    font-size: 18px;
-  }
-
   .sm\:data-\[state\=closed\]\:zoom-out-95[data-state=closed] {
     --tw-exit-scale: .95;
   }
@@ -3324,15 +3343,6 @@ p {
 .\[\&_blockquote\]\:pl-\[1\.1em\] blockquote {
   padding-left: 1.1em;
 }
-.\[\&_blockquote\]\:text-\[21px\] blockquote {
-  font-size: 21px;
-}
-.\[\&_blockquote\]\:italic blockquote {
-  font-style: italic;
-}
-.\[\&_blockquote\]\:leading-\[1\.55\] blockquote {
-  line-height: 1.55;
-}
 .\[\&_blockquote\]\:text-fg-secondary blockquote {
   color: var(--cd-fg-secondary);
 }
@@ -3369,53 +3379,17 @@ p {
 .\[\&_h2\]\:mt-\[1\.8em\] h2 {
   margin-top: 1.8em;
 }
-.\[\&_h2\]\:font-serif h2 {
-  font-family: var(--cd-font-serif), ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
-}
-.\[\&_h2\]\:text-\[26px\] h2 {
-  font-size: 26px;
-}
-.\[\&_h2\]\:font-semibold h2 {
-  font-weight: 600;
-}
-.\[\&_h2\]\:leading-\[1\.25\] h2 {
-  line-height: 1.25;
-}
-.\[\&_h2\]\:tracking-\[-0\.015em\] h2 {
-  letter-spacing: -0.015em;
-}
 .\[\&_h3\]\:mb-\[0\.45em\] h3 {
   margin-bottom: 0.45em;
 }
 .\[\&_h3\]\:mt-\[1\.6em\] h3 {
   margin-top: 1.6em;
 }
-.\[\&_h3\]\:font-serif h3 {
-  font-family: var(--cd-font-serif), ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
-}
-.\[\&_h3\]\:text-\[20px\] h3 {
-  font-size: 20px;
-}
-.\[\&_h3\]\:font-semibold h3 {
-  font-weight: 600;
-}
-.\[\&_h3\]\:leading-\[1\.35\] h3 {
-  line-height: 1.35;
-}
-.\[\&_h3\]\:tracking-\[-0\.01em\] h3 {
-  letter-spacing: -0.01em;
-}
 .\[\&_h4\]\:mb-\[0\.4em\] h4 {
   margin-bottom: 0.4em;
 }
 .\[\&_h4\]\:mt-\[1\.5em\] h4 {
   margin-top: 1.5em;
-}
-.\[\&_h4\]\:font-sans h4 {
-  font-family: var(--cd-font-sans), ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
-}
-.\[\&_h4\]\:text-\[14px\] h4 {
-  font-size: 14px;
 }
 .\[\&_h4\]\:font-semibold h4 {
   font-weight: 600;
@@ -3500,8 +3474,8 @@ p {
 .\[\&_pre_code\]\:p-0 pre code {
   padding: 0px;
 }
-.\[\&_pre_code\]\:text-\[13px\] pre code {
-  font-size: 13px;
+.\[\&_pre_code\]\:font-mono pre code {
+  font-family: var(--cd-font-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
 }
 .\[\&_strong\]\:font-semibold strong {
   font-weight: 600;
@@ -3549,12 +3523,6 @@ p {
 }
 .\[\&_table\]\:overflow-x-auto table {
   overflow-x: auto;
-}
-.\[\&_table\]\:font-sans table {
-  font-family: var(--cd-font-sans), ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
-}
-.\[\&_table\]\:text-\[14px\] table {
-  font-size: 14px;
 }
 .\[\&_td\]\:border-b td {
   border-bottom-width: 1px;

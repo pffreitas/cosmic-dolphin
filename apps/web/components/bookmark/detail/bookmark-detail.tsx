@@ -402,7 +402,7 @@ export function BookmarkDetail({
           <div className="flex flex-col gap-3">
             {owner ? <Breadcrumb model={model} /> : null}
 
-            <h1 className="text-balance font-serif text-[32px] font-semibold leading-[1.1] tracking-[-0.022em] text-fg sm:text-[44px]">
+            <h1 className="type-title-1 text-balance text-fg">
               {model.title}
             </h1>
 
@@ -609,7 +609,7 @@ export function BookmarkDetail({
               distance: the social actions on the left, what only you can
               see on the right. */}
           {highlightCount > 0 ? (
-            <span className="ml-auto font-sans text-[12.5px] leading-[1.4] text-fg-secondary">
+            <span className="type-meta ml-auto text-fg-secondary">
               {highlightCount} {highlightCount === 1 ? "highlight" : "highlights"}
             </span>
           ) : null}
@@ -646,7 +646,7 @@ function Breadcrumb({ model }: { model: BookmarkDetailModel }) {
 
   return (
     <nav aria-label="Breadcrumb">
-      <ol className="m-0 flex list-none flex-wrap items-center gap-1 p-0 font-sans text-[12.5px] leading-[1.4] text-fg-secondary">
+      <ol className="m-0 flex list-none flex-wrap items-center gap-1 type-meta p-0 text-fg-secondary">
         {crumbs.map((crumb, index) => (
           <li key={crumb.id} className="flex items-center gap-1">
             {index > 0 ? (
@@ -703,10 +703,10 @@ function FailureCallout({
           squeezing the sentence into a ribbon one word wide. */}
       <div className="flex min-w-0 flex-1 flex-wrap items-start gap-x-4 gap-y-3">
         <div className="flex min-w-[min(100%,16rem)] flex-1 flex-col gap-1">
-          <p className="font-sans text-[13.5px] font-medium leading-[1.4] text-fg">
+          <p className="type-body-sm font-medium text-fg">
             Cosmic couldn&apos;t finish reading this page.
           </p>
-          <p className="font-sans text-[12.5px] leading-[1.5] text-fg-secondary">
+          <p className="type-meta text-fg-secondary">
             {reason || "The run stopped before the brief was written."} Your
             save is intact and the original still opens.
           </p>
@@ -759,7 +759,7 @@ function ReaderImages({
             className="aspect-video w-full rounded-md border border-line bg-bg-subtle object-cover"
           />
           {image.title ? (
-            <span className="font-sans text-[12px] leading-[1.4] text-fg-secondary">
+            <span className="type-label font-normal text-fg-secondary">
               {image.title}
             </span>
           ) : null}

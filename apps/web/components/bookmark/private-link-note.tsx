@@ -31,7 +31,7 @@ const PrivateLinkNote = React.forwardRef<HTMLDivElement, PrivateLinkNoteProps>(
       className={cn(
         "flex min-w-0 flex-wrap items-start gap-2 rounded-md",
         "border border-line bg-bg-subtle px-3 py-2.5",
-        "font-sans text-[13px] leading-[1.5] text-fg-secondary",
+        "type-body-sm text-fg-secondary",
         className,
       )}
       {...props}
