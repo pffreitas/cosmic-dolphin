@@ -1,5 +1,7 @@
 export type SaveReadWhen = "Tonight" | "This weekend" | "No rush";
 export type LaterOption = "Tonight" | "Tomorrow" | "This weekend" | "Next week";
+/** From 7 pm "Tonight" already means the next evening, so it says so. */
+export const nightLabel = (now = new Date()) => now.getHours() >= 19 ? "Tomorrow night" : "Tonight";
 export function readWhen(option: SaveReadWhen | LaterOption, now = new Date()): Date | null {
   if (option === "No rush") return null;
   const result = new Date(now);
@@ -26,7 +28,7 @@ export function savedReadWhenCopy(value: Date | null, now = new Date()) {
   return `Saved. Back on Home ${day} at ${hour % 12 || 12} ${hour >= 12 ? "pm" : "am"}.`;
 }
 /** Owner PATCH rejects elapsed timestamps, including an instant elapsed during Undo. */
-export function restoreLater(prior: Date | null | undefined, now = new Date()): Date | null {
+export function stillAhead(prior: Date | null | undefined, now = new Date()): Date | null {
   return prior && prior.getTime() > now.getTime() ? prior : null;
 }
 function localTime(value: Date) {

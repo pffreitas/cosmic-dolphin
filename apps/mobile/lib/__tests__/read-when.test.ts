@@ -1,9 +1,10 @@
-import { readWhen, restoreLater } from "../read-when";
+import { nightLabel, readWhen, stillAhead } from "../read-when";
 
 it("Tonight uses device-local 20:00 today before 19:00 and tomorrow at or after 19:00", () => {
   for (const [hour, minute, expectedDay] of [[18, 59, 11], [19, 0, 12], [23, 59, 12]]) {
     const value = readWhen("Tonight", new Date(2026, 10, 11, hour, minute))!;
     expect([value.getDate(), value.getHours(), value.getMinutes()]).toEqual([expectedDay, 20, 0]);
+    expect(nightLabel(new Date(2026, 10, 11, hour, minute))).toBe(expectedDay === 11 ? "Tonight" : "Tomorrow night");
   }
 });
 it("This weekend is the next future Saturday or Sunday 09:00, including exact 09:00 and 10:00", () => {
@@ -33,8 +34,8 @@ it("Tomorrow is 07:00 on the next local calendar day, across device timezone and
 it("Later Undo keeps a prior future instant and clears a prior elapsed or exact-now instant", () => {
   const now = new Date(2026, 10, 11, 10);
   const future = new Date(now.getTime() + 60000);
-  expect(restoreLater(future, now)).toEqual(future);
-  expect(restoreLater(new Date(now.getTime() - 1), now)).toBeNull();
-  expect(restoreLater(now, now)).toBeNull();
-  expect(restoreLater(undefined, now)).toBeNull();
+  expect(stillAhead(future, now)).toEqual(future);
+  expect(stillAhead(new Date(now.getTime() - 1), now)).toBeNull();
+  expect(stillAhead(now, now)).toBeNull();
+  expect(stillAhead(undefined, now)).toBeNull();
 });

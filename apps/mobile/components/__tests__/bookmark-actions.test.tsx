@@ -88,7 +88,7 @@ it("Later sends Tonight immediately, hides only that original slot, and Undo res
   home(); await screen.findByText("Article one");
   fireEvent.press(screen.getAllByRole("button", { name: /^More actions/ })[0]);
   menu.choose("Later…");
-  fireEvent.press(screen.getByRole("button", { name: /^Tonight,/ }));
+  fireEvent.press(screen.getByRole("button", { name: /^(?:Tonight|Tomorrow night),/ }));
   expect(screen.queryByText("Article one")).toBeNull();
   expect(screen.queryByText("Article one")).toBeNull();
   await waitFor(() => expect(writes[0]).toMatchObject({ path: "/api/v1/bookmarks/one", method: "PATCH" }));
@@ -118,7 +118,7 @@ it("a rejected Later PATCH restores the original slot and exact failure toast", 
   home(); await screen.findByText("Article one");
   fireEvent.press(screen.getAllByRole("button", { name: /^More actions/ })[0]);
   menu.choose("Later…");
-  fireEvent.press(screen.getByRole("button", { name: /^Tonight,/ }));
+  fireEvent.press(screen.getByRole("button", { name: /^(?:Tonight|Tomorrow night),/ }));
   expect(screen.queryByText("Article one")).toBeNull();
   await screen.findByText("Change was not saved. Check your connection.");
   expect(screen.getByText("Article one")).toBeTruthy();
@@ -175,7 +175,7 @@ it("own screen-reader Mark done, Later and More actions perform the same visible
   expect(screen.queryByText("Article one")).toBeNull();
   fireEvent.press(screen.getByRole("button", { name: "Undo" }));
   fireEvent(screen.getByRole("button", { name: "Open Article one" }), "accessibilityAction", { nativeEvent: { actionName: "later" } });
-  expect(screen.getByRole("button", { name: /^Tonight,/ })).toBeTruthy();
+  expect(screen.getByRole("button", { name: /^(?:Tonight|Tomorrow night),/ })).toBeTruthy();
   fireEvent.press(screen.getByRole("button", { name: "Close" }));
   fireEvent(screen.getByRole("button", { name: "Open Article one" }), "accessibilityAction", { nativeEvent: { actionName: "more" } });
   expect(menu.options).toContain("Mark done");
@@ -211,11 +211,23 @@ it("visible Save calls existing reshare and stays unsaved on failure", async () 
 it("Later offers all four computed day/time choices and Not for me; Tomorrow persists local 07:00 with exact success copy", async () => {
   home(); await screen.findByText("Article one"); fireEvent.press(screen.getAllByRole("button", { name: /^More actions/ })[0]);
   menu.choose("Later…");
-  for (const name of [/^Tonight, \w{3}, 8 pm$/, /^Tomorrow morning, \w{3}, 7 am$/, /^This weekend, \w{3}, 9 am$/, /^Next week, Mon, 7 am$/]) expect(screen.getByRole("button", { name })).toBeTruthy();
+  for (const name of [/^(?:Tonight|Tomorrow night), \w{3}, 8 pm$/, /^Tomorrow morning, \w{3}, 7 am$/, /^This weekend, \w{3}, 9 am$/, /^Next week, Mon, 7 am$/]) expect(screen.getByRole("button", { name })).toBeTruthy();
   expect(screen.getByRole("button", { name: /^Not for me/ })).toBeTruthy();
   fireEvent.press(screen.getByRole("button", { name: /^Tomorrow morning,/ }));
   expect(screen.getByText("Back tomorrow at 7 am")).toBeTruthy();
   await waitFor(() => expect(writes).toHaveLength(1)); expect(new Date(JSON.parse(writes[0].body!).laterUntil).getHours()).toBe(7);
+});
+it("sends the time on the row, even when 7 pm passes while Later is open", async () => {
+  home(); await screen.findByText("Article one");
+  // The router's test renderer owns the fake clock, so it is only set from here.
+  jest.setSystemTime(new Date(2026, 10, 11, 18, 59, 30));
+  fireEvent.press(screen.getAllByRole("button", { name: /^More actions/ })[0]);
+  menu.choose("Later…");
+  const tonight = screen.getByRole("button", { name: "Tonight, Wed, 8 pm" });
+  jest.setSystemTime(new Date(2026, 10, 11, 19, 0, 5));
+  fireEvent.press(tonight);
+  await waitFor(() => expect(writes).toHaveLength(1));
+  expect(new Date(JSON.parse(writes[0].body!).laterUntil)).toEqual(new Date(2026, 10, 11, 20, 0));
 });
 it("returns screen readers to the story's own button when the menu, Later or Move closes without a choice", async () => {
   const focus = jest.spyOn(AccessibilityInfo, "sendAccessibilityEvent").mockImplementation(() => {});

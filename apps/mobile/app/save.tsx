@@ -6,7 +6,7 @@ import { useCaptures } from "@/contexts/CaptureContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { MobileAPI } from "@/lib/mobile-api";
 import { captureUrl } from "@/components/home/data";
-import { readWhen, savedReadWhenCopy, type SaveReadWhen } from "@/lib/read-when";
+import { readWhen, savedReadWhenCopy, stillAhead, type SaveReadWhen } from "@/lib/read-when";
 export default function SaveScreen() {
   const { user } = useAuth();
   const params = useLocalSearchParams<{ url?: string; accountId?: string; privateLink?: string; captureSource?: string }>();
@@ -73,6 +73,8 @@ function SaveForm({ pastedUrl, initialSource, privateLink, isCurrent }: { pasted
     } catch { if (current()) setFailure("Couldn’t save on this phone. Try again."); }
     finally { submitting.current = false; if (current()) setBusy(false); }
   };
+  /** The time the sheet is showing, which is the one that is saved. */
+  const returns = readWhen(when);
   const finish = async () => {
     if (!current() || !savedId || submitting.current) return;
     submitting.current = true;
@@ -80,7 +82,7 @@ function SaveForm({ pastedUrl, initialSource, privateLink, isCurrent }: { pasted
     setError("");
     setFailure("");
     try {
-      await confirm(savedId, note, readWhen(when));
+      await confirm(savedId, note, stillAhead(returns) ?? readWhen(when));
       close();
     } catch { if (current()) setFailure("Change was not saved. Check your connection."); }
     finally { submitting.current = false; if (current()) setBusy(false); }
@@ -104,7 +106,7 @@ function SaveForm({ pastedUrl, initialSource, privateLink, isCurrent }: { pasted
     url={url} description={description} note={note} when={when} busy={busy} error={error} failure={failure} visible={open} previewTitle={previewTitle}
     heading={capture?.status === "saved" ? capture.alreadySaved ? "Already in your Library" : isPrivate || capture.bookmark?.isPrivateLink ? "Private link saved" : "Saved. Cosmic is reading it." : "Saved on this phone"}
     status={savedId && capture?.status !== "saved" ? "Saved on this phone. Cosmic reads it when you open the app." : undefined}
-    timing={when !== "No rush" ? savedReadWhenCopy(readWhen(when)) : undefined}
+    timing={when !== "No rush" ? savedReadWhenCopy(returns) : undefined}
     onUrl={value => { setUrl(value); setSource("save_sheet"); setError(""); }}
     onPaste={value => { setUrl(value.trim()); setSource("clipboard"); setError(""); }}
     onDescription={value => { setDescription(value); setError(""); }} onNote={setNote} onWhen={setWhen}

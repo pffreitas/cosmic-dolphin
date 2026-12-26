@@ -486,7 +486,7 @@ it.each(["Done", "Later", "Not for me"])(
     else if (action === "Later") {
       fireEvent.press(view.getByLabelText("More actions"));
       await act(async () => { menu.choose("Later…"); });
-      fireEvent.press(await view.findByText("Tonight"));
+      fireEvent.press(await view.findByText(/^(Tonight|Tomorrow night)$/));
     } else {
       fireEvent.press(view.getByLabelText("More actions"));
       await act(async () => { menu.choose("Not for me"); });

@@ -28,9 +28,9 @@ function Dot() {
   return <View accessible={false} style={{ width: 3, height: 3, borderRadius: radius.pill, backgroundColor: colors.fgTertiary }} />;
 }
 
-export function SourceInitial({ label, small }: { label: string; small?: boolean }) {
+export function SourceInitial({ label, domain = label, small }: { label: string; domain?: string; small?: boolean }) {
   const { colors } = useTheme();
-  const slot = identitySlot(label) as 1 | 2 | 3 | 4 | 5;
+  const slot = identitySlot(domain) as 1 | 2 | 3 | 4 | 5;
   const size = small ? 20 : 24;
   return <View accessible={false} style={{ width: size, height: size, flexShrink: 0, borderRadius: radius.pill, alignItems: "center", justifyContent: "center", backgroundColor: colors[`id${slot}Bg`] }}>
     <Text accessible={false} allowFontScaling={false} style={{ fontFamily: serifFont(13, 600), fontSize: 13, lineHeight: 16, color: colors[`id${slot}`] }}>{Array.from(label)[0]?.toUpperCase()}</Text>
@@ -42,7 +42,7 @@ function SourceLine({ row, onOriginal }: { row: HomeRow; onOriginal: () => void 
   const { focusStyle, ...focusEvents } = useControlFocus();
   const label = [textStyle("meta"), { fontFamily: sansFont(500), lineHeight: 24, color: colors.fgSecondary }];
   return <View style={{ minHeight: 24, marginBottom: -4, flexDirection: "row", alignItems: "center", gap: 8 }}>
-    <SourceInitial label={row.source.label} />
+    <SourceInitial label={row.source.label} domain={row.source.domain} />
     {row.source.url ? <Pressable accessibilityRole="link" accessibilityLabel={`Open original source: ${row.source.label}`} onPress={onOriginal}
       {...focusEvents} style={[{ flexShrink: 1, minWidth: TARGET, minHeight: TARGET, marginVertical: -(TARGET - 24) / 2, flexDirection: "row", alignItems: "center", gap: 3 }, focusStyle]}>
       <Text maxFontSizeMultiplier={32 / 24} style={[label, { flexShrink: 1 }]}>{row.source.label}</Text>

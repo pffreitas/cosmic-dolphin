@@ -508,7 +508,7 @@ it("offers Later from More actions and reuses the four reversible time options",
   const view = render(<BookmarkDetailScreen />);
   await more(view, "Later…");
   for (const option of [
-    "Tonight",
+    /^(Tonight|Tomorrow night)$/,
     "Tomorrow morning",
     "This weekend",
     "Next week",

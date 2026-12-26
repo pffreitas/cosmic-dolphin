@@ -1,5 +1,5 @@
 import React, { useContext, useEffect, useRef, useState } from "react";
-import { Animated, Easing, Pressable, ScrollView, Text, View } from "react-native";
+import { Animated, Easing, Pressable, ScrollView, StatusBar, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Archive, ChevronsUpDown, Clock3, Compass, Folder, Home, Inbox, Layers, LogOut, Plus, UserRound, X, type LucideIcon } from "lucide-react-native";
 import type { BookmarkLibraryCounts, Collection } from "@cosmic-dolphin/api-client";
@@ -56,6 +56,11 @@ function SidebarContent({ counts, reducedMotion = true, homeActive = true, onClo
     Animated.timing(slide, { toValue: 0, duration: reducedMotion ? 0 : 300, easing: Easing.bezier(...motion.easing), useNativeDriver: true }).start();
     return () => slide.stopAnimation();
   }, [slide, reducedMotion]);
+  // The drawer covers the night-sky header, so the clock takes the drawer's ink.
+  useEffect(() => {
+    const entry = StatusBar.pushStackEntry({ barStyle: scheme === "dark" ? "light-content" : "dark-content", animated: !reducedMotion });
+    return () => { StatusBar.popStackEntry(entry); };
+  }, [scheme, reducedMotion]);
   useEffect(() => {
     if (fixture) return;
     if (!user?.id) { setLoading(false); return; }
@@ -93,16 +98,16 @@ function SidebarContent({ counts, reducedMotion = true, homeActive = true, onClo
         <Group title="Library">
           {sidebarLibraryRows(counts).map(row => <SidebarRow key={row.key} label={row.label} icon={ICONS[row.key]} count={row.count ?? "—"} onPress={() => onLibrary(row.query)} />)}
         </Group>
-        <Group title="Collections">
+        <Group title="Topics">
           {loading ? <View style={{ paddingHorizontal: 10 }}><Skeleton kind="rows" count={3} /></View>
-            : failed ? <Notice tone="error" action="Try again" onAction={() => setRetry(value => value + 1)}>Collections couldn’t load.</Notice>
+            : failed ? <Notice tone="error" action="Try again" onAction={() => setRetry(value => value + 1)}>Topics couldn’t load.</Notice>
               : tree.length ? tree.map(node => <View key={node.id}>
                 <SidebarRow label={node.name} icon={Folder} count={counts ? node.count : "—"} onPress={() => onLibrary({ collectionId: node.id, name: node.name })} />
                 {node.children.length ? <View style={{ marginLeft: 19, borderLeftWidth: 1, borderColor: colors.border, paddingLeft: space.s2 }}>
                   {node.children.map(child => <SidebarRow key={child.id} label={child.name} count={counts ? child.count : "—"} onPress={() => onLibrary({ collectionId: child.id, name: child.name })} />)}
                 </View> : null}
               </View>)
-                : <View style={{ paddingHorizontal: 10, paddingVertical: space.s1 }}><Copy role="meta" tone="tertiary">Collections appear here as Cosmic finds groupings worth keeping.</Copy></View>}
+                : <View style={{ paddingHorizontal: 10, paddingVertical: space.s1 }}><Copy role="meta" tone="tertiary">Topics appear here as Cosmic finds groupings worth keeping.</Copy></View>}
         </Group>
       </ScrollView>
       {user || fixture ? <View style={{ borderTopWidth: 1, borderColor: colors.border, padding: space.s2 }}>

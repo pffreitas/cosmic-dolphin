@@ -47,6 +47,8 @@ function Home() {
   const reducedMotion = useReducedMotion();
   const feed = useHomeFeed();
   const { controller, state: actionState } = useBookmarkActions(user?.id);
+  /** Counts from the conversations read here. The newer read wins, this one or the feed's. */
+  const [talk, setTalk] = useState<Record<string, { count: number; seq: number }>>({});
   const [comments, setComments] = useState<{ item: FeedItem; open: boolean; anchor?: React.RefObject<View | null> }>();
   const [selection, setSelection] = useState<ActionSheet>();
   const [error, setError] = useState<string>();
@@ -165,7 +167,9 @@ function Home() {
       onHeading={block.kind === "recent_saves" ? () => router.push("/library") : undefined}
       onOpen={card => { place.leave({ block: block.key, card: homeKey(card) }); router.push(fixture?.reader?.(card) ?? (block.progress?.has(card.bookmark!.id) ? `/reader/${card.bookmark!.id}` : bookmarkRoute(card))); }} cardRef={card => place.cardRef(homeKey(card)!)} />;
     const { key } = block;
-    const item = block.item.bookmark ? { ...block.item, bookmark: controller.view(block.item.bookmark) } : block.item;
+    const bookmark = block.item.bookmark;
+    const heard = talk[key]?.seq > (feed.readSeq[key] ?? 0) ? talk[key].count : undefined;
+    const item = bookmark ? { ...block.item, bookmark: { ...controller.view(bookmark), commentCount: heard ?? bookmark.commentCount } } : block.item;
     return <NativeFeedItem item={item} onComment={anchor => setComments({ item, open: true, anchor })} actions={actions(item)} offline={feed.offline} onError={setError}
       saved={saved.has(key)} onSaved={() => setSaved(current => new Set(current).add(key))} openRef={place.cardRef(key)} onOpen={() => place.leave({ block: key })}
       heart={heartFor(item)} expanded={expanded.has(key)} onToggle={() => toggle(key)} onLike={() => { void like(item); }} />;
@@ -173,7 +177,7 @@ function Home() {
   return <AppShell place="home">
     <HomeMeasure value={place.measure}>
       <FlatList {...place.listProps} data={visible} keyExtractor={block => block.key} renderItem={renderBlock}
-        extraData={{ expanded, likes, saved, now, offline: feed.offline, changes: actionState.changes }}
+        extraData={{ expanded, likes, saved, talk, now, offline: feed.offline, changes: actionState.changes }}
         style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: GUTTER, paddingTop: firstRun ? space.s7 : 0, paddingBottom: NAV_CLEARANCE, backgroundColor: colors.bg }}
         refreshControl={<RefreshControl refreshing={feed.refreshing && !feed.loading} onRefresh={pullToRefresh} tintColor={colors.accent} />}
         onEndReached={() => { if (!feed.error) void loadMore(); }} onEndReachedThreshold={0.5}
@@ -192,7 +196,7 @@ function Home() {
     </HomeMeasure>
     <FloatingNavigation counts={feed.counts ?? null} onHome={() => place.toTop(!reducedMotion)} />
     <BookmarkActionSheets selection={selection} accountId={user?.id} controller={controller} onChange={setSelection} onClose={() => setSelection(undefined)} />
-    {comments ? <HomeComments key={comments.item.bookmark!.id} item={comments.item} visible={comments.open} anchor={comments.anchor} offline={feed.offline} onClose={() => setComments(current => current && { ...current, open: false })} /> : null}
+    {comments ? <HomeComments key={comments.item.bookmark!.id} item={comments.item} visible={comments.open} anchor={comments.anchor} offline={feed.offline} onCount={(count, seq) => setTalk(current => ({ ...current, [homeKey(comments.item)!]: { count, seq } }))} onClose={() => setComments(current => current && { ...current, open: false })} /> : null}
     {error ? <Toast message={error} tone="error" onClose={() => setError(undefined)} />
       : toast?.undo ? <Toast message={toast.message} action="Undo" onAction={toast.undo} onClose={controller.closeToast} />
         : <Toast message={toast?.message} tone={toast?.failed ? "error" : "success"} onClose={controller.closeToast} />}
@@ -238,7 +242,7 @@ const SOURCES = ["every.to", "stratechery.com", "arxiv.org"];
 const STEPS = [
   { Icon: Link2, title: "It lands in your library", body: "A row appears the moment you paste. You can read it before anything else happens." },
   { Icon: FileText, title: "Cosmic writes a brief", body: "A short summary and the points worth keeping, naming the page it came from." },
-  { Icon: FolderTree, title: "It gets filed, and Home fills in", body: "Collections form as you save. Move anything and it stays where you put it." },
+  { Icon: FolderTree, title: "It gets filed, and Home fills in", body: "Topics form as you save. Move anything and it stays where you put it." },
 ];
 
 /** Home before anything is saved. */

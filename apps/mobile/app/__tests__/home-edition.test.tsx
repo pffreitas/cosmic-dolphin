@@ -200,6 +200,14 @@ describe("Jump back in", () => {
     expect(within(card("pictured")).getByTestId("home-hero-fallback")).toBeTruthy();
   });
 
+  it("gives a source the colour of its domain, whatever name its page uses", async () => {
+    const named = (id: string, siteName?: string) => item(id, { bookmark: bookmark(id, { sourceUrl: `https://tides.example/${id}`, metadata: siteName ? { openGraph: { siteName } } : {} } as Partial<Bookmark>) });
+    serve([named("named", "The Tide Desk"), named("bare")], []);
+    home(); await shelf();
+    const colour = (id: string) => within(card(id)).getByTestId("home-hero-fallback").props.style.backgroundColor;
+    expect(colour("named")).toBe(colour("bare"));
+  });
+
   it("opens a save in progress in the reader", async () => {
     serve([item("c")], [resume("x", 10)]);
     const route = home(); await shelf();
@@ -284,10 +292,33 @@ it("rolls back a failed like instead of inventing social state", async () => {
   expect(MobileAPI.like).toHaveBeenCalledWith("lead", true, "reader");
   expect(screen.getByRole("button", { name: "Like on Article lead" }).props.accessibilityState.selected).toBe(false);
 });
+it("keeps a comment count read after a slow refresh was asked for, and takes the next refresh's", async () => {
+  const said = (id: string) => ({ id, bookmarkId: "lead", body: id, author: { id: "other", name: "Ada" }, createdAt: new Date(), updatedAt: new Date(), isEdited: false, isDeleted: false, isOwn: false, canEdit: false });
+  const feed = (commentCount: number) => ({ items: [item("lead", { bookmark: bookmark("lead", { commentCount }) })], computedAt: new Date() });
+  const pull = () => act(async () => { screen.UNSAFE_getByType(RefreshControl).props.onRefresh(); });
+  const count = () => screen.getByRole("button", { name: "Comments on Article lead" });
+  (MobileAPI.feed as jest.Mock).mockResolvedValue(feed(1));
+  (MobileAPI.comments as jest.Mock).mockResolvedValue({ comments: [said("c1"), said("c2")] });
+  home(); await screen.findByText("Article lead");
+  let land!: (value: unknown) => void;
+  (MobileAPI.feed as jest.Mock).mockReturnValueOnce(new Promise(resolve => { land = resolve; }));
+  await pull();
+  fireEvent.press(count());
+  await screen.findByText("2 comments");
+  await act(async () => { land(feed(1)); });
+  expect(count()).toHaveTextContent("2");
+  (MobileAPI.feed as jest.Mock).mockResolvedValue(feed(5));
+  await pull();
+  await waitFor(() => expect(count()).toHaveTextContent("5"));
+});
 it("opens comments over the feed on request, posts as the owner and closes in place", async () => {
   const existing = { id: "c1", bookmarkId: "lead", body: "First thought", author: { id: "other", name: "Ada" }, createdAt: new Date(), updatedAt: new Date(), isEdited: false, isDeleted: false, isOwn: false, canEdit: false };
   (MobileAPI.comments as jest.Mock).mockResolvedValue({ comments: [existing] });
-  (MobileAPI.comment as jest.Mock).mockResolvedValue({ ...existing, id: "c2", body: "Reply" });
+  (MobileAPI.comment as jest.Mock).mockImplementation(async () => {
+    const posted = { ...existing, id: "c2", body: "Reply" };
+    (MobileAPI.comments as jest.Mock).mockResolvedValue({ comments: [existing, posted] });
+    return posted;
+  });
   home(); await screen.findByText("Article lead");
   expect(MobileAPI.comments).not.toHaveBeenCalled();
   fireEvent.press(screen.getByRole("button", { name: "Comments on Article lead" }));
@@ -302,6 +333,8 @@ it("opens comments over the feed on request, posts as the owner and closes in pl
   fireEvent.press(screen.getByRole("button", { name: "Close" }));
   await waitFor(() => expect(screen.queryByText("First thought")).toBeNull());
   expect(screen.queryByText("Bookmark destination")).toBeNull();
+  // The card agrees with the conversation it just closed.
+  expect(screen.getByRole("button", { name: "Comments on Article lead" })).toHaveTextContent("2");
 });
 
 it("keeps digest likes owner-bound, rolls back a failure, and offers no Comment, Save or Share", async () => {

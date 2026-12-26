@@ -5,14 +5,14 @@ import { BookmarkPlus, BookOpen, Circle, CircleCheck, Clock, EyeOff, Folder } fr
 import type { FeedItem } from "@cosmic-dolphin/api-client";
 import { bookmarkRoute } from "@/lib/bookmark-route";
 import type { BookmarkActions } from "@/lib/bookmark-actions";
-import { laterTimeDetail, readWhen, type LaterOption } from "@/lib/read-when";
+import { laterTimeDetail, nightLabel, readWhen, stillAhead, type LaterOption } from "@/lib/read-when";
 import { TopicPicker } from "./TopicPicker";
 import { ActionMenu, type MenuOption } from "./ui/ActionMenu";
 import { ListRow } from "./ui/ListRow";
 import { Sheet } from "./ui/Sheet";
 
 export type ActionSheet = { item: FeedItem; mode: "menu" | "later" | "move"; anchor?: React.RefObject<View | null> };
-const LATER: [LaterOption, string][] = [["Tonight", "Tonight"], ["Tomorrow", "Tomorrow morning"], ["This weekend", "This weekend"], ["Next week", "Next week"]];
+const LATER: Record<LaterOption, (now: Date) => string> = { Tonight: nightLabel, Tomorrow: () => "Tomorrow morning", "This weekend": () => "This weekend", "Next week": () => "Next week" };
 
 /** What you can do with one story, and the two choices that need a second step. */
 export function BookmarkActionSheets({ selection, controller, onChange, onClose, accountId }: {
@@ -24,6 +24,9 @@ export function BookmarkActionSheets({ selection, controller, onChange, onClose,
   if (selection && selection !== last) setLast(selection);
   const { item, anchor } = selection ?? last ?? {};
   const mode = selection?.mode;
+  // One clock for the names, the order and the times, and the time on the row is the one sent.
+  const now = new Date();
+  const later = (Object.keys(LATER) as LaterOption[]).map(option => ({ option, title: LATER[option](now), when: readWhen(option, now)! })).sort((a, b) => a.when.getTime() - b.when.getTime());
   const bookmark = item?.bookmark && controller.view(item.bookmark);
   const own = item?.type === "own_save" || item?.type === "pending";
   const then = (act: () => void) => () => { act(); onClose(); };
@@ -43,10 +46,8 @@ export function BookmarkActionSheets({ selection, controller, onChange, onClose,
     <ActionMenu title="Save actions" message={bookmark?.title ?? item?.digest?.title} visible={mode === "menu"} anchor={anchor} onClose={onClose} options={options} />
     <Sheet title="Bring this back" visible={mode === "later"} anchor={anchor} onClose={onClose}>
       <View>
-        {LATER.map(([option, title]) => {
-          const when = readWhen(option)!;
-          return <ListRow key={option} title={title} detail={laterTimeDetail(when)} onPress={then(() => { if (bookmark) controller.later(bookmark, readWhen(option)!); })} />;
-        })}
+        {later.map(({ option, title, when }) => <ListRow key={option} title={title} detail={laterTimeDetail(when)}
+          onPress={then(() => { if (bookmark) controller.later(bookmark, stillAhead(when) ?? readWhen(option)!); })} />)}
         <ListRow title="Not for me" detail="Archives it. Cosmic won’t pick it again." last onPress={then(reject.onPress)} />
       </View>
     </Sheet>

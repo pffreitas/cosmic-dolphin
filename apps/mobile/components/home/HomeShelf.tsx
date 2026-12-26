@@ -84,7 +84,7 @@ function PictureTile({ row, card, progress, now, onPress, controlRef }: { row: H
   const said = status(card, row, progress, now);
   const hero = useHero(said.plain ? undefined : row.image);
   const unclamped = fontScale >= LARGEST_TEXT;
-  const identity = `id${identitySlot(row.source.label)}` as "id1" | "id2" | "id3" | "id4" | "id5";
+  const identity = `id${identitySlot(row.source.domain ?? row.source.label)}` as "id1" | "id2" | "id3" | "id4" | "id5";
   const pill = (label: string, tone: "new" | "read") => <View style={{ alignSelf: "flex-start", flexDirection: "row", alignItems: "center", gap: 5, paddingHorizontal: 9, paddingVertical: 5, borderWidth: 1, borderRadius: radius.pill,
     borderColor: tone === "new" ? colors.hlLine : colors.border, backgroundColor: tone === "new" ? colors.hlBg : colors.bgSubtle }}>
     {tone === "read" ? <Check size={12} strokeWidth={2} color={colors.fgSecondary} /> : null}
@@ -125,7 +125,7 @@ function Tile({ row, onPress, controlRef }: { row: HomeRow; onPress: () => void;
     <View style={{ flexDirection: "row", alignItems: "flex-start", gap: 12 }}>
       <View style={{ flex: 1, minWidth: 0, gap: 10 }}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-          {hero.uri ? null : <SourceInitial label={row.source.label} small />}
+          {hero.uri ? null : <SourceInitial label={row.source.label} domain={row.source.domain} small />}
           <Copy role="meta" tone="secondary" strong lines={1} style={{ flexShrink: 1 }}>{row.source.label}</Copy>
           {row.age ? <><View style={{ width: 3, height: 3, borderRadius: radius.pill, backgroundColor: colors.fgTertiary }} /><Copy role="meta" tone="tertiary" lines={1} style={{ flexShrink: 0 }}>{row.age}</Copy></> : null}
         </View>

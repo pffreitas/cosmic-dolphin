@@ -160,7 +160,7 @@ it("keeps private description and optional note/timing separate on an offline sa
   fireEvent.changeText(app.getByLabelText("Brief description"), "The description used to organise this link");
   fireEvent.press(app.getByRole("button", { name: "Save" }));
   fireEvent.changeText(await app.findByLabelText("Note, optional"), "Why I saved this");
-  fireEvent.press(app.getByRole("radio", { name: "Tonight" }));
+  fireEvent.press(app.getByRole("radio", { name: /^(Tonight|Tomorrow night)$/ }));
   fireEvent.press(app.getByRole("button", { name: "Done" }));
   await waitFor(() => expect(mockPath).toBe("/(tabs)"));
   const [entry] = JSON.parse((await AsyncStorage.getItem("save-queue:v1"))!);
@@ -224,7 +224,7 @@ it("confirmation written during a create is durable before acceptance and atomic
   fireEvent.press(app.getByRole("button", { name: "Save" }));
   await waitFor(() => expect(requests).toHaveLength(1));
   fireEvent.changeText(app.getByLabelText("Note, optional"), "Written before acceptance");
-  fireEvent.press(app.getByRole("radio", { name: "Tonight" }));
+  fireEvent.press(app.getByRole("radio", { name: /^(Tonight|Tomorrow night)$/ }));
   fireEvent.press(app.getByRole("button", { name: "Done" }));
   await waitFor(() => expect(mockPath).toBe("/(tabs)"));
   expect(JSON.parse((await AsyncStorage.getItem("save-queue:v1"))!)[0].note).toBe("Written before acceptance");
@@ -257,7 +257,7 @@ it("create ACK cannot discard confirmed note/timing while PATCH is held across p
     fireEvent.press(app.getByRole("button", { name: "Save" }));
     await waitFor(() => expect(requests).toHaveLength(1));
     fireEvent.changeText(app.getByLabelText("Note, optional"), "Durable edited note");
-    fireEvent.press(app.getByRole("radio", { name: "Tonight" }));
+    fireEvent.press(app.getByRole("radio", { name: /^(Tonight|Tomorrow night)$/ }));
     fireEvent.press(app.getByRole("button", { name: "Done" }));
     await waitFor(() => expect(mockPath).toBe("/(tabs)"));
     const [confirmed] = JSON.parse((await AsyncStorage.getItem("save-queue:v1"))!);
@@ -307,7 +307,7 @@ it("edits and explicit clears made during a held confirmation PATCH remain durab
     fireEvent.press(app.getByRole("button", { name: "Save" }));
     await waitFor(() => expect(requests).toHaveLength(1));
     fireEvent.changeText(app.getByLabelText("Note, optional"), "First confirmed note");
-    fireEvent.press(app.getByRole("radio", { name: "Tonight" }));
+    fireEvent.press(app.getByRole("radio", { name: /^(Tonight|Tomorrow night)$/ }));
     fireEvent.press(app.getByRole("button", { name: "Done" }));
     await waitFor(() => expect(mockPath).toBe("/(tabs)"));
     const [entry] = await saveQueue.list();
