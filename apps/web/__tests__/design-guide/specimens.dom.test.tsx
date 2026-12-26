@@ -112,7 +112,7 @@ async function stylesheet(html: string) {
   const read = (file: string) => readFileSync(path.join(WEB, file), "utf8");
   const source = [
     read("app/tokens.css"),
-    read("app/globals.css").replace('@import "./tokens.css";', "").split("/* TipTap")[0],
+    read("app/globals.css").replace('@import "./tokens.css";', ""),
     read("components/brand/logo.module.css"),
   ].join("\n");
   // Markup escapes `&` and `>`; Tailwind matches class names as they were written.

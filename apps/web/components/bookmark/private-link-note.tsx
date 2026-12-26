@@ -36,20 +36,24 @@ const PrivateLinkNote = React.forwardRef<HTMLDivElement, PrivateLinkNoteProps>(
       )}
       {...props}
     >
-      <Lock
-        aria-hidden="true"
-        className="mt-px size-3.5 shrink-0 text-[color:var(--cd-warning)] [stroke-width:1.7]"
-      />
-      <span className="min-w-0 flex-1">
-        {children ?? (
-          <>
-            <span className="font-medium text-fg">Private link.</span> Cosmic
-            couldn&apos;t read this page, so your own title and notes are shown
-            instead.
-          </>
-        )}
-      </span>
-      {action ? <span className="shrink-0">{action}</span> : null}
+      {/* The sentence keeps a readable width; a button that does not fit
+          beside it goes below. */}
+      <div className={cn("flex min-w-0 flex-1 items-start gap-2", action && "basis-[16rem]")}>
+        <Lock
+          aria-hidden="true"
+          className="mt-px size-3.5 shrink-0 text-[color:var(--cd-warning)] [stroke-width:1.7]"
+        />
+        <span className="min-w-0 flex-1">
+          {children ?? (
+            <>
+              <span className="font-medium text-fg">Private link.</span> Cosmic
+              couldn&apos;t read this page, so your own title and notes are shown
+              instead.
+            </>
+          )}
+        </span>
+      </div>
+      {action ? <span className="shrink-0 max-sm:basis-full max-sm:pl-3">{action}</span> : null}
     </div>
   ),
 );

@@ -1202,6 +1202,10 @@ p {
   margin-top: -0.25rem;
   margin-bottom: -0.25rem;
 }
+.-my-2 {
+  margin-top: -0.5rem;
+  margin-bottom: -0.5rem;
+}
 .mx-auto {
   margin-left: auto;
   margin-right: auto;
@@ -1578,9 +1582,6 @@ p {
 .min-w-0 {
   min-width: 0px;
 }
-.min-w-11 {
-  min-width: 2.75rem;
-}
 .min-w-8 {
   min-width: 2rem;
 }
@@ -1634,6 +1635,9 @@ p {
 }
 .shrink-0 {
   flex-shrink: 0;
+}
+.basis-\[16rem\] {
+  flex-basis: 16rem;
 }
 .origin-\[--radix-select-content-transform-origin\] {
   transform-origin: var(--radix-select-content-transform-origin);
@@ -2088,6 +2092,10 @@ p {
   padding-left: .5px;
   padding-right: .5px;
 }
+.px-\[12px\] {
+  padding-left: 12px;
+  padding-right: 12px;
+}
 .px-\[13px\] {
   padding-left: 13px;
   padding-right: 13px;
@@ -2181,9 +2189,6 @@ p {
 .pl-1 {
   padding-left: 0.25rem;
 }
-.pl-11 {
-  padding-left: 2.75rem;
-}
 .pl-2 {
   padding-left: 0.5rem;
 }
@@ -2192,6 +2197,9 @@ p {
 }
 .pl-3\.5 {
   padding-left: 0.875rem;
+}
+.pl-\[44px\] {
+  padding-left: 44px;
 }
 .pr-10 {
   padding-right: 2.5rem;
@@ -3093,8 +3101,16 @@ p {
     max-width: none;
   }
 
-  .max-sm\:text-\[16px\] {
-    font-size: 16px;
+  .max-sm\:basis-full {
+    flex-basis: 100%;
+  }
+
+  .max-sm\:pl-3 {
+    padding-left: 0.75rem;
+  }
+
+  .max-sm\:text-\[length\:max\(16px\2c 1rem\)\] {
+    font-size: max(16px,1rem);
   }
 }
 @media (max-width: 640px) {
@@ -3546,6 +3562,26 @@ p {
 .\[\&_ul\]\:pl-\[1\.4em\] ul {
   padding-left: 1.4em;
 }
+@container(max-width:14rem) {
+
+  .\[\@container\(max-width\:14rem\)\]\:col-span-2 {
+    grid-column: span 2 / span 2;
+  }
+
+  .\[\@container\(max-width\:14rem\)\]\:row-span-1 {
+    grid-row: span 1 / span 1;
+  }
+}
+@container(max-width:16rem) {
+
+  .\[\@container\(max-width\:16rem\)\]\:hidden {
+    display: none;
+  }
+
+  .\[\@container\(max-width\:16rem\)\]\:flex-wrap {
+    flex-wrap: wrap;
+  }
+}
 @container (max-width:18rem) {
 
   .\[\@container_\(max-width\:18rem\)\]\:line-clamp-none {
@@ -3592,8 +3628,8 @@ p {
     min-width: 2.75rem;
   }
 
-  .\[\@media\(pointer\:coarse\)\]\:text-\[16px\] {
-    font-size: 16px;
+  .\[\@media\(pointer\:coarse\)\]\:text-\[length\:max\(16px\2c 1rem\)\] {
+    font-size: max(16px,1rem);
   }
 
   .\[\@media\(pointer\:coarse\)\]\:first\:justify-start:first-child {

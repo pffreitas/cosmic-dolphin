@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import type { SearchAnswerState } from "@/lib/search/session";
 import { scopeLabel } from "@/lib/search/intent";
 import { focusRing } from "@/components/ui/focus-ring";
+import { touchTarget } from "@/lib/touch-target";
 
 export function failureCopy(code?: string, retryAfter?: number) {
   const copy: Record<string, string> = {
@@ -100,7 +101,9 @@ export function SearchV2Answer({
               <button
                 key={i}
                 type="button"
-                className={`inline-flex min-h-11 min-w-11 items-center justify-center rounded-xs type-body-sm font-medium text-accent ${focusRing}`}
+                // The negative margin keeps the target from pushing its line apart. On
+                // touch each is 44px wide, so [1][2] do not share a finger's space.
+                className={`${touchTarget} -my-2 inline-flex h-8 min-w-8 [@media(pointer:coarse)]:min-w-11 items-center justify-center rounded-xs type-body-sm font-medium text-accent ${focusRing}`}
                 aria-label={`Preview source ${number}: ${source.title}`}
                 onClick={() => onPreview(source, source.passages[0])}
               >

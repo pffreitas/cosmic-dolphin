@@ -252,17 +252,13 @@ function ExploreTopics({
       <SelectTrigger
         ref={trigger}
         aria-label="Topic"
-        className="w-[240px] max-w-full gap-2 [@media(pointer:coarse)]:min-h-11"
+        className="w-[15rem] max-w-full gap-2"
       >
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
         {[ALL_TOPICS, ...names].map((name) => (
-          <SelectItem
-            key={name}
-            value={name}
-            className="[@media(pointer:coarse)]:min-h-11"
-          >
+          <SelectItem key={name} value={name}>
             {name === ALL_TOPICS ? "Everything" : name}
           </SelectItem>
         ))}

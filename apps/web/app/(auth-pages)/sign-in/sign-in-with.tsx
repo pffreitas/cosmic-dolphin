@@ -64,7 +64,7 @@ const SignInWith = ({ provider }: { provider: Provider }) => {
     <Button
       type="button"
       variant="secondary"
-      className="w-full"
+      className="w-full whitespace-normal"
       icon={provider === "google" ? <GoogleMark /> : undefined}
       onClick={handleSignIn}
     >

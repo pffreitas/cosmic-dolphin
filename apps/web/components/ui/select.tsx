@@ -22,6 +22,7 @@ const SelectTrigger = React.forwardRef<
     className={cn(
       fieldSurface,
       "flex h-10 items-center justify-between whitespace-nowrap px-3 py-2.5",
+      "[@media(pointer:coarse)]:min-h-11",
       "data-[placeholder]:text-fg-tertiary",
       "[&>span]:line-clamp-1 [&_svg]:[stroke-width:1.7]",
       className
@@ -127,6 +128,7 @@ const SelectItem = React.forwardRef<
     ref={ref}
     className={cn(
       "relative flex w-full cursor-default select-none items-center rounded-sm py-1.5 pl-2 pr-8 type-body-sm leading-5 text-fg outline-none",
+      "[@media(pointer:coarse)]:min-h-11",
       "focus:bg-bg-inset focus:text-fg data-[state=checked]:text-accent",
       "data-[disabled]:pointer-events-none data-[disabled]:opacity-45",
       className

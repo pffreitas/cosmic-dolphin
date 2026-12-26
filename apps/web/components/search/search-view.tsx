@@ -207,7 +207,7 @@ export function SearchView() {
           autoComplete="off"
           placeholder="Search your saved ideas"
           // cd-type-allow: iOS zooms a field under 16px
-          className="h-12 min-w-0 flex-1 basis-48 text-[16px]"
+          className="h-12 min-w-0 flex-1 basis-48 text-[length:max(16px,1rem)]"
         />
         <Button type="submit" variant="primary" className="min-h-12">
           Find

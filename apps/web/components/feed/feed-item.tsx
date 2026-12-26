@@ -479,12 +479,13 @@ function FeedItem(props: FeedItemProps) {
       {video && (video.watchHref || video.onWatchWithSummary) ? (
         <div className="mt-0.5 flex justify-start">
           {video.watchHref ? (
-            <Button size="sm" asChild>
+            <Button size="sm" className="h-auto min-h-8 max-w-full shrink whitespace-normal py-1" asChild>
               <Link href={video.watchHref}>Watch with summary</Link>
             </Button>
           ) : (
             <Button
               size="sm"
+              className="h-auto min-h-8 max-w-full shrink whitespace-normal py-1"
               type="button"
               onClick={video.onWatchWithSummary}
               icon={<Play aria-hidden="true" className="fill-current" />}
@@ -516,14 +517,16 @@ function FeedItem(props: FeedItemProps) {
       ) : (
         // The picture stands beside both rows. On a phone it stands beside the
         // text alone, and the actions get the card's full width.
-        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-4 gap-y-2">
-          {body}
+        // Where large text leaves the card under 14rem, the picture goes below
+        // the words instead of squeezing them.
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-4 gap-y-2 [container-type:inline-size]">
+          <div className="min-w-0 [@container(max-width:14rem)]:col-span-2">{body}</div>
           <Thumbnail
             src={thumbnailUrl}
             domain={sourceDomain(provenance)}
-            className="row-span-2 h-[88px] w-[132px] rounded-md max-[900px]:h-[70px] max-[900px]:w-24 max-sm:row-span-1"
+            className="row-span-2 h-[88px] w-[132px] rounded-md max-[900px]:h-[70px] max-[900px]:w-24 max-sm:row-span-1 [@container(max-width:14rem)]:col-span-2 [@container(max-width:14rem)]:row-span-1"
           />
-          <div className="max-sm:col-span-2">{footer}</div>
+          <div className="max-sm:col-span-2 [@container(max-width:14rem)]:col-span-2">{footer}</div>
         </div>
       )}
     </article>
@@ -574,7 +577,7 @@ function EditionItem(props: EditionItemProps) {
           <ActionRow {...social} itemTitle={social.itemTitle ?? title} />
         ) : null}
         {watchHref ? (
-          <Button size="sm" asChild>
+          <Button size="sm" className="h-auto min-h-8 max-w-full shrink whitespace-normal py-1" asChild>
             <Link href={watchHref}>Watch with summary</Link>
           </Button>
         ) : null}

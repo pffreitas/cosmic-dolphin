@@ -136,7 +136,6 @@ export function SearchFilters() {
                 onValueChange={(value) => edit(c.key, value)}
               >
                 <SelectTrigger
-                  className="min-h-11"
                   aria-labelledby={`filter-${c.key}`}
                   disabled={
                     (c.key === "collectionId" || c.key === "tag") &&
@@ -147,11 +146,7 @@ export function SearchFilters() {
                 </SelectTrigger>
                 <SelectContent>
                   {c.options.map((option) => (
-                    <SelectItem
-                      key={option.id}
-                      value={option.id}
-                      className="min-h-11"
-                    >
+                    <SelectItem key={option.id} value={option.id}>
                       {option.label}
                     </SelectItem>
                   ))}
