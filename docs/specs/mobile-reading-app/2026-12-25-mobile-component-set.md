@@ -1,14 +1,16 @@
 # One component set for the mobile app
 
-> Context: **active** — Plan in progress. Steps 1 to 5 are built. Steps 6 to 11 are open.
+> Context: **active** — Plan in progress. Steps 1 to 5 are merged, with some checks still owed. Steps 6 to 11 are open.
 
-**State on 2026-12-25.** The parts, the parts screen, the list and its check exist. Settings, Topics, Library, Profile and the Topic page use the parts. Steps 6 to 11 wait until the open accent and design guide change has landed, because both edit the same files. When it lands, change `colors.accent` to `colors.accentFill` for the primary button in `ui/Button.tsx`.
+**State on 2026-12-25.** The parts, the parts screen, the list and its check exist. Settings, Topics, Library, Profile and the Topic page use the parts. They merged in [#289](https://github.com/pffreitas/cosmic-dolphin/pull/289). [Checks still owed](#checks-still-owed) lists what nobody has looked at yet.
+
+Steps 6 to 11 wait until the accent and design guide change has landed, because both edit the same files. This work merged first, so that change has to merge with these parts. When it lands, change `colors.accent` to `colors.accentFill` for the primary button in `ui/Button.tsx`.
 
 Open the [prototype](2026-12-25-mobile-component-set/prototype.html) first. It shows every part in light and dark, on iPhone and Android, at three text sizes. Library, Topics and Settings are rebuilt from those parts alone.
 
 The app has two overlapping sets, `components/ui/Signal.tsx` and `components/web-home/Primitives.tsx`, and screens draw the rest by hand. This plan ends with one set in `components/ui`. A coding agent should then find every part there and have no reason to write its own.
 
-Read from `main` at `0fb35010` on 2026-12-25. It assumes the open accent and design guide change lands first, and uses that change's colours. It does not change settled decisions: the floating menu, the wording, and what each screen does stay, apart from the differences listed under [What readers will notice](#what-readers-will-notice).
+Read from `main` at `0fb35010` on 2026-12-25. It was written to follow the accent and design guide change, but merged before it, so the parts use today's colours. It does not change settled decisions: the floating menu, the wording, and what each screen does stay, apart from the differences listed under [What readers will notice](#what-readers-will-notice).
 
 ## 1. What exists today
 
@@ -108,7 +110,7 @@ The release build's Xcode version was not checked. It decides whether the store 
 
 Each step ships alone and moves whole screens. When two screens share a component, the first step adds the new version beside the old one, and the last user's step deletes the old one. No view mixes sets on the way.
 
-Steps 1 to 5 are done.
+Steps 1 to 5 are merged. Start next at step 6.
 
 | Step | Moves | Watch for | Tests today | Add first |
 |---|---|---|---|---|
@@ -126,7 +128,22 @@ Steps 1 to 5 are done.
 
 Settings goes first because it has no list and no sheet. Library follows Topics because it needs the proven sheet. The saved page waits until every part has shipped elsewhere.
 
-Every step is checked on iPhone and Android, light and dark, default and largest text, and with VoiceOver on the parts it uses for the first time.
+Every step is checked on iPhone and Android, light and dark, default and largest text, and with VoiceOver on the parts it uses for the first time. Steps 1 to 5 merged without all of this.
+
+### Checks still owed
+
+Steps 1 to 5 were checked on an iPhone 17 Pro simulator with iOS 26.5 and made-up data. All five screens were seen in light mode. Settings, Topics and Library were also seen in dark mode and at the largest text size. The items below have no owner yet. Do the first two before step 6, because later steps repeat any fault in a part.
+
+| Not checked | What could be wrong | Done when |
+|---|---|---|
+| Android | `ActionMenu` and `Sheet` have their own Android code. Nobody has run it, and the part tests run as iPhone only | On an emulator, menus, sheets and `confirm` open, work and close with Back wherever the five screens use them. Tests cover the Android menu and sheet |
+| VoiceOver | Focus can get lost after a sheet or menu closes. A notice or toast can go unread | Focus returns to the button that opened it, and each message is read once |
+| A real iPhone, and iOS before 26 | System sheets look and move differently there | The five screens are seen on both |
+| Dark mode and largest text on Profile and Topic | Text can be cut or hard to read | Both are seen |
+| Sign out, to the end | Only its failure message was seen on a device. Tests cover the rest | A signed-in test account signs out and lands on sign-in |
+| Web, in a browser | Sign-in and sign-up share a new password field, and the text selection menu is slightly taller | Both pages and the menu are seen on a phone and a desktop width |
+
+`/dev/parts` needs no account, so start there. The five screens need a test account or a local stand-in for sign-in and the API.
 
 ### What readers will notice
 
