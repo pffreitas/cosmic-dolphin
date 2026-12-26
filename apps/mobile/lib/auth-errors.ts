@@ -16,7 +16,7 @@ const KNOWN: Record<string, AuthFailure> = {
   validation_failed: { field: "email", message: "Check this email address" },
   weak_password: { field: "password", message: "This password is too easy to guess. Try a longer one" },
   over_request_rate_limit: { message: "Too many tries. Wait a few minutes, then try again." },
-  over_email_send_rate_limit: { message: "We just sent you an email. Wait a few minutes before you ask for another." },
+  over_email_send_rate_limit: { message: "We can't send another email right now. Wait a few minutes, then try again." },
 };
 const FALLBACK: Record<AuthTask, string> = {
   "sign-in": "We couldn't sign you in. Try again.",

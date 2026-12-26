@@ -1,13 +1,13 @@
 import React from "react";
 import { act, render } from "@testing-library/react-native";
 import { StyleSheet } from "react-native";
-import { colors as mockColors } from "@/constants/theme";
+import { colors } from "@/constants/theme";
 import { SearchLoading } from "../SearchLoading";
 
 let mockScheme: "light" | "dark" = "light";
 
-jest.mock("@/hooks/useTheme", () => ({
-  useTheme: () => ({ colors: mockColors[mockScheme], scheme: mockScheme }),
+jest.mock("@/contexts/PreferencesContext", () => ({
+  usePreferences: () => ({ appearance: mockScheme }),
 }));
 jest.mock("@/contexts/SearchContext", () => ({}));
 
@@ -33,7 +33,7 @@ it("says so when a search takes a while", () => {
   act(() => jest.advanceTimersByTime(200));
   const note = view.getByText("Still looking through your saves");
   expect(StyleSheet.flatten(note.props.style).color).toBe(
-    mockColors.light.fgTertiary,
+    colors.light.fgTertiary,
   );
   expect(view.getByLabelText("Still looking through your saves")).toBeTruthy();
 });
@@ -43,7 +43,7 @@ it("stays still with Reduce Motion, in dark colours", () => {
   const view = render(<SearchLoading reducedMotion />);
   expect(view.getByLabelText("Finding your saves…")).toBeTruthy();
   expect(view.queryByTestId("search-loading-light")).toBeNull();
-  expect(JSON.stringify(view.toJSON())).toContain(mockColors.dark.bgInset);
+  expect(JSON.stringify(view.toJSON())).toContain(colors.dark.bgInset);
 });
 
 it("shows one quiet placeholder while more matches load", () => {

@@ -27,10 +27,6 @@ jest.mock("expo-auth-session", () => ({
   makeRedirectUri: jest.fn(() => "cosmicdolphin://auth/callback"),
 }));
 
-jest.mock("expo-auth-session/build/QueryParams", () => ({
-  getQueryParams: jest.fn(() => ({ params: {}, errorCode: null })),
-}));
-
 jest.mock("expo-web-browser", () => ({
   maybeCompleteAuthSession: jest.fn(),
   openAuthSessionAsync: jest.fn(),
@@ -200,6 +196,10 @@ describe("AuthProvider cache cleanup", () => {
     await expect(value.signInWithGoogle()).resolves.toBeUndefined();
     openAuthSessionAsync.mockResolvedValueOnce({ type: "success", url: "cosmicdolphin://auth/callback?error=access_denied" });
     await expect(value.signInWithGoogle()).rejects.toThrow("Google returned no session");
+    auth.setSession = jest.fn(async () => ({ data: { session: { user: { id: userId } } }, error: null }));
+    openAuthSessionAsync.mockResolvedValueOnce({ type: "success", url: "cosmicdolphin://auth/callback#access_token=a&refresh_token=r" });
+    await expect(value.signInWithGoogle()).resolves.toBeUndefined();
+    expect(auth.setSession).toHaveBeenCalledWith({ access_token: "a", refresh_token: "r" });
     expect(console.log).not.toHaveBeenCalled();
   });
 });

@@ -88,7 +88,7 @@ describe("sign up", () => {
     expect(mockAuth.signUpWithEmail).not.toHaveBeenCalled();
     fireEvent.changeText(view.getByLabelText("Password"), "long enough");
     press(view, "Create account");
-    expect(await view.findByText("We sent a link to new@example.com. Open it to confirm your account.")).toBeTruthy();
+    expect(await view.findByText("Check new@example.com for a link to confirm your account. No email? You may already have an account, so try signing in.")).toBeTruthy();
     expect(view.getByLabelText("Email").props.value).toBe("new@example.com");
   });
   it("points someone who already has an account to signing in", async () => {

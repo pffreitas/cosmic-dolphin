@@ -6,7 +6,6 @@ import {
   activeFilterChips,
 } from "../SearchSuggestions";
 import type { SearchState } from "@/lib/search-controller";
-import { colors as mockColors } from "@/constants/theme";
 import { globalSearchScope } from "@/lib/search-history";
 
 const mockController = {
@@ -19,8 +18,8 @@ let mockState: Pick<SearchState, "draft" | "scope" | "recents" | "facets">;
 jest.mock("@/contexts/SearchContext", () => ({
   useNativeSearch: () => ({ state: mockState, controller: mockController }),
 }));
-jest.mock("@/hooks/useTheme", () => ({
-  useTheme: () => ({ colors: mockColors.light, scheme: "light" }),
+jest.mock("@/contexts/PreferencesContext", () => ({
+  usePreferences: () => ({ appearance: "light" }),
 }));
 
 const facets: SearchState["facets"] = {

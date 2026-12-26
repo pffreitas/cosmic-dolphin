@@ -2,6 +2,9 @@ import React from "react";
 import { Text } from "react-native";
 import { fireEvent, render } from "@testing-library/react-native";
 import { BrandMark } from "@/components/BrandMark";
+import { Settings } from "lucide-react-native";
+import { IconButton } from "../ui/IconButton";
+import { colors } from "@/constants/theme";
 import { AppShell } from "../AppShell";
 import { DetailFrame } from "../web-bookmark/Frame";
 
@@ -100,4 +103,9 @@ it.each([
   const view = render(<DetailFrame>{null}</DetailFrame>);
   expect(view.getByLabelText("Search all your saves")).toBeTruthy();
   expect(view.getByLabelText(label)).toBeTruthy();
+});
+it("draws a shared part in the night sky's colours when it sits in the header", () => {
+  const button = <IconButton icon={Settings} label="Settings" onPress={() => {}} />;
+  const ink = (view: ReturnType<typeof render>) => view.UNSAFE_getAllByType(Settings).map(icon => icon.props.color);
+  expect(ink(render(<AppShell trailing={button}>{button}</AppShell>))).toEqual([colors.light.skyMuted, colors.light.fgSecondary]);
 });

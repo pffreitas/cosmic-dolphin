@@ -3,7 +3,6 @@ import { fireEvent, render } from "@testing-library/react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { useSharedValue } from "react-native-reanimated";
 import { SearchHeader } from "../SearchHeader";
-import { colors as mockColors } from "@/constants/theme";
 import { globalSearchScope } from "@/lib/search-history";
 
 const mockController = {
@@ -16,8 +15,8 @@ let mockState: Record<string, unknown>;
 jest.mock("@/contexts/SearchContext", () => ({
   useNativeSearch: () => ({ state: mockState, controller: mockController }),
 }));
-jest.mock("@/hooks/useTheme", () => ({
-  useTheme: () => ({ colors: mockColors.light, scheme: "light" }),
+jest.mock("@/contexts/PreferencesContext", () => ({
+  usePreferences: () => ({ appearance: "light" }),
 }));
 function resetState(overrides: Record<string, unknown> = {}) {
   mockState = {

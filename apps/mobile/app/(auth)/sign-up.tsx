@@ -33,7 +33,7 @@ export default function SignUp() {
       returnKeyType="next" submitBehavior="submit" onSubmitEditing={() => passwordField.current?.focus()} />
     <TextField ref={passwordField} label="Password" secure hint={`At least ${SHORTEST_PASSWORD} characters`} value={password} onChangeText={value => { setPassword(value); setFailure(undefined); }} error={failure?.field === "password" ? failure.message : undefined}
       autoCapitalize="none" autoCorrect={false} autoComplete="new-password" textContentType="newPassword" returnKeyType="go" onSubmitEditing={() => void signUp()} />
-    <AuthNotice failure={failure} sent={sentTo && `We sent a link to ${sentTo}. Open it to confirm your account.`} />
+    <AuthNotice failure={failure} sent={sentTo && `Check ${sentTo} for a link to confirm your account. No email? You may already have an account, so try signing in.`} />
     <Button variant="primary" loading={busy === "sign-up"} disabled={!!busy} onPress={() => void signUp()}>Create account</Button>
   </AuthScreen>;
 }

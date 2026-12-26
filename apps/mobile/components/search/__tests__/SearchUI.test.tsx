@@ -6,7 +6,6 @@ import {
   evidenceSegments,
   relatedCoverageNote,
 } from "../SearchUI";
-import { colors as mockColors } from "@/constants/theme";
 
 const mockController = { retry: jest.fn() };
 let mockState = {
@@ -16,8 +15,8 @@ let mockState = {
 jest.mock("@/contexts/SearchContext", () => ({
   useNativeSearch: () => ({ state: mockState, controller: mockController }),
 }));
-jest.mock("@/hooks/useTheme", () => ({
-  useTheme: () => ({ colors: mockColors.light, scheme: "light" }),
+jest.mock("@/contexts/PreferencesContext", () => ({
+  usePreferences: () => ({ appearance: "light" }),
 }));
 
 const hit = (overrides: Partial<SearchHitV2> = {}): SearchHitV2 => ({
