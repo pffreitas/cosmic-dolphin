@@ -87,7 +87,7 @@ export function OwnSummary({
         <div className="flex flex-col gap-2">
           <label
             htmlFor={`own-summary-${bookmarkId}`}
-            className="font-sans text-[12.5px] font-medium text-fg-secondary"
+            className="type-meta font-medium text-fg-secondary"
           >
             Your summary
           </label>

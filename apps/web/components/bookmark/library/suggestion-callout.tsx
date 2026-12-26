@@ -128,7 +128,7 @@ export function CollectionSuggestionCallout({
     return (
       <AiCallout compact label="Suggestion" className="px-4 py-3">
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-          <p className="m-0 min-w-0 font-sans text-[13.5px] leading-[1.55] text-fg-secondary">
+          <p className="type-body-sm m-0 min-w-0 text-fg-secondary">
             {supporters} {supporters === 1 ? "save looks" : "saves look"} like a
             new collection: <b className="font-medium text-fg">{suggestion.name}</b>
             <span className="text-fg-tertiary"> · drawn from {sources}</span>
@@ -144,12 +144,12 @@ export function CollectionSuggestionCallout({
       compact
       label="Suggestion"
       footer={
-        <p className="m-0 font-sans text-[12px] leading-[1.5] text-fg-secondary">
+        <p className="type-label m-0 font-normal text-fg-secondary">
           Drawn from {sources}.
         </p>
       }
     >
-      <p className="m-0 font-sans text-[13px] leading-[1.55] text-fg-secondary">
+      <p className="type-body-sm m-0 text-fg-secondary">
         {supporters} {supporters === 1 ? "save looks" : "saves look"} like a new
         collection:{" "}
         <b className="font-medium text-fg">{suggestion.name}</b>

@@ -180,7 +180,7 @@ export function HandleClaimPrompt({ isLoggedIn }: { isLoggedIn: boolean }) {
         <div className="flex flex-col gap-2 py-2">
           <Label htmlFor="cd-handle-claim">Handle</Label>
           <div className="flex items-center gap-2">
-            <span className="font-mono text-sm text-fg-tertiary">/u/</span>
+            <span className="type-body-sm font-mono text-fg-tertiary">/u/</span>
             <Input
               id="cd-handle-claim"
               value={handle}
@@ -193,11 +193,11 @@ export function HandleClaimPrompt({ isLoggedIn }: { isLoggedIn: boolean }) {
               }}
             />
           </div>
-          <p className="text-xs text-fg-tertiary">
+          <p className="type-meta text-fg-tertiary">
             Lowercase letters, numbers and underscores. 3–30 characters.
           </p>
           {error ? (
-            <p role="alert" className="text-xs text-[color:var(--cd-danger)]">
+            <p role="alert" className="type-meta text-[color:var(--cd-danger)]">
               {error}
             </p>
           ) : null}

@@ -105,7 +105,7 @@ function Breadcrumb({
   const inbox = path.length === 0;
 
   return (
-    <div className="flex min-w-0 max-w-full items-center gap-1 font-sans text-[12.5px] leading-[1.4] text-fg-tertiary">
+    <div className="flex min-w-0 max-w-full items-center gap-1 type-meta text-fg-tertiary">
       <Folder aria-hidden="true" className="size-3.5 shrink-0 [stroke-width:1.7]" />
       {inbox ? (
         <span>Inbox</span>
@@ -207,7 +207,7 @@ const LibraryRow = React.forwardRef<HTMLElement, LibraryRowProps>(
               href={href}
               className={cn(
                 "flex items-start gap-1.5 rounded-xs",
-                "font-serif text-[17px] font-semibold leading-[1.35] text-fg",
+                "type-title-3 text-fg",
                 "decoration-line-strong underline-offset-[3px] hover:underline",
                 focusRing,
               )}
@@ -231,7 +231,7 @@ const LibraryRow = React.forwardRef<HTMLElement, LibraryRowProps>(
               <Skeleton shape="line" className="w-[52%]" />
             </div>
           ) : summary ? (
-            <p className="m-0 line-clamp-2 max-w-[68ch] font-sans text-[13.5px] leading-[1.55] text-fg-secondary">
+            <p className="m-0 line-clamp-2 type-body-sm max-w-[68ch] text-fg-secondary">
               {summary}
             </p>
           ) : null}
@@ -241,7 +241,7 @@ const LibraryRow = React.forwardRef<HTMLElement, LibraryRowProps>(
               <Breadcrumb collectionPath={collectionPath} filing={filing} />
             ) : null}
             {meta ? (
-              <span className="nums font-sans text-[12.5px] leading-[1.4] text-fg-tertiary">
+              <span className="type-meta nums text-fg-tertiary">
                 {meta}
               </span>
             ) : null}

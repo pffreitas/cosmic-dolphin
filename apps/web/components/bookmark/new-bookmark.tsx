@@ -239,14 +239,14 @@ function NewBookmarkForm({
             {invalid ? (
               <p
                 id={helperId}
-                className="font-sans text-[12.5px] leading-[1.4] text-[color:var(--cd-danger)]"
+                className="type-meta text-[color:var(--cd-danger)]"
               >
                 That does not look like a link. Check the address and try again.
               </p>
             ) : showRateLimit ? (
               <p
                 id={helperId}
-                className="font-sans text-[12.5px] leading-[1.4] text-[color:var(--cd-warning)]"
+                className="type-meta text-[color:var(--cd-warning)]"
               >
                 {rateLimit!.message} Your link is still here — try again in{" "}
                 {rateLimit!.retryIn}.

@@ -540,10 +540,10 @@ export function LibraryView({
       <section aria-label={heading.title} className="flex min-w-0 flex-col">
         {error ? (
           <div className="rounded-md border border-line bg-bg-subtle p-5">
-            <p className="m-0 font-sans text-[13.5px] leading-[1.55] text-fg">
+            <p className="type-body-sm m-0 text-fg">
               {error}
             </p>
-            <p className="m-0 pt-1 font-sans text-[12.5px] leading-[1.5] text-fg-secondary">
+            <p className="type-meta m-0 pt-1 text-fg-secondary">
               Nothing is lost — the request didn&apos;t come back.
             </p>
             <div className="pt-3">
@@ -910,7 +910,7 @@ function BulkBar({
             "shadow-[var(--cd-shadow-popover)]",
           )}
         >
-          <span className="px-1 font-sans text-[12.5px] font-medium leading-none text-fg">
+          <span className="type-meta px-1 font-medium leading-none text-fg">
             {countLabel(count)} selected
           </span>
 
